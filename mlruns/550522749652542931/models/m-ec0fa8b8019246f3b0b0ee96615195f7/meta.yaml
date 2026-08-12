@@ -1,0 +1,10 @@
+artifact_location: file:///mnt/d/New folder/MedTwinAI/mlruns/550522749652542931/models/m-ec0fa8b8019246f3b0b0ee96615195f7/artifacts
+creation_timestamp: 1786508937716
+experiment_id: '550522749652542931'
+last_updated_timestamp: 1786508945673
+model_id: m-ec0fa8b8019246f3b0b0ee96615195f7
+model_type: null
+name: fusion_gbdt
+source_run_id: 34a23de0aeef444fb7c974baa43c8ee8
+status: 2
+status_message: null

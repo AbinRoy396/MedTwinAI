@@ -149,6 +149,12 @@ activemq-data/
 
 # Environments
 .env
+.next/
+node_modules/
+ai/data/raw/*
+!ai/data/raw/.gitkeep
+ai/data/processed/*
+!ai/data/processed/.gitkeep
 .envrc
 .venv
 env/

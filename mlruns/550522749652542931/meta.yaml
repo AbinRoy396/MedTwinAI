@@ -1,0 +1,9 @@
+artifact_location: file:///mnt/d/New folder/MedTwinAI/mlruns/550522749652542931
+creation_time: 1786508795379
+effective_trace_archival_retention: null
+experiment_id: '550522749652542931'
+last_update_time: 1786508795379
+lifecycle_stage: active
+name: medtwin-multimodal-fusion
+trace_location: null
+workspace: default

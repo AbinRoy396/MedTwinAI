@@ -1,0 +1,14 @@
+artifact_uri: file:///mnt/d/New folder/MedTwinAI/mlruns/550522749652542931/34a23de0aeef444fb7c974baa43c8ee8/artifacts
+end_time: 1786508945793
+entry_point_name: ''
+experiment_id: '550522749652542931'
+lifecycle_stage: active
+run_id: 34a23de0aeef444fb7c974baa43c8ee8
+run_name: fusion-gbdt
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1786508936438
+status: 3
+tags: []
+user_id: abinr

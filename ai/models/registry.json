@@ -1,0 +1,75 @@
+{
+  "registry_version": "1.0",
+  "models": {
+    "heart-disease": {
+      "artifact": "heart_disease_model.joblib",
+      "version": "1.0",
+      "status": "candidate_unvalidated",
+      "data_source": "real-data (UCI Heart Disease, Cleveland)",
+      "dataset_card": "docs/dataset_cards/heart_disease.md",
+      "model_card": "docs/model_cards/heart_disease.md",
+      "metrics_file": "ai/models/all_metrics.json",
+      "warning": "Candidate model only. The unusually high holdout AUC (0.99) requires leakage audit, nested cross-validation, and independent validation before clinical use. Nested CV AUC=0.88. Saved artifact broken (predicts all class 1)."
+    },
+    "diabetes": {
+      "artifact": "diabetes_model.joblib",
+      "version": "1.0",
+      "status": "synthetic_demo",
+      "data_source": "synthetic-demo",
+      "dataset_card": "docs/dataset_cards/diabetes.md",
+      "model_card": "docs/model_cards/diabetes.md",
+      "metrics_file": "ai/models/all_metrics.json",
+      "warning": "SYNTHETIC DEMO ONLY. Model trained on synthetic data (AUC=0.55, F1=0.37). No clinical validity. For UI/workflow demonstration only. Do not use for clinical decision making."
+    },
+    "chronic-kidney-disease": {
+      "artifact": "ckd_model.joblib",
+      "version": "1.0",
+      "status": "synthetic_demo",
+      "data_source": "synthetic-demo",
+      "dataset_card": "docs/dataset_cards/ckd.md",
+      "model_card": "docs/model_cards/ckd.md",
+      "metrics_file": "ai/models/all_metrics.json",
+      "warning": "SYNTHETIC DEMO ONLY. Model trained on synthetic data (AUC=0.51, F1=0.00). No clinical validity. For UI/workflow demonstration only. Do not use for clinical decision making."
+    },
+    "liver-disease": {
+      "artifact": "liver_disease_model.joblib",
+      "version": "1.0",
+      "status": "synthetic_demo",
+      "data_source": "synthetic-demo",
+      "dataset_card": "docs/dataset_cards/liver_disease.md",
+      "model_card": "docs/model_cards/liver_disease.md",
+      "metrics_file": "ai/models/all_metrics.json",
+      "warning": "SYNTHETIC DEMO ONLY. Model trained on synthetic data (AUC=0.50, F1=0.00). No clinical validity. For UI/workflow demonstration only. Do not use for clinical decision making."
+    },
+    "pneumonia": {
+      "artifact": "pneumonia_model.joblib",
+      "version": "1.0",
+      "status": "synthetic_demo",
+      "data_source": "synthetic-demo",
+      "dataset_card": "docs/dataset_cards/pneumonia.md",
+      "model_card": "docs/model_cards/pneumonia.md",
+      "metrics_file": "ai/models/all_metrics.json",
+      "warning": "SYNTHETIC DEMO ONLY. Model trained on synthetic data (AUC=0.54, F1=0.00). No clinical validity. For UI/workflow demonstration only. Do not use for clinical decision making."
+    },
+    "stroke-risk": {
+      "artifact": "stroke_model.joblib",
+      "version": "1.0",
+      "status": "synthetic_demo",
+      "data_source": "synthetic-demo",
+      "dataset_card": "docs/dataset_cards/stroke_risk.md",
+      "model_card": "docs/model_cards/stroke_risk.md",
+      "metrics_file": "ai/models/all_metrics.json",
+      "warning": "SYNTHETIC DEMO ONLY. Model trained on synthetic data (AUC=0.52, F1=0.00). No clinical validity. For UI/workflow demonstration only. Do not use for clinical decision making."
+    },
+    "sepsis": {
+      "artifact": "sepsis_model.joblib",
+      "version": "1.0",
+      "status": "synthetic_demo",
+      "data_source": "synthetic-demo",
+      "dataset_card": "docs/dataset_cards/sepsis.md",
+      "model_card": "docs/model_cards/sepsis.md",
+      "metrics_file": "ai/models/all_metrics.json",
+      "warning": "SYNTHETIC DEMO ONLY. Model trained on synthetic data (AUC=0.46, F1=0.00) - WORSE THAN RANDOM. DANGEROUS if used clinically. For UI/workflow demonstration only. Do not use for clinical decision making."
+    }
+  }
+}

@@ -34,7 +34,7 @@ class BaseDiseaseModel:
         self._load_model()
     
     def _load_model(self):
-        model_path = Path('/mnt/d/New folder/MedTwinAI/ai/models') / f'{self.model_name}_model.joblib'
+        model_path = Path(__file__).resolve().parents[1] / 'models' / f'{self.model_name}_model.joblib'
         if model_path.exists():
             data = joblib.load(model_path)
             self.model = data['model']
@@ -46,7 +46,12 @@ class BaseDiseaseModel:
             raise FileNotFoundError(f"Model not found: {model_path}")
     
     def predict(self, payload: Dict[str, float]) -> DiseasePredictionResult:
-        features = np.array([[payload.get(name, 0) for name in self.feature_names]], dtype=float)
+        # Validate all required features are present - NO DEFAULTS
+        missing = [name for name in self.feature_names if name not in payload or payload[name] is None]
+        if missing:
+            raise ValueError(f"Missing required features for {self.model_name}: {missing}")
+        
+        features = np.array([[payload[name] for name in self.feature_names]], dtype=float)
         
         if self.imputer:
             features = self.imputer.transform(features)

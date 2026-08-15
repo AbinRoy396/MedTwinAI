@@ -151,6 +151,7 @@ activemq-data/
 .env
 .next/
 node_modules/
+.tools/
 ai/data/raw/*
 !ai/data/raw/.gitkeep
 ai/data/processed/*
@@ -222,3 +223,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local prototype state
+.medtwinai_state.json

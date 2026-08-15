@@ -72,11 +72,14 @@ def train_heart_disease():
         'auc': roc_auc_score(y_test, y_proba)
     }
     
+    # Ensure feature order matches schema exactly
+    schema_features = ['age', 'cp', 'thal', 'restecg', 'trestbps', 'oldpeak', 'chol', 
+                       'thalach', 'fbs', 'slope', 'sex', 'ca', 'exang']
     joblib.dump({
         'model': model,
         'imputer': imputer,
         'scaler': scaler,
-        'feature_names': list(X.columns),
+        'feature_names': schema_features,
         'metrics': metrics
     }, MODELS_DIR / 'heart_disease_model.joblib')
     
@@ -143,11 +146,14 @@ def train_diabetes():
         'auc': roc_auc_score(y_test, y_proba)
     }
     
+    # Ensure feature order matches schema exactly
+    schema_features = ['pregnancies', 'glucose', 'blood_pressure', 'skin_thickness', 
+                       'insulin', 'bmi', 'diabetes_pedigree', 'age']
     joblib.dump({
         'model': model,
         'imputer': imputer,
         'scaler': scaler,
-        'feature_names': feature_names,
+        'feature_names': schema_features,
         'metrics': metrics
     }, MODELS_DIR / 'diabetes_model.joblib')
     
@@ -245,11 +251,15 @@ def train_ckd():
         'auc': roc_auc_score(y_test, y_proba)
     }
     
+    # Ensure feature order matches schema exactly
+    schema_features = ['age', 'bp', 'sg', 'al', 'su', 'rbc', 'pc', 'pcc', 'ba',
+                       'bgr', 'bu', 'sc', 'sod', 'pot', 'hemo', 'pcv', 'wc', 'rc',
+                       'htn', 'dm', 'cad', 'appet', 'pe', 'ane']
     joblib.dump({
         'model': model,
         'imputer': imputer,
         'scaler': scaler,
-        'feature_names': feature_names,
+        'feature_names': schema_features,
         'metrics': metrics
     }, MODELS_DIR / 'ckd_model.joblib')
     
@@ -318,11 +328,15 @@ def train_liver_disease():
         'auc': roc_auc_score(y_test, y_proba)
     }
     
+    # Ensure feature order matches schema exactly
+    schema_features = ['age', 'gender', 'total_bilirubin', 'direct_bilirubin',
+                       'alkaline_phosphotase', 'sgpt', 'sgot', 'total_proteins',
+                       'albumin', 'ag_ratio']
     joblib.dump({
         'model': model,
         'imputer': imputer,
         'scaler': scaler,
-        'feature_names': feature_names,
+        'feature_names': schema_features,
         'metrics': metrics
     }, MODELS_DIR / 'liver_disease_model.joblib')
     
@@ -390,11 +404,14 @@ def train_pneumonia():
         'auc': roc_auc_score(y_test, y_proba)
     }
     
+    # Ensure feature order matches schema exactly
+    schema_features = ['age', 'fever', 'cough', 'shortness_of_breath', 'oxygen_saturation',
+                       'chest_pain', 'smoking', 'immunocompromised', 'wbc', 'crp']
     joblib.dump({
         'model': model,
         'imputer': imputer,
         'scaler': scaler,
-        'feature_names': feature_names,
+        'feature_names': schema_features,
         'metrics': metrics
     }, MODELS_DIR / 'pneumonia_model.joblib')
     
@@ -463,11 +480,15 @@ def train_stroke():
         'auc': roc_auc_score(y_test, y_proba)
     }
     
+    # Ensure feature order matches schema exactly
+    schema_features = ['age', 'bmi', 'systolic_bp', 'smoking', 'diabetes',
+                       'heart_disease', 'exercise', 'family_history', 
+                       'atrial_fib', 'cholesterol']
     joblib.dump({
         'model': model,
         'imputer': imputer,
         'scaler': scaler,
-        'feature_names': feature_names,
+        'feature_names': schema_features,
         'metrics': metrics
     }, MODELS_DIR / 'stroke_model.joblib')
     
@@ -536,11 +557,15 @@ def train_sepsis():
         'auc': roc_auc_score(y_test, y_proba)
     }
     
+    # Ensure feature order matches schema exactly
+    schema_features = ['age', 'temperature', 'heart_rate', 'respiratory_rate',
+                       'wbc_count', 'oxygen_saturation', 'map', 'lactate',
+                       'sepsis_history', 'immunocompromised']
     joblib.dump({
         'model': model,
         'imputer': imputer,
         'scaler': scaler,
-        'feature_names': feature_names,
+        'feature_names': schema_features,
         'metrics': metrics
     }, MODELS_DIR / 'sepsis_model.joblib')
     

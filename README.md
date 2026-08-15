@@ -13,6 +13,10 @@ This repository now contains a working MVP with:
 
 The first validated ML use case is heart-risk decision support. Its intended use, safety limits, target definition, model-selection criteria, and dataset-governance rules are defined in [the model scope](docs/model-scope.md). The current small demonstration models are not clinically validated.
 
+## Model governance
+
+The model registry at `ai/models/registry.json` is the source of truth for each artifact's status, documentation, provenance, and warning. Heart Disease is a `candidate_unvalidated` model pending a leakage audit and independent validation. All other disease models are `synthetic_demo` models: their responses are deliberately labelled as demos, receive a zero trust score, and cannot drive disease-specific medication recommendations. See [model governance](docs/model-governance.md).
+
 ## Structure
 - backend/: FastAPI service and tests
 - ai/: prediction and model-related modules
@@ -91,10 +95,10 @@ The current prototype demonstrates:
 - a trained model instead of a hand-written heuristic
 - explainable output via feature-based reasoning
 - confidence-aware recommendations for clinician review
+- local persistence for demo patients and clinician reviews in `.medtwinai_state.json`
 
 ## Next steps
 - add SHAP-based explainability
 - connect a richer patient profile
 - extend the model to support more clinical use cases
 - improve documentation for the report and viva
-

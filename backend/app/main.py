@@ -1,3 +1,4 @@
+from dataclasses import asdict
 from datetime import datetime, timezone
 from typing import Annotated, Any, Dict, List, Literal, Optional
 from uuid import uuid4
@@ -7,17 +8,41 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from app.config import get_settings
+from app.state_store import (
+    get_patient_prediction_ids,
+    get_patient_record,
+    get_prediction_record,
+    save_patient_record,
+    save_prediction_record,
+    snapshot as load_persisted_state,
+    update_prediction_review_record,
+)
+from ai.medication.medication_module import MedicationAssessmentInput as MedicationAssessmentServiceInput
+from ai.medication.medication_module import analyze_medication_assessment
 
 from ai.diseases.models import (
     HeartDiseaseModel, DiabetesModel, CKDModel,
     LiverDiseaseModel, PneumoniaModel, StrokeRiskModel, SepsisModel
 )
+from ai.model_registry import MODEL_REGISTRY, get_model_metadata
 
-from ai.imaging.ecg.ecg_model import ECGModel, ECGAnalysisResult
-from ai.imaging.chest_xray.chest_xray_model import ChestXrayModel, ChestXrayAnalysisResult
-from ai.imaging.multimodal.fusion_model import MultimodalFusionModel, FusionResult
-from ai.imaging.reports.report_summarizer import ReportSummarizer, ECGReportSummarizer, RadiologyReportSummarizer, SummarizationResult
-from ai.imaging.explainability.explainer import ModelExplainer, MultimodalExplainer, ExplanationResult
+try:
+    from ai.tabular.explainability import TabularExplainer, TabularExplanationResult, create_tabular_explainer, explain_tabular_prediction
+except Exception:
+    TabularExplainer = TabularExplanationResult = create_tabular_explainer = explain_tabular_prediction = None
+
+try:
+    from ai.imaging.ecg.ecg_model import ECGModel, ECGAnalysisResult
+    from ai.imaging.chest_xray.chest_xray_model import ChestXrayModel, ChestXrayAnalysisResult
+    from ai.imaging.multimodal.fusion_model import MultimodalFusionModel, FusionResult
+    from ai.imaging.reports.report_summarizer import ReportSummarizer, ECGReportSummarizer, RadiologyReportSummarizer, SummarizationResult
+    from ai.imaging.explainability.explainer import MultimodalExplainer
+    IMAGING_AVAILABLE = True
+except Exception:
+    ECGModel = ChestXrayModel = MultimodalFusionModel = ReportSummarizer = ECGReportSummarizer = RadiologyReportSummarizer = None
+    ECGAnalysisResult = ChestXrayAnalysisResult = FusionResult = SummarizationResult = ExplanationResult = None
+    MultimodalExplainer = None
+    IMAGING_AVAILABLE = False
 
 from ai.drugs.drug_database import (
     DRUG_DATABASE, DRUG_INTERACTIONS, DRUG_DISEASE_CONTRAINDICATIONS,
@@ -32,6 +57,13 @@ from ai.digital_twin.models import (
     WhatIfScenario, ClinicalSummary,
     create_digital_twin, get_digital_twin, update_patient_profile,
     DIGITAL_TWINS, WHAT_IF_SCENARIOS, CLINICAL_SUMMARIES
+)
+
+from ai.diseases.feature_schemas import (
+    MODEL_FEATURE_SCHEMAS, FEATURE_MODELS, validate_features,
+    get_model_schema, DataSource,
+    HeartDiseaseFeatures, DiabetesFeatures, CKDFeatures,
+    LiverDiseaseFeatures, PneumoniaFeatures, StrokeFeatures, SepsisFeatures,
 )
 
 app = FastAPI(
@@ -60,50 +92,42 @@ class PatientLinkedInput(BaseModel):
     patient_id: str | None = Field(default=None, description="Optional ID from POST /patients for a demo digital-twin timeline.")
 
 
-class HeartDiseaseInput(PatientLinkedInput):
-    age: Age; bmi: BMI; systolic_bp: BloodPressure
-    cholesterol: Annotated[int, Field(ge=50, le=600)]
-    glucose: Glucose; smoking: BinaryIndicator; exercise: BinaryIndicator; family_history: BinaryIndicator
+# Disease input models that EXACTLY match saved model artifacts
+# No extra fields, no missing fields, no defaults for required features
+
+class HeartDiseaseInput(PatientLinkedInput, HeartDiseaseFeatures):
+    """Heart Disease prediction input - matches UCI Cleveland model features exactly."""
+    pass
 
 
-class DiabetesInput(PatientLinkedInput):
-    glucose: Glucose; bmi: BMI; age: Age; blood_pressure: BloodPressure
-    insulin: Annotated[int, Field(ge=0, le=2000)]
-    pregnancies: Annotated[int, Field(ge=0, le=30)]
+class DiabetesInput(PatientLinkedInput, DiabetesFeatures):
+    """Diabetes prediction input - matches Pima Indians Diabetes model features exactly."""
+    pass
 
 
-class CKDInput(PatientLinkedInput):
-    age: Age; bmi: BMI; systolic_bp: BloodPressure
-    creatinine: Annotated[float, Field(ge=0.1, le=30)]
-    egfr: Annotated[int, Field(ge=0, le=200)]
-    albuminuria: BinaryIndicator; diabetes: BinaryIndicator; hypertension: BinaryIndicator
+class CKDInput(PatientLinkedInput, CKDFeatures):
+    """Chronic Kidney Disease prediction input - matches UCI CKD model features exactly."""
+    pass
 
 
-class PneumoniaInput(PatientLinkedInput):
-    age: Age; fever: BinaryIndicator; cough: BinaryIndicator; shortness_of_breath: BinaryIndicator
-    oxygen_saturation: OxygenSaturation; chest_pain: BinaryIndicator; smoking: BinaryIndicator
-    immunocompromised: BinaryIndicator
+class LiverDiseaseInput(PatientLinkedInput, LiverDiseaseFeatures):
+    """Liver Disease prediction input - matches Indian Liver Patient Dataset model features exactly."""
+    pass
 
 
-class StrokeInput(PatientLinkedInput):
-    age: Age; bmi: BMI; systolic_bp: BloodPressure; smoking: BinaryIndicator; diabetes: BinaryIndicator
-    heart_disease: BinaryIndicator; exercise: BinaryIndicator; family_history: BinaryIndicator
+class PneumoniaInput(PatientLinkedInput, PneumoniaFeatures):
+    """Pneumonia prediction input - matches synthetic pneumonia model features exactly."""
+    pass
 
 
-class SepsisInput(PatientLinkedInput):
-    age: Age; temperature: Annotated[float, Field(ge=30, le=45)]
-    heart_rate: Annotated[int, Field(ge=20, le=300)]
-    respiratory_rate: Annotated[int, Field(ge=5, le=80)]
-    wbc_count: Annotated[float, Field(ge=0.1, le=200)]
-    oxygen_saturation: OxygenSaturation; sepsis_history: BinaryIndicator
+class StrokeInput(PatientLinkedInput, StrokeFeatures):
+    """Stroke Risk prediction input - matches synthetic stroke model features exactly."""
+    pass
 
 
-class LiverDiseaseInput(PatientLinkedInput):
-    age: Age; bmi: BMI; alcohol_use: BinaryIndicator; viral_hepatitis: BinaryIndicator
-    bilirubin: Annotated[float, Field(ge=0.1, le=100)]
-    ast: Annotated[int, Field(ge=1, le=10000)]
-    alt: Annotated[int, Field(ge=1, le=10000)]
-    fatty_liver: BinaryIndicator
+class SepsisInput(PatientLinkedInput, SepsisFeatures):
+    """Sepsis prediction input - matches synthetic sepsis model features exactly."""
+    pass
 
 
 class ECGInput(PatientLinkedInput):
@@ -163,6 +187,9 @@ class Condition(BaseModel):
     endpoint: str
     input_fields: List[str]
     example: Dict[str, Any]
+    model_status: str = "candidate"
+    data_source: str = "unknown"
+    warning: str | None = None
 
 
 class PredictionDetails(BaseModel):
@@ -380,6 +407,25 @@ class PredictionResponse(BaseModel):
     generated_at: datetime
     patient_id: str | None = None
     condition: Condition
+    model_status: str
+    warning: str
+    prediction: PredictionDetails
+    trust: TrustSummary
+    clinical_summary: str
+    top_contributors: List[Contributor]
+    recommendation: str
+    clinician_review: ClinicianReview
+
+
+class SyntheticDemoResponse(BaseModel):
+    """Response for synthetic demo models - clearly marked as non-clinical."""
+    schema_version: str = "1.0"
+    prediction_id: str = Field(description="Demo prediction identifier.")
+    generated_at: datetime
+    patient_id: str | None = None
+    condition: Condition
+    model_status: str = "synthetic_demo"
+    warning: str
     prediction: PredictionDetails
     trust: TrustSummary
     clinical_summary: str
@@ -391,26 +437,186 @@ class PredictionResponse(BaseModel):
 heart_model = HeartDiseaseModel(); diabetes_model = DiabetesModel(); ckd_model = CKDModel()
 pneumonia_model = PneumoniaModel(); stroke_model = StrokeRiskModel(); sepsis_model = SepsisModel(); liver_model = LiverDiseaseModel()
 
-ecg_model = ECGModel()
-cxr_model = ChestXrayModel()
-fusion_model = MultimodalFusionModel()
-report_summarizer = ReportSummarizer()
-ecg_report_summarizer = ECGReportSummarizer()
-radiology_report_summarizer = RadiologyReportSummarizer()
+ecg_model = ECGModel() if IMAGING_AVAILABLE else None
+cxr_model = ChestXrayModel() if IMAGING_AVAILABLE else None
+fusion_model = MultimodalFusionModel() if IMAGING_AVAILABLE else None
+report_summarizer = ReportSummarizer() if IMAGING_AVAILABLE else None
+ecg_report_summarizer = ECGReportSummarizer() if IMAGING_AVAILABLE else None
+radiology_report_summarizer = RadiologyReportSummarizer() if IMAGING_AVAILABLE else None
+
+
+def _require_imaging_model(model: Any, name: str):
+    if model is None:
+        raise HTTPException(status_code=503, detail=f"{name} is unavailable in this environment.")
+    return model
 
 CONDITIONS = [
-    Condition(id="heart-disease", name="Heart Disease", endpoint="/predict/heart-disease", input_fields=list(HeartDiseaseInput.model_fields), example={"age": 62, "bmi": 31.2, "systolic_bp": 158, "cholesterol": 245, "glucose": 160, "smoking": 1, "exercise": 0, "family_history": 1}),
-    Condition(id="diabetes", name="Diabetes", endpoint="/predict/diabetes", input_fields=list(DiabetesInput.model_fields), example={"glucose": 148, "bmi": 33.6, "age": 50, "blood_pressure": 72, "insulin": 0, "pregnancies": 6}),
-    Condition(id="chronic-kidney-disease", name="Chronic Kidney Disease", endpoint="/predict/chronic-kidney-disease", input_fields=list(CKDInput.model_fields), example={"age": 62, "bmi": 31.2, "systolic_bp": 158, "creatinine": 1.4, "egfr": 58, "albuminuria": 1, "diabetes": 1, "hypertension": 1}),
-    Condition(id="pneumonia", name="Pneumonia", endpoint="/predict/pneumonia", input_fields=list(PneumoniaInput.model_fields), example={"age": 68, "fever": 1, "cough": 1, "shortness_of_breath": 1, "oxygen_saturation": 92, "chest_pain": 1, "smoking": 1, "immunocompromised": 0}),
-    Condition(id="stroke-risk", name="Stroke Risk", endpoint="/predict/stroke-risk", input_fields=list(StrokeInput.model_fields), example={"age": 68, "bmi": 31.2, "systolic_bp": 165, "smoking": 1, "diabetes": 1, "heart_disease": 1, "exercise": 0, "family_history": 1}),
-    Condition(id="sepsis", name="Sepsis", endpoint="/predict/sepsis", input_fields=list(SepsisInput.model_fields), example={"age": 68, "temperature": 38.2, "heart_rate": 118, "respiratory_rate": 28, "wbc_count": 16.8, "oxygen_saturation": 88, "sepsis_history": 1}),
-    Condition(id="liver-disease", name="Liver Disease", endpoint="/predict/liver-disease", input_fields=list(LiverDiseaseInput.model_fields), example={"age": 62, "bmi": 31.2, "alcohol_use": 1, "viral_hepatitis": 0, "bilirubin": 1.8, "ast": 92, "alt": 74, "fatty_liver": 1}),
+    Condition(
+        id="heart-disease",
+        name="Heart Disease",
+        endpoint="/predict/heart-disease",
+        input_fields=list(HeartDiseaseInput.model_fields),
+        example={
+            "age": 62, "sex": 1, "cp": 0, "trestbps": 158, "chol": 245,
+            "fbs": 0, "restecg": 0, "thalach": 160, "exang": 0,
+            "oldpeak": 1.2, "slope": 1, "ca": 0, "thal": 2
+        },
+        model_status="candidate_unvalidated",
+        data_source="real-data (UCI Cleveland)",
+        warning="AUC=0.99 claim not reproducible; nested CV AUC=0.88; saved artifact broken. Do not use clinically."
+    ),
+    Condition(
+        id="diabetes",
+        name="Diabetes",
+        endpoint="/predict/diabetes",
+        input_fields=list(DiabetesInput.model_fields),
+        example={
+            "pregnancies": 6, "glucose": 148, "blood_pressure": 72,
+            "skin_thickness": 35, "insulin": 0, "bmi": 33.6,
+            "diabetes_pedigree": 0.627, "age": 50
+        },
+        model_status="synthetic_demo",
+        data_source="synthetic-demo (Pima structure)",
+        warning="SYNTHETIC DEMO ONLY - Model trained on synthetic data (AUC=0.55). No clinical validity. For UI/workflow demonstration only."
+    ),
+    Condition(
+        id="chronic-kidney-disease",
+        name="Chronic Kidney Disease",
+        endpoint="/predict/chronic-kidney-disease",
+        input_fields=list(CKDInput.model_fields),
+        example={
+            "age": 62, "bp": 80, "sg": 1.02, "al": 1, "su": 0,
+            "rbc": 1, "pc": 1, "pcc": 0, "ba": 0, "bgr": 120,
+            "bu": 40, "sc": 1.4, "sod": 140, "pot": 4.5,
+            "hemo": 13.5, "pcv": 40, "wc": 7800, "rc": 4.5,
+            "htn": 1, "dm": 1, "cad": 0, "appet": 1, "pe": 0, "ane": 0
+        },
+        model_status="synthetic_demo",
+        data_source="synthetic-demo (CKD-EPI structure)",
+        warning="SYNTHETIC DEMO ONLY - Model trained on synthetic data (AUC=0.51, F1=0.00). No clinical validity. For UI/workflow demonstration only."
+    ),
+    Condition(
+        id="pneumonia",
+        name="Pneumonia",
+        endpoint="/predict/pneumonia",
+        input_fields=list(PneumoniaInput.model_fields),
+        example={
+            "age": 68, "fever": 1, "cough": 1, "shortness_of_breath": 1,
+            "oxygen_saturation": 92, "chest_pain": 1, "smoking": 1,
+            "immunocompromised": 0, "wbc": 12.5, "crp": 45.0
+        },
+        model_status="synthetic_demo",
+        data_source="synthetic-demo (clinical features)",
+        warning="SYNTHETIC DEMO ONLY - Model trained on synthetic data (AUC=0.54, F1=0.00). No clinical validity. For UI/workflow demonstration only."
+    ),
+    Condition(
+        id="stroke-risk",
+        name="Stroke Risk",
+        endpoint="/predict/stroke-risk",
+        input_fields=list(StrokeInput.model_fields),
+        example={
+            "age": 68, "bmi": 31.2, "systolic_bp": 165, "smoking": 1,
+            "diabetes": 1, "heart_disease": 1, "exercise": 0,
+            "family_history": 1, "atrial_fib": 0, "cholesterol": 245
+        },
+        model_status="synthetic_demo",
+        data_source="synthetic-demo (CHADS₂-VASc structure)",
+        warning="SYNTHETIC DEMO ONLY - Model trained on synthetic data (AUC=0.52, F1=0.00). No clinical validity. For UI/workflow demonstration only."
+    ),
+    Condition(
+        id="sepsis",
+        name="Sepsis",
+        endpoint="/predict/sepsis",
+        input_fields=list(SepsisInput.model_fields),
+        example={
+            "age": 68, "temperature": 38.2, "heart_rate": 118,
+            "respiratory_rate": 28, "wbc_count": 16.8,
+            "oxygen_saturation": 88, "map": 65, "lactate": 4.2,
+            "sepsis_history": 1, "immunocompromised": 0
+        },
+        model_status="synthetic_demo",
+        data_source="synthetic-demo (qSOFA structure)",
+        warning="SYNTHETIC DEMO ONLY - Model trained on synthetic data (AUC=0.46, F1=0.00). WORSE THAN RANDOM. DANGEROUS if used clinically. For UI/workflow demonstration only."
+    ),
+    Condition(
+        id="liver-disease",
+        name="Liver Disease",
+        endpoint="/predict/liver-disease",
+        input_fields=list(LiverDiseaseInput.model_fields),
+        example={
+            "age": 62, "gender": 1, "total_bilirubin": 2.5,
+            "direct_bilirubin": 1.2, "alkaline_phosphotase": 180,
+            "sgpt": 85, "sgot": 92, "total_proteins": 7.2,
+            "albumin": 3.8, "ag_ratio": 1.1
+        },
+        model_status="synthetic_demo",
+        data_source="synthetic-demo (ILPD structure)",
+        warning="SYNTHETIC DEMO ONLY - Model trained on synthetic data (AUC=0.50, F1=0.00). No clinical validity. For UI/workflow demonstration only."
+    ),
 ]
 CONDITION_BY_ID = {condition.id: condition for condition in CONDITIONS}
-PREDICTIONS: Dict[str, PredictionResponse] = {}
-PATIENTS: Dict[str, PatientProfile] = {}
-PATIENT_TIMELINES: Dict[str, List[str]] = {}
+# Registry metadata overrides display values so the API cannot drift from the release policy.
+for _condition in CONDITIONS:
+    _metadata = get_model_metadata(_condition.id)
+    _condition.model_status = _metadata["status"]
+    _condition.data_source = _metadata["data_source"]
+    _condition.warning = _metadata["warning"]
+
+
+def _validate_prediction_payload(prediction_payload: Dict[str, Any]) -> PredictionResponse:
+    """Hydrate pre-governance persisted demo records without losing them."""
+    payload = dict(prediction_payload)
+    condition_payload = payload.get("condition", {})
+    condition_id = condition_payload.get("id") if isinstance(condition_payload, dict) else None
+    if condition_id in MODEL_REGISTRY:
+        metadata = get_model_metadata(condition_id)
+        payload.setdefault("model_status", metadata["status"])
+        payload.setdefault("warning", metadata["warning"])
+    return PredictionResponse.model_validate(payload)
+
+
+_PERSISTED_STATE = load_persisted_state()
+PREDICTIONS: Dict[str, PredictionResponse] = {
+    prediction_id: _validate_prediction_payload(prediction_payload)
+    for prediction_id, prediction_payload in _PERSISTED_STATE["predictions"].items()
+}
+PATIENTS: Dict[str, PatientProfile] = {
+    patient_id: PatientProfile.model_validate(patient_payload)
+    for patient_id, patient_payload in _PERSISTED_STATE["patients"].items()
+}
+PATIENT_TIMELINES: Dict[str, List[str]] = {
+    patient_id: list(prediction_ids)
+    for patient_id, prediction_ids in _PERSISTED_STATE["patient_timelines"].items()
+}
+
+
+def _hydrate_patient(patient_id: str) -> PatientProfile | None:
+    patient = PATIENTS.get(patient_id)
+    if patient is not None:
+        return patient
+
+    patient_payload = get_patient_record(patient_id)
+    if patient_payload is None:
+        return None
+
+    patient = PatientProfile.model_validate(patient_payload)
+    PATIENTS[patient_id] = patient
+    PATIENT_TIMELINES[patient_id] = get_patient_prediction_ids(patient_id)
+    return patient
+
+
+def _hydrate_prediction(prediction_id: str) -> PredictionResponse | None:
+    prediction = PREDICTIONS.get(prediction_id)
+    if prediction is not None:
+        return prediction
+
+    prediction_payload = get_prediction_record(prediction_id)
+    if prediction_payload is None:
+        return None
+
+    prediction = _validate_prediction_payload(prediction_payload)
+    PREDICTIONS[prediction_id] = prediction
+    return prediction
 
 
 @app.get("/health")
@@ -426,7 +632,7 @@ def list_conditions():
 
 @app.post("/patients", response_model=PatientProfile, status_code=201, tags=["digital twin"])
 def create_patient(payload: PatientProfileInput):
-    """Create a non-persistent, demo-only patient profile for grouping predictions."""
+    """Create a demo-only patient profile for grouping predictions."""
     patient = PatientProfile(
         patient_id=str(uuid4()),
         created_at=datetime.now(timezone.utc),
@@ -434,16 +640,18 @@ def create_patient(payload: PatientProfileInput):
     )
     PATIENTS[patient.patient_id] = patient
     PATIENT_TIMELINES[patient.patient_id] = []
+    save_patient_record(patient.model_dump(mode="json"))
     return patient
 
 
 @app.get("/patients/{patient_id}", response_model=PatientTimeline, tags=["digital twin"])
 def get_patient_timeline(patient_id: str):
-    patient = PATIENTS.get(patient_id)
+    patient = _hydrate_patient(patient_id)
     if patient is None:
-        raise HTTPException(status_code=404, detail="Demo patient not found or the prototype API was restarted.")
-    prediction_ids = PATIENT_TIMELINES[patient_id]
-    return PatientTimeline(patient=patient, predictions=[PREDICTIONS[item] for item in prediction_ids])
+        raise HTTPException(status_code=404, detail="Demo patient not found.")
+    prediction_ids = PATIENT_TIMELINES.get(patient_id, [])
+    predictions = [prediction for item in prediction_ids if (prediction := _hydrate_prediction(item)) is not None]
+    return PatientTimeline(patient=patient, predictions=predictions)
 
 
 # Enhanced Digital Twin Endpoints
@@ -1102,9 +1310,11 @@ def export_digital_twin(patient_id: str, format: str = "json"):
         raise HTTPException(status_code=400, detail="Only JSON format supported currently")
 
 
-def create_prediction_response(condition_id: str, result: Any, patient_id: str | None = None) -> PredictionResponse:
-    if patient_id is not None and patient_id not in PATIENTS:
-        raise HTTPException(status_code=404, detail="Demo patient not found or the prototype API was restarted.")
+def create_prediction_response(condition_id: str, result: Any, patient_id: str | None = None) -> PredictionResponse | SyntheticDemoResponse:
+    if get_model_metadata(condition_id)["status"] == "synthetic_demo":
+        return create_synthetic_demo_response(condition_id, result, patient_id)
+    if patient_id is not None and _hydrate_patient(patient_id) is None:
+        raise HTTPException(status_code=404, detail="Demo patient not found.")
     confidence = result.confidence
     level = "High" if confidence >= 80 else "Moderate" if confidence >= 60 else "Low"
     prediction = PredictionResponse(
@@ -1112,6 +1322,8 @@ def create_prediction_response(condition_id: str, result: Any, patient_id: str |
         generated_at=datetime.now(timezone.utc),
         patient_id=patient_id,
         condition=CONDITION_BY_ID[condition_id],
+        model_status=get_model_metadata(condition_id)["status"],
+        warning=get_model_metadata(condition_id)["warning"],
         prediction=PredictionDetails(label=result.prediction, confidence_percent=confidence),
         trust=TrustSummary(
             score=confidence,
@@ -1127,8 +1339,9 @@ def create_prediction_response(condition_id: str, result: Any, patient_id: str |
         ),
     )
     PREDICTIONS[prediction.prediction_id] = prediction
+    save_prediction_record(prediction.model_dump(mode="json"))
     if patient_id is not None:
-        PATIENT_TIMELINES[patient_id].append(prediction.prediction_id)
+        PATIENT_TIMELINES.setdefault(patient_id, []).append(prediction.prediction_id)
         # Also add to digital twin timeline
         if patient_id in DIGITAL_TWINS:
             timeline = DIGITAL_TWINS[patient_id]
@@ -1152,15 +1365,69 @@ def create_prediction_response(condition_id: str, result: Any, patient_id: str |
     return prediction
 
 
+def create_synthetic_demo_response(condition_id: str, result: Any, patient_id: str | None = None) -> SyntheticDemoResponse:
+    """Create a response for synthetic demo models with explicit warnings."""
+    if patient_id is not None and _hydrate_patient(patient_id) is None:
+        raise HTTPException(status_code=404, detail="Demo patient not found.")
+    confidence = result.confidence
+    level = "Low"  # Always low trust for synthetic demos
+    condition = CONDITION_BY_ID[condition_id]
+    prediction = SyntheticDemoResponse(
+        prediction_id=str(uuid4()),
+        generated_at=datetime.now(timezone.utc),
+        patient_id=patient_id,
+        condition=condition,
+        model_status=get_model_metadata(condition_id)["status"],
+        warning=get_model_metadata(condition_id)["warning"],
+        prediction=PredictionDetails(label="Demo Result", confidence_percent=confidence),
+        trust=TrustSummary(
+            score=0,  # Zero trust for synthetic demos
+            level="None",
+            summary="SYNTHETIC DEMO: This model has no clinical validity. Trust score is zero.",
+            disclaimer="SYNTHETIC DEMO ONLY - This model was trained on synthetic data and has NO clinical validity. Results are for UI/workflow demonstration only. Do not use for clinical decision making."
+        ),
+        clinical_summary=f"SYNTHETIC DEMO: {result.explanation}",
+        top_contributors=result.top_contributors,
+        recommendation=f"DEMO ONLY: {result.recommendation} (This is a synthetic demo model - not clinically valid)",
+        clinician_review=ClinicianReview(
+            status="pending",
+            summary="SYNTHETIC DEMO: This result is from a synthetic demo model with no clinical validity. It must not be used in clinical decisions.",
+        ),
+    )
+    PREDICTIONS[prediction.prediction_id] = prediction
+    save_prediction_record(prediction.model_dump(mode="json"))
+    if patient_id is not None:
+        PATIENT_TIMELINES.setdefault(patient_id, []).append(prediction.prediction_id)
+        if patient_id in DIGITAL_TWINS:
+            timeline = DIGITAL_TWINS[patient_id]
+            contributors = []
+            for c in result.top_contributors:
+                if isinstance(c, dict):
+                    contributors.append({"feature": c.get("feature", ""), "value": c.get("value", 0)})
+                else:
+                    contributors.append({"feature": c.feature, "value": c.value})
+            timeline.add_prediction({
+                "prediction_id": prediction.prediction_id,
+                "condition": condition_id,
+                "risk_category": "Demo Result",
+                "confidence": confidence,
+                "generated_at": prediction.generated_at,
+                "top_contributors": contributors,
+                "explanation": f"SYNTHETIC DEMO: {result.explanation}",
+                "recommendation": f"DEMO ONLY: {result.recommendation}",
+            })
+    return prediction
+
+
 @app.post("/predictions/{prediction_id}/clinician-review", response_model=PredictionResponse, tags=["clinical review"])
 def record_clinician_review(prediction_id: str, payload: ClinicianReviewInput):
     """Record a clinician's review of a prediction during the active API process.
 
     This is deliberately in-memory for the MVP and is not an audit-grade clinical record.
     """
-    prediction = PREDICTIONS.get(prediction_id)
+    prediction = _hydrate_prediction(prediction_id)
     if prediction is None:
-        raise HTTPException(status_code=404, detail="Prediction not found or the prototype API was restarted.")
+        raise HTTPException(status_code=404, detail="Prediction not found.")
 
     prediction.clinician_review = ClinicianReview(
         status=payload.decision,
@@ -1169,39 +1436,42 @@ def record_clinician_review(prediction_id: str, payload: ClinicianReviewInput):
         clinician_id=payload.clinician_id,
         note=payload.note,
     )
+    save_prediction_record(prediction.model_dump(mode="json"))
+    update_prediction_review_record(prediction_id, prediction.clinician_review.model_dump(mode="json"))
     return prediction
 
 
 @app.post("/predict/heart-disease", response_model=PredictionResponse, tags=["predictions"])
 def predict_heart_disease(payload: HeartDiseaseInput): return create_prediction_response("heart-disease", heart_model.predict(payload.model_dump()), payload.patient_id)
 
-@app.post("/predict/diabetes", response_model=PredictionResponse, tags=["predictions"])
-def predict_diabetes(payload: DiabetesInput): return create_prediction_response("diabetes", diabetes_model.predict(payload.model_dump()), payload.patient_id)
+@app.post("/predict/diabetes", response_model=SyntheticDemoResponse, tags=["predictions"])
+def predict_diabetes(payload: DiabetesInput): return create_synthetic_demo_response("diabetes", diabetes_model.predict(payload.model_dump()), payload.patient_id)
 
-@app.post("/predict/chronic-kidney-disease", response_model=PredictionResponse, tags=["predictions"])
-def predict_ckd(payload: CKDInput): return create_prediction_response("chronic-kidney-disease", ckd_model.predict(payload.model_dump()), payload.patient_id)
+@app.post("/predict/chronic-kidney-disease", response_model=SyntheticDemoResponse, tags=["predictions"])
+def predict_ckd(payload: CKDInput): return create_synthetic_demo_response("chronic-kidney-disease", ckd_model.predict(payload.model_dump()), payload.patient_id)
 
-@app.post("/predict/pneumonia", response_model=PredictionResponse, tags=["predictions"])
-def predict_pneumonia(payload: PneumoniaInput): return create_prediction_response("pneumonia", pneumonia_model.predict(payload.model_dump()), payload.patient_id)
+@app.post("/predict/pneumonia", response_model=SyntheticDemoResponse, tags=["predictions"])
+def predict_pneumonia(payload: PneumoniaInput): return create_synthetic_demo_response("pneumonia", pneumonia_model.predict(payload.model_dump()), payload.patient_id)
 
-@app.post("/predict/stroke-risk", response_model=PredictionResponse, tags=["predictions"])
-def predict_stroke(payload: StrokeInput): return create_prediction_response("stroke-risk", stroke_model.predict(payload.model_dump()), payload.patient_id)
+@app.post("/predict/stroke-risk", response_model=SyntheticDemoResponse, tags=["predictions"])
+def predict_stroke(payload: StrokeInput): return create_synthetic_demo_response("stroke-risk", stroke_model.predict(payload.model_dump()), payload.patient_id)
 
-@app.post("/predict/sepsis", response_model=PredictionResponse, tags=["predictions"])
-def predict_sepsis(payload: SepsisInput): return create_prediction_response("sepsis", sepsis_model.predict(payload.model_dump()), payload.patient_id)
+@app.post("/predict/sepsis", response_model=SyntheticDemoResponse, tags=["predictions"])
+def predict_sepsis(payload: SepsisInput): return create_synthetic_demo_response("sepsis", sepsis_model.predict(payload.model_dump()), payload.patient_id)
 
-@app.post("/predict/liver-disease", response_model=PredictionResponse, tags=["predictions"])
-def predict_liver_disease(payload: LiverDiseaseInput): return create_prediction_response("liver-disease", liver_model.predict(payload.model_dump()), payload.patient_id)
+@app.post("/predict/liver-disease", response_model=SyntheticDemoResponse, tags=["predictions"])
+def predict_liver_disease(payload: LiverDiseaseInput): return create_synthetic_demo_response("liver-disease", liver_model.predict(payload.model_dump()), payload.patient_id)
 
 
 @app.post("/analyze/ecg", response_model=ImagingAnalysisResult, tags=["medical imaging"])
 def analyze_ecg(payload: ECGInput):
     """Analyze 12-lead ECG signal for cardiac abnormalities."""
     import numpy as np
+    model = _require_imaging_model(ecg_model, "ECG analysis")
     ecg_array = np.array(payload.ecg_signal, dtype=np.float32)
     if ecg_array.shape != (12, 1000):
         raise HTTPException(status_code=400, detail="ECG signal must be 12 leads x 1000 samples")
-    result = ecg_model.predict(ecg_array)
+    result = model.predict(ecg_array)
     top_preds = [TopPrediction(condition=p["condition"], probability=p["probability"]) for p in result.top_predictions]
     contributors = [Contributor(feature=c["feature"], value=c["value"]) for c in result.contributors]
     return ImagingAnalysisResult(
@@ -1222,12 +1492,13 @@ def analyze_chest_xray(payload: ChestXrayInput):
     import base64
     from PIL import Image
     import io
+    model = _require_imaging_model(cxr_model, "Chest X-ray analysis")
     try:
         image_data = base64.b64decode(payload.image_base64)
         image = Image.open(io.BytesIO(image_data)).convert('RGB')
     except Exception as e:
         raise HTTPException(status_code=400, detail=f"Invalid image data: {str(e)}")
-    result = cxr_model.predict(image)
+    result = model.predict(image)
     top_preds = [TopPrediction(condition=p["condition"], probability=p["probability"]) for p in result.top_predictions]
     contributors = [Contributor(feature=c["feature"], value=c["value"]) for c in result.contributors]
     return ImagingAnalysisResult(
@@ -1249,6 +1520,7 @@ def predict_multimodal(payload: MultimodalInput):
     from PIL import Image
     import io
     import base64
+    model = _require_imaging_model(fusion_model, "Multimodal prediction")
     
     ecg_array = None
     if payload.ecg_signal is not None:
@@ -1264,7 +1536,7 @@ def predict_multimodal(payload: MultimodalInput):
         except Exception as e:
             raise HTTPException(status_code=400, detail=f"Invalid image data: {str(e)}")
     
-    result = fusion_model.predict(
+    result = model.predict(
         tabular_data=payload.tabular_data,
         ecg_data=ecg_array,
         cxr_image=cxr_image,
@@ -1286,12 +1558,13 @@ def predict_multimodal(payload: MultimodalInput):
 @app.post("/summarize/report", response_model=dict, tags=["medical imaging"])
 def summarize_report(payload: ReportSummarizationInput):
     """Summarize medical report (radiology, ECG, or general clinical note)."""
+    summarizer = _require_imaging_model(report_summarizer, "Report summarization")
     if payload.report_type == "ecg":
-        result = ecg_report_summarizer.summarize(payload.report_text)
+        result = _require_imaging_model(ecg_report_summarizer, "ECG report summarization").summarize(payload.report_text)
     elif payload.report_type == "chest_xray":
-        result = radiology_report_summarizer.summarize(payload.report_text)
+        result = _require_imaging_model(radiology_report_summarizer, "Radiology report summarization").summarize(payload.report_text)
     else:
-        result = report_summarizer.summarize(payload.report_text)
+        result = summarizer.summarize(payload.report_text)
     
     return {
         "summary": result.summary,
@@ -1304,10 +1577,34 @@ def summarize_report(payload: ReportSummarizationInput):
     }
 
 
+def _load_tabular_model_artifact(disease_id: str) -> Dict:
+    """Load the actual sklearn model artifact from joblib."""
+    import joblib
+    from pathlib import Path
+    
+    model_name = disease_id.replace("-", "_")
+    model_path = Path(__file__).resolve().parents[2] / 'ai' / 'models' / f'{model_name}_model.joblib'
+    
+    if not model_path.exists():
+        raise FileNotFoundError(f"Model artifact not found: {model_path}")
+    
+    data = joblib.load(model_path)
+    return {
+        'model': data['model'],
+        'imputer': data.get('imputer'),
+        'scaler': data.get('scaler'),
+        'feature_names': data.get('feature_names', []),
+        'metrics': data.get('metrics', {}),
+    }
+
+
 @app.post("/explain", response_model=dict, tags=["explainable AI"])
 def explain_prediction(payload: ExplainabilityInput):
     """Generate explanation for a model prediction using SHAP or LIME."""
     import numpy as np
+    
+    if payload.model_type == "multimodal":
+        _require_imaging_model(fusion_model, "Multimodal explanations")
     
     instance = np.array([list(payload.instance_data.values())], dtype=np.float32)
     feature_names = list(payload.instance_data.keys())
@@ -1317,12 +1614,44 @@ def explain_prediction(payload: ExplainabilityInput):
         background = np.array(payload.background_data, dtype=np.float32)
     
     if payload.model_type == "tabular":
-        explainer = ModelExplainer(
-            model=heart_model,
-            feature_names=feature_names,
-            model_type="tabular",
-            background_data=background,
-        )
+        # Load the actual sklearn model artifact for proper SHAP explanations
+        disease_id = _infer_disease_from_features(feature_names)
+        if disease_id:
+            artifact = _load_tabular_model_artifact(disease_id)
+            sklearn_model = artifact['model']
+            imputer = artifact['imputer']
+            scaler = artifact['scaler']
+            model_feature_names = artifact['feature_names']
+            
+            # Transform instance through imputer and scaler if available
+            transformed_instance = instance.copy()
+            if imputer:
+                transformed_instance = imputer.transform(transformed_instance)
+            if scaler:
+                transformed_instance = scaler.transform(transformed_instance)
+            
+            # Use dedicated tabular explainer (no imaging dependencies)
+            explainer = create_tabular_explainer(
+                model=sklearn_model,
+                feature_names=model_feature_names,
+                background_data=background,
+            )
+            result = explainer.explain_instance(transformed_instance, method=payload.method)
+            
+            return {
+                "method": result.method,
+                "feature_importance": result.feature_importance,
+                "local_explanation": result.local_explanation,
+                "visualization_base64": result.visualization_base64,
+                "metadata": {
+                    "num_features": len(model_feature_names),
+                    "disease_model": disease_id,
+                    "sklearn_model_type": type(sklearn_model).__name__,
+                },
+            }
+        else:
+            return {"error": "Could not determine disease model from features"}
+    
     elif payload.model_type == "multimodal":
         explainer = MultimodalExplainer(
             fusion_model=fusion_model.fusion_model,
@@ -1339,15 +1668,21 @@ def explain_prediction(payload: ExplainabilityInput):
         }
     else:
         return {"error": f"Model type {payload.model_type} not yet supported for explanations"}
+
+
+def _infer_disease_from_features(feature_names: List[str]) -> Optional[str]:
+    """Infer which disease model based on feature names."""
+    from ai.diseases.feature_schemas import MODEL_FEATURE_SCHEMAS
     
-    result = explainer.explain_instance(instance, method=payload.method)
-    return {
-        "method": result.method,
-        "feature_importance": result.feature_importance,
-        "local_explanation": result.local_explanation,
-        "visualization_base64": result.visualization_base64,
-        "metadata": result.metadata,
-    }
+    feature_set = set(feature_names)
+    for disease_id, schema in MODEL_FEATURE_SCHEMAS.items():
+        schema_features = set(schema["features"])
+        if feature_set == schema_features:
+            return disease_id
+        # Also check if it's a subset (for partial explanations)
+        if feature_set.issubset(schema_features) and len(feature_set) > 3:
+            return disease_id
+    return None
 
 
 @app.get("/imaging/conditions", tags=["medical imaging"])
@@ -1392,6 +1727,58 @@ class UnifiedPredictionInput(BaseModel):
     ecg_signal: Optional[List[List[float]]] = None
     image_base64: Optional[str] = None
     tabular_data: Optional[Dict[str, float]] = None
+
+
+class MedicationAssessmentInput(BaseModel):
+    medication_name: str = Field(description="Medication generic or brand name")
+    patient_id: str | None = Field(default=None, description="Optional patient ID from the digital twin")
+    current_medications: List[str] = Field(default_factory=list, description="Current medication list")
+    conditions: List[str] = Field(default_factory=list, description="Active diagnoses or conditions")
+    labs: Dict[str, float] = Field(default_factory=dict, description="Recent laboratory values")
+    vitals: Dict[str, float] = Field(default_factory=dict, description="Recent vital signs")
+    previous_response: str | None = Field(default=None, description="Observed prior medication response")
+    age: Optional[int] = Field(default=None, ge=0, le=120)
+    egfr: Optional[float] = Field(default=None, ge=0, le=200)
+    hepatic_impairment: Optional[str] = Field(default=None, description="Mild, moderate, severe, Child-Pugh A/B/C")
+    weight_kg: Optional[float] = Field(default=None, ge=1, le=300)
+
+
+class MedicationInteractionFindingOutput(BaseModel):
+    drug_a: str
+    drug_b: str
+    severity: str
+    mechanism: str
+    clinical_effect: str
+    management: str
+    evidence_level: str
+
+
+class MedicationContraindicationFindingOutput(BaseModel):
+    drug: str
+    condition: str
+    type: str
+    reason: str
+    severity: str
+
+
+class MedicationAssessmentOutput(BaseModel):
+    medication_name: str
+    resolved_drug_name: str | None = None
+    expected_outcome: str
+    expected_outcome_score: int
+    medication_risk_score: int
+    medication_risk_level: str
+    interaction_count: int
+    interactions: List[MedicationInteractionFindingOutput]
+    contraindications: List[MedicationContraindicationFindingOutput]
+    longitudinal_signals: Dict[str, Any]
+    important_factors: List[str]
+    monitoring_recommendations: List[str]
+    recommendation: str
+    patient_id: str | None = None
+    conditions_considered: List[str] = Field(default_factory=list)
+    current_medications_considered: List[str] = Field(default_factory=list)
+    disclaimer: str
 
 
 # Drug API Models
@@ -1512,6 +1899,8 @@ def predict_all_conditions(payload: UnifiedPredictionInput):
     import base64
     from PIL import Image
     import io
+    if ecg_model is None or cxr_model is None or fusion_model is None:
+        raise HTTPException(status_code=503, detail="Unified imaging prediction is unavailable in this environment.")
     
     ecg_signal = payload.ecg_signal
     image_base64 = payload.image_base64
@@ -1606,6 +1995,64 @@ def _find_drug(drug_name: str) -> Optional[Drug]:
     return None
 
 
+def _latest_timeline_signals(timeline: DigitalTwinTimeline) -> Dict[str, float]:
+    signals: Dict[str, float] = {}
+    for vital in sorted(timeline.vital_signs, key=lambda item: item.measured_at):
+        signals[vital.vital_type.value] = float(vital.value)
+    return signals
+
+
+def _medication_assessment_response(
+    payload: MedicationAssessmentInput,
+    patient_id: str | None = None,
+) -> MedicationAssessmentOutput:
+    resolved_patient_id = patient_id or payload.patient_id
+    timeline = _convert_to_digital_twin(resolved_patient_id) if resolved_patient_id is not None else None
+
+    current_medications = payload.current_medications
+    conditions = payload.conditions
+    age = payload.age
+    egfr = payload.egfr
+    vitals = dict(payload.vitals)
+    labs = dict(payload.labs)
+
+    if timeline is not None:
+        if not current_medications:
+            current_medications = [med.drug_name for med in timeline.patient.current_medications if med.stopped_at is None]
+        if not conditions:
+            conditions = list(timeline.patient.primary_conditions)
+        if age is None:
+            age = timeline.patient.age
+        timeline_signals = _latest_timeline_signals(timeline)
+        for key, value in timeline_signals.items():
+            vitals.setdefault(key, value)
+            labs.setdefault(key, value)
+
+    service_input = MedicationAssessmentServiceInput(
+        medication_name=payload.medication_name,
+        patient_id=resolved_patient_id,
+        current_medications=current_medications,
+        conditions=conditions,
+        labs=labs,
+        vitals=vitals,
+        previous_response=payload.previous_response,
+        age=age,
+        egfr=egfr,
+        hepatic_impairment=payload.hepatic_impairment,
+        weight_kg=payload.weight_kg,
+    )
+    result = analyze_medication_assessment(service_input, timeline=timeline)
+    result_dict = asdict(result)
+    result_dict.update(
+        {
+            "patient_id": resolved_patient_id,
+            "conditions_considered": conditions,
+            "current_medications_considered": current_medications,
+        }
+    )
+    return MedicationAssessmentOutput(**result_dict)
+
+
 def _drug_to_detail_output(drug: Drug) -> DrugDetailOutput:
     """Convert Drug dataclass to DrugDetailOutput."""
     return DrugDetailOutput(
@@ -1671,7 +2118,11 @@ def _drug_to_detail_output(drug: Drug) -> DrugDetailOutput:
 @app.get("/drugs", response_model=List[str], tags=["drug safety"])
 def list_drugs():
     """List all available drugs in the database."""
-    return sorted([drug.generic_name for drug in DRUG_DATABASE.values()])
+    names = set()
+    for drug in DRUG_DATABASE.values():
+        names.add(drug.generic_name)
+        names.add(drug.name.lower())
+    return sorted(list(names))
 
 
 @app.get("/drugs/{drug_name}", response_model=DrugDetailOutput, tags=["drug safety"])
@@ -1754,9 +2205,10 @@ def check_drug_contraindications(payload: DrugDiseaseCheckInput):
     conditions_lower = [c.lower().strip() for c in payload.conditions]
     found_contraindications = []
     
-    # Check drug-specific contraindications
+    # Check drug-specific contraindications (substring match)
     for contraindication in drug.contraindications:
-        if contraindication.condition.lower() in conditions_lower:
+        contra_condition = contraindication.condition.lower()
+        if any(contra_condition in cond or cond in contra_condition for cond in conditions_lower):
             found_contraindications.append(DrugContraindicationOutput(
                 drug=contraindication.drug,
                 condition=contraindication.condition,
@@ -1765,12 +2217,16 @@ def check_drug_contraindications(payload: DrugDiseaseCheckInput):
                 severity=contraindication.severity
             ))
     
-    # Check global drug-disease contraindications
+    # Check global drug-disease contraindications (substring match)
     for contraindication in DRUG_DISEASE_CONTRAINDICATIONS:
         if contraindication.drug.lower() == drug.generic_name.lower():
-            if contraindication.condition.lower() in conditions_lower:
+            contra_condition = contraindication.condition.lower()
+            if any(contra_condition in cond or cond in contra_condition for cond in conditions_lower):
                 # Avoid duplicates
-                exists = any(c.condition.lower() == contraindication.condition.lower() for c in found_contraindications)
+                exists = any(
+                    c.condition.lower() == contraindication.condition.lower() 
+                    for c in found_contraindications
+                )
                 if not exists:
                     found_contraindications.append(DrugContraindicationOutput(
                         drug=contraindication.drug,
@@ -2056,19 +2512,33 @@ def predict_disease_with_drug_safety(payload: DiseaseDrugSafetyInput):
     )
     safety_result = comprehensive_drug_safety_check(safety_input)
     
-    # Add disease-specific drug recommendations
-    disease_drug_recommendations = _get_disease_drug_recommendations(
-        payload.condition, disease_result.prediction, payload.current_medications
-    )
+    metadata = get_model_metadata(payload.condition)
+    if metadata["status"] == "synthetic_demo":
+        disease_drug_recommendations = {
+            "recommended_additions": [],
+            "consider_discontinuing": [],
+            "monitor_closely": [],
+            "notes": ["Unavailable: disease-specific medication suggestions are disabled for synthetic-demo models."],
+        }
+        risk_category = "Demo Result"
+        disease_recommendation = "DEMO ONLY: synthetic disease output cannot support medication recommendations."
+    else:
+        disease_drug_recommendations = _get_disease_drug_recommendations(
+            payload.condition, disease_result.prediction, payload.current_medications
+        )
+        risk_category = disease_result.prediction
+        disease_recommendation = disease_result.recommendation
     
     return {
         "disease_prediction": {
             "condition": payload.condition,
-            "risk_category": disease_result.prediction,
+            "model_status": metadata["status"],
+            "warning": metadata["warning"],
+            "risk_category": risk_category,
             "confidence": disease_result.confidence,
             "explanation": disease_result.explanation,
             "top_contributors": disease_result.top_contributors,
-            "recommendation": disease_result.recommendation,
+            "recommendation": disease_recommendation,
         },
         "drug_safety": safety_result,
         "disease_specific_recommendations": disease_drug_recommendations,
@@ -2184,3 +2654,15 @@ def get_disease_drug_recommendations(
     meds = current_medications or []
     risk = risk_level or "Moderate Risk"
     return _get_disease_drug_recommendations(condition, risk, meds)
+
+
+@app.post("/medications/assess", response_model=MedicationAssessmentOutput, tags=["medication module"])
+def assess_medication(payload: MedicationAssessmentInput):
+    """Assess expected medication outcome, patient-specific medication risk, and interactions."""
+    return _medication_assessment_response(payload)
+
+
+@app.post("/digital-twin/{patient_id}/medications/assess", response_model=MedicationAssessmentOutput, tags=["medication module"])
+def assess_medication_for_patient(patient_id: str, payload: MedicationAssessmentInput):
+    """Assess medication using the patient digital twin as longitudinal context."""
+    return _medication_assessment_response(payload, patient_id=patient_id)

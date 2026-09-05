@@ -83,6 +83,30 @@ curl -X POST http://127.0.0.1:8000/patients \
 
 Do not submit real patient-identifying information: profiles and timelines are kept only in memory and are deleted when the API restarts.
 
+## Real MIMIC-like cohort workflow (credentialed, gated)
+
+Medication training supports a real-world chronic-disease cohort path behind an explicit environment gate. This is for institutional datasets such as MIMIC-IV or an approved cohort export. The project will not train on a real cohort unless the operator has explicitly enabled it.
+
+```bash
+# 1) Copy the environment template and set only the local values you need.
+cp .env.example .env
+
+# 2) Enable the real-data path only in a secure environment.
+export MEDTWIN_ALLOW_REAL_COHORT=1
+export MEDTWIN_MIMIC_PATH=/path/to/mimic-iv
+# or one of these alternative paths:
+# export MIMIC_IV_PATH=/path/to/mimic-iv
+# export MEDTWIN_REAL_COHORT_PATH=/path/to/prebuilt_cohort.csv
+
+# 3) Train the medication models against the real cohort.
+cd /path/to/MedTwinAI
+python -m ai.medication.train_real_cohort
+```
+
+The loader accepts any of the following environment keys: `MEDTWIN_MIMIC_PATH`, `MEDTWIN_REAL_COHORT_PATH`, `MIMIC_IV_PATH`, or `MIMIC_IV_DATA_DIR`. When the gate is not on, or no real dataset is present, the workflow falls back to the synthetic baseline dataset and records a warning in `ai/models/medication_real_cohort_report.json`.
+
+Do not commit credentials, raw restricted files, or patient identifiers to Git. Keep all real-data training separated from the public repo and only run it in an approved research environment.
+
 ## Run tests
 ```bash
 cd backend

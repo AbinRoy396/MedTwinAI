@@ -1,3 +1,6 @@
+import csv
+import io
+import json
 from dataclasses import asdict
 from datetime import datetime, timezone
 from typing import Annotated, Any, Dict, List, Literal, Optional
@@ -19,6 +22,8 @@ from app.state_store import (
 )
 from ai.medication.medication_module import MedicationAssessmentInput as MedicationAssessmentServiceInput
 from ai.medication.medication_module import analyze_medication_assessment
+from ai.medication.medication_ml import predict_medication_intelligence
+from ai.ehr.ingestion import build_digital_twin_from_ehr
 
 from ai.diseases.models import (
     HeartDiseaseModel, DiabetesModel, CKDModel,
@@ -234,6 +239,43 @@ class PatientProfile(PatientProfileInput):
 class PatientTimeline(BaseModel):
     patient: PatientProfile
     predictions: List["PredictionResponse"]
+
+
+class EHRIngestionInput(BaseModel):
+    patient_id: str = Field(default="patient-demo", description="Stable patient identifier for the ingested EHR record")
+    display_name: str = Field(default="Demo patient")
+    age: Optional[int] = Field(default=None, ge=0, le=120)
+    sex: Optional[str] = Field(default=None, description="female|male|intersex|not_recorded")
+    conditions: List[str] = Field(default_factory=list)
+    current_medications: List[str] = Field(default_factory=list)
+    labs: Dict[str, float] = Field(default_factory=dict)
+    vitals: Dict[str, float] = Field(default_factory=dict)
+    medication_history: List[Dict[str, Any]] = Field(default_factory=list)
+    allergies: List[str] = Field(default_factory=list)
+    encounter_date: Optional[datetime] = None
+
+
+class EHRImportRequest(BaseModel):
+    format: Literal["json", "csv"] = "json"
+    records: List[Dict[str, Any]] | None = Field(default=None, description="JSON array of patient records to import")
+    csv_text: str | None = Field(default=None, description="CSV text with a hospital-style encounter schema")
+
+
+class EHRIngestionSummary(BaseModel):
+    patient_id: str
+    display_name: str
+    conditions: List[str]
+    active_medications: List[str]
+    vital_count: int
+    event_count: int
+
+
+class EHRIngestionResult(BaseModel):
+    status: str
+    ingested_records: int
+    patient_ids: List[str]
+    patients: List[EHRIngestionSummary]
+    summary: Dict[str, Any]
 
 
 # Digital Twin API Models
@@ -624,10 +666,172 @@ def health_check():
     return {"status": "ok", "service": "MedTwinAI", "schema_version": "1.0"}
 
 
+def _coerce_list(value: Any) -> List[str]:
+    if value is None:
+        return []
+    if isinstance(value, list):
+        return [str(item).strip() for item in value if str(item).strip()]
+    if isinstance(value, str):
+        if value.startswith("["):
+            try:
+                parsed = json.loads(value)
+                return _coerce_list(parsed)
+            except Exception:
+                pass
+        return [p.strip() for p in value.replace(";", ",").split(",") if p.strip()]
+    return [str(value).strip()]
+
+
+def _coerce_mapping(value: Any) -> Dict[str, float]:
+    if value is None:
+        return {}
+    if isinstance(value, dict):
+        return {str(k): float(v) for k, v in value.items() if v is not None}
+    if isinstance(value, str):
+        if value.startswith("{"):
+            try:
+                parsed = json.loads(value)
+                return _coerce_mapping(parsed)
+            except Exception:
+                pass
+        pairs: Dict[str, float] = {}
+        for chunk in value.replace(";", ",").split(","):
+            if not chunk or ":" not in chunk:
+                continue
+            key, val = chunk.split(":", 1)
+            try:
+                pairs[key.strip()] = float(val.strip())
+            except ValueError:
+                continue
+        return pairs
+    return {}
+
+
+def _parse_ehr_import_records(payload: EHRImportRequest) -> List[Dict[str, Any]]:
+    if payload.records:
+        records = payload.records
+    elif payload.csv_text:
+        reader = csv.DictReader(io.StringIO(payload.csv_text))
+        records = list(reader)
+    else:
+        raise HTTPException(status_code=400, detail="Provide records or csv_text for EHR import.")
+
+    normalized: List[Dict[str, Any]] = []
+    for raw in records:
+        if raw is None:
+            continue
+        row = dict(raw)
+        record = {
+            "patient_id": row.get("patient_id") or row.get("patientId") or row.get("MRN") or str(uuid4()),
+            "display_name": row.get("display_name") or row.get("patient_name") or row.get("name") or "Imported patient",
+            "age": row.get("age"),
+            "sex": row.get("sex") or row.get("gender") or "not_recorded",
+            "conditions": _coerce_list(row.get("conditions") or row.get("diagnoses") or row.get("diagnosis")),
+            "current_medications": _coerce_list(row.get("current_medications") or row.get("medications") or row.get("active_medications")),
+            "labs": _coerce_mapping(row.get("labs") or row.get("lab_values") or row.get("lab_results")),
+            "vitals": _coerce_mapping(row.get("vitals") or row.get("vital_signs") or row.get("vital_values")),
+            "medication_history": [],
+            "allergies": _coerce_list(row.get("allergies")),
+            "encounter_date": row.get("encounter_date") or row.get("date") or datetime.now(timezone.utc),
+        }
+        if row.get("medication_history"):
+            try:
+                history = json.loads(row["medication_history"]) if isinstance(row["medication_history"], str) and row["medication_history"].startswith("[") else row["medication_history"]
+                if isinstance(history, list):
+                    record["medication_history"] = history
+            except Exception:
+                pass
+        normalized.append(record)
+    return normalized
+
+
 @app.get("/conditions", response_model=List[Condition], tags=["catalog"])
 def list_conditions():
     """List every supported condition, endpoint, accepted fields, and a runnable example."""
     return CONDITIONS
+
+
+@app.post("/ehr/ingest", response_model=EHRIngestionResult, tags=["ehr"])
+def ingest_ehr(payload: EHRIngestionInput):
+    """Ingest EHR-style patient data into the longitudinal digital-twin model."""
+    record = payload.model_dump()
+    if payload.encounter_date is None:
+        record["encounter_date"] = datetime.now(timezone.utc)
+    timeline = build_digital_twin_from_ehr(record)
+    patient = timeline.patient
+    PATIENTS[patient.patient_id] = PatientProfile(
+        patient_id=patient.patient_id,
+        created_at=patient.created_at,
+        display_name=patient.display_name,
+        age=patient.age or 0,
+        sex=patient.sex or "not_recorded",
+        notes=None,
+    )
+    PATIENT_TIMELINES[patient.patient_id] = []
+    return EHRIngestionResult(
+        status="success",
+        ingested_records=1,
+        patient_ids=[patient.patient_id],
+        patients=[EHRIngestionSummary(
+            patient_id=patient.patient_id,
+            display_name=patient.display_name,
+            conditions=patient.primary_conditions,
+            active_medications=[m.drug_name for m in patient.current_medications if m.stopped_at is None],
+            vital_count=len(timeline.vital_signs),
+            event_count=len(timeline.clinical_events),
+        )],
+        summary={
+            "total_patients": 1,
+            "total_conditions": len(patient.primary_conditions),
+            "total_active_medications": len([m for m in patient.current_medications if m.stopped_at is None]),
+        },
+    )
+
+
+@app.post("/ehr/import", response_model=EHRIngestionResult, tags=["ehr"])
+def import_ehr_records(payload: EHRImportRequest):
+    """Import multiple patient records from hospital-style CSV or JSON payloads."""
+    normalized_records = _parse_ehr_import_records(payload)
+    imported = []
+    patient_ids: List[str] = []
+    for record in normalized_records:
+        timeline = build_digital_twin_from_ehr(record)
+        patient = timeline.patient
+        PATIENTS[patient.patient_id] = PatientProfile(
+            patient_id=patient.patient_id,
+            created_at=patient.created_at,
+            display_name=patient.display_name,
+            age=patient.age or 0,
+            sex=patient.sex or "not_recorded",
+            notes=None,
+        )
+        PATIENT_TIMELINES.setdefault(patient.patient_id, [])
+        imported.append(EHRIngestionSummary(
+            patient_id=patient.patient_id,
+            display_name=patient.display_name,
+            conditions=patient.primary_conditions,
+            active_medications=[m.drug_name for m in patient.current_medications if m.stopped_at is None],
+            vital_count=len(timeline.vital_signs),
+            event_count=len(timeline.clinical_events),
+        ))
+        patient_ids.append(patient.patient_id)
+    return EHRIngestionResult(
+        status="success",
+        ingested_records=len(imported),
+        patient_ids=patient_ids,
+        patients=imported,
+        summary={
+            "total_patients": len(imported),
+            "total_conditions": sum(len(item.conditions) for item in imported),
+            "total_active_medications": sum(len(item.active_medications) for item in imported),
+        },
+    )
+
+
+@app.get("/patients", response_model=List[PatientProfile], tags=["digital twin"])
+def list_patients():
+    """List all known demo and imported patient profiles."""
+    return list(PATIENTS.values())
 
 
 @app.post("/patients", response_model=PatientProfile, status_code=201, tags=["digital twin"])
@@ -1310,6 +1514,51 @@ def export_digital_twin(patient_id: str, format: str = "json"):
         raise HTTPException(status_code=400, detail="Only JSON format supported currently")
 
 
+@app.get("/digital-twin/{patient_id}/medication-summary/export", tags=["digital twin"])
+def export_medication_summary(patient_id: str):
+    """Export clinician-oriented medication review with fit-for-purpose DDI graph context."""
+    timeline = _convert_to_digital_twin(patient_id)
+    medication_assessments = []
+    summary_lines = []
+
+    for med in timeline.patient.current_medications:
+        if med.stopped_at is not None:
+            continue
+
+        payload = MedicationAssessmentInput(
+            medication_name=med.drug_name,
+            patient_id=patient_id,
+            current_medications=[item.drug_name for item in timeline.patient.current_medications if item.stopped_at is None],
+            conditions=list(timeline.patient.primary_conditions),
+            labs={
+                key: float(value)
+                for key, value in _latest_timeline_signals(timeline).items()
+                if isinstance(value, (int, float))
+            },
+            vitals={
+                key: float(value)
+                for key, value in _latest_timeline_signals(timeline).items()
+                if isinstance(value, (int, float))
+            },
+            age=timeline.patient.age,
+            previous_response=None,
+        )
+        assessment = _medication_assessment_response(payload, patient_id=patient_id)
+        medication_assessments.append(assessment.model_dump(mode="json"))
+        summary_lines.append(
+            f"{assessment.medication_name}: risk {assessment.medication_risk_level} ({assessment.medication_risk_score}/100), outcome {assessment.expected_outcome}, DDI edges {assessment.interaction_count}."
+        )
+
+    return {
+        "patient_id": patient_id,
+        "display_name": timeline.patient.display_name,
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "clinical_summary": "\n".join(summary_lines) if summary_lines else "No active medications available for review.",
+        "medications": medication_assessments,
+        "disclaimer": "Prototype medication intelligence only; clinician review required before treatment decisions.",
+    }
+
+
 def create_prediction_response(condition_id: str, result: Any, patient_id: str | None = None) -> PredictionResponse | SyntheticDemoResponse:
     if get_model_metadata(condition_id)["status"] == "synthetic_demo":
         return create_synthetic_demo_response(condition_id, result, patient_id)
@@ -1775,10 +2024,43 @@ class MedicationAssessmentOutput(BaseModel):
     important_factors: List[str]
     monitoring_recommendations: List[str]
     recommendation: str
+    graph_explanation: Dict[str, Any] = Field(default_factory=dict)
     patient_id: str | None = None
     conditions_considered: List[str] = Field(default_factory=list)
     current_medications_considered: List[str] = Field(default_factory=list)
     disclaimer: str
+
+
+class MedicationIntelligenceInput(BaseModel):
+    medication_name: str = Field(description="Medication generic or brand name")
+    patient_id: str | None = Field(default=None, description="Optional patient timeline ID")
+    current_medications: List[str] = Field(default_factory=list)
+    conditions: List[str] = Field(default_factory=list)
+    labs: Dict[str, float] = Field(default_factory=dict)
+    vitals: Dict[str, float] = Field(default_factory=dict)
+    previous_response: str | None = Field(default=None)
+    age: Optional[int] = Field(default=None, ge=0, le=120)
+    sex: Optional[str] = Field(default=None)
+    egfr: Optional[float] = Field(default=None, ge=0, le=200)
+    hepatic_impairment: Optional[str] = Field(default=None)
+    weight_kg: Optional[float] = Field(default=None, ge=1, le=300)
+
+
+class MedicationIntelligenceOutput(BaseModel):
+    medication_name: str
+    resolved_drug_name: str | None = None
+    outcome_label: str
+    outcome_probabilities: Dict[str, float]
+    adr_label: str
+    adr_probabilities: Dict[str, float]
+    combined_risk_score: int
+    interaction_risk: str
+    ddi_findings: List[Dict[str, Any]] = Field(default_factory=list)
+    top_contributors: List[Dict[str, float]] = Field(default_factory=list)
+    clinical_summary: str
+    recommendation: str
+    determinant_assessment: Dict[str, Any] = Field(default_factory=dict)
+    disclaimer: str = "Prototype medication intelligence only; clinician review required before treatment decisions."
 
 
 # Drug API Models
@@ -2051,6 +2333,100 @@ def _medication_assessment_response(
         }
     )
     return MedicationAssessmentOutput(**result_dict)
+
+
+@app.post("/medications/intelligence", response_model=MedicationIntelligenceOutput, tags=["medication module"])
+def medication_intelligence(payload: MedicationIntelligenceInput):
+    """Run the trained medication outcome and ADR model with patient-specific digital-twin context."""
+    patient_id = payload.patient_id
+    timeline = _convert_to_digital_twin(patient_id) if patient_id else None
+
+    conditions = list(payload.conditions)
+    current_medications = list(payload.current_medications)
+    age = payload.age
+    labs = dict(payload.labs)
+    vitals = dict(payload.vitals)
+
+    if timeline is not None:
+        if not conditions:
+            conditions = list(timeline.patient.primary_conditions)
+        if not current_medications:
+            current_medications = [med.drug_name for med in timeline.patient.current_medications if med.stopped_at is None]
+        if age is None:
+            age = timeline.patient.age
+        timeline_signals = _latest_timeline_signals(timeline)
+        for key, value in timeline_signals.items():
+            vitals.setdefault(key, value)
+            labs.setdefault(key, value)
+
+    baseline_payload = {
+        'medication_name': payload.medication_name,
+        'current_medications': current_medications,
+        'conditions': conditions,
+        'labs': labs,
+        'vitals': vitals,
+        'previous_response': payload.previous_response,
+        'age': age,
+        'sex': payload.sex or 'not_recorded',
+        'egfr': payload.egfr,
+        'hepatic_impairment': payload.hepatic_impairment,
+        'weight_kg': payload.weight_kg,
+    }
+
+    assessment = analyze_medication_assessment(
+        MedicationAssessmentServiceInput(
+            medication_name=payload.medication_name,
+            patient_id=patient_id,
+            current_medications=current_medications,
+            conditions=conditions,
+            labs=labs,
+            vitals=vitals,
+            previous_response=payload.previous_response,
+            age=age,
+            egfr=payload.egfr,
+            hepatic_impairment=payload.hepatic_impairment,
+            weight_kg=payload.weight_kg,
+        ),
+        timeline=timeline,
+    )
+    model_prediction = predict_medication_intelligence(baseline_payload)
+
+    if assessment.medication_risk_level in {'high', 'moderate'} or model_prediction.combined_risk_score >= 75:
+        recommendation = 'Medication should be reviewed before continuation; monitor closely and consider alternatives if risk remains elevated.'
+    elif model_prediction.outcome_label == 'respond_well' and model_prediction.adr_label == 'low':
+        recommendation = 'Medication appears suitable for continuation with routine monitoring and reassessment.'
+    else:
+        recommendation = 'Expected benefit is uncertain; consider dose review, alternative therapy, or closer follow-up.'
+
+    top_contributors = [
+        {str(name): float(value)} for name, value in sorted(model_prediction.feature_importance.items(), key=lambda item: item[1], reverse=True)[:6]
+    ]
+    summary = (
+        f"{payload.medication_name} is predicted to have a {model_prediction.outcome_label} outcome "
+        f"with ADR risk {model_prediction.adr_label} and interaction risk {model_prediction.interaction_risk}. "
+        f"The combined risk score is {model_prediction.combined_risk_score}/100."
+    )
+
+    return MedicationIntelligenceOutput(
+        medication_name=payload.medication_name,
+        resolved_drug_name=assessment.resolved_drug_name,
+        outcome_label=model_prediction.outcome_label,
+        outcome_probabilities=model_prediction.outcome_probabilities,
+        adr_label=model_prediction.adr_label,
+        adr_probabilities=model_prediction.adr_probabilities,
+        combined_risk_score=model_prediction.combined_risk_score,
+        interaction_risk=model_prediction.interaction_risk,
+        ddi_findings=model_prediction.ddi_findings,
+        top_contributors=top_contributors,
+        clinical_summary=summary,
+        recommendation=recommendation,
+        determinant_assessment={
+            'baseline_risk_level': assessment.medication_risk_level,
+            'baseline_outcome': assessment.expected_outcome,
+            'monitoring_recommendations': assessment.monitoring_recommendations,
+            'important_factors': assessment.important_factors,
+        },
+    )
 
 
 def _drug_to_detail_output(drug: Drug) -> DrugDetailOutput:

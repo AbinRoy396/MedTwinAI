@@ -9,6 +9,16 @@
       "dataset_card": "docs/dataset_cards/heart_disease.md",
       "model_card": "docs/model_cards/heart_disease.md",
       "metrics_file": "ai/models/all_metrics.json",
+      "data_release_status": "restricted",
+      "credential_gate_required": false,
+      "review_required": true,
+      "synthetic_fallback_allowed": true,
+      "provenance": {
+        "source": "UCI Cleveland Heart Disease cohort",
+        "collection_context": "Retrospective observational dataset collected in clinical care settings; not a prospective medication-intelligence cohort.",
+        "license": "Public benchmark dataset for educational and research use only; verify local institutional terms before reuse.",
+        "review_status": "Institutional review and leakage audit required before any clinical deployment or clinical-grade retraining."
+      },
       "warning": "Candidate model only. The unusually high holdout AUC (0.99) requires leakage audit, nested cross-validation, and independent validation before clinical use. Nested CV AUC=0.88. Saved artifact broken (predicts all class 1)."
     },
     "diabetes": {
@@ -19,6 +29,16 @@
       "dataset_card": "docs/dataset_cards/diabetes.md",
       "model_card": "docs/model_cards/diabetes.md",
       "metrics_file": "ai/models/all_metrics.json",
+      "data_release_status": "synthetic",
+      "credential_gate_required": false,
+      "review_required": true,
+      "synthetic_fallback_allowed": true,
+      "provenance": {
+        "source": "Synthetic realism dataset matching Pima-like feature structure",
+        "collection_context": "Generated from clinically informed distributions for interface and workflow demonstration only; no real patient records are used.",
+        "license": "Synthetic research demo only; not intended for clinical use or external benchmarking.",
+        "review_status": "No clinical review or dataset approval required for demo-only execution, but all outputs remain non-clinical."
+      },
       "warning": "SYNTHETIC DEMO ONLY. Model trained on synthetic data (AUC=0.55, F1=0.37). No clinical validity. For UI/workflow demonstration only. Do not use for clinical decision making."
     },
     "chronic-kidney-disease": {
@@ -29,6 +49,16 @@
       "dataset_card": "docs/dataset_cards/ckd.md",
       "model_card": "docs/model_cards/ckd.md",
       "metrics_file": "ai/models/all_metrics.json",
+      "data_release_status": "synthetic",
+      "credential_gate_required": false,
+      "review_required": true,
+      "synthetic_fallback_allowed": true,
+      "provenance": {
+        "source": "Synthetic CKD feature generator",
+        "collection_context": "Constructed from CKD-related clinical patterns for workflow demonstration only; no real patient records are used.",
+        "license": "Synthetic demo only; not approved for clinical or research deployment.",
+        "review_status": "Requires approval before any real-data counterpart can be trained or deployed."
+      },
       "warning": "SYNTHETIC DEMO ONLY. Model trained on synthetic data (AUC=0.51, F1=0.00). No clinical validity. For UI/workflow demonstration only. Do not use for clinical decision making."
     },
     "liver-disease": {
@@ -39,6 +69,16 @@
       "dataset_card": "docs/dataset_cards/liver_disease.md",
       "model_card": "docs/model_cards/liver_disease.md",
       "metrics_file": "ai/models/all_metrics.json",
+      "data_release_status": "synthetic",
+      "credential_gate_required": false,
+      "review_required": true,
+      "synthetic_fallback_allowed": true,
+      "provenance": {
+        "source": "Synthetic liver-disease feature generator",
+        "collection_context": "Clinically inspired generation for interface testing and model workflow demonstrations only.",
+        "license": "Synthetic demo only; not approved for healthcare use.",
+        "review_status": "Any real hepatic cohort training must happen under an approved institutional data-review process."
+      },
       "warning": "SYNTHETIC DEMO ONLY. Model trained on synthetic data (AUC=0.50, F1=0.00). No clinical validity. For UI/workflow demonstration only. Do not use for clinical decision making."
     },
     "pneumonia": {
@@ -49,6 +89,16 @@
       "dataset_card": "docs/dataset_cards/pneumonia.md",
       "model_card": "docs/model_cards/pneumonia.md",
       "metrics_file": "ai/models/all_metrics.json",
+      "data_release_status": "synthetic",
+      "credential_gate_required": false,
+      "review_required": true,
+      "synthetic_fallback_allowed": true,
+      "provenance": {
+        "source": "Synthetic pneumonia clinical feature generator",
+        "collection_context": "Synthetic surrogate for workflow demonstration and UI testing; no real patient data is embedded.",
+        "license": "Synthetic demo only; not approved for clinical workflows or external benchmarking.",
+        "review_status": "Institutional approval required before any patient-derived pneumonia dataset can be used for model training."
+      },
       "warning": "SYNTHETIC DEMO ONLY. Model trained on synthetic data (AUC=0.54, F1=0.00). No clinical validity. For UI/workflow demonstration only. Do not use for clinical decision making."
     },
     "stroke-risk": {
@@ -59,6 +109,16 @@
       "dataset_card": "docs/dataset_cards/stroke_risk.md",
       "model_card": "docs/model_cards/stroke_risk.md",
       "metrics_file": "ai/models/all_metrics.json",
+      "data_release_status": "synthetic",
+      "credential_gate_required": false,
+      "review_required": true,
+      "synthetic_fallback_allowed": true,
+      "provenance": {
+        "source": "Synthetic stroke-risk feature generator",
+        "collection_context": "Generated from stroke-risk heuristics and benchmarks for interface demonstrations only.",
+        "license": "Synthetic research demo only; not approved for healthcare decision support.",
+        "review_status": "Requires institutional review and a credentialed dataset before any real-world stroke-risk training."
+      },
       "warning": "SYNTHETIC DEMO ONLY. Model trained on synthetic data (AUC=0.52, F1=0.00). No clinical validity. For UI/workflow demonstration only. Do not use for clinical decision making."
     },
     "sepsis": {
@@ -69,6 +129,16 @@
       "dataset_card": "docs/dataset_cards/sepsis.md",
       "model_card": "docs/model_cards/sepsis.md",
       "metrics_file": "ai/models/all_metrics.json",
+      "data_release_status": "synthetic",
+      "credential_gate_required": false,
+      "review_required": true,
+      "synthetic_fallback_allowed": true,
+      "provenance": {
+        "source": "Synthetic sepsis risk generator",
+        "collection_context": "Synthetic surrogate based on sepsis literature and workflow assumptions for demo purposes; no real ICU patient records are used.",
+        "license": "Synthetic demo only; not approved for clinical or operational use.",
+        "review_status": "Any real ICU or EHR-derived sepsis dataset must be approved, credentialed, and reviewed before training."
+      },
       "warning": "SYNTHETIC DEMO ONLY. Model trained on synthetic data (AUC=0.46, F1=0.00) - WORSE THAN RANDOM. DANGEROUS if used clinically. For UI/workflow demonstration only. Do not use for clinical decision making."
     }
   }

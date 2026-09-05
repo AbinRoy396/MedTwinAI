@@ -21,6 +21,7 @@ from ai.drugs.drug_database import (
     Drug,
     InteractionSeverity,
 )
+from ai.drugs.knowledge_graph import explain_graph_context
 
 
 @dataclass
@@ -73,6 +74,7 @@ class MedicationAssessmentResult:
     important_factors: List[str]
     monitoring_recommendations: List[str]
     recommendation: str
+    graph_explanation: Dict[str, Any] = field(default_factory=dict)
     disclaimer: str = (
         "Prototype clinical decision support only; this output is not a diagnosis and requires clinician review."
     )
@@ -501,6 +503,7 @@ def analyze_medication_assessment(
         outcome_factors = ["Medication is not present in the local drug knowledge base."]
         risk_factors = ["Unable to resolve drug-specific contraindications or monitoring guidance."]
         monitoring = ["Use clinician review and confirm the medication in a validated drug reference."]
+        graph_context = explain_graph_context(payload.medication_name, payload.current_medications)
     else:
         outcome_score, outcome_factors, outcome_monitoring = _outcome_from_context(
             drug=drug,
@@ -524,6 +527,7 @@ def analyze_medication_assessment(
         )
         monitoring = _monitoring_recommendations(drug, conditions, payload.egfr, payload.hepatic_impairment)
         monitoring.extend(outcome_monitoring)
+        graph_context = explain_graph_context(drug.generic_name, payload.current_medications)
 
     expected_outcome = _outcome_label(outcome_score)
     medication_risk_level = _risk_level(risk_score)
@@ -542,6 +546,8 @@ def analyze_medication_assessment(
         important_factors.append(f"{len(interactions)} drug-drug interaction(s) identified.")
     if contraindications:
         important_factors.append(f"{len(contraindications)} drug-disease or organ-specific contraindication(s) identified.")
+    if graph_context.get("graph_explanation"):
+        important_factors.append(str(graph_context["graph_explanation"]))
 
     return MedicationAssessmentResult(
         medication_name=payload.medication_name,
@@ -557,4 +563,5 @@ def analyze_medication_assessment(
         important_factors=important_factors,
         monitoring_recommendations=monitoring,
         recommendation=recommendation,
+        graph_explanation=graph_context,
     )

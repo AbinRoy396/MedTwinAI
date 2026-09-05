@@ -1,0 +1,15 @@
+# Essential dependencies for MIMIC-IV research project
+torch==2.4.0
+torchvision
+torchaudio
+numpy
+pandas
+scikit-learn
+matplotlib
+seaborn
+jupyter
+ipykernel
+
+# Additional research libraries
+pyarrow
+sqlalchemy

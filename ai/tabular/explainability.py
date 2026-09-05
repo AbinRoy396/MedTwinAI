@@ -21,7 +21,11 @@ try:
 except ImportError:
     LIME_AVAILABLE = False
 
-import matplotlib.pyplot as plt
+try:
+    import matplotlib.pyplot as plt
+except ImportError:
+    plt = None
+
 import base64
 from io import BytesIO
 
@@ -248,7 +252,7 @@ class TabularExplainer:
     
     def _create_shap_visualization(self, shap_values: np.ndarray, instance: np.ndarray) -> str:
         """Create SHAP waterfall plot as base64."""
-        if not SHAP_AVAILABLE:
+        if not SHAP_AVAILABLE or plt is None:
             return None
         
         try:
@@ -275,7 +279,7 @@ class TabularExplainer:
     
     def _create_global_shap_viz(self, shap_values: np.ndarray, data: np.ndarray) -> str:
         """Create SHAP summary plot as base64."""
-        if not SHAP_AVAILABLE:
+        if not SHAP_AVAILABLE or plt is None:
             return None
         
         try:
@@ -297,7 +301,7 @@ class TabularExplainer:
     
     def _create_lime_visualization(self, explanation) -> str:
         """Create LIME visualization as base64."""
-        if not LIME_AVAILABLE:
+        if not LIME_AVAILABLE or plt is None:
             return None
         
         try:

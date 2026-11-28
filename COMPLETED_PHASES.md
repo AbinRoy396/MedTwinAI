@@ -34,3 +34,24 @@
 - GPU with sufficient VRAM (RTX 4050)
 - Secure institutional data access
 - Complete leakage prevention measures
+
+## Phase 4: Evaluation, Packaging, Registry, and Monitoring (New)
+- Model evaluation and benchmarking scripts added
+- FastAPI inference server with Prometheus metrics
+- MLflow registration helper script
+- CI/CD workflow template for evaluation, retraining, and registration
+- Basic monitoring instrumentation (heartbeat + pushgateway example)
+
+### Key files created for Phase 4
+1. `scripts/phase4_evaluate_and_bench.py` - runs model evaluation and writes metrics JSON
+2. `backend/inference_api.py` - FastAPI inference server exposing /predict and /metrics
+3. `scripts/register_model_mlflow.py` - helper to register a model into MLflow Model Registry
+4. `scripts/phase4_workflow_template.yml` - GitHub Actions workflow template (move to `.github/workflows/` to enable)
+5. `scripts/monitoring_instrumentation.py` - example heartbeat and Prometheus pushgateway helper
+
+### Next Steps (phase 4 execution)
+1. Move `scripts/phase4_workflow_template.yml` to `.github/workflows/phase4_retrain_and_deploy.yml` to enable CI
+2. Ensure `ai/data/real_cohort/test.csv` exists and contains a `label` column before running evaluation
+3. Install runtime deps (fastapi, uvicorn, prometheus-client, mlflow, torch or sklearn depending on model)
+4. Configure MLflow tracking server or set `MLFLOW_TRACKING_URI` to enable registration
+5. Start inference server: `python backend\inference_api.py` and verify `/health` and `/metrics`

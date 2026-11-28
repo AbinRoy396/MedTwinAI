@@ -1,0 +1,43 @@
+# Canonical patient snapshot schema for MedTwinAI digital twin
+# Fields are examples — map your cohort CSV to these fields where possible.
+patient_id: string
+age: integer
+sex: enum [M, F, other]
+admission_timestamp: timestamp
+encounter_id: string
+
+# Time-series arrays (list of timestamped records). Each entry is a mapping with keys below.
+vitals:
+  - timestamp: timestamp
+    heart_rate: number
+    systolic_bp: number
+    diastolic_bp: number
+    respiratory_rate: number
+    spo2: number
+
+labs:
+  - timestamp: timestamp
+    sodium: number
+    potassium: number
+    creatinine: number
+    hemoglobin: number
+
+medications:
+  - timestamp: timestamp
+    med_code: string
+    dose: number
+    route: string
+
+procedures:
+  - timestamp: timestamp
+    procedure_code: string
+
+# Static/problem list / comorbidities
+conditions:
+  - icd10: string
+
+# Outcomes / labels for modeling
+outcomes:
+  in_hospital_mortality: boolean
+  readmission_30d: boolean
+  length_of_stay_hours: number

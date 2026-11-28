@@ -4,6 +4,7 @@ import { ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
 import PatientPredictionDemo from "./heart-risk-demo";
 import MedicationCheck from "./medication-check";
 import PatientActivity from "./patient-activity";
+import MeasurementHistory, { type TwinMeasurement } from "./measurement-history";
 import WorkspaceSession, { apiFetch, apiUrl, WorkspaceUser } from "./workspace-session";
 
 type Patient = {
@@ -40,7 +41,7 @@ type DigitalTwin = {
     created_at?: string;
     updated_at?: string;
   };
-  vital_signs: Array<{ vital_type: string; value: number; unit: string; measured_at: string; is_abnormal: boolean; notes?: string | null }>;
+  vital_signs: TwinMeasurement[];
   clinical_events: Array<{ event_type: string; title: string; description: string; occurred_at: string; severity: string }>; 
   risk_trajectories: Record<string, Array<{ risk_score: number; risk_category: string; confidence: number; timestamp: string }>>;
   predictions_count: number;
@@ -406,7 +407,7 @@ function Dashboard({ user, signOut }: { user: WorkspaceUser | null; signOut: () 
                         <ul className="mt-3 space-y-2 text-sm text-slate-200">
                           <li>Predictions: {timeline.predictions_count}</li>
                           <li>Drug safety checks: {timeline.drug_safety_checks_count}</li>
-                          <li>Recent vitals: {timeline.vital_signs.length}</li>
+                          <li>Recorded measurements: {timeline.vital_signs.length}</li>
                           <li>Clinical events: {timeline.clinical_events.length}</li>
                         </ul>
                       )}
@@ -597,21 +598,7 @@ function Dashboard({ user, signOut }: { user: WorkspaceUser | null; signOut: () 
             {timeline && (
               <>
                 <div className="grid gap-6 lg:grid-cols-2">
-                  <div className="rounded-2xl border border-slate-700 bg-slate-900 p-6">
-                    <h3 className="text-xl font-semibold">Latest vitals</h3>
-                    <div className="mt-4 space-y-2 text-sm text-slate-200">
-                      {timeline.vital_signs.length === 0 ? (
-                        <p className="text-slate-400">No vitals available.</p>
-                      ) : (
-                        timeline.vital_signs.slice(-6).map((vital, idx) => (
-                          <div key={`${vital.vital_type}-${idx}`} className="flex items-center justify-between rounded-lg bg-slate-950 px-3 py-2">
-                            <span>{vital.vital_type}</span>
-                            <span className="font-semibold text-cyan-300">{vital.value} {vital.unit}</span>
-                          </div>
-                        ))
-                      )}
-                    </div>
-                  </div>
+                  <MeasurementHistory key={timeline.patient.patient_id} measurements={timeline.vital_signs} />
 
                   <div className="rounded-2xl border border-slate-700 bg-slate-900 p-6">
                     <h3 className="text-xl font-semibold">Medication list</h3>

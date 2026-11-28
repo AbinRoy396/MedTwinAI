@@ -38,6 +38,8 @@ def test_medication_assessment_endpoint_uses_digital_twin_context():
     patient_id = patient_response.json()["patient_id"]
     context_url = f"/digital-twin/{patient_id}/medications/context"
     empty_context = client.get(context_url).json()
+    assert empty_context["recorded_allergies"] == []
+    assert "allergy entries" in empty_context["missing"]
     assert {"current medication list", "conditions", "measurements", "usable eGFR"} <= set(empty_context["missing"])
 
     med_response = client.post(
@@ -73,6 +75,9 @@ def test_medication_assessment_endpoint_uses_digital_twin_context():
     data = assessment_response.json()
     assert data["patient_id"] == patient_id
     assert data["resolved_drug_name"] == "warfarin sodium"
+    assert data["drug_coverage_status"] == "covered"
+    assert data["drug_catalog_version"]
+    assert data["allergy_status"] == "unknown"
     assert data["interaction_count"] == 1
     assert "amoxicillin" in data["current_medications_considered"]
     checks = f"/digital-twin/{patient_id}/medications/checks"
@@ -84,6 +89,84 @@ def test_medication_assessment_endpoint_uses_digital_twin_context():
     assert client.post(checks, json=save).json() == first.json()
     assert client.post(checks, json={**save, "medication_name": "metformin"}).status_code == 409
     assert client.get(checks).json() == [first.json()]
+
+
+def test_recorded_allergy_alias_matches_are_saved_with_the_check():
+    patient_id = str(uuid4())
+    imported = client.post("/ehr/import", json={"records": [{
+        "patient_id": patient_id,
+        "display_name": "Allergy demo",
+        "allergies": ["Coumadin", "penicillin", "Unknown", "demo-medication"],
+    }]})
+    assert imported.status_code == 200, imported.text
+    medication_url = f"/digital-twin/{patient_id}/medications"
+    saved = client.post(f"{medication_url}/checks", json={
+        "check_id": str(uuid4()), "medication_name": "warfarin",
+    })
+    assert saved.status_code == 200, saved.text
+    assessment = saved.json()["assessment"]
+    assert set(assessment["saved_record_context"]["recorded_allergies"]) == {
+        "Coumadin", "penicillin", "demo-medication",
+    }
+    assert assessment["recorded_allergy_matches"] == ["Coumadin"]
+    assert assessment["allergy_status"] == "known"
+    assert assessment["drug_coverage_status"] == "covered"
+    assert client.get(f"{medication_url}/checks").json() == [saved.json()]
+    for name, matches in (("amoxicillin", []), ("DEMO-MEDICATION", ["demo-medication"])):
+        response = client.post(f"{medication_url}/assess", json={"medication_name": name})
+        assert response.status_code == 200, response.text
+        assert response.json()["recorded_allergy_matches"] == matches
+        assert response.json()["drug_coverage_status"] == ("covered" if name == "amoxicillin" else "unsupported")
+    uncatalogued = {"check_id": str(uuid4()), "medication_name": "demo-medication"}
+    response = client.post(f"{medication_url}/checks", json=uncatalogued)
+    assert response.status_code == 200, response.text
+    assert response.json()["assessment"]["resolved_drug_name"] is None
+    assert response.json()["assessment"]["medication_risk_score"] is None
+    assert response.json()["assessment"]["recorded_allergy_matches"] == ["demo-medication"]
+    assert response.json()["assessment"]["drug_coverage_status"] == "unsupported"
+    assert response.json()["assessment"]["drug_catalog_version"]
+    assert client.post(f"{medication_url}/checks", json=uncatalogued).json() == response.json()
+    activity = client.get(f"/digital-twin/{patient_id}/activity").json()
+    item = next(item for item in activity if item["title"].endswith("demo-medication"))
+    assert item["details"]["prototype risk"] is None
+    assert item["details"]["recorded allergy matches"] == ["demo-medication"]
+    assert client.post(f"{medication_url}/checks", json={
+        "check_id": str(uuid4()), "medication_name": "unrecorded-demo-medication",
+    }).status_code == 422
+
+
+def test_stopped_medications_are_not_used_as_current_interaction_context():
+    patient_id = f"inactive-medication-{uuid4()}"
+    imported = client.post("/ehr/import", json={"records": [
+        {
+            "patient_id": patient_id,
+            "medication_history": [{
+                "drug_name": "warfarin",
+                "dose": "5 mg",
+                "event_type": "medication_start",
+                "started_at": "2026-01-01T00:00:00Z",
+            }],
+            "encounter_date": "2026-01-01T00:00:00Z",
+        },
+        {
+            "patient_id": patient_id,
+            "medication_history": [{
+                "drug_name": "warfarin",
+                "dose": "5 mg",
+                "event_type": "medication_stop",
+                "started_at": "2026-01-01T00:00:00Z",
+                "stopped_at": "2026-02-01T00:00:00Z",
+            }],
+            "encounter_date": "2026-02-01T00:00:00Z",
+        },
+    ]})
+    assert imported.status_code == 200, imported.text
+    response = client.post(f"/digital-twin/{patient_id}/medications/assess", json={
+        "medication_name": "amoxicillin",
+    })
+    assert response.status_code == 200, response.text
+    assert response.json()["current_medications_considered"] == []
+    assert response.json()["interactions"] == []
 
 
 # --- Expanded Drug Safety Tests ---

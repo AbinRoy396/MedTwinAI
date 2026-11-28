@@ -4,6 +4,9 @@ import { expect, test } from "@playwright/test";
 
 test("sample predictions, reviews, and exports belong to the selected patient", async ({ page }) => {
   await page.goto(process.env.MEDTWIN_WEB_URL ?? "http://localhost:3000");
+  const csv = page.getByLabel("Demo patient CSV");
+  await csv.fill(`${await csv.inputValue()}
+pt-1001,"A. Smith",68,female,,,"glucose:110",,,"2026-08-31T09:00:00Z"`);
   await page.getByRole("button", { name: "Import records" }).click();
   const firstPatient = page.getByRole("button", { name: /A\. Smith/ });
   const secondPatient = page.getByRole("button", { name: /R\. Lee/ });
@@ -11,6 +14,19 @@ test("sample predictions, reviews, and exports belong to the selected patient", 
   const review = heartRisk.getByRole("status");
 
   await firstPatient.click();
+  const history = page.getByRole("region", { name: "Measurement history" });
+  await history.getByLabel("Measurement").selectOption("glucose");
+  const glucoseTable = history.getByRole("table", { name: "Glucose readings" });
+  await expect(glucoseTable.getByRole("row").nth(1)).toContainText("118");
+  await expect(glucoseTable.getByRole("row").nth(2)).toContainText("110");
+  await expect(history.getByText(/Change from previous reading \+8/)).toBeVisible();
+  const check = page.getByRole("region", { name: "Check a proposed medication" });
+  await check.getByLabel("Medication name").fill("penicillin");
+  await check.getByRole("button", { name: "Check medication" }).click();
+  await expect(check.getByRole("alert")).toContainText("Recorded allergy match: penicillin");
+  await expect(check.getByText(/interaction, contraindication, and risk assessment are unavailable/i)).toBeVisible();
+  await check.getByRole("button", { name: "Recheck and save" }).click();
+  await expect(check.getByRole("button", { name: /penicillin · Allergy match/ })).toBeVisible();
   await heartRisk.getByRole("button", { name: "Run sample prediction" }).click();
   await expect(heartRisk.getByText(/% model confidence/)).toBeVisible();
   await expect(heartRisk.getByRole("heading", { name: "Top contributing features" })).toBeVisible();
@@ -37,7 +53,7 @@ test("sample predictions, reviews, and exports belong to the selected patient", 
   await expect(diabetes.getByLabel("Glucose (mg/dL)")).toHaveValue("148");
   await diabetes.getByLabel("Glucose (mg/dL)").fill("151");
   await diabetes.getByRole("button", { name: "Run diabetes prediction" }).click();
-  await expect(diabetes.getByText("Model version 2.0")).toBeVisible();
+  await expect(diabetes.getByText("Model version 3.0")).toBeVisible();
   await diabetes.getByText("Saved inputs", { exact: true }).click();
   await expect(diabetes.getByText("151", { exact: true })).toBeVisible();
   await diabetes.getByRole("button", { name: "Save demo review" }).click();
@@ -83,16 +99,21 @@ test("sample predictions, reviews, and exports belong to the selected patient", 
   await expect(pneumonia.getByRole("status")).toHaveText("Demo review: Accepted");
 
   await secondPatient.click();
+  await expect(history.getByLabel("Measurement").locator('option[value="glucose"]')).toHaveCount(0);
+  await history.getByLabel("Measurement").selectOption("egfr");
+  await expect(history.getByRole("table", { name: "eGFR readings" })).toContainText("44");
+  await expect(history.getByText(/Change from previous reading/)).toHaveCount(0);
   await expect(heartRisk.getByRole("button", { name: "Run sample prediction" })).toBeEnabled();
   await expect(heartRisk.getByLabel("Prediction history")).toHaveCount(0);
 
-  const check = page.getByRole("region", { name: "Check a proposed medication" });
   await expect(check.getByText("Saved patient context", { exact: true })).toBeVisible();
   await expect(check.getByText(/Current medications: warfarin, atorvastatin/)).toBeVisible();
   await expect(check.locator('time[datetime="2026-09-02T09:00:00Z"]').first()).toBeVisible();
   await check.getByLabel("Medication name").fill("amoxicillin");
   await check.getByRole("button", { name: "Check medication" }).click();
   await expect(check.getByText(/amoxicillin and warfarin|warfarin and amoxicillin/i)).toBeVisible();
+  await expect(check.getByText(/Catalog evidence level/).first()).toBeVisible();
+  await expect(check.getByText(/No known allergies were explicitly recorded/)).toBeVisible();
   await check.getByRole("button", { name: "Recheck and save" }).click();
   await expect(check.getByRole("status")).toHaveText(/Saved on/);
   const activity = page.getByRole("region", { name: "Patient activity" });
@@ -101,7 +122,7 @@ test("sample predictions, reviews, and exports belong to the selected patient", 
   await expect(page.getByText(/Active meds/).locator("..")).not.toContainText("amoxicillin");
   await check.getByLabel("Medication name").fill("unknown-demo-medication");
   await check.getByRole("button", { name: "Check medication" }).click();
-  await expect(check.getByText(/did not recognize this medication/)).toBeVisible();
+  await expect(check.getByText(/unsupported by catalog/i)).toBeVisible();
   await expect(check.getByText(/Risk score/)).toHaveCount(0);
 
   if (process.env.MEDTWIN_RESTART_COMPOSE === "1") {
@@ -144,7 +165,11 @@ test("sample predictions, reviews, and exports belong to the selected patient", 
   expect(twinFile.suggestedFilename()).toBe("digital-twin-pt-1001.json");
   const twin = JSON.parse(await readFile(await twinFile.path(), "utf8"));
   expect(twin.patient.patient_id).toBe("pt-1001");
-  expect(twin.drug_safety_checks).toEqual([]);
+  expect(twin.drug_safety_checks).toEqual([expect.objectContaining({
+    assessment: expect.objectContaining({
+      medication_name: "penicillin", recorded_allergy_matches: ["penicillin"], medication_risk_score: null,
+    }),
+  })]);
   expect(twin.predictions).toEqual(expect.arrayContaining([
     expect.objectContaining({
       condition: "diabetes", inputs_used: expect.objectContaining({ glucose: 151 }),

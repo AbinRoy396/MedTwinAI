@@ -1,0 +1,154 @@
+{
+  "scenario_count": 8,
+  "categories": {
+    "drug_interaction": {
+      "cases": 8,
+      "true_positive": 1,
+      "false_positive": 0,
+      "false_negative": 0,
+      "true_negative": 7,
+      "missed_alerts": 0,
+      "incorrect_alerts": 0,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "allergy_match": {
+      "cases": 8,
+      "true_positive": 1,
+      "false_positive": 0,
+      "false_negative": 0,
+      "true_negative": 7,
+      "missed_alerts": 0,
+      "incorrect_alerts": 0,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "contraindication": {
+      "cases": 8,
+      "true_positive": 1,
+      "false_positive": 0,
+      "false_negative": 0,
+      "true_negative": 7,
+      "missed_alerts": 0,
+      "incorrect_alerts": 0,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "missing_allergy_status": {
+      "cases": 8,
+      "true_positive": 1,
+      "false_positive": 0,
+      "false_negative": 0,
+      "true_negative": 7,
+      "missed_alerts": 0,
+      "incorrect_alerts": 0,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "unsupported_drug": {
+      "cases": 8,
+      "true_positive": 1,
+      "false_positive": 0,
+      "false_negative": 0,
+      "true_negative": 7,
+      "missed_alerts": 0,
+      "incorrect_alerts": 0,
+      "precision": 1.0,
+      "recall": 1.0
+    }
+  },
+  "cases": [
+    {
+      "id": "known-interaction",
+      "category": "drug_interaction",
+      "expected_alerts": [
+        "drug_interaction"
+      ],
+      "actual_alerts": [
+        "drug_interaction"
+      ],
+      "drug_catalog_version": "1.0.0",
+      "drug_coverage_status": "covered",
+      "allergy_status": "none_known"
+    },
+    {
+      "id": "catalog-alias-allergy",
+      "category": "allergy_match",
+      "expected_alerts": [
+        "allergy_match"
+      ],
+      "actual_alerts": [
+        "allergy_match"
+      ],
+      "drug_catalog_version": "1.0.0",
+      "drug_coverage_status": "covered",
+      "allergy_status": "known"
+    },
+    {
+      "id": "renal-contraindication",
+      "category": "contraindication",
+      "expected_alerts": [
+        "contraindication"
+      ],
+      "actual_alerts": [
+        "contraindication"
+      ],
+      "drug_catalog_version": "1.0.0",
+      "drug_coverage_status": "covered",
+      "allergy_status": "none_known"
+    },
+    {
+      "id": "allergy-class-not-inferred",
+      "category": "coverage-boundary",
+      "expected_alerts": [],
+      "actual_alerts": [],
+      "drug_catalog_version": "1.0.0",
+      "drug_coverage_status": "covered",
+      "allergy_status": "known"
+    },
+    {
+      "id": "unknown-allergy-status",
+      "category": "missing-information",
+      "expected_alerts": [
+        "missing_allergy_status"
+      ],
+      "actual_alerts": [
+        "missing_allergy_status"
+      ],
+      "drug_catalog_version": "1.0.0",
+      "drug_coverage_status": "covered",
+      "allergy_status": "unknown"
+    },
+    {
+      "id": "explicit-none-known",
+      "category": "allergy-status",
+      "expected_alerts": [],
+      "actual_alerts": [],
+      "drug_catalog_version": "1.0.0",
+      "drug_coverage_status": "covered",
+      "allergy_status": "none_known"
+    },
+    {
+      "id": "unsupported-drug",
+      "category": "catalog-coverage",
+      "expected_alerts": [
+        "unsupported_drug"
+      ],
+      "actual_alerts": [
+        "unsupported_drug"
+      ],
+      "drug_catalog_version": "1.0.0",
+      "drug_coverage_status": "unsupported",
+      "allergy_status": "none_known"
+    },
+    {
+      "id": "stopped-interacting-medication",
+      "category": "inactive-medication",
+      "expected_alerts": [],
+      "actual_alerts": [],
+      "drug_catalog_version": "1.0.0",
+      "drug_coverage_status": "covered",
+      "allergy_status": "none_known"
+    }
+  ]
+}

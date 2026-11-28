@@ -11,7 +11,7 @@ class Settings:
 
 
 def get_settings() -> Settings:
-    origins = os.getenv("BACKEND_CORS_ORIGINS", "http://localhost:3000")
+    origins = os.getenv("BACKEND_CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000")
     return Settings(
         database_url=os.getenv(
             "DATABASE_URL",

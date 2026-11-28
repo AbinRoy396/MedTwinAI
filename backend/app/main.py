@@ -13,7 +13,7 @@ from uuid import UUID, uuid4
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.encoders import jsonable_encoder
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, Field, TypeAdapter
+from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
 
 from app.config import get_settings
 from app import workspace
@@ -59,12 +59,13 @@ except Exception:
 from ai.drugs.drug_database import (
     DRUG_DATABASE, DRUG_INTERACTIONS, DRUG_DISEASE_CONTRAINDICATIONS,
     RENAL_DOSING_GUIDELINES, HEPATIC_DOSING_GUIDELINES,
+    DRUG_CATALOG_VERSION,
     Drug, DrugInteraction, DrugContraindication, AdverseDrugReaction, DrugDosing,
     InteractionSeverity, ContraindicationType
 )
 
 from ai.digital_twin.models import (
-    DigitalTwinPatient, DigitalTwinTimeline, VitalSign, VitalType,
+    AllergyRecord, DigitalTwinPatient, DigitalTwinTimeline, VitalSign, VitalType,
     ClinicalEvent, EventType, MedicationEvent, RiskTrajectoryPoint,
     WhatIfScenario, ClinicalSummary,
     DIGITAL_TWINS, WHAT_IF_SCENARIOS, CLINICAL_SUMMARIES
@@ -259,10 +260,13 @@ class EHRIngestionInput(BaseModel):
     sex: Optional[str] = Field(default=None, description="female|male|intersex|not_recorded")
     conditions: List[str] = Field(default_factory=list)
     current_medications: List[str] = Field(default_factory=list)
-    labs: Dict[str, float] = Field(default_factory=dict)
-    vitals: Dict[str, float] = Field(default_factory=dict)
+    labs: Dict[str, Any] = Field(default_factory=dict)
+    vitals: Dict[str, Any] = Field(default_factory=dict)
+    measurements: List[Dict[str, Any]] = Field(default_factory=list)
     medication_history: List[Dict[str, Any]] = Field(default_factory=list)
-    allergies: List[str] = Field(default_factory=list)
+    allergies: List[Any] = Field(default_factory=list)
+    allergy_records: List[Dict[str, Any]] = Field(default_factory=list)
+    allergy_status: Literal["unknown", "none_known", "known"] | None = None
     encounter_date: Optional[datetime] = None
 
 
@@ -295,6 +299,7 @@ class VitalSignInput(BaseModel):
     value: float = Field(description="Measured value")
     unit: str = Field(description="Unit of measurement")
     measured_at: Optional[datetime] = Field(default_factory=lambda: datetime.now(timezone.utc))
+    recorded_at: Optional[datetime] = None
     source: str = Field(default="manual", description="Source: manual, device, lab, calculated")
     reference_range: Optional[str] = None
     notes: Optional[str] = None
@@ -305,6 +310,7 @@ class VitalSignOutput(BaseModel):
     value: float
     unit: str
     measured_at: datetime
+    recorded_at: datetime
     source: str
     reference_range: Optional[str] = None
     is_abnormal: bool = False
@@ -319,9 +325,12 @@ class MedicationEventInput(BaseModel):
     event_type: str = Field(description="medication_start, medication_stop, medication_change")
     started_at: Optional[datetime] = None
     stopped_at: Optional[datetime] = None
+    recorded_at: Optional[datetime] = None
     indication: Optional[str] = None
     prescriber: Optional[str] = None
     notes: Optional[str] = None
+    source: str = "manual"
+    source: str = "manual"
 
 
 class MedicationEventOutput(BaseModel):
@@ -332,9 +341,12 @@ class MedicationEventOutput(BaseModel):
     event_type: str
     started_at: Optional[datetime] = None
     stopped_at: Optional[datetime] = None
+    recorded_at: Optional[datetime] = None
     indication: Optional[str] = None
     prescriber: Optional[str] = None
     notes: Optional[str] = None
+    source: str = "manual"
+    source: str = "manual"
 
 
 class ClinicalEventInput(BaseModel):
@@ -373,6 +385,15 @@ class RiskTrajectoryPointOutput(BaseModel):
     key_contributors: Dict[str, float] = {}
 
 
+class AllergyRecordInput(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    substance: str = Field(min_length=1, max_length=120)
+    reactions: List[str] = Field(default_factory=list)
+    recorded_at: Optional[datetime] = None
+    source: str = "manual"
+
+
 class DigitalTwinPatientInput(BaseModel):
     display_name: str = Field(min_length=1, max_length=100)
     date_of_birth: Optional[datetime] = None
@@ -382,6 +403,8 @@ class DigitalTwinPatientInput(BaseModel):
     weight_kg: Optional[float] = Field(default=None, ge=1, le=300)
     primary_conditions: List[str] = []
     allergies: List[str] = []
+    allergy_status: Literal["unknown", "none_known", "known"] | None = None
+    allergy_records: List[AllergyRecordInput] = []
     primary_care_provider: Optional[str] = None
     care_team: List[str] = []
     language: str = "en"
@@ -398,6 +421,8 @@ class DigitalTwinPatientOutput(BaseModel):
     weight_kg: Optional[float] = None
     primary_conditions: List[str]
     allergies: List[str]
+    allergy_status: Literal["unknown", "none_known", "known"] = "unknown"
+    allergy_records: List[AllergyRecordInput] = []
     current_medications: List[MedicationEventOutput] = []
     primary_care_provider: Optional[str] = None
     care_team: List[str]
@@ -469,6 +494,7 @@ class PredictionResponse(BaseModel):
     condition: Condition
     model_status: str
     model_version: str | None = None
+    decision_threshold: float | None = None
     inputs_used: dict[str, int | float] | None = None
     image_input: BenchmarkImageInputRecord | None = None
     warning: str
@@ -786,7 +812,10 @@ def _parse_ehr_import_records(payload: EHRImportRequest) -> List[Dict[str, Any]]
             "labs": _coerce_mapping(row.get("labs") or row.get("lab_values") or row.get("lab_results")),
             "vitals": _coerce_mapping(row.get("vitals") or row.get("vital_signs") or row.get("vital_values")),
             "medication_history": [],
-            "allergies": _coerce_list(row.get("allergies")),
+            "allergies": row.get("allergies", []),
+            "allergy_status": row.get("allergy_status"),
+            "allergy_records": row.get("allergy_records", []),
+            "measurements": row.get("measurements", []),
             "encounter_date": encounter_date,
         }
         if row.get("medication_history"):
@@ -878,27 +907,72 @@ def _import_encounters(records: list[dict[str, Any]]) -> EHRIngestionResult:
 def _append_imported_encounter(
     existing: DigitalTwinTimeline | None, incoming: DigitalTwinTimeline, record: dict[str, Any], digest: str
 ) -> DigitalTwinTimeline:
+    encounter_date = parse_encounter_date(record.get("encounter_date") or record.get("date") or incoming.patient.updated_at)
+    incoming_profile = incoming.patient
     if existing is None:
         timeline = incoming
+        if incoming_profile.allergy_status != "unknown":
+            incoming_profile.allergy_status_at = encounter_date
     else:
         timeline = deepcopy(existing)
         profile = timeline.patient
-        profile.display_name = incoming.patient.display_name
+        incoming_name = record.get("display_name") or record.get("patient_name") or record.get("name")
+        if incoming_name and incoming_name not in {"Demo patient", "Imported patient"}:
+            profile.display_name = incoming.patient.display_name
         profile.age = incoming.patient.age or profile.age
         if incoming.patient.sex != "not_recorded":
             profile.sex = incoming.patient.sex
         profile.primary_conditions = list(dict.fromkeys(profile.primary_conditions + incoming.patient.primary_conditions))
-        profile.allergies = list(dict.fromkeys(profile.allergies + incoming.patient.allergies))
+        status_at = profile.allergy_status_at
+        if status_at is None and profile.allergy_status != "unknown":
+            # Older persisted twins lack the status timestamp. Use the available encounter
+            # and allergy dates as a conservative bound before accepting a replacement.
+            status_at = max(
+                [parse_encounter_date(item.recorded_at) for item in profile.allergy_records]
+                + [parse_encounter_date(event.occurred_at) for event in timeline.clinical_events
+                   if event.source == "ehr_import" and "encounter_key" in event.metadata],
+                default=parse_encounter_date(profile.created_at),
+            )
+            profile.allergy_status_at = status_at
+        status = incoming_profile.allergy_status
+        if status != "unknown" and (
+            status_at is None or encounter_date > status_at
+            or (encounter_date == status_at and status == "known")
+        ):
+            profile.allergies = (
+                list(dict.fromkeys(profile.allergies + incoming_profile.allergies))
+                if status == "known" else []
+            )
+            profile.allergy_status = status
+            profile.allergy_status_at = encounter_date
+        existing_allergies = {
+            (item.substance.casefold(), tuple(reaction.casefold() for reaction in item.reactions), item.recorded_at)
+            for item in profile.allergy_records
+        }
+        for item in incoming.patient.allergy_records:
+            identity = (item.substance.casefold(), tuple(reaction.casefold() for reaction in item.reactions), item.recorded_at)
+            if identity not in existing_allergies:
+                profile.allergy_records.append(item)
+                existing_allergies.add(identity)
         profile.updated_at = incoming.patient.updated_at
         for medication in incoming.patient.current_medications:
-            if medication not in profile.current_medications:
-                profile.current_medications.append(medication)
+            duplicate = next((current for current in profile.current_medications if current == medication), None)
+            if duplicate is not None:
+                continue
+            if medication.event_type in {EventType.MEDICATION_START, EventType.MEDICATION_CHANGE}:
+                for current in profile.current_medications:
+                    if current.drug_name.casefold() == medication.drug_name.casefold() and current.stopped_at is None:
+                        current.stopped_at = medication.started_at or incoming.patient.updated_at
+            elif medication.event_type == EventType.MEDICATION_STOP:
+                for current in profile.current_medications:
+                    if current.drug_name.casefold() == medication.drug_name.casefold() and current.stopped_at is None:
+                        current.stopped_at = medication.stopped_at or medication.started_at or incoming.patient.updated_at
+            profile.current_medications.append(medication)
         for vital in incoming.vital_signs:
             if vital not in timeline.vital_signs:
                 timeline.add_vital_sign(vital)
         for event in incoming.clinical_events:
             timeline.add_event(event)
-    encounter_date = record.get("encounter_date") or incoming.patient.updated_at
     timeline.add_event(ClinicalEvent(
         event_type=EventType.CLINICAL_NOTE,
         title="Imported EHR encounter",
@@ -972,6 +1046,13 @@ def _convert_to_digital_twin(patient_id: str) -> DigitalTwinTimeline:
             updated_at=datetime.now(timezone.utc),
         )
     )
+    if timeline.patient.allergies and timeline.patient.allergy_status == "unknown":
+        timeline.patient.allergy_status = "known"
+    if timeline.patient.allergies and not timeline.patient.allergy_records:
+        timeline.patient.allergy_records = [
+            AllergyRecord(substance=name, source="legacy_record")
+            for name in timeline.patient.allergies
+        ]
     
     # Migrate existing predictions
     for pred_id in PATIENT_TIMELINES.get(patient_id, []):
@@ -995,7 +1076,7 @@ def _add_prediction_to_twin(timeline: DigitalTwinTimeline, prediction: Predictio
     }
     if isinstance(prediction, PredictionResponse):
         entry.update(prediction.model_dump(
-            include={"model_version", "inputs_used", "image_input"}, exclude_none=True,
+            include={"model_version", "decision_threshold", "inputs_used", "image_input"}, exclude_none=True,
         ))
     timeline.add_prediction(entry)
 
@@ -1013,7 +1094,17 @@ def create_digital_twin_endpoint(payload: DigitalTwinPatientInput, request: Requ
         height_cm=payload.height_cm,
         weight_kg=payload.weight_kg,
         primary_conditions=payload.primary_conditions,
-        allergies=payload.allergies,
+        allergies=list(dict.fromkeys(payload.allergies + [item.substance for item in payload.allergy_records])),
+        allergy_status=payload.allergy_status or ("known" if payload.allergies or payload.allergy_records else "unknown"),
+        allergy_records=[
+            AllergyRecord(
+                substance=item.substance,
+                reactions=item.reactions,
+                recorded_at=item.recorded_at or datetime.now(timezone.utc),
+                source=item.source,
+            )
+            for item in payload.allergy_records
+        ],
         primary_care_provider=payload.primary_care_provider,
         care_team=payload.care_team,
         language=payload.language,
@@ -1034,6 +1125,8 @@ def create_digital_twin_endpoint(payload: DigitalTwinPatientInput, request: Requ
         weight_kg=patient.weight_kg,
         primary_conditions=patient.primary_conditions,
         allergies=patient.allergies,
+        allergy_status=patient.allergy_status,
+        allergy_records=patient.allergy_records,
         current_medications=[],
         primary_care_provider=patient.primary_care_provider,
         care_team=patient.care_team,
@@ -1057,6 +1150,7 @@ def get_digital_twin_timeline(patient_id: str):
             value=v.value,
             unit=v.unit,
             measured_at=v.measured_at,
+            recorded_at=v.recorded_at,
             source=v.source,
             reference_range=v.reference_range,
             is_abnormal=v.is_abnormal,
@@ -1107,6 +1201,8 @@ def get_digital_twin_timeline(patient_id: str):
             weight_kg=patient.weight_kg,
             primary_conditions=patient.primary_conditions,
             allergies=patient.allergies,
+            allergy_status=patient.allergy_status,
+            allergy_records=patient.allergy_records,
             current_medications=[
                 MedicationEventOutput(
                     drug_name=m.drug_name,
@@ -1118,7 +1214,8 @@ def get_digital_twin_timeline(patient_id: str):
                     stopped_at=m.stopped_at,
                     indication=m.indication,
                     prescriber=m.prescriber,
-                    notes=m.notes
+                    notes=m.notes,
+                    source=m.source,
                 ) for m in patient.current_medications
             ],
             primary_care_provider=patient.primary_care_provider,
@@ -1153,6 +1250,7 @@ def add_vital_sign(patient_id: str, payload: VitalSignInput):
         value=payload.value,
         unit=payload.unit,
         measured_at=parse_encounter_date(payload.measured_at or datetime.now(timezone.utc)),
+        recorded_at=parse_encounter_date(payload.recorded_at or datetime.now(timezone.utc)),
         source=payload.source,
         reference_range=payload.reference_range,
         notes=payload.notes,
@@ -1180,6 +1278,7 @@ def add_vital_sign(patient_id: str, payload: VitalSignInput):
         value=vital.value,
         unit=vital.unit,
         measured_at=vital.measured_at,
+        recorded_at=vital.recorded_at,
         source=vital.source,
         reference_range=vital.reference_range,
         is_abnormal=vital.is_abnormal,
@@ -1206,9 +1305,11 @@ def add_medication_event(patient_id: str, payload: MedicationEventInput):
         event_type=event_type,
         started_at=parse_encounter_date(payload.started_at) if payload.started_at else None,
         stopped_at=parse_encounter_date(payload.stopped_at) if payload.stopped_at else None,
+        recorded_at=parse_encounter_date(payload.recorded_at or datetime.now(timezone.utc)),
         indication=payload.indication,
         prescriber=payload.prescriber,
         notes=payload.notes,
+        source=payload.source,
     )
     
     # Update patient's medication list
@@ -1252,9 +1353,11 @@ def add_medication_event(patient_id: str, payload: MedicationEventInput):
         event_type=med_event.event_type.value,
         started_at=med_event.started_at,
         stopped_at=med_event.stopped_at,
+        recorded_at=med_event.recorded_at,
         indication=med_event.indication,
         prescriber=med_event.prescriber,
-        notes=med_event.notes
+        notes=med_event.notes,
+        source=med_event.source,
     )
 
 
@@ -1596,8 +1699,9 @@ def get_twin_activity(patient_id: str, request: Request):
                 assessment = entry["assessment"]
                 activity.append(TwinActivity(
                     id=f"check-{entry['check_id']}", kind="medication_check", occurred_at=entry["saved_at"],
-                    title=f"Saved medication check · {assessment['resolved_drug_name']}",
-                    details={"prototype risk": assessment["medication_risk_level"],
+                    title=f"Saved medication check · {assessment['resolved_drug_name'] or assessment['medication_name']}",
+                    details={"prototype risk": assessment["medication_risk_level"] if assessment["resolved_drug_name"] else None,
+                             "recorded allergy matches": assessment.get("recorded_allergy_matches"),
                              "interactions": assessment["interactions"], "contraindications": assessment["contraindications"]},
                 ))
     return sorted(activity, key=lambda entry: (parse_encounter_date(entry.occurred_at), entry.id), reverse=True)
@@ -1630,6 +1734,16 @@ def export_digital_twin(patient_id: str, format: str = "json"):
             "sex": timeline.patient.sex,
             "primary_conditions": timeline.patient.primary_conditions,
             "allergies": timeline.patient.allergies,
+            "allergy_status": timeline.patient.allergy_status,
+            "allergy_records": [
+                {
+                    "substance": item.substance,
+                    "reactions": item.reactions,
+                    "recorded_at": item.recorded_at.isoformat(),
+                    "source": item.source,
+                }
+                for item in timeline.patient.allergy_records
+            ],
             "current_medications": [medication for medication in medications if medication["stopped_at"] is None],
             "medication_history": medications,
             "care_team": timeline.patient.care_team,
@@ -1640,6 +1754,7 @@ def export_digital_twin(patient_id: str, format: str = "json"):
                 "value": v.value,
                 "unit": v.unit,
                 "measured_at": v.measured_at.isoformat(),
+                "recorded_at": v.recorded_at.isoformat(),
                 "source": v.source,
                 "reference_range": v.reference_range,
                 "is_abnormal": v.is_abnormal,
@@ -1652,7 +1767,10 @@ def export_digital_twin(patient_id: str, format: str = "json"):
                 "title": e.title,
                 "description": e.description,
                 "occurred_at": e.occurred_at.isoformat(),
+                "recorded_at": e.recorded_at.isoformat(),
+                "source": e.source,
                 "severity": e.severity,
+                "metadata": e.metadata,
             } for e in timeline.clinical_events
         ],
         "risk_trajectories": {
@@ -1742,6 +1860,7 @@ def create_prediction_response(
         condition=CONDITION_BY_ID[condition_id],
         model_status=get_model_metadata(condition_id)["status"],
         model_version=get_model_metadata(condition_id)["version"],
+        decision_threshold=result.decision_threshold,
         inputs_used=inputs_used,
         image_input=image_input,
         warning=get_model_metadata(condition_id)["warning"],
@@ -2189,6 +2308,8 @@ class MedicationContextMeasurement(BaseModel):
     value: float
     unit: str
     measured_at: datetime
+    recorded_at: datetime | None = None
+    source: str = "unknown"
 
 
 class MedicationCheckContext(BaseModel):
@@ -2197,15 +2318,20 @@ class MedicationCheckContext(BaseModel):
     measurements: list[MedicationContextMeasurement]
     age: int | None
     missing: list[str]
+    recorded_allergies: list[str] = Field(default_factory=list)
+    allergy_status: Literal["unknown", "none_known", "known"] = "unknown"
+    allergy_records: List[AllergyRecordInput] = Field(default_factory=list)
 
 
 class MedicationAssessmentOutput(BaseModel):
     medication_name: str
     resolved_drug_name: str | None = None
-    expected_outcome: str
-    expected_outcome_score: int
-    medication_risk_score: int
-    medication_risk_level: str
+    drug_catalog_version: str = "legacy"
+    drug_coverage_status: Literal["covered", "unsupported"] = "unsupported"
+    expected_outcome: str | None
+    expected_outcome_score: int | None
+    medication_risk_score: int | None
+    medication_risk_level: str | None
     interaction_count: int
     interactions: List[MedicationInteractionFindingOutput]
     contraindications: List[MedicationContraindicationFindingOutput]
@@ -2219,6 +2345,8 @@ class MedicationAssessmentOutput(BaseModel):
     current_medications_considered: List[str] = Field(default_factory=list)
     disclaimer: str
     saved_record_context: MedicationCheckContext | None = None
+    recorded_allergy_matches: list[str] | None = None
+    allergy_status: Literal["unknown", "none_known", "known"] | None = None
 
 
 class SaveMedicationCheckInput(BaseModel):
@@ -2492,6 +2620,25 @@ def _medication_check_context(timeline: DigitalTwinTimeline) -> MedicationCheckC
     medications = [med.drug_name for med in timeline.patient.current_medications if med.stopped_at is None]
     conditions = list(timeline.patient.primary_conditions)
     age = timeline.patient.age
+    allergy_status = timeline.patient.allergy_status
+    if allergy_status == "unknown" and timeline.patient.allergies:
+        allergy_status = "known"
+    allergy_records = list(timeline.patient.allergy_records)
+    if not allergy_records and timeline.patient.allergies:
+        allergy_records = [
+            AllergyRecord(substance=name, source="legacy_record")
+            for name in timeline.patient.allergies
+        ]
+    active_allergies = timeline.patient.allergies
+    if not active_allergies and timeline.patient.allergy_status_at is None:
+        active_allergies = [item.substance for item in allergy_records]
+    allergies = active_allergies if allergy_status == "known" else []
+    allergies = [
+        label.strip() for label in allergies
+        if label.strip() and label.strip().casefold() not in {
+            "none", "none known", "no known allergies", "no known drug allergies", "nkda", "unknown", "n/a",
+        }
+    ]
     missing = [
         label for label, present in (
             ("current medication list", bool(medications)),
@@ -2499,16 +2646,44 @@ def _medication_check_context(timeline: DigitalTwinTimeline) -> MedicationCheckC
             ("age", age is not None and age > 0),
             ("measurements", bool(latest)),
             ("usable eGFR", "egfr" in latest and 0 <= latest["egfr"].value <= 200),
+            ("allergy entries", allergy_status == "none_known" or (allergy_status == "known" and bool(allergies))),
         ) if not present
     ]
     return MedicationCheckContext(
         current_medications=medications, conditions=conditions, age=age if age and age > 0 else None,
         measurements=[
-            MedicationContextMeasurement(name=name, value=item.value, unit=item.unit, measured_at=item.measured_at)
+            MedicationContextMeasurement(
+                name=name,
+                value=item.value,
+                unit=item.unit,
+                measured_at=item.measured_at,
+                recorded_at=item.recorded_at,
+                source=item.source,
+            )
             for name, item in sorted(latest.items())
         ],
         missing=missing,
+        recorded_allergies=allergies,
+        allergy_status=allergy_status,
+        allergy_records=[
+            AllergyRecordInput(
+                substance=item.substance,
+                reactions=item.reactions,
+                recorded_at=item.recorded_at,
+                source=item.source,
+            )
+            for item in allergy_records
+        ],
     )
+
+
+def _recorded_allergy_matches(medication_name: str, allergies: list[str]) -> list[str]:
+    proposed = _find_drug(medication_name)
+    return list(dict.fromkeys(
+        label for label in allergies
+        if label.casefold() == medication_name.strip().casefold()
+        or (proposed is not None and _find_drug(label) is proposed)
+    ))
 
 
 def _medication_assessment_response(
@@ -2556,14 +2731,32 @@ def _medication_assessment_response(
     )
     result = analyze_medication_assessment(service_input, timeline=timeline)
     result_dict = asdict(result)
+    allergy_matches = (
+        _recorded_allergy_matches(payload.medication_name, context.recorded_allergies)
+        if context is not None and context.allergy_status == "known" else []
+    )
     result_dict.update(
         {
             "patient_id": resolved_patient_id,
             "conditions_considered": conditions,
             "current_medications_considered": current_medications,
             "saved_record_context": context,
+            "recorded_allergy_matches": allergy_matches if context is not None else None,
+            "allergy_status": context.allergy_status if context is not None else None,
+            "drug_catalog_version": DRUG_CATALOG_VERSION,
+            "drug_coverage_status": "covered" if result.resolved_drug_name else "unsupported",
         }
     )
+    if not result.resolved_drug_name:
+        result_dict.update(
+            expected_outcome=None, expected_outcome_score=None,
+            medication_risk_score=None, medication_risk_level=None,
+            interaction_count=0, interactions=[], contraindications=[],
+            longitudinal_signals={}, important_factors=[], monitoring_recommendations=[],
+            recommendation="This drug is not covered by the versioned catalog. Drug-specific assessment is unavailable.",
+        )
+        if allergy_matches:
+            result_dict["recommendation"] = "Review the recorded allergy match. Drug-specific assessment is unavailable."
     return MedicationAssessmentOutput(**result_dict)
 
 
@@ -3301,8 +3494,8 @@ def save_medication_check(patient_id: str, payload: SaveMedicationCheckInput):
     assessment = _medication_assessment_response(
         MedicationAssessmentInput(medication_name=name), patient_id=patient_id,
     )
-    if not assessment.resolved_drug_name:
-        raise HTTPException(status_code=422, detail="Only recognized medications can be saved.")
+    if not assessment.resolved_drug_name and not assessment.recorded_allergy_matches:
+        raise HTTPException(status_code=422, detail="Save requires a recognized medication or a recorded allergy match.")
     saved = SavedMedicationCheck(check_id=payload.check_id, saved_at=datetime.now(timezone.utc), assessment=assessment)
     updated = deepcopy(timeline)
     updated.add_drug_safety_check(saved.model_dump(mode="json"))

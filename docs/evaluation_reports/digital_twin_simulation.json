@@ -1,0 +1,44 @@
+{
+  "target": "Synthetic 12-hour systolic blood pressure under a fixed mean-reversion equation",
+  "horizon_hours": 12,
+  "assumptions": {
+    "mean_reversion_per_step": 0.05,
+    "reference_systolic_bp": 120.0,
+    "step_hours": 1,
+    "stochastic_samples_per_start": 500,
+    "seed": 42,
+    "interventions": "None",
+    "synthetic_target_equation": "120 + (initial - 120) * (0.95 ** 12)"
+  },
+  "simulator_mae": 0.302064768151066,
+  "simulator_rmse": 0.3198281885261972,
+  "persistence_baseline_mae": 16.087396931807714,
+  "persistence_baseline_rmse": 18.95143908316591,
+  "cases": [
+    {
+      "initial_systolic_bp": 90.0,
+      "synthetic_target_at_12h": 103.7891973701209,
+      "simulator_mean_at_12h": 103.56695532789118,
+      "persistence_baseline_at_12h": 90.0
+    },
+    {
+      "initial_systolic_bp": 110.0,
+      "synthetic_target_at_12h": 114.59639912337363,
+      "simulator_mean_at_12h": 114.28637694542078,
+      "persistence_baseline_at_12h": 110.0
+    },
+    {
+      "initial_systolic_bp": 150.0,
+      "synthetic_target_at_12h": 136.2108026298791,
+      "simulator_mean_at_12h": 136.41619069688704,
+      "persistence_baseline_at_12h": 150.0
+    },
+    {
+      "initial_systolic_bp": 190.0,
+      "synthetic_target_at_12h": 157.82520613638457,
+      "simulator_mean_at_12h": 158.29581292179833,
+      "persistence_baseline_at_12h": 190.0
+    }
+  ],
+  "interpretation": "Software consistency check against synthetic assumptions only; this does not evaluate clinical forecasting."
+}

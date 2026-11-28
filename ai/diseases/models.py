@@ -16,6 +16,7 @@ class DiseasePredictionResult:
     explanation: str
     top_contributors: List[Dict[str, float]]
     recommendation: str
+    decision_threshold: float | None = None
 
 
 class BaseDiseaseModel:
@@ -100,6 +101,7 @@ class PublicTabularModel(BaseDiseaseModel):
         self.model = artifact["model"]
         self.feature_names = artifact["feature_names"]
         self.reference = artifact["reference"]
+        self.threshold = float(artifact.get("threshold", 0.5))
         if list(self.model.feature_names_in_) != self.feature_names:
             raise ValueError(f"{condition} benchmark metadata does not match the fitted input columns.")
 
@@ -123,13 +125,14 @@ class PublicTabularModel(BaseDiseaseModel):
         if any(payload.get(name) is None for name in self.feature_names):
             raise ValueError("Required benchmark inputs are missing.")
         probability = float(self.model.predict_proba(self._frame([payload]))[0, 1])
-        positive = probability >= 0.5
+        positive = probability >= self.threshold
         return DiseasePredictionResult(
             prediction=self.positive_label if positive else self.negative_label,
             confidence=round(100 * (probability if positive else 1 - probability)),
             explanation="Contributors show changes in model log-odds relative to training reference values.",
             top_contributors=self.contributions(payload)[:4],
             recommendation="Review the benchmark result in the demo workflow.",
+            decision_threshold=self.threshold,
         )
 
 
@@ -159,18 +162,21 @@ class PneumoniaModel(BaseDiseaseModel):
 
     def _load_model(self):
         name = get_model_metadata("pneumonia")["artifact"]
-        self.model = joblib.load(Path(__file__).resolve().parents[1] / "models" / name)["model"]
+        artifact = joblib.load(Path(__file__).resolve().parents[1] / "models" / name)
+        self.model = artifact["model"]
+        self.threshold = float(artifact.get("threshold", 0.5))
 
     def predict(self, payload):
         pixels = np.asarray(payload["pixels"], dtype=float).reshape(1, 784) / 255
         probability = float(self.model.predict_proba(pixels)[0, 1])
-        positive = probability >= 0.5
+        positive = probability >= self.threshold
         return DiseasePredictionResult(
             prediction="Pneumonia pattern" if positive else "Normal pattern",
             confidence=round(100 * (probability if positive else 1 - probability)),
             explanation="Classification of a 28 × 28 grayscale image using the pediatric PneumoniaMNIST benchmark.",
             top_contributors=[],
             recommendation="Review the benchmark result in the demo workflow.",
+            decision_threshold=self.threshold,
         )
 
 

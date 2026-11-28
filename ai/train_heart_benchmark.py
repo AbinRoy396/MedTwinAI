@@ -12,12 +12,18 @@ import numpy as np
 import pandas as pd
 import sklearn
 from sklearn.compose import ColumnTransformer
+from sklearn.dummy import DummyClassifier
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import brier_score_loss, confusion_matrix, roc_auc_score
+from sklearn.metrics import (
+    accuracy_score, brier_score_loss, confusion_matrix, f1_score, precision_score,
+    recall_score, roc_auc_score,
+)
 from sklearn.model_selection import StratifiedKFold, cross_val_predict
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
+
+from ai.evaluation_reporting import write_heart_report
 
 MODELS = Path(__file__).resolve().parent / "models"
 FEATURES = ["age", "sex", "cp", "trestbps", "chol", "fbs", "restecg"]
@@ -44,8 +50,20 @@ def load_site(site, features=FEATURES):
     return frame, {"url": url, "sha256": hashlib.sha256(raw).hexdigest()}
 
 
-def evaluate(frame, probabilities):
+def select_threshold(labels, probabilities):
+    candidates = np.linspace(0.05, 0.95, 181)
+    ranked = []
+    for threshold in candidates:
+        tn, fp, fn, tp = confusion_matrix(labels, probabilities >= threshold, labels=[0, 1]).ravel()
+        sensitivity = tp / (tp + fn) if tp + fn else 0
+        specificity = tn / (tn + fp) if tn + fp else 0
+        ranked.append((sensitivity + specificity - 1, -abs(threshold - 0.5), threshold))
+    return float(max(ranked)[2])
+
+
+def evaluate(frame, probabilities, threshold=0.5, seed=BOOTSTRAP_SEED):
     labels = frame["target"].to_numpy()
+    predicted = probabilities >= threshold
     calibration = []
     edges = np.linspace(0, 1, 6).round(1)
     for lower, upper in zip(edges[:-1], edges[1:]):
@@ -58,16 +76,47 @@ def evaluate(frame, probabilities):
                 "mean_probability": float(probabilities[in_bin].mean()),
                 "observed_fraction": float(labels[in_bin].mean()),
             })
+    tn, fp, fn, tp = confusion_matrix(labels, predicted, labels=[0, 1]).ravel()
+    rng = np.random.default_rng(seed)
+    negative = np.flatnonzero(labels == 0)
+    positive = np.flatnonzero(labels == 1)
+    samples = {key: [] for key in ("precision", "recall", "f1", "brier")}
+    if min(len(negative), len(positive)) >= MIN_CASES_PER_CLASS_FOR_INTERVAL:
+        for _ in range(BOOTSTRAP_REPLICATES):
+            indices = np.concatenate([
+                rng.choice(negative, size=len(negative), replace=True),
+                rng.choice(positive, size=len(positive), replace=True),
+            ])
+            truth = labels[indices]
+            scores = probabilities[indices]
+            guesses = scores >= threshold
+            for key, value in (
+                ("precision", precision_score(truth, guesses, zero_division=0)),
+                ("recall", recall_score(truth, guesses, zero_division=0)),
+                ("f1", f1_score(truth, guesses, zero_division=0)),
+                ("brier", brier_score_loss(truth, scores)),
+            ):
+                samples[key].append(float(value))
+    intervals = {
+        key: np.quantile(values, [0.025, 0.975]).tolist() if values else None
+        for key, values in samples.items()
+    }
     return {
         "n": len(frame),
         "positive": int(labels.sum()),
         "auc": float(roc_auc_score(labels, probabilities)) if np.unique(labels).size == 2 else None,
         "auc_ci_95": bootstrap_auc(labels, probabilities),
         "brier": float(brier_score_loss(labels, probabilities)) if len(frame) else None,
+        "precision": float(precision_score(labels, predicted, zero_division=0)),
+        "recall": float(recall_score(labels, predicted, zero_division=0)),
+        "f1": float(f1_score(labels, predicted, zero_division=0)),
+        "accuracy": float(accuracy_score(labels, predicted)),
+        "threshold": float(threshold),
+        "confusion_matrix": [[int(tn), int(fp)], [int(fn), int(tp)]],
+        "uncertainty_95": intervals,
         "mean_probability": float(probabilities.mean()) if len(frame) else None,
         "observed_fraction": float(labels.mean()) if len(frame) else None,
         "calibration_bins": calibration,
-        "confusion_matrix_at_0_5": confusion_matrix(labels, probabilities >= 0.5, labels=[0, 1]).tolist(),
     }
 
 
@@ -111,18 +160,36 @@ def main():
     pipeline = build_pipeline()
     cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
     internal = cross_val_predict(pipeline, train[FEATURES], train["target"], cv=cv, method="predict_proba")[:, 1]
+    threshold = select_threshold(train["target"].to_numpy(), internal)
     pipeline.fit(train[FEATURES], train["target"])
-    report = {"sklearn_version": sklearn.__version__, "features": FEATURES,
+    report = {"model_version": "3.0", "sklearn_version": sklearn.__version__, "features": FEATURES,
               "auc_intervals": {"method": "stratified row bootstrap on fixed predictions",
                                 "replicates": BOOTSTRAP_REPLICATES, "seed": BOOTSTRAP_SEED,
                                 "minimum_cases_per_class": MIN_CASES_PER_CLASS_FOR_INTERVAL},
-              "cleveland": {**source, **evaluate(train, internal)}, "site_holdouts": {}}
+              "dataset_version": source["sha256"],
+              "split": {"method": "five-fold stratified out-of-fold on Cleveland training cohort",
+                        "seed": 42, "rows": len(train)},
+              "exclusions": {"exact_duplicate_feature_rows": 0, "conflicting_feature_groups": 0},
+              "threshold_selection": {
+                  "method": "maximize Youden J on Cleveland training-only out-of-fold probabilities",
+                  "threshold": threshold, "final_site_holdouts_used_for_selection": False,
+              },
+              "cleveland": {**source, **evaluate(train, internal, threshold)},
+              "baseline": {"method": "DummyClassifier(strategy='prior')",
+                           "cleveland_oof": evaluate(
+                               train,
+                               cross_val_predict(DummyClassifier(strategy="prior"), train[FEATURES],
+                                                 train["target"], cv=cv, method="predict_proba")[:, 1],
+                               0.5,
+                           )},
+              "independent_validation": "External site holdouts are reported below; no intended-use cohort is available.",
+              "site_holdouts": {}}
     for site in SITES[1:]:
         frame, source = load_site(site)
         frame, excluded = exclude_training_matches(frame, train)
         probabilities = pipeline.predict_proba(frame[FEATURES])[:, 1] if len(frame) else np.array([])
         report["site_holdouts"][site] = {
-            **source, **evaluate(frame, probabilities), "exact_training_feature_matches_excluded": excluded,
+            **source, **evaluate(frame, probabilities, threshold), "exact_training_feature_matches_excluded": excluded,
             "missing_inputs": {name: int(frame[name].isna().sum()) for name in FEATURES},
             "sex_subgroups": {
                 str(int(sex)): evaluate(frame.loc[frame["sex"] == sex], probabilities[frame["sex"].eq(sex)])
@@ -132,11 +199,13 @@ def main():
     if not args.report_only:
         reference = {name: float(train[name].mode().iloc[0] if name in CATEGORICAL else train[name].median())
                      for name in FEATURES}
-        joblib.dump({"model": pipeline, "feature_names": FEATURES, "reference": reference},
+        joblib.dump({"model": pipeline, "feature_names": FEATURES, "reference": reference,
+                     "threshold": threshold},
                     MODELS / "heart_disease_benchmark.joblib", compress=3)
     (MODELS / "heart_disease_benchmark_metrics.json").write_text(
         json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8"
     )
+    write_heart_report(report)
 
 
 if __name__ == "__main__":

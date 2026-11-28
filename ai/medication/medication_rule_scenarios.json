@@ -1,0 +1,95 @@
+{
+  "version": "1.0",
+  "purpose": "Software conformance cases for the local prototype medication rules; not clinical ground truth.",
+  "scenarios": [
+    {
+      "id": "known-interaction",
+      "category": "drug_interaction",
+      "medication_name": "warfarin",
+      "current_medications": ["amoxicillin"],
+      "allergy_status": "none_known",
+      "allergies": [],
+      "expected_alerts": ["drug_interaction"]
+    },
+    {
+      "id": "catalog-alias-allergy",
+      "category": "allergy_match",
+      "medication_name": "warfarin",
+      "current_medications": [],
+      "allergy_status": "known",
+      "allergies": ["Coumadin"],
+      "expected_alerts": ["allergy_match"]
+    },
+    {
+      "id": "renal-contraindication",
+      "category": "contraindication",
+      "medication_name": "metformin",
+      "current_medications": [],
+      "allergy_status": "none_known",
+      "allergies": [],
+      "egfr": 20,
+      "conditions": ["diabetes"],
+      "expected_alerts": ["contraindication"]
+    },
+    {
+      "id": "allergy-class-not-inferred",
+      "category": "coverage-boundary",
+      "medication_name": "amoxicillin",
+      "current_medications": [],
+      "allergy_status": "known",
+      "allergies": ["penicillin"],
+      "expected_alerts": []
+    },
+    {
+      "id": "unknown-allergy-status",
+      "category": "missing-information",
+      "medication_name": "metformin",
+      "current_medications": [],
+      "allergy_status": "unknown",
+      "allergies": [],
+      "expected_alerts": ["missing_allergy_status"]
+    },
+    {
+      "id": "explicit-none-known",
+      "category": "allergy-status",
+      "medication_name": "metformin",
+      "current_medications": [],
+      "allergy_status": "none_known",
+      "allergies": [],
+      "expected_alerts": []
+    },
+    {
+      "id": "unsupported-drug",
+      "category": "catalog-coverage",
+      "medication_name": "unlisted-demo-drug",
+      "current_medications": [],
+      "allergy_status": "none_known",
+      "allergies": [],
+      "expected_alerts": ["unsupported_drug"]
+    },
+    {
+      "id": "stopped-interacting-medication",
+      "category": "inactive-medication",
+      "medication_name": "amoxicillin",
+      "current_medications": [],
+      "medication_history": [
+        {
+          "drug_name": "warfarin",
+          "dose": "5 mg",
+          "event_type": "medication_start",
+          "started_at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "drug_name": "warfarin",
+          "dose": "5 mg",
+          "event_type": "medication_stop",
+          "started_at": "2026-01-01T00:00:00Z",
+          "stopped_at": "2026-02-01T00:00:00Z"
+        }
+      ],
+      "allergy_status": "none_known",
+      "allergies": [],
+      "expected_alerts": []
+    }
+  ]
+}

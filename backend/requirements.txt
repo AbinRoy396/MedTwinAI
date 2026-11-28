@@ -1,12 +1,4 @@
-fastapi==0.115.0
-uvicorn==0.32.0
-pydantic==2.9.0
-pytest==8.3.3
-httpx==0.27.0
-numpy==1.26.4
-scikit-learn==1.7.2
-SQLAlchemy==2.0.36
-psycopg[binary]==3.2.3
+-r requirements-demo.txt
 
 # Medical Imaging AI
 torch==2.4.0
@@ -16,10 +8,6 @@ wfdb==4.2.0
 opencv-python==4.10.0.84
 Pillow==10.4.0
 scikit-image==0.24.0
-
-# Explainable AI
-shap==0.45.0
-lime==0.2.0.1
 
 # NLP for Report Summarization
 transformers==4.44.0
@@ -34,10 +22,5 @@ protobuf==5.27.0
 # Experiment Tracking
 mlflow==2.15.0
 
-# Data Processing
-pandas==2.2.3
-joblib==1.4.0
-
 # Visualization
-matplotlib==3.9.0
 seaborn==0.13.0

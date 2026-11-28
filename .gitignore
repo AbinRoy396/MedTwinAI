@@ -151,6 +151,8 @@ activemq-data/
 .env
 .next/
 node_modules/
+frontend/playwright-report/
+frontend/test-results/
 .tools/
 ai/data/raw/*
 !ai/data/raw/.gitkeep
@@ -226,3 +228,5 @@ __marimo__/
 
 # Local prototype state
 .medtwinai_state.json
+.medtwinai_state.tmp
+medtwin-demo.backup

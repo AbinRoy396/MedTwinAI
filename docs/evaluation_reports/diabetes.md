@@ -1,5 +1,8 @@
 # Diabetes Evaluation Report
 
+**Active version 2.** This research model uses OpenML Pima Indians Diabetes (dataset 37). See the [public benchmark setup](../../README.md#public-disease-benchmarks) and [version 2 metrics](../../ai/models/public_disease_metrics.json). The sections below describe the historical synthetic version.
+
+
 ## Model Information
 - **Model**: Diabetes Risk Classifier
 - **Type**: HistGradientBoostingClassifier (scikit-learn)

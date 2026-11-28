@@ -1,29 +1,36 @@
 import csv
 import io
 import json
+from copy import deepcopy
 from dataclasses import asdict
 from datetime import datetime, timezone
+from functools import wraps
+from hashlib import sha256
+from threading import RLock
 from typing import Annotated, Any, Dict, List, Literal, Optional
-from uuid import uuid4
+from uuid import UUID, uuid4
 
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.encoders import jsonable_encoder
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, TypeAdapter
 
 from app.config import get_settings
+from app import workspace
 from app.state_store import (
     get_patient_prediction_ids,
     get_patient_record,
     get_prediction_record,
+    get_twin_record,
     save_patient_record,
+    save_patient_records,
     save_prediction_record,
     snapshot as load_persisted_state,
-    update_prediction_review_record,
 )
 from ai.medication.medication_module import MedicationAssessmentInput as MedicationAssessmentServiceInput
 from ai.medication.medication_module import analyze_medication_assessment
 from ai.medication.medication_ml import predict_medication_intelligence
-from ai.ehr.ingestion import build_digital_twin_from_ehr
+from ai.ehr.ingestion import EHRIngestionPipeline, parse_encounter_date
 
 from ai.diseases.models import (
     HeartDiseaseModel, DiabetesModel, CKDModel,
@@ -60,7 +67,6 @@ from ai.digital_twin.models import (
     DigitalTwinPatient, DigitalTwinTimeline, VitalSign, VitalType,
     ClinicalEvent, EventType, MedicationEvent, RiskTrajectoryPoint,
     WhatIfScenario, ClinicalSummary,
-    create_digital_twin, get_digital_twin, update_patient_profile,
     DIGITAL_TWINS, WHAT_IF_SCENARIOS, CLINICAL_SUMMARIES
 )
 
@@ -75,11 +81,16 @@ app = FastAPI(
     title="MedTwinAI MVP",
     version="0.2.0",
     description="Prototype clinical decision-support API. Outputs are not a diagnosis and require clinician review.",
+    dependencies=[Depends(workspace.authorize)],
 )
+app.include_router(workspace.router)
+if workspace.AUTH_ENABLED:
+    app.middleware("http")(workspace.audit_request)
 settings = get_settings()
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,
+    allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -121,7 +132,7 @@ class LiverDiseaseInput(PatientLinkedInput, LiverDiseaseFeatures):
 
 
 class PneumoniaInput(PatientLinkedInput, PneumoniaFeatures):
-    """Pneumonia prediction input - matches synthetic pneumonia model features exactly."""
+    """PneumoniaMNIST benchmark image input."""
     pass
 
 
@@ -443,6 +454,13 @@ class ClinicalSummaryOutput(BaseModel):
     confidence: float
 
 
+class BenchmarkImageInputRecord(BaseModel):
+    width: Literal[28] = 28
+    height: Literal[28] = 28
+    pixel_format: Literal["grayscale-u8-row-major"] = "grayscale-u8-row-major"
+    pixel_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+
+
 class PredictionResponse(BaseModel):
     schema_version: str = "1.0"
     prediction_id: str = Field(description="Identifier for the in-memory prototype review workflow.")
@@ -450,6 +468,9 @@ class PredictionResponse(BaseModel):
     patient_id: str | None = None
     condition: Condition
     model_status: str
+    model_version: str | None = None
+    inputs_used: dict[str, int | float] | None = None
+    image_input: BenchmarkImageInputRecord | None = None
     warning: str
     prediction: PredictionDetails
     trust: TrustSummary
@@ -542,14 +563,7 @@ CONDITIONS = [
         name="Pneumonia",
         endpoint="/predict/pneumonia",
         input_fields=list(PneumoniaInput.model_fields),
-        example={
-            "age": 68, "fever": 1, "cough": 1, "shortness_of_breath": 1,
-            "oxygen_saturation": 92, "chest_pain": 1, "smoking": 1,
-            "immunocompromised": 0, "wbc": 12.5, "crp": 45.0
-        },
-        model_status="synthetic_demo",
-        data_source="synthetic-demo (clinical features)",
-        warning="SYNTHETIC DEMO ONLY - Model trained on synthetic data (AUC=0.54, F1=0.00). No clinical validity. For UI/workflow demonstration only."
+        example={},
     ),
     Condition(
         id="stroke-risk",
@@ -630,6 +644,41 @@ PATIENT_TIMELINES: Dict[str, List[str]] = {
     patient_id: list(prediction_ids)
     for patient_id, prediction_ids in _PERSISTED_STATE["patient_timelines"].items()
 }
+_twin_adapter = TypeAdapter(DigitalTwinTimeline)
+_demo_write_lock = RLock()
+
+
+def _serialize_demo_write(function):
+    @wraps(function)
+    def locked(*args, **kwargs):
+        with _demo_write_lock:
+            return function(*args, **kwargs)
+    return locked
+
+
+def _twin_record(timeline: DigitalTwinTimeline) -> dict[str, Any]:
+    return _twin_adapter.dump_python(timeline, mode="json", exclude={"predictions", "risk_trajectories"})
+
+
+def _profile_for_twin(timeline: DigitalTwinTimeline) -> PatientProfile:
+    patient = timeline.patient
+    existing = PATIENTS.get(patient.patient_id)
+    return PatientProfile(
+        patient_id=patient.patient_id,
+        display_name=patient.display_name,
+        created_at=patient.created_at,
+        age=patient.age,
+        sex=patient.sex or "not_recorded",
+        notes=existing.notes if existing else None,
+    )
+
+
+def _save_twin(timeline: DigitalTwinTimeline) -> None:
+    profile = _profile_for_twin(timeline)
+    save_patient_record(profile.model_dump(mode="json"), _twin_record(timeline))
+    PATIENTS[profile.patient_id] = profile
+    PATIENT_TIMELINES.setdefault(profile.patient_id, [])
+    DIGITAL_TWINS[profile.patient_id] = timeline
 
 
 def _hydrate_patient(patient_id: str) -> PatientProfile | None:
@@ -717,12 +766,18 @@ def _parse_ehr_import_records(payload: EHRImportRequest) -> List[Dict[str, Any]]
         raise HTTPException(status_code=400, detail="Provide records or csv_text for EHR import.")
 
     normalized: List[Dict[str, Any]] = []
-    for raw in records:
+    for row_number, raw in enumerate(records, start=1):
         if raw is None:
             continue
         row = dict(raw)
+        try:
+            raw_date = row.get("encounter_date") or row.get("date")
+            encounter_date = parse_encounter_date(raw_date) if raw_date else None
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=f"Invalid encounter date in record {row_number}.") from exc
         record = {
-            "patient_id": row.get("patient_id") or row.get("patientId") or row.get("MRN") or str(uuid4()),
+            "patient_id": row.get("patient_id") or row.get("patientId") or row.get("MRN")
+                or "import-" + sha256(json.dumps(row, sort_keys=True).encode()).hexdigest()[:32],
             "display_name": row.get("display_name") or row.get("patient_name") or row.get("name") or "Imported patient",
             "age": row.get("age"),
             "sex": row.get("sex") or row.get("gender") or "not_recorded",
@@ -732,7 +787,7 @@ def _parse_ehr_import_records(payload: EHRImportRequest) -> List[Dict[str, Any]]
             "vitals": _coerce_mapping(row.get("vitals") or row.get("vital_signs") or row.get("vital_values")),
             "medication_history": [],
             "allergies": _coerce_list(row.get("allergies")),
-            "encounter_date": row.get("encounter_date") or row.get("date") or datetime.now(timezone.utc),
+            "encounter_date": encounter_date,
         }
         if row.get("medication_history"):
             try:
@@ -752,60 +807,45 @@ def list_conditions():
 
 
 @app.post("/ehr/ingest", response_model=EHRIngestionResult, tags=["ehr"])
-def ingest_ehr(payload: EHRIngestionInput):
+@_serialize_demo_write
+def ingest_ehr(payload: EHRIngestionInput, request: Request):
     """Ingest EHR-style patient data into the longitudinal digital-twin model."""
-    record = payload.model_dump()
-    if payload.encounter_date is None:
-        record["encounter_date"] = datetime.now(timezone.utc)
-    timeline = build_digital_twin_from_ehr(record)
-    patient = timeline.patient
-    PATIENTS[patient.patient_id] = PatientProfile(
-        patient_id=patient.patient_id,
-        created_at=patient.created_at,
-        display_name=patient.display_name,
-        age=patient.age or 0,
-        sex=patient.sex or "not_recorded",
-        notes=None,
-    )
-    PATIENT_TIMELINES[patient.patient_id] = []
-    return EHRIngestionResult(
-        status="success",
-        ingested_records=1,
-        patient_ids=[patient.patient_id],
-        patients=[EHRIngestionSummary(
-            patient_id=patient.patient_id,
-            display_name=patient.display_name,
-            conditions=patient.primary_conditions,
-            active_medications=[m.drug_name for m in patient.current_medications if m.stopped_at is None],
-            vital_count=len(timeline.vital_signs),
-            event_count=len(timeline.clinical_events),
-        )],
-        summary={
-            "total_patients": 1,
-            "total_conditions": len(patient.primary_conditions),
-            "total_active_medications": len([m for m in patient.current_medications if m.stopped_at is None]),
-        },
-    )
+    result = _import_encounters([payload.model_dump()])
+    request.state.audit_patient_ids = result.patient_ids
+    return result
 
 
 @app.post("/ehr/import", response_model=EHRIngestionResult, tags=["ehr"])
-def import_ehr_records(payload: EHRImportRequest):
+@_serialize_demo_write
+def import_ehr_records(payload: EHRImportRequest, request: Request):
     """Import multiple patient records from hospital-style CSV or JSON payloads."""
-    normalized_records = _parse_ehr_import_records(payload)
+    result = _import_encounters(_parse_ehr_import_records(payload))
+    request.state.audit_patient_ids = list(dict.fromkeys(result.patient_ids))
+    return result
+
+
+def _import_encounters(records: list[dict[str, Any]]) -> EHRIngestionResult:
+    staged: dict[str, DigitalTwinTimeline] = {}
     imported = []
-    patient_ids: List[str] = []
-    for record in normalized_records:
-        timeline = build_digital_twin_from_ehr(record)
+    for row_number, record in enumerate(records, start=1):
+        try:
+            if record.get("encounter_date") is not None:
+                record = {**record, "encounter_date": parse_encounter_date(record["encounter_date"])}
+            incoming = EHRIngestionPipeline.build_timeline(record, register=False)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=f"Invalid data in record {row_number}.") from exc
+        patient_id = incoming.patient.patient_id
+        timeline = staged.get(patient_id)
+        if timeline is None and _hydrate_patient(patient_id) is not None:
+            timeline = _convert_to_digital_twin(patient_id)
+        digest = sha256(json.dumps(jsonable_encoder(record), sort_keys=True).encode()).hexdigest()
+        if timeline is None or not any(
+            event.source == "ehr_import" and event.metadata.get("encounter_key") == digest
+            for event in timeline.clinical_events
+        ):
+            timeline = _append_imported_encounter(timeline, incoming, record, digest)
+            staged[patient_id] = timeline
         patient = timeline.patient
-        PATIENTS[patient.patient_id] = PatientProfile(
-            patient_id=patient.patient_id,
-            created_at=patient.created_at,
-            display_name=patient.display_name,
-            age=patient.age or 0,
-            sex=patient.sex or "not_recorded",
-            notes=None,
-        )
-        PATIENT_TIMELINES.setdefault(patient.patient_id, [])
         imported.append(EHRIngestionSummary(
             patient_id=patient.patient_id,
             display_name=patient.display_name,
@@ -814,11 +854,18 @@ def import_ehr_records(payload: EHRImportRequest):
             vital_count=len(timeline.vital_signs),
             event_count=len(timeline.clinical_events),
         ))
-        patient_ids.append(patient.patient_id)
+    if staged:
+        profiles = {patient_id: _profile_for_twin(timeline) for patient_id, timeline in staged.items()}
+        save_patient_records([
+            (profiles[patient_id].model_dump(mode="json"), _twin_record(timeline))
+            for patient_id, timeline in staged.items()
+        ])
+        PATIENTS.update(profiles)
+        DIGITAL_TWINS.update(staged)
     return EHRIngestionResult(
         status="success",
         ingested_records=len(imported),
-        patient_ids=patient_ids,
+        patient_ids=[item.patient_id for item in imported],
         patients=imported,
         summary={
             "total_patients": len(imported),
@@ -828,23 +875,66 @@ def import_ehr_records(payload: EHRImportRequest):
     )
 
 
+def _append_imported_encounter(
+    existing: DigitalTwinTimeline | None, incoming: DigitalTwinTimeline, record: dict[str, Any], digest: str
+) -> DigitalTwinTimeline:
+    if existing is None:
+        timeline = incoming
+    else:
+        timeline = deepcopy(existing)
+        profile = timeline.patient
+        profile.display_name = incoming.patient.display_name
+        profile.age = incoming.patient.age or profile.age
+        if incoming.patient.sex != "not_recorded":
+            profile.sex = incoming.patient.sex
+        profile.primary_conditions = list(dict.fromkeys(profile.primary_conditions + incoming.patient.primary_conditions))
+        profile.allergies = list(dict.fromkeys(profile.allergies + incoming.patient.allergies))
+        profile.updated_at = incoming.patient.updated_at
+        for medication in incoming.patient.current_medications:
+            if medication not in profile.current_medications:
+                profile.current_medications.append(medication)
+        for vital in incoming.vital_signs:
+            if vital not in timeline.vital_signs:
+                timeline.add_vital_sign(vital)
+        for event in incoming.clinical_events:
+            timeline.add_event(event)
+    encounter_date = record.get("encounter_date") or incoming.patient.updated_at
+    timeline.add_event(ClinicalEvent(
+        event_type=EventType.CLINICAL_NOTE,
+        title="Imported EHR encounter",
+        occurred_at=encounter_date,
+        source="ehr_import",
+        metadata={"encounter_key": digest},
+    ))
+    return timeline
+
+
 @app.get("/patients", response_model=List[PatientProfile], tags=["digital twin"])
-def list_patients():
+def list_patients(request: Request):
     """List all known demo and imported patient profiles."""
-    return list(PATIENTS.values())
+    user = getattr(request.state, "user", None)
+    if user is not None and user["role"] != "administrator":
+        allowed = workspace.assigned_patients(user)
+        patients = [patient for patient_id, patient in PATIENTS.items() if patient_id in allowed]
+    else:
+        patients = list(PATIENTS.values())
+    request.state.audit_patient_ids = [patient.patient_id for patient in patients]
+    return patients
 
 
 @app.post("/patients", response_model=PatientProfile, status_code=201, tags=["digital twin"])
-def create_patient(payload: PatientProfileInput):
+@_serialize_demo_write
+def create_patient(payload: PatientProfileInput, request: Request):
     """Create a demo-only patient profile for grouping predictions."""
     patient = PatientProfile(
         patient_id=str(uuid4()),
         created_at=datetime.now(timezone.utc),
         **payload.model_dump(),
     )
+    save_patient_record(patient.model_dump(mode="json"))
     PATIENTS[patient.patient_id] = patient
     PATIENT_TIMELINES[patient.patient_id] = []
-    save_patient_record(patient.model_dump(mode="json"))
+    request.state.audit_patient_ids = [patient.patient_id]
     return patient
 
 
@@ -860,6 +950,7 @@ def get_patient_timeline(patient_id: str):
 
 # Enhanced Digital Twin Endpoints
 
+@_serialize_demo_write
 def _convert_to_digital_twin(patient_id: str) -> DigitalTwinTimeline:
     """Convert legacy patient to enhanced digital twin if needed."""
     if patient_id in DIGITAL_TWINS:
@@ -870,38 +961,48 @@ def _convert_to_digital_twin(patient_id: str) -> DigitalTwinTimeline:
     if not legacy_patient:
         raise HTTPException(status_code=404, detail="Patient not found")
     
-    # Calculate age from date of birth if not provided
-    age = legacy_patient.age
-    dt_patient = DigitalTwinPatient(
-        patient_id=legacy_patient.patient_id,
-        display_name=legacy_patient.display_name,
-        age=age,
-        sex=legacy_patient.sex,
-        created_at=legacy_patient.created_at,
-        updated_at=datetime.now(timezone.utc),
+    record = get_twin_record(patient_id)
+    timeline = _twin_adapter.validate_python(record) if record is not None else DigitalTwinTimeline(
+        DigitalTwinPatient(
+            patient_id=legacy_patient.patient_id,
+            display_name=legacy_patient.display_name,
+            age=legacy_patient.age,
+            sex=legacy_patient.sex,
+            created_at=legacy_patient.created_at,
+            updated_at=datetime.now(timezone.utc),
+        )
     )
-    timeline = create_digital_twin(dt_patient)
     
     # Migrate existing predictions
     for pred_id in PATIENT_TIMELINES.get(patient_id, []):
         pred = PREDICTIONS.get(pred_id)
         if pred:
-            timeline.add_prediction({
-                "prediction_id": pred.prediction_id,
-                "condition": pred.condition.id,
-                "risk_category": pred.prediction.label,
-                "confidence": pred.prediction.confidence_percent,
-                "generated_at": pred.generated_at,
-                "top_contributors": [{"feature": c.feature, "value": c.value} for c in pred.top_contributors],
-                "explanation": pred.clinical_summary,
-                "recommendation": pred.recommendation,
-            })
-    
+            _add_prediction_to_twin(timeline, pred)
+    DIGITAL_TWINS[patient_id] = timeline
     return timeline
 
 
+def _add_prediction_to_twin(timeline: DigitalTwinTimeline, prediction: PredictionResponse | SyntheticDemoResponse) -> None:
+    entry = {
+        "prediction_id": prediction.prediction_id,
+        "condition": prediction.condition.id,
+        "risk_category": prediction.prediction.label,
+        "confidence": prediction.prediction.confidence_percent,
+        "generated_at": prediction.generated_at,
+        "top_contributors": [contributor.model_dump() for contributor in prediction.top_contributors],
+        "explanation": prediction.clinical_summary,
+        "recommendation": prediction.recommendation,
+    }
+    if isinstance(prediction, PredictionResponse):
+        entry.update(prediction.model_dump(
+            include={"model_version", "inputs_used", "image_input"}, exclude_none=True,
+        ))
+    timeline.add_prediction(entry)
+
+
 @app.post("/digital-twin", response_model=DigitalTwinPatientOutput, status_code=201, tags=["digital twin"])
-def create_digital_twin_endpoint(payload: DigitalTwinPatientInput):
+@_serialize_demo_write
+def create_digital_twin_endpoint(payload: DigitalTwinPatientInput, request: Request):
     """Create an enhanced digital twin patient profile."""
     patient = DigitalTwinPatient(
         patient_id=str(uuid4()),
@@ -920,19 +1021,8 @@ def create_digital_twin_endpoint(payload: DigitalTwinPatientInput):
         created_at=datetime.now(timezone.utc),
         updated_at=datetime.now(timezone.utc),
     )
-    create_digital_twin(patient)
-    
-    # Also create legacy patient for backwards compatibility
-    legacy_patient = PatientProfile(
-        patient_id=patient.patient_id,
-        created_at=patient.created_at,
-        display_name=patient.display_name,
-        age=patient.age or 0,
-        sex=patient.sex or "not_recorded",
-        notes=None
-    )
-    PATIENTS[patient.patient_id] = legacy_patient
-    PATIENT_TIMELINES[patient.patient_id] = []
+    _save_twin(DigitalTwinTimeline(patient))
+    request.state.audit_patient_ids = [patient.patient_id]
     
     return DigitalTwinPatientOutput(
         patient_id=patient.patient_id,
@@ -1048,9 +1138,10 @@ def get_digital_twin_timeline(patient_id: str):
 
 
 @app.post("/digital-twin/{patient_id}/vitals", response_model=VitalSignOutput, tags=["digital twin"])
+@_serialize_demo_write
 def add_vital_sign(patient_id: str, payload: VitalSignInput):
     """Add a vital sign / lab measurement to the digital twin."""
-    timeline = _convert_to_digital_twin(patient_id)
+    timeline = deepcopy(_convert_to_digital_twin(patient_id))
     
     try:
         vital_type = VitalType(payload.vital_type)
@@ -1061,7 +1152,7 @@ def add_vital_sign(patient_id: str, payload: VitalSignInput):
         vital_type=vital_type,
         value=payload.value,
         unit=payload.unit,
-        measured_at=payload.measured_at,
+        measured_at=parse_encounter_date(payload.measured_at or datetime.now(timezone.utc)),
         source=payload.source,
         reference_range=payload.reference_range,
         notes=payload.notes,
@@ -1073,7 +1164,7 @@ def add_vital_sign(patient_id: str, payload: VitalSignInput):
         event_type=EventType.VITALS,
         title=f"{vital_type.value.replace('_', ' ').title()}: {payload.value} {payload.unit}",
         description=f"Recorded via {payload.source}",
-        occurred_at=payload.measured_at,
+        occurred_at=vital.measured_at,
         source=payload.source,
         severity="info" if not vital.is_abnormal else "warning",
         metadata={"vital_type": vital_type.value, "value": payload.value, "unit": payload.unit}
@@ -1082,6 +1173,7 @@ def add_vital_sign(patient_id: str, payload: VitalSignInput):
     
     patient = timeline.patient
     patient.updated_at = datetime.now(timezone.utc)
+    _save_twin(timeline)
     
     return VitalSignOutput(
         vital_type=vital.vital_type.value,
@@ -1096,9 +1188,10 @@ def add_vital_sign(patient_id: str, payload: VitalSignInput):
 
 
 @app.post("/digital-twin/{patient_id}/medications", response_model=MedicationEventOutput, tags=["digital twin"])
+@_serialize_demo_write
 def add_medication_event(patient_id: str, payload: MedicationEventInput):
     """Add a medication event (start/stop/change) to the digital twin."""
-    timeline = _convert_to_digital_twin(patient_id)
+    timeline = deepcopy(_convert_to_digital_twin(patient_id))
     
     try:
         event_type = EventType(payload.event_type)
@@ -1111,8 +1204,8 @@ def add_medication_event(patient_id: str, payload: MedicationEventInput):
         route=payload.route,
         frequency=payload.frequency,
         event_type=event_type,
-        started_at=payload.started_at,
-        stopped_at=payload.stopped_at,
+        started_at=parse_encounter_date(payload.started_at) if payload.started_at else None,
+        stopped_at=parse_encounter_date(payload.stopped_at) if payload.stopped_at else None,
         indication=payload.indication,
         prescriber=payload.prescriber,
         notes=payload.notes,
@@ -1126,7 +1219,7 @@ def add_medication_event(patient_id: str, payload: MedicationEventInput):
         # Mark existing medication as stopped
         for m in patient.current_medications:
             if m.drug_name.lower() == payload.drug_name.lower() and m.stopped_at is None:
-                m.stopped_at = payload.stopped_at or datetime.now(timezone.utc)
+                m.stopped_at = med_event.stopped_at or datetime.now(timezone.utc)
                 m.event_type = EventType.MEDICATION_STOP
     elif event_type == EventType.MEDICATION_CHANGE:
         # Stop old, start new
@@ -1141,7 +1234,7 @@ def add_medication_event(patient_id: str, payload: MedicationEventInput):
         event_type=event_type,
         title=f"Medication {event_type.value.replace('medication_', '')}: {payload.drug_name} {payload.dose} {payload.route} {payload.frequency}",
         description=payload.indication or "",
-        occurred_at=payload.started_at or datetime.now(timezone.utc),
+        occurred_at=med_event.started_at or datetime.now(timezone.utc),
         source="manual",
         severity="info",
         metadata={"drug": payload.drug_name, "dose": payload.dose, "route": payload.route, "frequency": payload.frequency}
@@ -1149,6 +1242,7 @@ def add_medication_event(patient_id: str, payload: MedicationEventInput):
     timeline.add_event(event)
     
     patient.updated_at = datetime.now(timezone.utc)
+    _save_twin(timeline)
     
     return MedicationEventOutput(
         drug_name=med_event.drug_name,
@@ -1165,9 +1259,10 @@ def add_medication_event(patient_id: str, payload: MedicationEventInput):
 
 
 @app.post("/digital-twin/{patient_id}/events", response_model=ClinicalEventOutput, tags=["digital twin"])
+@_serialize_demo_write
 def add_clinical_event(patient_id: str, payload: ClinicalEventInput):
     """Add a clinical event to the digital twin timeline."""
-    timeline = _convert_to_digital_twin(patient_id)
+    timeline = deepcopy(_convert_to_digital_twin(patient_id))
     
     try:
         event_type = EventType(payload.event_type)
@@ -1178,7 +1273,7 @@ def add_clinical_event(patient_id: str, payload: ClinicalEventInput):
         event_type=event_type,
         title=payload.title,
         description=payload.description,
-        occurred_at=payload.occurred_at,
+        occurred_at=parse_encounter_date(payload.occurred_at or datetime.now(timezone.utc)),
         source=payload.source,
         severity=payload.severity,
         metadata=payload.metadata,
@@ -1189,6 +1284,7 @@ def add_clinical_event(patient_id: str, payload: ClinicalEventInput):
     
     patient = timeline.patient
     patient.updated_at = datetime.now(timezone.utc)
+    _save_twin(timeline)
     
     return ClinicalEventOutput(
         event_id=event.event_id,
@@ -1339,11 +1435,11 @@ def generate_clinical_summary(patient_id: str, days_back: int = 90):
     # Filter recent events
     recent_events = [
         e for e in timeline.clinical_events
-        if e.occurred_at >= (period_start or datetime.min)
+        if period_start is None or e.occurred_at >= period_start
     ]
     recent_predictions = [
         p for p in timeline.predictions
-        if p.get("generated_at", datetime.min) >= (period_start or datetime.min)
+        if period_start is None or (p.get("generated_at") and p["generated_at"] >= period_start)
     ]
     recent_safety = [
         s for s in timeline.drug_safety_checks
@@ -1445,10 +1541,86 @@ def generate_clinical_summary(patient_id: str, days_back: int = 90):
     )
 
 
+class TwinActivity(BaseModel):
+    id: str
+    kind: str
+    occurred_at: datetime
+    title: str
+    details: dict[str, Any] = Field(default_factory=dict)
+
+
+@app.get("/digital-twin/{patient_id}/activity", response_model=list[TwinActivity], tags=["digital twin"])
+def get_twin_activity(patient_id: str, request: Request):
+    timeline = _convert_to_digital_twin(patient_id)
+    activity = [
+        TwinActivity(id=event.event_id, kind=event.event_type.value, occurred_at=event.occurred_at,
+                     title=event.title, details={"description": event.description, "source": event.source})
+        for event in timeline.clinical_events
+    ]
+    activity.extend(
+        TwinActivity(id=f"vital-{index}", kind="measurement", occurred_at=vital.measured_at,
+                     title=vital.vital_type.value.replace("_", " ").title(),
+                     details={"value": vital.value, "unit": vital.unit, "source": vital.source})
+        for index, vital in enumerate(timeline.vital_signs)
+    )
+    for index, medication in enumerate(timeline.patient.current_medications):
+        for action, timestamp in (("start", medication.started_at), ("stop", medication.stopped_at)):
+            if timestamp is not None:
+                activity.append(TwinActivity(
+                    id=f"medication-{index}-{action}", kind=f"medication_{action}", occurred_at=timestamp,
+                    title=f"{medication.drug_name} · {action}", details={"recorded dose": medication.dose},
+                ))
+    for entry in timeline.predictions:
+        prediction = _hydrate_prediction(entry["prediction_id"])
+        if prediction is None:
+            continue
+        activity.append(TwinActivity(
+            id=f"prediction-{prediction.prediction_id}", kind="prediction", occurred_at=prediction.generated_at,
+            title=f"{prediction.condition.name} · {prediction.prediction.label}",
+            details={"model version": getattr(prediction, "model_version", None),
+                     "inputs": getattr(prediction, "inputs_used", None),
+                     "image input": getattr(prediction, "image_input", None),
+                     "model confidence (%)": prediction.prediction.confidence_percent},
+        ))
+        review = prediction.clinician_review
+        if review.reviewed_at is not None:
+            activity.append(TwinActivity(
+                id=f"review-{prediction.prediction_id}", kind="review", occurred_at=review.reviewed_at,
+                title=f"{prediction.condition.name} review · {review.status.replace('_', ' ')}",
+                details={"reviewer": review.clinician_id, "note": review.note},
+            ))
+    user = getattr(request.state, "user", None)
+    if user is None or user["role"] != "researcher":
+        for entry in timeline.drug_safety_checks:
+            if "check_id" in entry and "assessment" in entry:
+                assessment = entry["assessment"]
+                activity.append(TwinActivity(
+                    id=f"check-{entry['check_id']}", kind="medication_check", occurred_at=entry["saved_at"],
+                    title=f"Saved medication check · {assessment['resolved_drug_name']}",
+                    details={"prototype risk": assessment["medication_risk_level"],
+                             "interactions": assessment["interactions"], "contraindications": assessment["contraindications"]},
+                ))
+    return sorted(activity, key=lambda entry: (parse_encounter_date(entry.occurred_at), entry.id), reverse=True)
+
+
 @app.get("/digital-twin/{patient_id}/export", tags=["digital twin"])
 def export_digital_twin(patient_id: str, format: str = "json"):
     """Export digital twin data for clinician handoff or backup."""
+    if format.lower() != "json":
+        raise HTTPException(status_code=400, detail="Only JSON format supported currently")
     timeline = _convert_to_digital_twin(patient_id)
+    predictions = []
+    for entry in timeline.predictions:
+        prediction = _hydrate_prediction(entry["prediction_id"])
+        if prediction is not None:
+            entry = {**entry, "clinician_review": prediction.clinician_review.model_dump(mode="json")}
+        predictions.append(entry)
+    medications = [
+        MedicationEventOutput(
+            **{**asdict(medication), "event_type": medication.event_type.value}
+        ).model_dump(mode="json")
+        for medication in timeline.patient.current_medications
+    ]
     
     export_data = {
         "patient": {
@@ -1458,16 +1630,8 @@ def export_digital_twin(patient_id: str, format: str = "json"):
             "sex": timeline.patient.sex,
             "primary_conditions": timeline.patient.primary_conditions,
             "allergies": timeline.patient.allergies,
-            "current_medications": [
-                {
-                    "drug_name": m.drug_name,
-                    "dose": m.dose,
-                    "route": m.route,
-                    "frequency": m.frequency,
-                    "started_at": m.started_at.isoformat() if m.started_at else None,
-                    "indication": m.indication,
-                } for m in timeline.patient.current_medications if m.stopped_at is None
-            ],
+            "current_medications": [medication for medication in medications if medication["stopped_at"] is None],
+            "medication_history": medications,
             "care_team": timeline.patient.care_team,
         },
         "vital_signs": [
@@ -1502,16 +1666,13 @@ def export_digital_twin(patient_id: str, format: str = "json"):
                 } for p in points
             ] for condition, points in timeline.risk_trajectories.items()
         },
-        "predictions": timeline.predictions[-10:],  # Last 10
-        "drug_safety_checks": timeline.drug_safety_checks[-5:],  # Last 5
+        "predictions": predictions,
+        "drug_safety_checks": timeline.drug_safety_checks,
         "exported_at": datetime.now(timezone.utc).isoformat(),
         "version": "1.0",
     }
     
-    if format.lower() == "json":
-        return export_data
-    else:
-        raise HTTPException(status_code=400, detail="Only JSON format supported currently")
+    return export_data
 
 
 @app.get("/digital-twin/{patient_id}/medication-summary/export", tags=["digital twin"])
@@ -1559,7 +1720,15 @@ def export_medication_summary(patient_id: str):
     }
 
 
-def create_prediction_response(condition_id: str, result: Any, patient_id: str | None = None) -> PredictionResponse | SyntheticDemoResponse:
+@_serialize_demo_write
+def create_prediction_response(
+    condition_id: str,
+    result: Any,
+    patient_id: str | None = None,
+    *,
+    inputs_used: dict[str, int | float] | None = None,
+    image_input: BenchmarkImageInputRecord | None = None,
+) -> PredictionResponse | SyntheticDemoResponse:
     if get_model_metadata(condition_id)["status"] == "synthetic_demo":
         return create_synthetic_demo_response(condition_id, result, patient_id)
     if patient_id is not None and _hydrate_patient(patient_id) is None:
@@ -1572,6 +1741,9 @@ def create_prediction_response(condition_id: str, result: Any, patient_id: str |
         patient_id=patient_id,
         condition=CONDITION_BY_ID[condition_id],
         model_status=get_model_metadata(condition_id)["status"],
+        model_version=get_model_metadata(condition_id)["version"],
+        inputs_used=inputs_used,
+        image_input=image_input,
         warning=get_model_metadata(condition_id)["warning"],
         prediction=PredictionDetails(label=result.prediction, confidence_percent=confidence),
         trust=TrustSummary(
@@ -1587,39 +1759,16 @@ def create_prediction_response(condition_id: str, result: Any, patient_id: str |
             summary="A clinician must review this prototype result before it is used in a care decision.",
         ),
     )
-    PREDICTIONS[prediction.prediction_id] = prediction
-    save_prediction_record(prediction.model_dump(mode="json"))
-    if patient_id is not None:
-        PATIENT_TIMELINES.setdefault(patient_id, []).append(prediction.prediction_id)
-        # Also add to digital twin timeline
-        if patient_id in DIGITAL_TWINS:
-            timeline = DIGITAL_TWINS[patient_id]
-            # Handle both dict and object formats for top_contributors
-            contributors = []
-            for c in result.top_contributors:
-                if isinstance(c, dict):
-                    contributors.append({"feature": c.get("feature", ""), "value": c.get("value", 0)})
-                else:
-                    contributors.append({"feature": c.feature, "value": c.value})
-            timeline.add_prediction({
-                "prediction_id": prediction.prediction_id,
-                "condition": condition_id,
-                "risk_category": result.prediction,
-                "confidence": confidence,
-                "generated_at": prediction.generated_at,
-                "top_contributors": contributors,
-                "explanation": result.explanation,
-                "recommendation": result.recommendation,
-            })
+    _save_new_prediction(prediction)
     return prediction
 
 
+@_serialize_demo_write
 def create_synthetic_demo_response(condition_id: str, result: Any, patient_id: str | None = None) -> SyntheticDemoResponse:
     """Create a response for synthetic demo models with explicit warnings."""
     if patient_id is not None and _hydrate_patient(patient_id) is None:
         raise HTTPException(status_code=404, detail="Demo patient not found.")
     confidence = result.confidence
-    level = "Low"  # Always low trust for synthetic demos
     condition = CONDITION_BY_ID[condition_id]
     prediction = SyntheticDemoResponse(
         prediction_id=str(uuid4()),
@@ -1643,64 +1792,73 @@ def create_synthetic_demo_response(condition_id: str, result: Any, patient_id: s
             summary="SYNTHETIC DEMO: This result is from a synthetic demo model with no clinical validity. It must not be used in clinical decisions.",
         ),
     )
-    PREDICTIONS[prediction.prediction_id] = prediction
-    save_prediction_record(prediction.model_dump(mode="json"))
-    if patient_id is not None:
-        PATIENT_TIMELINES.setdefault(patient_id, []).append(prediction.prediction_id)
-        if patient_id in DIGITAL_TWINS:
-            timeline = DIGITAL_TWINS[patient_id]
-            contributors = []
-            for c in result.top_contributors:
-                if isinstance(c, dict):
-                    contributors.append({"feature": c.get("feature", ""), "value": c.get("value", 0)})
-                else:
-                    contributors.append({"feature": c.feature, "value": c.value})
-            timeline.add_prediction({
-                "prediction_id": prediction.prediction_id,
-                "condition": condition_id,
-                "risk_category": "Demo Result",
-                "confidence": confidence,
-                "generated_at": prediction.generated_at,
-                "top_contributors": contributors,
-                "explanation": f"SYNTHETIC DEMO: {result.explanation}",
-                "recommendation": f"DEMO ONLY: {result.recommendation}",
-            })
+    _save_new_prediction(prediction)
     return prediction
 
 
-@app.post("/predictions/{prediction_id}/clinician-review", response_model=PredictionResponse, tags=["clinical review"])
-def record_clinician_review(prediction_id: str, payload: ClinicianReviewInput):
-    """Record a clinician's review of a prediction during the active API process.
+def _save_new_prediction(prediction: PredictionResponse | SyntheticDemoResponse) -> None:
+    patient_id = prediction.patient_id
+    timeline = deepcopy(DIGITAL_TWINS[patient_id]) if patient_id in DIGITAL_TWINS else None
+    if timeline is not None:
+        _add_prediction_to_twin(timeline, prediction)
+    save_prediction_record(prediction.model_dump(mode="json"))
+    PREDICTIONS[prediction.prediction_id] = prediction
+    if patient_id is not None:
+        PATIENT_TIMELINES.setdefault(patient_id, []).append(prediction.prediction_id)
+        if timeline is not None:
+            DIGITAL_TWINS[patient_id] = timeline
 
-    This is deliberately in-memory for the MVP and is not an audit-grade clinical record.
-    """
+
+@app.post("/predictions/{prediction_id}/clinician-review", response_model=PredictionResponse, tags=["clinical review"])
+@_serialize_demo_write
+def record_clinician_review(prediction_id: str, payload: ClinicianReviewInput, request: Request):
+    """Store a demo review with its prediction."""
     prediction = _hydrate_prediction(prediction_id)
     if prediction is None:
         raise HTTPException(status_code=404, detail="Prediction not found.")
 
-    prediction.clinician_review = ClinicianReview(
+    user = getattr(request.state, "user", None)
+    prediction = prediction.model_copy(update={"clinician_review": ClinicianReview(
         status=payload.decision,
         summary=f"Clinician review recorded as '{payload.decision}'.",
         reviewed_at=datetime.now(timezone.utc),
-        clinician_id=payload.clinician_id,
+        clinician_id=user["username"] if user else payload.clinician_id,
         note=payload.note,
-    )
+    )})
     save_prediction_record(prediction.model_dump(mode="json"))
-    update_prediction_review_record(prediction_id, prediction.clinician_review.model_dump(mode="json"))
+    PREDICTIONS[prediction_id] = prediction
     return prediction
 
 
 @app.post("/predict/heart-disease", response_model=PredictionResponse, tags=["predictions"])
-def predict_heart_disease(payload: HeartDiseaseInput): return create_prediction_response("heart-disease", heart_model.predict(payload.model_dump()), payload.patient_id)
+def predict_heart_disease(payload: HeartDiseaseInput):
+    values = payload.model_dump()
+    inputs = {name: values[name] for name in heart_model.feature_names}
+    return create_prediction_response(
+        "heart-disease", heart_model.predict(inputs), payload.patient_id, inputs_used=inputs,
+    )
 
-@app.post("/predict/diabetes", response_model=SyntheticDemoResponse, tags=["predictions"])
-def predict_diabetes(payload: DiabetesInput): return create_synthetic_demo_response("diabetes", diabetes_model.predict(payload.model_dump()), payload.patient_id)
+@app.post("/predict/diabetes", response_model=PredictionResponse, tags=["predictions"])
+def predict_diabetes(payload: DiabetesInput):
+    inputs = payload.model_dump(exclude={"patient_id"})
+    return create_prediction_response(
+        "diabetes", diabetes_model.predict(inputs), payload.patient_id, inputs_used=inputs,
+    )
 
-@app.post("/predict/chronic-kidney-disease", response_model=SyntheticDemoResponse, tags=["predictions"])
-def predict_ckd(payload: CKDInput): return create_synthetic_demo_response("chronic-kidney-disease", ckd_model.predict(payload.model_dump()), payload.patient_id)
+@app.post("/predict/chronic-kidney-disease", response_model=PredictionResponse, tags=["predictions"])
+def predict_ckd(payload: CKDInput):
+    inputs = payload.model_dump(exclude={"patient_id"})
+    return create_prediction_response(
+        "chronic-kidney-disease", ckd_model.predict(inputs), payload.patient_id, inputs_used=inputs,
+    )
 
-@app.post("/predict/pneumonia", response_model=SyntheticDemoResponse, tags=["predictions"])
-def predict_pneumonia(payload: PneumoniaInput): return create_synthetic_demo_response("pneumonia", pneumonia_model.predict(payload.model_dump()), payload.patient_id)
+@app.post("/predict/pneumonia", response_model=PredictionResponse, tags=["predictions"])
+def predict_pneumonia(payload: PneumoniaInput):
+    pixel_digest = sha256(bytes(payload.pixels)).hexdigest()
+    return create_prediction_response(
+        "pneumonia", pneumonia_model.predict({"pixels": payload.pixels}), payload.patient_id,
+        image_input=BenchmarkImageInputRecord(pixel_sha256=pixel_digest),
+    )
 
 @app.post("/predict/stroke-risk", response_model=SyntheticDemoResponse, tags=["predictions"])
 def predict_stroke(payload: StrokeInput): return create_synthetic_demo_response("stroke-risk", stroke_model.predict(payload.model_dump()), payload.patient_id)
@@ -1708,8 +1866,12 @@ def predict_stroke(payload: StrokeInput): return create_synthetic_demo_response(
 @app.post("/predict/sepsis", response_model=SyntheticDemoResponse, tags=["predictions"])
 def predict_sepsis(payload: SepsisInput): return create_synthetic_demo_response("sepsis", sepsis_model.predict(payload.model_dump()), payload.patient_id)
 
-@app.post("/predict/liver-disease", response_model=SyntheticDemoResponse, tags=["predictions"])
-def predict_liver_disease(payload: LiverDiseaseInput): return create_synthetic_demo_response("liver-disease", liver_model.predict(payload.model_dump()), payload.patient_id)
+@app.post("/predict/liver-disease", response_model=PredictionResponse, tags=["predictions"])
+def predict_liver_disease(payload: LiverDiseaseInput):
+    inputs = payload.model_dump(exclude={"patient_id"})
+    return create_prediction_response(
+        "liver-disease", liver_model.predict(inputs), payload.patient_id, inputs_used=inputs,
+    )
 
 
 @app.post("/analyze/ecg", response_model=ImagingAnalysisResult, tags=["medical imaging"])
@@ -1865,6 +2027,18 @@ def explain_prediction(payload: ExplainabilityInput):
     if payload.model_type == "tabular":
         # Load the actual sklearn model artifact for proper SHAP explanations
         disease_id = _infer_disease_from_features(feature_names)
+        public_model = {
+            "heart-disease": heart_model, "diabetes": diabetes_model,
+            "chronic-kidney-disease": ckd_model, "liver-disease": liver_model,
+        }.get(disease_id)
+        if public_model is not None:
+            return {
+                "method": "Built-in",
+                "feature_importance": {
+                    item["feature"]: item["value"] for item in public_model.contributions(payload.instance_data)
+                },
+                "metadata": {"disease_model": disease_id, "units": "log-odds relative to reference"},
+            }
         if disease_id:
             artifact = _load_tabular_model_artifact(disease_id)
             sklearn_model = artifact['model']
@@ -2010,6 +2184,21 @@ class MedicationContraindicationFindingOutput(BaseModel):
     severity: str
 
 
+class MedicationContextMeasurement(BaseModel):
+    name: str
+    value: float
+    unit: str
+    measured_at: datetime
+
+
+class MedicationCheckContext(BaseModel):
+    current_medications: list[str]
+    conditions: list[str]
+    measurements: list[MedicationContextMeasurement]
+    age: int | None
+    missing: list[str]
+
+
 class MedicationAssessmentOutput(BaseModel):
     medication_name: str
     resolved_drug_name: str | None = None
@@ -2029,6 +2218,18 @@ class MedicationAssessmentOutput(BaseModel):
     conditions_considered: List[str] = Field(default_factory=list)
     current_medications_considered: List[str] = Field(default_factory=list)
     disclaimer: str
+    saved_record_context: MedicationCheckContext | None = None
+
+
+class SaveMedicationCheckInput(BaseModel):
+    check_id: UUID
+    medication_name: str = Field(min_length=1, max_length=100)
+
+
+class SavedMedicationCheck(BaseModel):
+    check_id: UUID
+    saved_at: datetime
+    assessment: MedicationAssessmentOutput
 
 
 class MedicationIntelligenceInput(BaseModel):
@@ -2284,6 +2485,32 @@ def _latest_timeline_signals(timeline: DigitalTwinTimeline) -> Dict[str, float]:
     return signals
 
 
+def _medication_check_context(timeline: DigitalTwinTimeline) -> MedicationCheckContext:
+    latest = {}
+    for measurement in sorted(timeline.vital_signs, key=lambda item: item.measured_at):
+        latest[measurement.vital_type.value] = measurement
+    medications = [med.drug_name for med in timeline.patient.current_medications if med.stopped_at is None]
+    conditions = list(timeline.patient.primary_conditions)
+    age = timeline.patient.age
+    missing = [
+        label for label, present in (
+            ("current medication list", bool(medications)),
+            ("conditions", bool(conditions)),
+            ("age", age is not None and age > 0),
+            ("measurements", bool(latest)),
+            ("usable eGFR", "egfr" in latest and 0 <= latest["egfr"].value <= 200),
+        ) if not present
+    ]
+    return MedicationCheckContext(
+        current_medications=medications, conditions=conditions, age=age if age and age > 0 else None,
+        measurements=[
+            MedicationContextMeasurement(name=name, value=item.value, unit=item.unit, measured_at=item.measured_at)
+            for name, item in sorted(latest.items())
+        ],
+        missing=missing,
+    )
+
+
 def _medication_assessment_response(
     payload: MedicationAssessmentInput,
     patient_id: str | None = None,
@@ -2297,18 +2524,22 @@ def _medication_assessment_response(
     egfr = payload.egfr
     vitals = dict(payload.vitals)
     labs = dict(payload.labs)
+    context = _medication_check_context(timeline) if timeline is not None else None
 
-    if timeline is not None:
+    if context is not None:
         if not current_medications:
-            current_medications = [med.drug_name for med in timeline.patient.current_medications if med.stopped_at is None]
+            current_medications = context.current_medications
         if not conditions:
-            conditions = list(timeline.patient.primary_conditions)
+            conditions = context.conditions
         if age is None:
-            age = timeline.patient.age
-        timeline_signals = _latest_timeline_signals(timeline)
-        for key, value in timeline_signals.items():
-            vitals.setdefault(key, value)
-            labs.setdefault(key, value)
+            age = context.age
+        for item in context.measurements:
+            vitals.setdefault(item.name, item.value)
+            labs.setdefault(item.name, item.value)
+        if egfr is None:
+            recorded_egfr = labs.get("egfr")
+            if recorded_egfr is not None and 0 <= recorded_egfr <= 200:
+                egfr = recorded_egfr
 
     service_input = MedicationAssessmentServiceInput(
         medication_name=payload.medication_name,
@@ -2330,6 +2561,7 @@ def _medication_assessment_response(
             "patient_id": resolved_patient_id,
             "conditions_considered": conditions,
             "current_medications_considered": current_medications,
+            "saved_record_context": context,
         }
     )
     return MedicationAssessmentOutput(**result_dict)
@@ -2889,15 +3121,15 @@ def predict_disease_with_drug_safety(payload: DiseaseDrugSafetyInput):
     safety_result = comprehensive_drug_safety_check(safety_input)
     
     metadata = get_model_metadata(payload.condition)
-    if metadata["status"] == "synthetic_demo":
+    if metadata["status"] != "validated":
         disease_drug_recommendations = {
             "recommended_additions": [],
             "consider_discontinuing": [],
             "monitor_closely": [],
-            "notes": ["Unavailable: disease-specific medication suggestions are disabled for synthetic-demo models."],
+            "notes": ["Disease-specific medication suggestions are disabled until the model is validated."],
         }
-        risk_category = "Demo Result"
-        disease_recommendation = "DEMO ONLY: synthetic disease output cannot support medication recommendations."
+        risk_category = "Demo Result" if metadata["status"] == "synthetic_demo" else disease_result.prediction
+        disease_recommendation = "DEMO ONLY: this model output cannot support medication recommendations."
     else:
         disease_drug_recommendations = _get_disease_drug_recommendations(
             payload.condition, disease_result.prediction, payload.current_medications
@@ -3042,3 +3274,37 @@ def assess_medication(payload: MedicationAssessmentInput):
 def assess_medication_for_patient(patient_id: str, payload: MedicationAssessmentInput):
     """Assess medication using the patient digital twin as longitudinal context."""
     return _medication_assessment_response(payload, patient_id=patient_id)
+
+
+@app.get("/digital-twin/{patient_id}/medications/context", response_model=MedicationCheckContext, tags=["medication module"])
+def get_medication_check_context(patient_id: str):
+    return _medication_check_context(_convert_to_digital_twin(patient_id))
+
+
+@app.get("/digital-twin/{patient_id}/medications/checks", response_model=list[SavedMedicationCheck], tags=["medication module"])
+def list_saved_medication_checks(patient_id: str):
+    timeline = _convert_to_digital_twin(patient_id)
+    return [entry for entry in reversed(timeline.drug_safety_checks) if "check_id" in entry and "assessment" in entry]
+
+
+@app.post("/digital-twin/{patient_id}/medications/checks", response_model=SavedMedicationCheck, tags=["medication module"])
+@_serialize_demo_write
+def save_medication_check(patient_id: str, payload: SaveMedicationCheckInput):
+    timeline = _convert_to_digital_twin(patient_id)
+    name = payload.medication_name.strip()
+    for entry in timeline.drug_safety_checks:
+        if entry.get("check_id") == str(payload.check_id):
+            if entry["assessment"]["medication_name"].casefold() != name.casefold():
+                raise HTTPException(status_code=409, detail="This check ID is already in use.")
+            return entry
+
+    assessment = _medication_assessment_response(
+        MedicationAssessmentInput(medication_name=name), patient_id=patient_id,
+    )
+    if not assessment.resolved_drug_name:
+        raise HTTPException(status_code=422, detail="Only recognized medications can be saved.")
+    saved = SavedMedicationCheck(check_id=payload.check_id, saved_at=datetime.now(timezone.utc), assessment=assessment)
+    updated = deepcopy(timeline)
+    updated.add_drug_safety_check(saved.model_dump(mode="json"))
+    _save_twin(updated)
+    return saved

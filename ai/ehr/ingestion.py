@@ -149,6 +149,16 @@ def _parse_optional_int(value: Any, default: int = 0) -> int:
     return default
 
 
+def parse_encounter_date(value: str | datetime) -> datetime:
+    if isinstance(value, str):
+        value = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
+    if not isinstance(value, datetime):
+        raise ValueError("Encounter date must be an ISO 8601 date or timestamp.")
+    if value.tzinfo is None:
+        return value.replace(tzinfo=timezone.utc)
+    return value.astimezone(timezone.utc)
+
+
 class EHRIngestionPipeline:
     """Convert longitudinal EHR-style data into the digital-twin timeline model."""
 
@@ -198,14 +208,16 @@ class EHRIngestionPipeline:
             "labs": labs,
             "vitals": vitals,
             "medication_history": medication_history,
-            "encounter_date": record.get("encounter_date") or record.get("date") or datetime.now(timezone.utc),
+            "encounter_date": parse_encounter_date(
+                record.get("encounter_date") or record.get("date") or datetime.now(timezone.utc)
+            ),
         }
         if normalized["allergies"] and normalized["allergies"][0].lower() in {"none", "n/a", "unknown"}:
             normalized["allergies"] = []
         return normalized
 
     @staticmethod
-    def build_timeline(record: Dict[str, Any]) -> DigitalTwinTimeline:
+    def build_timeline(record: Dict[str, Any], *, register: bool = True) -> DigitalTwinTimeline:
         normalized = EHRIngestionPipeline.normalize_record(record)
         patient = DigitalTwinPatient(
             patient_id=normalized["patient_id"],
@@ -215,7 +227,7 @@ class EHRIngestionPipeline:
             primary_conditions=normalized["conditions"],
             allergies=normalized["allergies"],
         )
-        timeline = create_digital_twin(patient)
+        timeline = create_digital_twin(patient) if register else DigitalTwinTimeline(patient)
 
         for condition in dict.fromkeys(normalized["conditions"]):
             timeline.add_event(
@@ -256,8 +268,8 @@ class EHRIngestionPipeline:
                     route=str(med.get("route") or "oral"),
                     frequency=str(med.get("frequency") or "daily"),
                     event_type=EventType.MEDICATION_START,
-                    started_at=med.get("started_at") or normalized["encounter_date"],
-                    stopped_at=med.get("stopped_at"),
+                    started_at=parse_encounter_date(med.get("started_at") or normalized["encounter_date"]),
+                    stopped_at=parse_encounter_date(med["stopped_at"]) if med.get("stopped_at") else None,
                     indication=med.get("indication"),
                     prescriber=med.get("prescriber"),
                     notes=med.get("notes"),

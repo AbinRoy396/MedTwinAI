@@ -1,6 +1,10 @@
 "use client";
 
-import { ChangeEvent, useEffect, useMemo, useState } from "react";
+import { ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
+import PatientPredictionDemo from "./heart-risk-demo";
+import MedicationCheck from "./medication-check";
+import PatientActivity from "./patient-activity";
+import WorkspaceSession, { apiFetch, apiUrl, WorkspaceUser } from "./workspace-session";
 
 type Patient = {
   patient_id: string;
@@ -100,13 +104,17 @@ type MedicationRiskAssessment = {
   disclaimer: string;
 };
 
-const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
-
 const sampleCsv = `patient_id,display_name,age,sex,conditions,current_medications,lab_values,vital_signs,allergies,encounter_date
 pt-1001,"A. Smith",68,female,"heart-disease;diabetes","metformin;lisinopril","egfr:52;glucose:118;potassium:4.9","systolic_bp:136;heart_rate:74","penicillin","2026-09-01T09:00:00Z"
 pt-1002,"R. Lee",57,male,"heart-disease;ckd","warfarin;atorvastatin","egfr:44;inr:3.2;bilirubin:1.8","systolic_bp:142;heart_rate:81","none","2026-09-02T09:00:00Z"`;
 
 export default function Home() {
+  return <WorkspaceSession>{(user, signOut) => <Dashboard user={user} signOut={signOut} />}</WorkspaceSession>;
+}
+
+function Dashboard({ user, signOut }: { user: WorkspaceUser | null; signOut: () => Promise<void> }) {
+  const canReview = user?.role !== "researcher";
+  const canImport = !user || user.role === "administrator";
   const [patients, setPatients] = useState<Patient[]>([]);
   const [selectedPatientId, setSelectedPatientId] = useState<string | null>(null);
   const [timeline, setTimeline] = useState<DigitalTwin | null>(null);
@@ -114,50 +122,27 @@ export default function Home() {
   const [medicationRisks, setMedicationRisks] = useState<MedicationRiskAssessment[]>([]);
   const [importText, setImportText] = useState(sampleCsv);
   const [status, setStatus] = useState("Loading patient records...");
+  const patientRequest = useRef<AbortController | null>(null);
+  const [activityRevision, setActivityRevision] = useState(0);
+  const refreshActivity = () => setActivityRevision((revision) => revision + 1);
 
-  const fetchMedicationAssessments = async (patientId: string, patientTimeline: DigitalTwin | null) => {
-    if (!patientTimeline) {
-      setMedicationRisks([]);
-      return;
+  const fetchMedicationAssessments = async (patientId: string, patientTimeline: DigitalTwin, signal: AbortSignal) => {
+    if (!canReview) {
+      return [];
     }
 
     const meds = patientTimeline.patient.current_medications
-      .filter((med) => med.drug_name && med.drug_name.trim().length > 0)
+      .filter((med) => !med.stopped_at && med.drug_name?.trim())
       .map((med) => med.drug_name);
 
-    if (meds.length === 0) {
-      setMedicationRisks([]);
-      return;
-    }
-
     try {
-      const metricMap: Record<string, number> = {};
-      patientTimeline.vital_signs.forEach((entry) => {
-        if (Number.isFinite(entry.value)) {
-          metricMap[entry.vital_type.toLowerCase()] = Number(entry.value);
-        }
-      });
-
       const results = await Promise.all(
         meds.map(async (medicationName) => {
-          const payload = {
-            medication_name: medicationName,
-            patient_id: patientId,
-            current_medications: meds,
-            conditions: patientTimeline.patient.primary_conditions || [],
-            labs: metricMap,
-            vitals: metricMap,
-            age: patientTimeline.patient.age ?? undefined,
-            egfr: metricMap.egfr ?? metricMap["egfr_ml_min_1_73m2"] ?? undefined,
-            hepatic_impairment: metricMap.bilirubin ? "mild" : undefined,
-            weight_kg: undefined,
-            previous_response: null,
-          };
-
-          const response = await fetch(`${apiUrl}/digital-twin/${patientId}/medications/assess`, {
+          const response = await apiFetch(`${apiUrl}/digital-twin/${encodeURIComponent(patientId)}/medications/assess`, {
+            signal,
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload),
+            body: JSON.stringify({ medication_name: medicationName }),
           });
 
           if (!response.ok) {
@@ -168,92 +153,74 @@ export default function Home() {
         })
       );
 
-      setMedicationRisks(results.filter((item): item is MedicationRiskAssessment => Boolean(item)));
+      return results.filter((item): item is MedicationRiskAssessment => Boolean(item));
     } catch {
-      setMedicationRisks([]);
-    }
-  };
-
-  const fetchPatientDetails = async (patientId: string) => {
-    const [detailResponse, summaryResponse] = await Promise.all([
-      fetch(`${apiUrl}/digital-twin/${patientId}`),
-      fetch(`${apiUrl}/digital-twin/${patientId}/summary`),
-    ]);
-
-    let detail: DigitalTwin | null = null;
-    if (detailResponse.ok) {
-      detail = await detailResponse.json();
-      setTimeline(detail);
-      await fetchMedicationAssessments(patientId, detail);
-    } else {
-      setTimeline(null);
-      setMedicationRisks([]);
-    }
-
-    if (summaryResponse.ok) {
-      const summary: ClinicalSummary = await summaryResponse.json();
-      setClinicalSummary(summary);
-    } else {
-      setClinicalSummary(null);
+      return [];
     }
   };
 
   const fetchPatients = async () => {
     try {
-      const response = await fetch(`${apiUrl}/patients`);
+      const response = await apiFetch(`${apiUrl}/patients`);
       if (!response.ok) {
         throw new Error("patients unavailable");
       }
       const items: Patient[] = await response.json();
       setPatients(items);
       if (items.length > 0) {
-        const firstId = items[0].patient_id;
-        setSelectedPatientId(firstId);
-        setStatus(`Loaded ${items.length} patient record(s).`);
-        await fetchPatientDetails(firstId);
+        await handlePatientSelect(items[0].patient_id);
       } else {
+        patientRequest.current?.abort();
         setSelectedPatientId(null);
         setTimeline(null);
         setClinicalSummary(null);
-        setStatus("No patient records found. Import an EHR batch to populate this dashboard.");
+        setMedicationRisks([]);
+        setStatus(canImport ? "Import a demo EHR batch to populate this dashboard." : "No patients are available to this account.");
       }
     } catch {
+      patientRequest.current?.abort();
       setStatus("Backend unavailable. Start the API server to load patient records.");
       setPatients([]);
       setTimeline(null);
       setClinicalSummary(null);
+      setMedicationRisks([]);
       setSelectedPatientId(null);
     }
   };
 
   useEffect(() => {
     fetchPatients();
+    return () => patientRequest.current?.abort();
   }, []);
 
   const handlePatientSelect = async (patientId: string) => {
+    patientRequest.current?.abort();
+    const controller = new AbortController();
+    patientRequest.current = controller;
+    const { signal } = controller;
     setSelectedPatientId(patientId);
+    setTimeline(null);
+    setClinicalSummary(null);
+    setMedicationRisks([]);
+    setStatus("Loading patient timeline...");
     try {
+      const patientUrl = `${apiUrl}/digital-twin/${encodeURIComponent(patientId)}`;
       const [detailResponse, summaryResponse] = await Promise.all([
-        fetch(`${apiUrl}/digital-twin/${patientId}`),
-        fetch(`${apiUrl}/digital-twin/${patientId}/summary`),
+        apiFetch(patientUrl, { signal }),
+        apiFetch(`${patientUrl}/summary`, { signal }),
       ]);
 
       if (!detailResponse.ok) throw new Error("timeline unavailable");
       const detail: DigitalTwin = await detailResponse.json();
+      const summary: ClinicalSummary | null = summaryResponse.ok ? await summaryResponse.json() : null;
+      if (signal.aborted) return;
       setTimeline(detail);
-      await fetchMedicationAssessments(patientId, detail);
-
-      if (summaryResponse.ok) {
-        const summary: ClinicalSummary = await summaryResponse.json();
-        setClinicalSummary(summary);
-      } else {
-        setClinicalSummary(null);
-      }
-
+      setClinicalSummary(summary);
       setStatus(`Loaded timeline for ${detail.patient.display_name}.`);
+      const assessments = await fetchMedicationAssessments(patientId, detail, signal);
+      if (!signal.aborted) setMedicationRisks(assessments);
     } catch {
-      setStatus("Unable to load selected patient timeline.");
-      setMedicationRisks([]);
+      if (!signal.aborted) setStatus("Unable to load selected patient timeline.");
     }
   };
 
@@ -262,7 +229,7 @@ export default function Home() {
       const payloadText = importText.trim();
       const isJson = payloadText.startsWith("[") || payloadText.startsWith("{");
       const body = isJson ? JSON.stringify(JSON.parse(payloadText)) : JSON.stringify({ format: "csv", csv_text: payloadText });
-      const response = await fetch(`${apiUrl}/ehr/import`, {
+      const response = await apiFetch(`${apiUrl}/ehr/import`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body,
@@ -278,13 +245,16 @@ export default function Home() {
     }
   };
 
-  const handleExportMedicationSummary = async () => {
+  const exportPatientRecord = async (kind: "medication-summary" | "digital-twin") => {
     if (!selectedPatientId) {
       return;
     }
+    const patientId = selectedPatientId;
+    const route = kind === "medication-summary" ? "/medication-summary/export" : "/export";
+    const label = kind === "medication-summary" ? "medication summary" : "digital twin";
 
     try {
-      const response = await fetch(`${apiUrl}/digital-twin/${selectedPatientId}/medication-summary/export`);
+      const response = await apiFetch(`${apiUrl}/digital-twin/${encodeURIComponent(patientId)}${route}`);
       if (!response.ok) {
         throw new Error("summary export failed");
       }
@@ -294,12 +264,12 @@ export default function Home() {
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
       anchor.href = url;
-      anchor.download = `medication-summary-${selectedPatientId}.json`;
+      anchor.download = `${kind}-${patientId}.json`;
       anchor.click();
       URL.revokeObjectURL(url);
-      setStatus(`Prepared medication summary export for ${selectedPatientId}.`);
+      setStatus(`Prepared ${label} export for ${patientId}.`);
     } catch {
-      setStatus("Unable to export medication summary for the selected patient.");
+      setStatus(`Unable to export the ${label} for the selected patient.`);
     }
   };
 
@@ -331,9 +301,16 @@ export default function Home() {
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div>
               <p className="text-sm font-semibold uppercase tracking-[0.24em] text-cyan-400">MedTwinAI · EHR dashboard</p>
-              <h1 className="mt-2 text-4xl font-bold">Medication risk review</h1>
+              <h1 className="mt-2 text-4xl font-bold">Patient digital twin</h1>
             </div>
-            <a className="inline-flex items-center rounded-lg bg-cyan-400 px-4 py-2 font-semibold text-slate-950" href={`${apiUrl}/docs`} target="_blank">Open API docs</a>
+            <div className="flex flex-wrap items-center gap-3">
+              {user && (
+                <button type="button" onClick={signOut} className="rounded-lg border border-slate-600 px-4 py-2">
+                  Sign out of {user.username}
+                </button>
+              )}
+              <a className="inline-flex items-center rounded-lg bg-cyan-400 px-4 py-2 font-semibold text-slate-950" href={`${apiUrl}/docs`} target="_blank">Open API docs</a>
+            </div>
           </div>
         </header>
 
@@ -360,23 +337,34 @@ export default function Home() {
               )}
             </div>
 
-            <div className="mt-6 rounded-xl border border-slate-700 bg-slate-950 p-3">
-              <h3 className="text-sm font-semibold text-cyan-300">Import EHR batch</h3>
+            {canImport && <div className="mt-6 rounded-xl border border-slate-700 bg-slate-950 p-3">
+              <h3 className="text-sm font-semibold text-cyan-300">Import demo EHR batch</h3>
+              <p className="mt-1 text-xs text-slate-400">Use sample or synthetic patient data.</p>
               <textarea
+                aria-label="Demo patient CSV"
                 value={importText}
                 onChange={(event: ChangeEvent<HTMLTextAreaElement>) => setImportText(event.target.value)}
                 className="mt-3 h-40 w-full rounded-lg border border-slate-700 bg-slate-900 p-2 text-xs text-slate-200 outline-none focus:border-cyan-500"
               />
               <button onClick={handleImport} className="mt-3 w-full rounded-lg bg-cyan-400 px-3 py-2 font-semibold text-slate-950">Import records</button>
-            </div>
+            </div>}
           </aside>
 
           <section className="space-y-6">
+            {selectedPatientId && <PatientActivity key={`activity-${selectedPatientId}`} patientId={selectedPatientId} revision={activityRevision} />}
+            {canReview && timeline && timeline.patient.patient_id === selectedPatientId && (
+              <MedicationCheck key={`medication-${timeline.patient.patient_id}`}
+                patientId={timeline.patient.patient_id} patientName={timeline.patient.display_name} onSaved={refreshActivity} />
+            )}
+            {selectedPatientId && (
+              <PatientPredictionDemo key={selectedPatientId} patientId={selectedPatientId} canReview={canReview} onSaved={refreshActivity} />
+            )}
             <div className="rounded-2xl border border-slate-700 bg-slate-900 p-6">
               <div className="flex items-center justify-between gap-3">
                 <h2 className="text-xl font-semibold">Selected patient</h2>
                 <div className="flex items-center gap-2">
-                  <button onClick={handleExportMedicationSummary} className="rounded-lg border border-cyan-500/50 bg-cyan-500/10 px-3 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-cyan-200">Export summary</button>
+                  {canReview && <button type="button" disabled={!timeline} onClick={() => void exportPatientRecord("medication-summary")} className="rounded-lg border border-cyan-500/50 bg-cyan-500/10 px-3 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-cyan-200 disabled:opacity-50">Export summary</button>}
+                  {canReview && <button type="button" disabled={!timeline} onClick={() => void exportPatientRecord("digital-twin")} className="rounded-lg border border-cyan-500/50 bg-cyan-500/10 px-3 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-cyan-200 disabled:opacity-50">Export twin</button>}
                   <span className="rounded-full border border-amber-400/50 bg-amber-500/10 px-2 py-1 text-xs uppercase tracking-[0.12em] text-amber-200">Clinician review</span>
                 </div>
               </div>

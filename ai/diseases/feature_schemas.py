@@ -4,7 +4,7 @@ Exact feature definitions matching saved model artifacts.
 These MUST match the model's feature_names exactly - no defaults, no aliases.
 """
 
-from typing import Dict, List, Literal
+from typing import Annotated, Dict, List, Literal
 from pydantic import BaseModel, Field, ConfigDict
 from enum import Enum
 
@@ -58,8 +58,8 @@ MODEL_FEATURE_SCHEMAS: Dict[str, Dict] = {
         ],
     },
     "diabetes": {
-        "source": DataSource.SYNTHETIC,
-        "dataset": "Pima Indians Diabetes (UCI) - synthetic demo",
+        "source": DataSource.REAL,
+        "dataset": "Pima Indians Diabetes (OpenML 37)",
         "target": "Outcome (1=diabetes, 0=no diabetes)",
         "features": [
             "pregnancies",           # Number of pregnancies
@@ -87,8 +87,8 @@ MODEL_FEATURE_SCHEMAS: Dict[str, Dict] = {
         ],
     },
     "chronic-kidney-disease": {
-        "source": DataSource.SYNTHETIC,
-        "dataset": "UCI Chronic Kidney Disease (synthetic demo)",
+        "source": DataSource.REAL,
+        "dataset": "UCI Chronic Kidney Disease",
         "target": "class (ckd/notckd)",
         "features": [
             "age", "bp", "sg", "al", "su", "rbc", "pc", "pcc", "ba",
@@ -128,8 +128,8 @@ MODEL_FEATURE_SCHEMAS: Dict[str, Dict] = {
         ],
     },
     "liver-disease": {
-        "source": DataSource.SYNTHETIC,
-        "dataset": "Indian Liver Patient Dataset (synthetic demo)",
+        "source": DataSource.REAL,
+        "dataset": "UCI Indian Liver Patient Dataset",
         "target": "Dataset (1=liver disease, 2=no disease)",
         "features": [
             "age", "gender", "total_bilirubin", "direct_bilirubin",
@@ -155,31 +155,12 @@ MODEL_FEATURE_SCHEMAS: Dict[str, Dict] = {
         ],
     },
     "pneumonia": {
-        "source": DataSource.SYNTHETIC,
-        "dataset": "Pneumonia clinical features (synthetic demo)",
-        "target": "pneumonia (1=yes, 0=no)",
-        "features": [
-            "age", "fever", "cough", "shortness_of_breath",
-            "oxygen_saturation", "chest_pain", "smoking",
-            "immunocompromised", "wbc", "crp"
-        ],
-        "feature_descriptions": {
-            "age": "Age in years",
-            "fever": "Fever present (1=yes, 0=no)",
-            "cough": "Cough present (1=yes, 0=no)",
-            "shortness_of_breath": "Shortness of breath (1=yes, 0=no)",
-            "oxygen_saturation": "Oxygen saturation (%)",
-            "chest_pain": "Chest pain (1=yes, 0=no)",
-            "smoking": "Smoking history (1=yes, 0=no)",
-            "immunocompromised": "Immunocompromised (1=yes, 0=no)",
-            "wbc": "White blood cell count",
-            "crp": "C-reactive protein",
-        },
-        "required": [
-            "age", "fever", "cough", "shortness_of_breath",
-            "oxygen_saturation", "chest_pain", "smoking",
-            "immunocompromised", "wbc", "crp"
-        ],
+        "source": DataSource.REAL,
+        "dataset": "PneumoniaMNIST",
+        "target": "pediatric chest X-ray dataset label (1=pneumonia, 0=normal)",
+        "features": ["pixels"],
+        "feature_descriptions": {"pixels": "784 row-major grayscale pixel intensities from a 28 × 28 benchmark image"},
+        "required": ["pixels"],
     },
     "stroke-risk": {
         "source": DataSource.SYNTHETIC,
@@ -331,16 +312,9 @@ class LiverDiseaseFeatures(BaseModel):
 
 class PneumoniaFeatures(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    age: int = Field(ge=0, le=120)
-    fever: int = Field(ge=0, le=1)
-    cough: int = Field(ge=0, le=1)
-    shortness_of_breath: int = Field(ge=0, le=1)
-    oxygen_saturation: int = Field(ge=50, le=100)
-    chest_pain: int = Field(ge=0, le=1)
-    smoking: int = Field(ge=0, le=1)
-    immunocompromised: int = Field(ge=0, le=1)
-    wbc: float = Field(ge=1.0, le=100)
-    crp: float = Field(ge=0.1, le=500)
+    pixels: list[Annotated[int, Field(ge=0, le=255)]] = Field(
+        min_length=784, max_length=784, description="28 × 28 grayscale benchmark image, flattened row by row."
+    )
 
 
 class StrokeFeatures(BaseModel):

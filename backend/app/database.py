@@ -1,4 +1,4 @@
-"""SQLAlchemy database foundation; tables and migrations are introduced in Phase 2."""
+"""SQLAlchemy engine and session configuration for the API."""
 
 from collections.abc import Generator
 
@@ -13,7 +13,7 @@ SessionLocal = sessionmaker(bind=engine, autocommit=False, autoflush=False)
 
 
 class Base(DeclarativeBase):
-    """Base class for future persisted models."""
+    """Base for SQLAlchemy ORM models."""
 
 
 def get_db() -> Generator[Session, None, None]:

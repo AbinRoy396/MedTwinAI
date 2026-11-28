@@ -4,13 +4,20 @@ The Project Bible describes the intended product direction. This repository is a
 
 | Project-Bible objective | MVP implementation |
 | --- | --- |
-| Disease prediction | Seven prototype condition endpoints, discoverable through `GET /conditions`. |
-| Explainable AI | Plain-language clinical summary and the top contributing input features. |
-| Trustworthy AI | Model-confidence signal, explicit prototype disclaimer, clinician-review requirement, and bounded input validation. |
-| Clinical decision support | Recommendation plus an in-memory clinician decision workflow. |
-| Web application | Static live demo and FastAPI Swagger documentation. |
-| Digital Twin | Demo-only patient profile with an in-memory prediction timeline; longitudinal data, consent, and persistent storage remain deferred. |
-| Authentication and patient management | Deferred: must be implemented with role-based access control and secure persistence. |
+| Disease prediction | The dashboard runs the heart-risk catalog example. Seven prototype condition routes are discoverable through `GET /conditions`. |
+| Explainable AI | Heart-risk results show the plain-language summary and top contributing input features. |
+| Trustworthy AI | Model confidence, the registry warning, required review, and bounded input validation. |
+| Clinical decision support | The dashboard records a review decision under the shared demo identity and shows it in patient history. |
+| Web application | Next.js dashboard with sample EHR import, prediction history, and medication summary export. The FastAPI documentation exposes the wider API surface. |
+| Digital Twin | The Compose stack persists demo profiles, imported encounters, vitals, medications, predictions, and reviews in PostgreSQL. The standalone API also supports a local JSON store. |
+| Authentication and patient management | The optional signed-in workspace provides roles, patient assignments, research consent, and audit records for synthetic data. Institutional identity and governance are clinical release gates. |
+
+## Completion plan
+
+1. Review the Project Bible, identify gaps in the runnable prototype, and establish an automated test baseline.
+2. Connect the existing import, prediction, explanation, review, and patient history APIs in one dashboard workflow.
+3. Verify a clean local build and exercise the demo with two patients to check that predictions and reviews are linked correctly. The walkthrough and commands are in the [README](../README.md).
+4. Before a clinical release, obtain approved cohort access and independent validation. Implement authenticated roles, consent, secure longitudinal storage, and an audit trail, then complete institutional review.
 
 ## Safety boundary
 

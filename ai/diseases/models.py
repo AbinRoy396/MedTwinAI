@@ -4,6 +4,9 @@ from pathlib import Path
 
 import joblib
 import numpy as np
+import pandas as pd
+
+from ai.model_registry import get_model_metadata
 
 
 @dataclass
@@ -89,70 +92,85 @@ class BaseDiseaseModel:
         )
 
 
-class HeartDiseaseModel(BaseDiseaseModel):
-    def __init__(self):
-        super().__init__(
-            model_name='heart_disease',
-            feature_names=['age', 'sex', 'cp', 'trestbps', 'chol', 'fbs', 
-                          'restecg', 'thalach', 'exang', 'oldpeak', 'slope', 'ca', 'thal'],
-            positive_label="High Risk",
-            negative_label="Low Risk",
-            positive_rec="Recommend cardiologist consultation and follow-up screening.",
-            negative_rec="Maintain routine cardiovascular preventive care."
+class PublicTabularModel(BaseDiseaseModel):
+    def _load_model(self):
+        condition = "chronic-kidney-disease" if self.model_name == "ckd" else self.model_name.replace("_", "-")
+        artifact_name = get_model_metadata(condition)["artifact"]
+        artifact = joblib.load(Path(__file__).resolve().parents[1] / "models" / artifact_name)
+        self.model = artifact["model"]
+        self.feature_names = artifact["feature_names"]
+        self.reference = artifact["reference"]
+        if list(self.model.feature_names_in_) != self.feature_names:
+            raise ValueError(f"{condition} benchmark metadata does not match the fitted input columns.")
+
+    def _frame(self, rows: List[Dict[str, float]]) -> pd.DataFrame:
+        frame = pd.DataFrame(rows, columns=self.feature_names)
+        if self.model_name == "diabetes":
+            zero_as_missing = ["glucose", "blood_pressure", "skin_thickness", "insulin", "bmi"]
+            frame[zero_as_missing] = frame[zero_as_missing].replace(0, np.nan)
+        return frame
+
+    def contributions(self, payload: Dict[str, float]) -> List[Dict[str, float]]:
+        # Each preprocessing branch operates on one input at a time, so changing
+        # one feature to its reference isolates that feature's log-odds effect.
+        rows = [payload] + [{**payload, name: self.reference[name]} for name in self.feature_names]
+        scores = self.model.decision_function(self._frame(rows))
+        values = [{"feature": name, "value": float(scores[0] - score)}
+                  for name, score in zip(self.feature_names, scores[1:])]
+        return sorted(values, key=lambda item: abs(item["value"]), reverse=True)
+
+    def predict(self, payload: Dict[str, float]) -> DiseasePredictionResult:
+        if any(payload.get(name) is None for name in self.feature_names):
+            raise ValueError("Required benchmark inputs are missing.")
+        probability = float(self.model.predict_proba(self._frame([payload]))[0, 1])
+        positive = probability >= 0.5
+        return DiseasePredictionResult(
+            prediction=self.positive_label if positive else self.negative_label,
+            confidence=round(100 * (probability if positive else 1 - probability)),
+            explanation="Contributors show changes in model log-odds relative to training reference values.",
+            top_contributors=self.contributions(payload)[:4],
+            recommendation="Review the benchmark result in the demo workflow.",
         )
 
 
-class DiabetesModel(BaseDiseaseModel):
+class HeartDiseaseModel(PublicTabularModel):
     def __init__(self):
-        super().__init__(
-            model_name='diabetes',
-            feature_names=['pregnancies', 'glucose', 'blood_pressure', 'skin_thickness',
-                          'insulin', 'bmi', 'diabetes_pedigree', 'age'],
-            positive_label="High Risk",
-            negative_label="Low Risk",
-            positive_rec="Recommend endocrinology consultation and HbA1c testing.",
-            negative_rec="Maintain routine glucose monitoring and healthy lifestyle."
-        )
+        super().__init__("heart_disease", [])
 
 
-class CKDModel(BaseDiseaseModel):
+class DiabetesModel(PublicTabularModel):
     def __init__(self):
-        super().__init__(
-            model_name='ckd',
-            feature_names=['age', 'bp', 'sg', 'al', 'su', 'rbc', 'pc', 'pcc', 'ba',
-                          'bgr', 'bu', 'sc', 'sod', 'pot', 'hemo', 'pcv', 'wc', 'rc',
-                          'htn', 'dm', 'cad', 'appet', 'pe', 'ane'],
-            positive_label="High Risk",
-            negative_label="Low Risk",
-            positive_rec="Recommend nephrology consultation and renal function monitoring.",
-            negative_rec="Maintain routine kidney health monitoring."
-        )
+        super().__init__("diabetes", [])
 
 
-class LiverDiseaseModel(BaseDiseaseModel):
+class CKDModel(PublicTabularModel):
     def __init__(self):
-        super().__init__(
-            model_name='liver_disease',
-            feature_names=['age', 'gender', 'total_bilirubin', 'direct_bilirubin',
-                          'alkaline_phosphotase', 'sgpt', 'sgot', 'total_proteins',
-                          'albumin', 'ag_ratio'],
-            positive_label="High Risk",
-            negative_label="Low Risk",
-            positive_rec="Recommend hepatology consultation and liver function monitoring.",
-            negative_rec="Maintain routine liver health monitoring."
-        )
+        super().__init__("ckd", [])
+
+
+class LiverDiseaseModel(PublicTabularModel):
+    def __init__(self):
+        super().__init__("liver_disease", [])
 
 
 class PneumoniaModel(BaseDiseaseModel):
     def __init__(self):
-        super().__init__(
-            model_name='pneumonia',
-            feature_names=['age', 'fever', 'cough', 'shortness_of_breath', 'oxygen_saturation',
-                          'chest_pain', 'smoking', 'immunocompromised', 'wbc', 'crp'],
-            positive_label="High Risk",
-            negative_label="Low Risk",
-            positive_rec="Recommend chest X-ray and pulmonology consultation.",
-            negative_rec="Monitor respiratory symptoms and maintain hygiene."
+        super().__init__("pneumonia", ["pixels"])
+
+    def _load_model(self):
+        name = get_model_metadata("pneumonia")["artifact"]
+        self.model = joblib.load(Path(__file__).resolve().parents[1] / "models" / name)["model"]
+
+    def predict(self, payload):
+        pixels = np.asarray(payload["pixels"], dtype=float).reshape(1, 784) / 255
+        probability = float(self.model.predict_proba(pixels)[0, 1])
+        positive = probability >= 0.5
+        return DiseasePredictionResult(
+            prediction="Pneumonia pattern" if positive else "Normal pattern",
+            confidence=round(100 * (probability if positive else 1 - probability)),
+            explanation="Classification of a 28 × 28 grayscale image using the pediatric PneumoniaMNIST benchmark.",
+            top_contributors=[],
+            recommendation="Review the benchmark result in the demo workflow.",
         )
 
 

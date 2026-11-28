@@ -296,7 +296,7 @@ def _contraindications_for_context(drug: Drug, conditions: Sequence[str], egfr: 
                     )
                 )
 
-    if egfr is not None and drug.generic_name == "metformin" and egfr < 30:
+    if egfr is not None and drug is DRUG_DATABASE["metformin"] and egfr < 30:
         findings.append(
             ContraindicationFinding(
                 drug="metformin",

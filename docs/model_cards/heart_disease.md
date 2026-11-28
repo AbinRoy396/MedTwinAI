@@ -1,5 +1,7 @@
 # Heart Disease Model Card
 
+The active candidate is version 2, a seven-input logistic regression benchmark for the historical angiographic label. It uses a named preprocessing pipeline, and per-prediction contributors are signed log-odds differences relative to Cleveland reference values. See the [version 2 evaluation](../evaluation_reports/heart_disease.md#version-2-public-benchmark). The historical version 1 card follows.
+
 ## Model Overview
 - **Model Name**: Heart Disease Risk Classifier
 - **Model Type**: HistGradientBoostingClassifier (scikit-learn)
@@ -32,13 +34,15 @@
 13. `exang` - Exercise induced angina (1=yes, 0=no)
 
 ## Performance Metrics
+
+The [2026 audit reproduction](../evaluation_reports/heart_disease.md#version-1-audit-reproduction-on-27-november-2026) documents the corrected preprocessing comparison and the fixed-pipeline internal benchmark.
 | Metric | Value | Source |
 |--------|-------|--------|
-| ROC-AUC | **0.88 ± 0.02** | Nested CV (5x5 stratified) - UNBIASED |
+| ROC-AUC | **0.88 ± 0.02** | Internal stratified five-fold cross-validation |
 | ROC-AUC | 0.74 | Saved artifact on full dataset |
 | ROC-AUC | 0.99 | **SUSPECT** - Original test-set claim (not reproducible) |
-| Accuracy | 0.81 ± 0.02 | Nested CV |
-| F1 Score | 0.79 ± 0.03 | Nested CV |
+| Accuracy | 0.81 ± 0.02 | Internal five-fold cross-validation |
+| F1 Score | 0.79 ± 0.03 | Internal five-fold cross-validation |
 
 **The 0.99 AUC claim is not reproducible and must not be cited.**
 
@@ -46,10 +50,10 @@
 - Missing values: SimpleImputer (median strategy)
 - Scaling: StandardScaler
 - Categorical: Already encoded as integers
-- **Audit**: Preprocessing was NOT fit on full dataset (no leakage detected in preprocessors)
+- **Audit**: The saved preprocessing statistics match the full Cleveland benchmark after aligning the input columns.
 
 ## Limitations
-1. **AUC discrepancy**: Reported 0.99 vs nested CV 0.88 vs artifact 0.74
+1. **AUC discrepancy**: Reported 0.99, fixed-pipeline internal CV 0.88, and saved artifact 0.74
 2. **Saved artifact broken**: Predicts only positive class (requires retraining)
 3. **Dataset age**: Cleveland dataset from 1988 - may not reflect current populations
 4. **Population bias**: Primarily Caucasian male patients from single center
@@ -73,7 +77,7 @@
 - Do not use as sole basis for clinical decisions
 - May exhibit bias against underrepresented populations
 - Transparency: Model predictions include feature contributions
-- **Audit trail available** - see evaluation report for nested CV results
+- **Audit trail**: The evaluation report documents the internal cross-validation and the artifact checks.
 
 ---
 *This model card follows the Google Model Card Toolkit format. Last updated: 2025 (audited 2025-08-15).*

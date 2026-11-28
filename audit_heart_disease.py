@@ -1,19 +1,17 @@
 #!/usr/bin/env python3
 """
 Heart Disease Model Audit Script
-Checks for data leakage, duplicate records, target leakage, and runs nested CV.
+Checks for data leakage, duplicate records, and reproduces internal benchmarks.
 """
 import numpy as np
 import pandas as pd
-from sklearn.model_selection import (
-    train_test_split, StratifiedKFold, cross_val_score, cross_validate
-)
+from sklearn.model_selection import train_test_split, StratifiedKFold
 from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.impute import SimpleImputer
 from sklearn.preprocessing import StandardScaler
 from sklearn.pipeline import Pipeline
 from sklearn.metrics import (
-    roc_auc_score, accuracy_score, f1_score, precision_score, recall_score,
+    roc_auc_score, accuracy_score, brier_score_loss, f1_score, precision_score, recall_score,
     classification_report, confusion_matrix
 )
 import joblib
@@ -85,14 +83,12 @@ def check_target_leakage(X, y):
                     elif pct == 0.0 and row.sum() > 1:
                         print(f"  LEAKAGE WARNING: {col}={cat} perfectly predicts target=0 (n={row.sum()})")
 
-def run_nested_cv(X, y, n_outer=5, n_inner=5, random_state=42):
-    """Run nested cross-validation for unbiased performance estimate."""
-    print(f"\n=== Nested Cross-Validation ({n_outer}x{n_inner}) ===")
+def run_stratified_cv(X, y, n_splits=5, random_state=42):
+    """Evaluate a fixed pipeline using internal stratified cross-validation."""
+    print(f"\n=== Internal Stratified Cross-Validation ({n_splits} folds) ===")
+    outer_cv = StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=random_state)
     
-    outer_cv = StratifiedKFold(n_splits=n_outer, shuffle=True, random_state=random_state)
-    inner_cv = StratifiedKFold(n_splits=n_inner, shuffle=True, random_state=random_state)
-    
-    # Create pipeline exactly as used in training
+    # Keep the historical benchmark hyperparameters fixed across folds.
     pipeline = Pipeline([
         ('imputer', SimpleImputer(strategy='median')),
         ('scaler', StandardScaler()),
@@ -179,46 +175,38 @@ def evaluate_saved_model():
     print(f"Full dataset Acc: {accuracy_score(y, y_pred):.4f}")
     print(f"Full dataset F1:  {f1_score(y, y_pred):.4f}")
     print(f"\nConfusion Matrix:\n{confusion_matrix(y, y_pred)}")
-    print(f"\nClassification Report:\n{classification_report(y, y_pred)}")
+    print(f"Brier score: {brier_score_loss(y, y_proba):.4f}")
+    print(f"\nClassification Report:\n{classification_report(y, y_pred, zero_division=0)}")
     
     # Check if model was trained on this exact data (overfitting check)
     # The model's training metrics:
     print(f"\nSaved model metrics: {data['metrics']}")
 
-def check_preprocessing_leakage(X, y):
-    """Check if preprocessing was fit on test data."""
+def check_preprocessing_leakage(X):
+    """Compare fitted preprocessing with statistics from the full cohort."""
     print("\n=== Preprocessing Leakage Check ===")
     
-    # The imputer and scaler in the saved model should have been fit ONLY on training data
-    # Let's verify by checking if test statistics match training statistics
     data = joblib.load('ai/models/heart_disease_model.joblib')
     imputer = data['imputer']
     scaler = data['scaler']
-    
-    print(f"Imputer statistics (median per feature): {imputer.statistics_}")
-    print(f"Scaler mean: {scaler.mean_}")
-    print(f"Scaler scale: {scaler.scale_}")
-    
-    # Compute statistics on full dataset for comparison
-    full_median = X.median().values
-    full_mean = X.mean().values
-    full_std = X.std().values
-    
-    print(f"\nFull dataset median: {full_median}")
-    print(f"Full dataset mean: {full_mean}")
-    print(f"Full dataset std: {full_std}")
-    
-    # If imputer/scaler stats match full dataset stats, there's leakage
-    imputer_match = np.allclose(imputer.statistics_, full_median, rtol=0.01)
-    scaler_mean_match = np.allclose(scaler.mean_, full_mean, rtol=0.01)
-    scaler_scale_match = np.allclose(scaler.scale_, full_std, rtol=0.01)
+    declared_order = data["feature_names"]
+    fitted_order = list(getattr(imputer, "feature_names_in_", declared_order))
+    print(f"Declared feature order matches fitted imputer: {declared_order == fitted_order}")
+    print(f"Scaler sample count: {scaler.n_samples_seen_}; benchmark sample count: {len(X)}")
+
+    full_imputer = SimpleImputer(strategy=imputer.strategy)
+    full_imputed = full_imputer.fit_transform(X[fitted_order])
+    full_scaler = StandardScaler().fit(full_imputed)
+    imputer_match = np.allclose(imputer.statistics_, full_imputer.statistics_)
+    scaler_mean_match = np.allclose(scaler.mean_, full_scaler.mean_)
+    scaler_scale_match = np.allclose(scaler.scale_, full_scaler.scale_)
     
     print(f"\nImputer matches full data: {imputer_match}")
     print(f"Scaler mean matches full data: {scaler_mean_match}")
     print(f"Scaler scale matches full data: {scaler_scale_match}")
     
-    if imputer_match or scaler_mean_match:
-        print("  WARNING: Preprocessing appears to have been fit on full dataset!")
+    if scaler_mean_match and scaler_scale_match:
+        print("  WARNING: Fitted scaler statistics match preprocessing of the full cohort.")
 
 def main():
     print("=" * 60)
@@ -234,8 +222,8 @@ def main():
     check_duplicates(X, y)
     check_target_leakage(X, y)
     check_train_test_contamination(X, y)
-    check_preprocessing_leakage(X, y)
-    run_nested_cv(X, y)
+    check_preprocessing_leakage(X)
+    run_stratified_cv(X, y)
     evaluate_saved_model()
     
     print("\n" + "=" * 60)

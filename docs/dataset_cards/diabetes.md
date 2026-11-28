@@ -1,5 +1,8 @@
 # Diabetes Dataset Card
 
+**Active version 2.** This research model uses OpenML Pima Indians Diabetes (dataset 37). See the [public benchmark setup](../../README.md#public-disease-benchmarks) and [version 2 metrics](../../ai/models/public_disease_metrics.json). The sections below describe the historical synthetic version.
+
+
 ## Dataset Overview
 - **Name**: Pima Indians Diabetes Dataset
 - **Source**: UCI Machine Learning Repository (originally from National Institute of Diabetes and Digestive and Kidney Diseases)

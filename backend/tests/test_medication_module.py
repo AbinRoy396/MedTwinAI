@@ -1,3 +1,5 @@
+from uuid import uuid4
+
 from fastapi.testclient import TestClient
 
 from ai.medication.medication_module import MedicationAssessmentInput, analyze_medication_assessment
@@ -34,6 +36,9 @@ def test_medication_assessment_endpoint_uses_digital_twin_context():
     )
     assert patient_response.status_code == 201
     patient_id = patient_response.json()["patient_id"]
+    context_url = f"/digital-twin/{patient_id}/medications/context"
+    empty_context = client.get(context_url).json()
+    assert {"current medication list", "conditions", "measurements", "usable eGFR"} <= set(empty_context["missing"])
 
     med_response = client.post(
         f"/digital-twin/{patient_id}/medications",
@@ -46,6 +51,18 @@ def test_medication_assessment_endpoint_uses_digital_twin_context():
         },
     )
     assert med_response.status_code == 200
+    for date, value in (("2026-09-02", 25), ("2026-09-01", 65)):
+        response = client.post(f"/digital-twin/{patient_id}/vitals", json={
+            "vital_type": "egfr", "value": value, "unit": "mL/min/1.73 m²",
+            "measured_at": f"{date}T09:00:00Z",
+        })
+        assert response.status_code == 200, response.text
+    context = client.get(context_url).json()
+    assert [(item["name"], item["value"], item["measured_at"]) for item in context["measurements"]] == [
+        ("egfr", 25, "2026-09-02T09:00:00Z"),
+    ]
+    metformin = client.post(f"/digital-twin/{patient_id}/medications/assess", json={"medication_name": "metformin"}).json()
+    assert metformin["contraindications"]
 
     assessment_response = client.post(
         f"/digital-twin/{patient_id}/medications/assess",
@@ -58,6 +75,15 @@ def test_medication_assessment_endpoint_uses_digital_twin_context():
     assert data["resolved_drug_name"] == "warfarin sodium"
     assert data["interaction_count"] == 1
     assert "amoxicillin" in data["current_medications_considered"]
+    checks = f"/digital-twin/{patient_id}/medications/checks"
+    assert client.get(checks).json() == []
+    save = {"check_id": str(uuid4()), "medication_name": "warfarin"}
+    first = client.post(checks, json=save)
+    assert first.status_code == 200
+    assert first.json()["assessment"]["saved_record_context"] == context
+    assert client.post(checks, json=save).json() == first.json()
+    assert client.post(checks, json={**save, "medication_name": "metformin"}).status_code == 409
+    assert client.get(checks).json() == [first.json()]
 
 
 # --- Expanded Drug Safety Tests ---

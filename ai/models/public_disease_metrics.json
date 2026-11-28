@@ -1,0 +1,94 @@
+{
+  "diabetes": {
+    "url": "https://openml.org/data/v1/download/37/diabetes.arff",
+    "sha256": "4eddd5b2b64679e8888348e306520a393d6a28e1ddc9643cfb76fc5d912d6d40",
+    "training_rows": 576,
+    "excluded_duplicates_or_conflicts": 0,
+    "evaluation": {
+      "rows": 192,
+      "positives": 67,
+      "roc_auc": 0.8238805970149253,
+      "brier": 0.16993300596881036,
+      "accuracy": 0.7239583333333334,
+      "confusion_matrix": [
+        [
+          105,
+          20
+        ],
+        [
+          33,
+          34
+        ]
+      ]
+    }
+  },
+  "ckd": {
+    "url": "https://archive.ics.uci.edu/static/public/336/data.csv",
+    "sha256": "0eeea8d17f5ad8792d854999d6ddf1602ec4e116616f6ccdfdaef0ba8109e694",
+    "training_rows": 300,
+    "excluded_duplicates_or_conflicts": 0,
+    "evaluation": {
+      "rows": 100,
+      "positives": 62,
+      "roc_auc": 1.0,
+      "brier": 0.008921385621995834,
+      "accuracy": 0.98,
+      "confusion_matrix": [
+        [
+          38,
+          0
+        ],
+        [
+          2,
+          60
+        ]
+      ]
+    }
+  },
+  "liver_disease": {
+    "url": "https://archive.ics.uci.edu/static/public/225/data.csv",
+    "sha256": "dbb065e6bf2b226b6d9c04f066ddc0b45173861dfb3a4df83f3710d3927ef5de",
+    "training_rows": 427,
+    "excluded_duplicates_or_conflicts": 13,
+    "evaluation": {
+      "rows": 143,
+      "positives": 102,
+      "roc_auc": 0.7520325203252033,
+      "brier": 0.17301800172029397,
+      "accuracy": 0.6993006993006993,
+      "confusion_matrix": [
+        [
+          8,
+          33
+        ],
+        [
+          10,
+          92
+        ]
+      ]
+    }
+  },
+  "pneumonia": {
+    "url": "https://zenodo.org/records/10519652/files/pneumoniamnist.npz?download=1",
+    "sha256": "e1792d3f03751cb101e99f19a63b3c1941436c988665f47853417b05be250cd8",
+    "training_rows": 4708,
+    "excluded_exact_training_image_matches": 0,
+    "evaluation": {
+      "rows": 624,
+      "positives": 390,
+      "roc_auc": 0.9241069471838702,
+      "brier": 0.12297416396777357,
+      "accuracy": 0.8477564102564102,
+      "confusion_matrix": [
+        [
+          145,
+          89
+        ],
+        [
+          6,
+          384
+        ]
+      ]
+    }
+  }
+}

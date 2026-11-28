@@ -7,7 +7,10 @@ export type WorkspaceUser = {
   role: "administrator" | "clinician_reviewer" | "researcher";
 };
 
-export const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+const localApiHost = typeof window !== "undefined" && window.location.hostname === "127.0.0.1"
+  ? "127.0.0.1"
+  : "localhost";
+export const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? `http://${localApiHost}:8000`;
 
 export function apiFetch(url: string, options?: RequestInit) {
   return fetch(url, { ...options, credentials: "include" });

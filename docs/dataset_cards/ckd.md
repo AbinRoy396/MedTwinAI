@@ -1,6 +1,6 @@
 # CKD Dataset Card
 
-**Active version 2.** This research model uses UCI Chronic Kidney Disease. See the [public benchmark setup](../../README.md#public-disease-benchmarks) and [version 2 metrics](../../ai/models/public_disease_metrics.json). The sections below describe the historical synthetic version.
+**Active version 3.0.** This research model uses UCI Chronic Kidney Disease. See the [public benchmark setup](../../README.md#public-disease-benchmarks), [current evaluation report](../evaluation_reports/ckd.md), and [metrics](../../ai/models/public_disease_metrics.json). The sections below describe the historical synthetic version.
 
 
 ## Dataset Overview

@@ -1,3 +1,7 @@
+from uuid import uuid4
+
+from uuid import uuid4
+
 from fastapi.testclient import TestClient
 
 from ai.digital_twin import models
@@ -163,3 +167,134 @@ def test_ehr_import_normalizes_malformed_age_and_deduplicates_values():
     assert "diabetes" in patient_summary["conditions"]
     assert patient_summary["active_medications"].count("metformin") == 1
     assert patient_summary["active_medications"].count("lisinopril") == 1
+
+
+def test_multiple_encounters_preserve_corrections_units_provenance_and_medication_events():
+    patient_id = f"history-{uuid4()}"
+    encounters = [
+        {
+            "patient_id": patient_id,
+            "display_name": "History Example",
+            "age": 70,
+            "sex": "female",
+            "medication_history": [{
+                "drug_name": "warfarin",
+                "dose": "5 mg",
+                "event_type": "medication_start",
+                "started_at": "2026-01-02T08:00:00Z",
+            }],
+            "encounter_date": "2026-01-02T08:00:00Z",
+        },
+        {
+            "patient_id": patient_id,
+            "allergy_status": "known",
+            "allergy_records": [{
+                "substance": "penicillin",
+                "reactions": ["hives", "swelling"],
+                "recorded_at": "2026-02-01T10:00:00Z",
+                "source": "imported chart",
+            }],
+            "measurements": [
+                {"name": "glucose", "value": 110, "unit": "mg/dL", "measured_at": "2026-02-01T09:00:00Z", "source": "lab import"},
+                {"name": "weight", "value": 70, "unit": "kg", "measured_at": "2026-02-01T09:00:00Z"},
+            ],
+            "encounter_date": "2026-02-01T10:00:00Z",
+        },
+        {
+            "patient_id": patient_id,
+            "measurements": [
+                {"name": "glucose", "value": 6.1, "unit": "mmol/L", "measured_at": "2026-02-02T09:00:00Z"},
+                {"name": "glucose", "value": 114, "unit": "mg/dL", "measured_at": "2026-02-01T09:00:00Z", "source": "corrected lab"},
+            ],
+            "medication_history": [{
+                "drug_name": "warfarin",
+                "dose": "5 mg",
+                "event_type": "medication_stop",
+                "started_at": "2026-01-02T08:00:00Z",
+                "stopped_at": "2026-02-02T11:00:00Z",
+            }],
+            "encounter_date": "2026-02-02T11:00:00Z",
+        },
+    ]
+    for _ in range(2):
+        response = client.post("/ehr/import", json={"records": encounters})
+        assert response.status_code == 200, response.text
+
+    twin = client.get(f"/digital-twin/{patient_id}").json()
+    patient = twin["patient"]
+    assert patient["display_name"] == "History Example"
+    assert patient["age"] == 70
+    assert patient["allergy_status"] == "known"
+    assert patient["allergy_records"][0]["reactions"] == ["hives", "swelling"]
+    glucose = [item for item in twin["vital_signs"] if item["vital_type"] == "glucose"]
+    assert [(item["value"], item["unit"], item["source"]) for item in glucose] == [
+        (110, "mg/dL", "lab import"),
+        (114, "mg/dL", "corrected lab"),
+        (6.1, "mmol/L", "ehr_import"),
+    ]
+    assert [item["measured_at"] for item in glucose[:2]] == [
+        "2026-02-01T09:00:00Z", "2026-02-01T09:00:00Z",
+    ]
+    warfarin = [item for item in patient["current_medications"] if item["drug_name"] == "warfarin"]
+    assert len(warfarin) == 2
+    assert warfarin[0]["stopped_at"] == "2026-02-02T11:00:00Z"
+    assert warfarin[1]["event_type"] == "medication_stop"
+    context = client.get(f"/digital-twin/{patient_id}/medications/context").json()
+    assert context["current_medications"] == []
+
+    exported = client.get(f"/digital-twin/{patient_id}/export").json()
+    assert exported["patient"]["allergy_records"][0]["source"] == "imported chart"
+    exported_glucose = [item for item in exported["vital_signs"] if item["type"] == "glucose"]
+    assert [(item["value"], item["unit"], item["source"]) for item in exported_glucose] == [
+        (110, "mg/dL", "lab import"),
+        (114, "mg/dL", "corrected lab"),
+        (6.1, "mmol/L", "ehr_import"),
+    ]
+    assert all(item["recorded_at"] and item["source"] for item in exported["clinical_events"])
+
+
+def test_explicit_none_known_allergy_status_is_distinct_from_unknown():
+    none_known_id = f"allergy-none-{uuid4()}"
+    unknown_id = f"allergy-unknown-{uuid4()}"
+    for patient_id, record in (
+        (none_known_id, {"allergy_status": "none_known", "allergies": ["none"]}),
+        (unknown_id, {}),
+    ):
+        response = client.post("/ehr/import", json={"records": [{"patient_id": patient_id, **record}]})
+        assert response.status_code == 200, response.text
+
+    none_known = client.get(f"/digital-twin/{none_known_id}/medications/context").json()
+    unknown = client.get(f"/digital-twin/{unknown_id}/medications/context").json()
+    assert none_known["allergy_status"] == "none_known"
+    assert "allergy entries" not in none_known["missing"]
+    assert unknown["allergy_status"] == "unknown"
+    assert "allergy entries" in unknown["missing"]
+
+
+def test_older_allergy_status_cannot_replace_newer_status_after_reload(monkeypatch):
+    patient_id = str(uuid4())
+    medication_url = f"/digital-twin/{patient_id}/medications/assess"
+
+    def import_encounter(date, **allergies):
+        response = client.post("/ehr/import", json={"records": [{
+            "patient_id": patient_id, "encounter_date": date, **allergies,
+        }]})
+        assert response.status_code == 200, response.text
+
+    import_encounter("2026-09-02", allergies=["Coumadin"])
+    monkeypatch.setattr(main, "DIGITAL_TWINS", {})
+    import_encounter("2026-09-01", allergy_status="none_known")
+    result = client.post(medication_url, json={"medication_name": "warfarin"}).json()
+    assert result["allergy_status"] == "known"
+    assert result["recorded_allergy_matches"] == ["Coumadin"]
+
+    import_encounter("2026-09-04", allergy_status="none_known")
+    import_encounter("2026-09-03", allergies=["Coumadin"])
+    result = client.post(medication_url, json={"medication_name": "warfarin"}).json()
+    assert result["allergy_status"] == "none_known"
+    assert result["recorded_allergy_matches"] == []
+
+    import_encounter("2026-09-05", allergies=["penicillin"])
+    result = client.post(medication_url, json={"medication_name": "warfarin"}).json()
+    assert result["allergy_status"] == "known"
+    assert result["recorded_allergy_matches"] == []

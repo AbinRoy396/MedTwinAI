@@ -4,15 +4,20 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import { apiFetch, apiUrl } from "./workspace-session";
 
 type Assessment = {
+  medication_name: string;
   resolved_drug_name: string | null;
-  medication_risk_level: string;
-  medication_risk_score: number;
+  drug_catalog_version: string;
+  drug_coverage_status: "covered" | "unsupported";
+  medication_risk_level: string | null;
+  medication_risk_score: number | null;
   current_medications_considered: string[];
   conditions_considered: string[];
-  interactions: { drug_a: string; drug_b: string; severity: string; clinical_effect: string }[];
+  interactions: { drug_a: string; drug_b: string; severity: string; clinical_effect: string; evidence_level: string }[];
   contraindications: { condition: string; type: string; reason: string }[];
   disclaimer: string;
   saved_record_context?: CheckContext | null;
+  recorded_allergy_matches?: string[] | null;
+  allergy_status?: "unknown" | "none_known" | "known" | null;
 };
 
 type CheckContext = {
@@ -20,7 +25,10 @@ type CheckContext = {
   conditions: string[];
   age: number | null;
   missing: string[];
-  measurements: { name: string; value: number; unit: string; measured_at: string }[];
+  recorded_allergies?: string[];
+  allergy_status?: "unknown" | "none_known" | "known";
+  allergy_records?: { substance: string; reactions: string[]; recorded_at: string; source: string }[];
+  measurements: { name: string; value: number; unit: string; measured_at: string; recorded_at?: string | null; source?: string }[];
 };
 
 function ContextDetails({ context }: { context: CheckContext }) {
@@ -29,6 +37,19 @@ function ContextDetails({ context }: { context: CheckContext }) {
       <p>Current medications: {context.current_medications.join(", ") || "None recorded"}</p>
       <p>Conditions: {context.conditions.join(", ") || "None recorded"}</p>
       <p>Age: {context.age ?? "Not recorded"}</p>
+      <p>Allergy status: {context.allergy_status === "none_known" ? "None known (explicitly recorded)" : context.allergy_status ?? "Unknown"}</p>
+      {context.recorded_allergies?.length ? (
+        <ul aria-label="Recorded allergy reactions">
+          {context.allergy_records?.map((record, index) => (
+            <li key={`${record.substance}-${record.recorded_at}-${index}`}>
+              {record.substance}{record.reactions.length ? ` · Reactions: ${record.reactions.join(", ")}` : " · No reaction recorded"}
+              {" · "}<time dateTime={record.recorded_at}>{new Date(record.recorded_at).toLocaleString()}</time>
+              {" · "}{record.source}
+            </li>
+          ))}
+          {!context.allergy_records?.length && context.recorded_allergies.join(", ")}
+        </ul>
+      ) : <p>Recorded allergy entries: None available in this record</p>}
       {context.missing.length > 0 && (
         <p className="text-amber-200">Missing from the saved record: {context.missing.join(", ")}.</p>
       )}
@@ -39,7 +60,11 @@ function ContextDetails({ context }: { context: CheckContext }) {
               <dt>{measurement.name.replaceAll("_", " ")}</dt>
               <dd>{measurement.value} {measurement.unit} · <time dateTime={measurement.measured_at}>
                 {new Date(measurement.measured_at).toLocaleString()}
-              </time></dd>
+              </time>
+              {measurement.recorded_at && <> · Recorded <time dateTime={measurement.recorded_at}>
+                {new Date(measurement.recorded_at).toLocaleString()}
+              </time></>}
+              {" · "}{measurement.source ?? "Unknown source"}</dd>
             </div>
           ))}
         </dl>
@@ -125,7 +150,7 @@ export default function MedicationCheck({ patientId, patientName, onSaved }: { p
       if (!controller.signal.aborted) {
         setResult(assessment);
         if (assessment.saved_record_context) setContext(assessment.saved_record_context);
-        if (assessment.resolved_drug_name) setSaveId(crypto.randomUUID());
+        if (assessment.resolved_drug_name || assessment.recorded_allergy_matches?.length) setSaveId(crypto.randomUUID());
       }
     } catch {
       if (!controller.signal.aborted) setError("The medication check failed. Try again.");
@@ -135,7 +160,7 @@ export default function MedicationCheck({ patientId, patientName, onSaved }: { p
   }
 
   async function saveCheck() {
-    if (!saveId || busy) return;
+    if (!saveId || !result || busy) return;
     const controller = new AbortController();
     request.current = controller;
     setBusy(true);
@@ -144,7 +169,7 @@ export default function MedicationCheck({ patientId, patientName, onSaved }: { p
       const response = await apiFetch(historyUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ check_id: saveId, medication_name: name.trim() }),
+        body: JSON.stringify({ check_id: saveId, medication_name: result.medication_name }),
         signal: controller.signal,
       });
       if (!response.ok) throw new Error("Save unavailable");
@@ -163,6 +188,11 @@ export default function MedicationCheck({ patientId, patientName, onSaved }: { p
       if (!controller.signal.aborted) setBusy(false);
     }
   }
+
+  const allergyMatches = result?.recorded_allergy_matches ?? [];
+  const matchedReactions = result?.saved_record_context?.allergy_records
+    ?.filter((record) => allergyMatches.some((match) => match.toLocaleLowerCase() === record.substance.toLocaleLowerCase()))
+    .flatMap((record) => record.reactions) ?? [];
 
   return (
     <section aria-labelledby="medication-check-heading" className="space-y-4 rounded-2xl border border-slate-700 bg-slate-900 p-6">
@@ -197,9 +227,28 @@ export default function MedicationCheck({ patientId, patientName, onSaved }: { p
       {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
       {result && (
         <div aria-live="polite" className="space-y-3 rounded-xl bg-slate-950 p-4 text-sm">
+          {(result.recorded_allergy_matches != null || result.allergy_status != null) && (
+            <div className={allergyMatches.length ? "rounded-lg border border-red-400/60 p-3 text-red-200" : "text-slate-300"}>
+              <h3 className="font-semibold">Recorded allergy check</h3>
+              {allergyMatches.length > 0 ? (
+                <p role="alert">
+                  Recorded allergy match: {allergyMatches.join(", ")}.
+                  {matchedReactions.length ? ` Recorded reactions: ${matchedReactions.join(", ")}.` : ""}
+                  {" "}Review this match before using the proposed medication.
+                </p>
+              ) : result.saved_record_context?.recorded_allergies?.length ? (
+                <p>No exact drug or catalog alias matched the recorded entries in catalog {result.drug_catalog_version}.</p>
+              ) : result.allergy_status === "none_known" ? (
+                <p>No known allergies were explicitly recorded. This is not a guarantee of absence.</p>
+              ) : (
+                <p>Allergy status is unknown from this record.</p>
+              )}
+              <p className="mt-1">This check covers exact names and catalog aliases only. Drug classes and cross-reactivity need separate review.</p>
+            </div>
+          )}
           {result.resolved_drug_name ? (
             <>
-              <h3 className="font-semibold">{result.resolved_drug_name} · {result.medication_risk_level} prototype risk</h3>
+              <h3 className="font-semibold">{result.resolved_drug_name} · {result.medication_risk_level} prototype risk · catalog {result.drug_catalog_version}</h3>
               <p>Risk score {result.medication_risk_score}/100</p>
               <p>Current medications considered: {result.current_medications_considered.join(", ") || "None recorded"}</p>
               <p>Conditions considered: {result.conditions_considered.join(", ") || "None recorded"}</p>
@@ -212,7 +261,10 @@ export default function MedicationCheck({ patientId, patientName, onSaved }: { p
               <div>
                 <h4 className="font-semibold">Drug interactions</h4>
                 {result.interactions.length ? <ul className="list-disc space-y-1 pl-5">{result.interactions.map((item) => (
-                  <li key={JSON.stringify(item)}>{item.drug_a} and {item.drug_b} ({item.severity}). {item.clinical_effect}</li>
+                  <li key={JSON.stringify(item)}>
+                    <span className="font-semibold">{item.drug_a} and {item.drug_b} ({item.severity}).</span> {item.clinical_effect}
+                    {item.evidence_level && <span className="block text-slate-400">Catalog evidence level {item.evidence_level}</span>}
+                  </li>
                 ))}</ul> : <p>No interactions found in the prototype database.</p>}
               </div>
               <div>
@@ -222,7 +274,7 @@ export default function MedicationCheck({ patientId, patientName, onSaved }: { p
                 ))}</ul> : <p>No contraindications found in the prototype database.</p>}
               </div>
             </>
-          ) : <p>The prototype database did not recognize this medication. Check the generic name.</p>}
+          ) : <p>This medication is unsupported by catalog {result.drug_catalog_version}. Interaction, contraindication, and risk assessment are unavailable.</p>}
           <p className="text-amber-200">{result.disclaimer}</p>
           {saveId && <button type="button" disabled={busy} onClick={() => void saveCheck()}
             className="rounded-lg border border-slate-600 px-3 py-2 disabled:opacity-50">
@@ -242,7 +294,9 @@ export default function MedicationCheck({ patientId, patientName, onSaved }: { p
             setSavedAt(saved.saved_at);
             setError("");
           }} className="mr-2 rounded-lg border border-slate-600 px-3 py-2 text-sm disabled:opacity-50">
-            {saved.assessment.resolved_drug_name} · {new Date(saved.saved_at).toLocaleString()}
+            {saved.assessment.resolved_drug_name ?? saved.assessment.medication_name}
+            {!!saved.assessment.recorded_allergy_matches?.length && <span className="text-red-200">{" · Allergy match"}</span>}
+            {" · "}{new Date(saved.saved_at).toLocaleString()}
           </button>
         ))}
       </div>

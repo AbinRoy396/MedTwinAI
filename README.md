@@ -3,15 +3,23 @@
 An explainable and trustworthy multimodal digital twin prototype for personalized healthcare decision support.
 
 ## Project Status
-This repository now contains a working MVP with:
-- a FastAPI backend for risk prediction and explanation
-- a trained machine learning model for heart-risk-style prediction
-- pytest coverage for the prediction pipeline
-- documentation for the proposed architecture
+This is an educational decision-support prototype, not a clinically validated system. It contains a Next.js dashboard, FastAPI backend, persistent patient timelines, clinician-review flow, medication-rule checks, and automated verification. Public-data research models and synthetic workflow demos are identified separately in [the Project Bible](PROJECT_BIBLE.md) and [model registry](ai/models/registry.json).
+
+## Reproduce the release demo
+
+The supported clean-checkout route uses Docker Compose, Node.js 22 for the frontend, and Git. From a fresh clone, copy `.env.example` to `.env`, set the same non-production local password in `POSTGRES_PASSWORD` and `DATABASE_URL`, and run:
+
+```bash
+docker compose up --build --wait
+```
+
+Follow [Disease catalog and live demo](#disease-catalog-and-live-demo) to import the sample records, select a patient, run a prediction, record a review, check a proposed medication, and export the timeline. The Compose stack uses PostgreSQL; do not use real patient data.
+
+The CI job in `.github/workflows/ci.yml` is the release verification source of truth. It builds the Compose stack, runs backend tests and the browser demo, recreates the API container, runs authenticated workspace checks against PostgreSQL, and verifies a database backup/restore. To run the non-container checks locally, install the pinned API dependencies with `python -m pip install -r backend/requirements-demo.txt`, run `python -m pytest backend/tests -q` from the repository root, and run `npm ci` followed by `npm run build` in `frontend`. The browser demo needs reachable frontend/API services and Playwright's Chromium shell; it can also run against locally started JSON-backed services. PostgreSQL, the authenticated database workspace, backup/restore, and API-container recreation require Docker.
 
 ## AI model scope
 
-The first ML use case is a heart-risk demonstration. Its intended use, safety limits, target definition, model-selection criteria, and dataset-governance rules are defined in [the model scope](docs/model-scope.md).
+The repository includes five public-data research benchmarks and two synthetic workflow models. Their distinct evidence status and safety limits are recorded in [the Project Bible](PROJECT_BIBLE.md), [model scope](docs/model-scope.md), and [model registry](ai/models/registry.json).
 
 ## Model governance
 
@@ -43,12 +51,13 @@ The three non-heart tabular models use a seeded stratified 25% holdout and fit p
 From the repository root, with the dependencies in `backend/requirements-demo.txt` installed, run:
 
 ```bash
-python -m ai.train_heart_benchmark --report-only
+python -m ai.train_heart_benchmark
 python -m ai.train_public_diseases
 python -m ai.evaluate_heart_exercise
+python scripts/evaluate_medication_rules_and_simulation.py
 ```
 
-The first command regenerates the heart report. Remove `--report-only` to rebuild the heart artifact. The second rebuilds the four other public-data artifacts and their metrics. The third reproduces the exploratory exercise-test comparison, which improved point estimates at two sites and worsened them in Switzerland. [Heart report](docs/evaluation_reports/heart_disease.md) · [Heart metrics](ai/models/heart_disease_benchmark_metrics.json) · [Four-model metrics](ai/models/public_disease_metrics.json)
+The first two commands rebuild the five public-data model artifacts, select decision thresholds from training-only out-of-fold predictions, write metrics, and regenerate all five standard reports. The third reproduces the exploratory exercise-test comparison, which improved point estimates at two sites and worsened them in Switzerland. The fourth regenerates the synthetic medication-rule conformance and twin-simulation reports; these are not estimates of clinical safety or forecasting performance. [Heart report](docs/evaluation_reports/heart_disease.md) · [Four-model reports](docs/evaluation_reports/) · [Medication rules](docs/evaluation_reports/medication_rules.md) · [Simulation](docs/evaluation_reports/digital_twin_simulation.md)
 
 For `POST /predict/pneumonia`, send `{"pixels": [...]}` with 784 integers from 0 to 255 in row-major order. With the official PneumoniaMNIST NPZ file open in NumPy, `data["test_images"][0].ravel().tolist()` yields a sample payload's pixel list. The previous symptom fields are no longer accepted by this endpoint.
 
@@ -171,9 +180,9 @@ Use sample or synthetic patient data for the local demo. Imported encounters ret
 
 ## Verification
 
-Use **Export twin** to download the selected demo patient's JSON timeline, including medication history, prediction input records, and the latest review for each prediction.
+Use **Export twin** to download the selected demo patient's JSON timeline, including medication history, allergy status and reaction history, measurement values with units, measured and recorded timestamps, source provenance, prediction input records, and the latest review for each prediction.
 
-The **Check a proposed medication** panel uses the selected demo patient's saved medication list, conditions, and recent measurements. Try **amoxicillin** on the prefilled **R. Lee** record to see the prototype interaction finding with warfarin. **Recheck and save** runs the assessment against the latest saved context and stores the result in the patient's check history and twin export. The patient's prescribed medication list stays as it was.
+The **Check a proposed medication** panel uses the selected demo patient's active medication list, conditions, recent measurements, and structured allergy record. Allergy status distinguishes unknown, explicitly none known, and known entries with reactions. Matching is limited to exact names and aliases in the displayed drug-catalog version; it does not infer drug-class cross-reactivity. Each result says whether the proposed drug is covered by that catalog. Unsupported drugs have no drug-specific risk or interaction result. Try **amoxicillin** on the prefilled **R. Lee** record to see the prototype interaction finding with warfarin. **Recheck and save** reruns the assessment against the latest saved context and stores the result in the patient's check history and twin export.
 
 From the repository root with the backend dependencies installed:
 
@@ -221,13 +230,13 @@ pytest -q
 ## Demo notes
 The current prototype demonstrates:
 - a patient-risk prediction workflow
-- a trained model instead of a hand-written heuristic
+- public-data research models separately from synthetic-only demo models
 - explainable output via feature-based reasoning
-- confidence-aware recommendations for clinician review
-- local persistence for demo patients and clinician reviews in `.medtwinai_state.json`
+- recorded clinician review and patient-specific history
+- JSON persistence for standalone demos and PostgreSQL persistence in Compose
+- medication rule outcomes bounded by explicit catalog coverage
 
 ## Next steps
-- add SHAP-based explainability
-- connect a richer patient profile
-- extend the model to support more clinical use cases
-- improve documentation for the report and viva
+- complete independent validation for a prespecified intended use
+- review model leakage, threshold selection, calibration, uncertainty, and subgroup limitations
+- keep the demo journey, evaluation reports, and release checks reproducible

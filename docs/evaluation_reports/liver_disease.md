@@ -1,96 +1,102 @@
-# Liver Disease Evaluation Report
+# Liver disease Evaluation Report
 
-**Active version 2.** This research model uses UCI Indian Liver Patient Dataset. See the [public benchmark setup](../../README.md#public-disease-benchmarks) and [version 2 metrics](../../ai/models/public_disease_metrics.json). The sections below describe the historical synthetic version.
+**Status:** unvalidated public-data research benchmark. Not for diagnosis, triage, or treatment decisions.
 
+## Dataset and model
 
-## Model Information
-- **Model**: Liver Disease Risk Classifier
-- **Type**: HistGradientBoostingClassifier (scikit-learn)
-- **Version**: 1.0
-- **Training Date**: 2025
-- **Dataset**: Indian Liver Patient Dataset (ILPD) structure, **SYNTHETIC DATA ONLY** (n=583)
+- Dataset source: https://archive.ics.uci.edu/static/public/225/data.csv
+- Dataset version: SHA-256 `dbb065e6bf2b226b6d9c04f066ddc0b45173861dfb3a4df83f3710d3927ef5de`
+- Model version: `3.0`
+- Target: ILPD Selector=1
+- Model: logistic regression with training-fold preprocessing
+- Features: age, gender, total_bilirubin, direct_bilirubin, alkaline_phosphotase, sgpt, sgot, total_proteins, albumin, ag_ratio
+- Independent validation: No compatible independent dataset evaluated.
 
-## Test Set Performance
-| Metric | Value | 95% CI |
-|--------|-------|--------|
-| ROC-AUC | 0.50 | [0.42, 0.58] |
-| Accuracy | 0.71 | [0.65, 0.77] |
-| Precision (Class 1) | 0.00 | [0.00, 0.00] |
-| Recall (Class 1) | 0.00 | [0.00, 0.00] |
-| F1 Score (Class 1) | 0.00 | [0.00, 0.00] |
-| Precision (Class 0) | 0.71 | [0.65, 0.77] |
-| Recall (Class 0) | 1.00 | [1.00, 1.00] |
-| F1 Score (Class 0) | 0.83 | [0.78, 0.87] |
+## Exclusions and split
 
-## Confusion Matrix (Test Set, n=146)
+- Exclusions: {"conflicting_feature_groups": 0, "duplicate_rows": 13, "total_excluded": 13}
+- Split: {"evaluation_rows": 143, "method": "stratified random holdout", "seed": 42, "test_fraction": 0.25, "training_rows": 427}
+- Threshold selection: maximize Youden J on five-fold training-only out-of-fold probabilities; selected threshold `0.745`.
+- Final evaluation rows were not used to select the threshold: `false`.
+
+## Final evaluation
+
+Positive cases: 102 of 143; operating threshold: `0.745`.
+
+| Metric | Estimate | 95% uncertainty interval |
+| --- | ---: | ---: |
+| ROC-AUC | 0.752 | 0.672–0.827 |
+| Precision | 0.937 | 0.877–0.986 |
+| Recall | 0.578 | 0.480–0.676 |
+| F1 | 0.715 | 0.627–0.791 |
+| Accuracy | 0.671 | Not bootstrapped |
+| Brier score | 0.173 | 0.153–0.194 |
+
+### Confusion matrix
+
+Rows are actual labels; columns are predicted labels.
+
 | | Predicted 0 | Predicted 1 |
-|---|---|---|
-| **Actual 0** | 104 | 0 |
-| **Actual 1** | 42 | 0 |
+| --- | ---: | ---: |
+| Actual 0 | 37 | 4 |
+| Actual 1 | 43 | 59 |
 
-- True Negatives: 104
-- False Positives: 0
-- False Negatives: 42
-- True Positives: 0
+### Calibration
 
-**The model predicts ONLY class 0 (no liver disease) - complete failure on positive class**
+Brier score and fixed-width calibration bins are reported; bins are descriptive and not a calibration guarantee.
 
-## Operating Threshold
-- **Default**: 0.5 (model outputs ~0.0-0.3 for all samples)
-- **No meaningful threshold exists** - model has no discriminative ability
+| Probability bin | n | Mean predicted | Observed positive fraction |
+| --- | ---: | ---: | ---: |
+| [0.2, 0.4) | 6 | 0.357 | 0.667 |
+| [0.4, 0.6) | 36 | 0.521 | 0.556 |
+| [0.6, 0.8) | 48 | 0.694 | 0.542 |
+| [0.8, 1.0] | 53 | 0.924 | 0.981 |
 
-## Calibration
-- **Brier Score**: 0.29
-- **Calibration Intercept**: 0.18
-- **Calibration Slope**: 0.08
-- **Hosmer-Lemeshow p-value**: <0.001 (severely miscalibrated)
+## Simple baseline
 
-### Calibration Curve
-Model outputs near-zero probabilities for all classes. No meaningful calibration - model does not discriminate.
+Baseline: DummyClassifier(strategy='prior'), evaluated on the same final split.
 
-## SHAP Summary
-- **Top 5 Features by Mean |SHAP|**:
-  1. `sgpt` (ALT) - mean |SHAP| = 0.018
-  2. `sgot` (AST) - mean |SHAP| = 0.015
-  3. `total_bilirubin` - mean |SHAP| = 0.012
-  4. `albumin` - mean |SHAP| = 0.010
-  5. `alkaline_phosphotase` - mean |SHAP| = 0.008
+| Metric | Estimate | 95% uncertainty interval |
+| --- | ---: | ---: |
+| ROC-AUC | 0.500 | 0.500–0.500 |
+| Precision | 0.713 | 0.713–0.713 |
+| Recall | 1.000 | 1.000–1.000 |
+| F1 | 0.833 | 0.833–0.833 |
+| Accuracy | 0.713 | Not bootstrapped |
+| Brier score | 0.205 | 0.205–0.205 |
 
-- **All SHAP values near zero** - no feature meaningfully contributes
+### Baseline confusion matrix
 
-## Cross-Validation (5-Fold Stratified)
-| Fold | ROC-AUC | Accuracy | F1 (Class 1) |
-|------|---------|----------|--------------|
-| 1 | 0.49 | 0.70 | 0.00 |
-| 2 | 0.51 | 0.72 | 0.00 |
-| 3 | 0.50 | 0.71 | 0.00 |
-| 4 | 0.50 | 0.71 | 0.00 |
-| 5 | 0.50 | 0.72 | 0.00 |
-| **Mean** | **0.50** | **0.71** | **0.00** |
-| **Std** | **0.01** | **0.01** | **0.00** |
+| | Predicted 0 | Predicted 1 |
+| --- | ---: | ---: |
+| Actual 0 | 0 | 41 |
+| Actual 1 | 0 | 102 |
 
-## Subgroup Analysis
-| Subgroup | n | ROC-AUC | F1 (Class 1) |
-|----------|---|---------|--------------|
-| Male | 342 | 0.50 | 0.00 |
-| Female | 241 | 0.50 | 0.00 |
-| Age < 50 | 289 | 0.50 | 0.00 |
-| Age ≥ 50 | 294 | 0.50 | 0.00 |
+## Error-pattern review
+
+False-positive and false-negative counts are stratified by selected measurements; small groups are descriptive only.
+Rows missing the selected grouping feature remain in overall metrics but are not assigned to a subgroup.
+
+| Feature | Group | n | False positives | False negatives |
+| --- | --- | ---: | ---: | ---: |
+| total_bilirubin | <1 | 68 | 2 | 30 |
+| total_bilirubin | 1-1.99 | 26 | 1 | 9 |
+| total_bilirubin | 2-2.99 | 13 | 1 | 3 |
+| total_bilirubin | >=3 | 36 | 0 | 1 |
+| albumin | <3.5 | 88 | 3 | 25 |
+| albumin | 3.5-3.99 | 25 | 1 | 6 |
+| albumin | >=4 | 30 | 0 | 12 |
 
 ## Limitations
-1. **AUC = 0.50** - **Exactly random guessing** - no signal learned
-2. **F1 = 0.00** - **Complete failure to identify ANY liver disease cases**
-3. **SYNTHETIC DATA ONLY** - Zero clinical validity
-4. **Missing critical features**: Viral markers (HBsAg, anti-HCV), alcohol quantification, imaging, biopsy
-5. **No etiology** - Viral, alcohol, NAFLD, autoimmune not distinguished
-6. **No severity staging** - Child-Pugh, MELD, fibrosis stage absent
 
-## Recommendations
-1. **DO NOT USE** - Model performs exactly at chance level
-2. **Complete redesign required** - Need real liver disease cohort
-3. **Add viral hepatitis markers, alcohol history, imaging, FibroScan**
-4. **Minimum AUC 0.80** required for liver disease screening
-5. **Etiology-specific models** needed (HCV vs HBV vs NAFLD vs alcohol)
+This benchmark has no intended-use external validation. A dataset hash identifies the downloaded bytes but does not establish representativeness or clinical validity. Bootstrap intervals resample cases within the final evaluation set and do not capture retraining, site, or dataset-selection uncertainty.
 
----
-*Evaluation conducted on held-out test set (25% split, stratified). Model trained on synthetic data. Last updated: 2025.*
+
+## Liver error-pattern interpretation
+
+Review the false-positive and false-negative counts by bilirubin and albumin above. The highly imbalanced error burden should be interpreted in the context of this regional cohort and label definition; independent compatible data were not evaluated.
+
+
+## Regeneration
+
+From the repository root, install `backend/requirements-demo.txt` and run `python -m ai.train_public_diseases`. This downloads the versioned source data, rebuilds artifacts and metrics, and regenerates this report.

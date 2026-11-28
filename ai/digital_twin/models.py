@@ -69,6 +69,16 @@ class VitalSign:
     reference_range: Optional[str] = None
     is_abnormal: bool = False
     notes: Optional[str] = None
+    recorded_at: datetime = field(default_factory=datetime.now)
+
+
+@dataclass
+class AllergyRecord:
+    """A patient-reported or imported allergy with its recorded reactions."""
+    substance: str
+    reactions: List[str] = field(default_factory=list)
+    recorded_at: datetime = field(default_factory=datetime.now)
+    source: str = "manual"
 
 
 @dataclass
@@ -84,6 +94,8 @@ class MedicationEvent:
     indication: Optional[str] = None
     prescriber: Optional[str] = None
     notes: Optional[str] = None
+    source: str = "manual"
+    recorded_at: datetime = field(default_factory=datetime.now)
 
 
 @dataclass
@@ -135,6 +147,9 @@ class DigitalTwinPatient:
     # Clinical context
     primary_conditions: List[str] = field(default_factory=list)
     allergies: List[str] = field(default_factory=list)
+    allergy_status: str = "unknown"
+    allergy_records: List[AllergyRecord] = field(default_factory=list)
+    allergy_status_at: Optional[datetime] = None
     current_medications: List[MedicationEvent] = field(default_factory=list)
     
     # Care team

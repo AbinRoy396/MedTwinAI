@@ -1,6 +1,6 @@
 # Pneumonia Model Card
 
-**Active version 2.** This research model uses MedMNIST PneumoniaMNIST. See the [public benchmark setup](../../README.md#public-disease-benchmarks) and [version 2 metrics](../../ai/models/public_disease_metrics.json). The sections below describe the historical synthetic version.
+**Active version 3.0.** This research model uses MedMNIST PneumoniaMNIST. See the [public benchmark setup](../../README.md#public-disease-benchmarks), [current evaluation report](../evaluation_reports/pneumonia.md), and [metrics](../../ai/models/public_disease_metrics.json). The sections below describe the historical synthetic version.
 
 
 ## Model Overview

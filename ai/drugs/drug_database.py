@@ -10,6 +10,9 @@ import json
 from pathlib import Path
 
 
+DRUG_CATALOG_VERSION = "1.0.0"
+
+
 class InteractionSeverity(Enum):
     CONTRAINDICATED = "contraindicated"
     MAJOR = "major"

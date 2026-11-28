@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 from typing import Any, Dict, Iterable, List
 
 from ai.digital_twin.models import (
+    AllergyRecord,
     ClinicalEvent,
     DigitalTwinPatient,
     DigitalTwinTimeline,
@@ -159,6 +160,103 @@ def parse_encounter_date(value: str | datetime) -> datetime:
     return value.astimezone(timezone.utc)
 
 
+def _coerce_allergy_records(value: Any, recorded_at: datetime) -> List[Dict[str, Any]]:
+    if value is None:
+        return []
+    if isinstance(value, str):
+        cleaned = value.strip()
+        if cleaned.startswith("[") or cleaned.startswith("{"):
+            try:
+                return _coerce_allergy_records(json.loads(cleaned), recorded_at)
+            except json.JSONDecodeError:
+                pass
+        if cleaned.casefold() in {"", "none", "none known", "no known allergies", "no known drug allergies", "nkda", "unknown", "n/a"}:
+            return []
+        return [
+            {"substance": item, "reactions": [], "recorded_at": recorded_at, "source": "ehr_import"}
+            for item in _coerce_list(cleaned)
+        ]
+    if isinstance(value, dict):
+        if any(key in value for key in ("substance", "allergen", "name")):
+            values = [value]
+        else:
+            values = [{"substance": key, "reactions": reactions} for key, reactions in value.items()]
+    elif isinstance(value, list):
+        values = value
+    else:
+        return []
+
+    records: List[Dict[str, Any]] = []
+    for item in values:
+        if isinstance(item, str):
+            records.extend(_coerce_allergy_records(item, recorded_at))
+            continue
+        if not isinstance(item, dict):
+            continue
+        substance = str(item.get("substance") or item.get("allergen") or item.get("name") or "").strip()
+        if not substance:
+            continue
+        reaction = item.get("reactions", item.get("reaction"))
+        records.append({
+            "substance": substance,
+            "reactions": _coerce_list(reaction),
+            "recorded_at": parse_encounter_date(item.get("recorded_at") or item.get("date") or recorded_at),
+            "source": str(item.get("source") or "ehr_import"),
+        })
+    return records
+
+
+def _measurement_entries(value: Any, measured_at: datetime) -> List[Dict[str, Any]]:
+    if value is None:
+        return []
+    if isinstance(value, str):
+        if value.strip().startswith(("{", "[")):
+            try:
+                return _measurement_entries(json.loads(value), measured_at)
+            except json.JSONDecodeError:
+                pass
+        value = _coerce_mapping(value)
+    if isinstance(value, dict) and any(key in value for key in ("value", "result")) and any(
+        key in value for key in ("vital_type", "type", "name", "code")
+    ):
+        values = [value]
+    elif isinstance(value, dict):
+        values = []
+        for name, item in value.items():
+            if isinstance(item, dict):
+                values.append({"name": name, **item})
+            else:
+                values.append({"name": name, "value": item})
+    elif isinstance(value, list):
+        values = value
+    else:
+        return []
+
+    entries: List[Dict[str, Any]] = []
+    for item in values:
+        if not isinstance(item, dict):
+            continue
+        name = item.get("vital_type") or item.get("type") or item.get("name") or item.get("code")
+        raw_value = item.get("value", item.get("result"))
+        if not name or raw_value is None:
+            continue
+        try:
+            number = float(raw_value)
+        except (TypeError, ValueError):
+            continue
+        if number != number or abs(number) == float("inf"):
+            continue
+        entries.append({
+            "name": str(name).strip().lower().replace(" ", "_"),
+            "value": number,
+            "unit": str(item.get("unit") or ""),
+            "measured_at": parse_encounter_date(item.get("measured_at") or item.get("timestamp") or measured_at),
+            "recorded_at": parse_encounter_date(item.get("recorded_at") or datetime.now(timezone.utc)),
+            "source": str(item.get("source") or "ehr_import"),
+        })
+    return entries
+
+
 class EHRIngestionPipeline:
     """Convert longitudinal EHR-style data into the digital-twin timeline model."""
 
@@ -179,9 +277,48 @@ class EHRIngestionPipeline:
 
         conditions = _coerce_list(record.get("conditions") or record.get("diagnoses") or record.get("diagnosis"))
         current_medications = _coerce_list(record.get("current_medications") or record.get("medications") or record.get("active_medications"))
-        allergies = _coerce_list(record.get("allergies"))
+        encounter_date = parse_encounter_date(
+            record.get("encounter_date") or record.get("date") or datetime.now(timezone.utc)
+        )
+        raw_allergies = record.get("allergies")
+        allergy_records = _coerce_allergy_records(
+            record.get("allergy_records") or raw_allergies, encounter_date,
+        )
+        allergies = list(dict.fromkeys(item["substance"] for item in allergy_records))
+        raw_allergy_status = record.get("allergy_status")
+        if raw_allergy_status is not None:
+            allergy_status = str(raw_allergy_status).strip().casefold()
+            if allergy_status not in {"unknown", "none_known", "known"}:
+                raise ValueError("Allergy status must be unknown, none_known, or known.")
+        elif allergy_records:
+            allergy_status = "known"
+        elif (
+            isinstance(raw_allergies, str)
+            and raw_allergies.strip().casefold() in {"none", "none known", "no known allergies", "no known drug allergies", "nkda"}
+        ) or (
+            isinstance(raw_allergies, list)
+            and len(raw_allergies) == 1
+            and isinstance(raw_allergies[0], str)
+            and raw_allergies[0].strip().casefold() in {"none", "none known", "no known allergies", "no known drug allergies", "nkda"}
+        ):
+            allergy_status = "none_known"
+        else:
+            allergy_status = "unknown"
         labs = _coerce_mapping(record.get("labs") or record.get("lab_values") or record.get("lab_results"))
         vitals = _coerce_mapping(record.get("vitals") or record.get("vital_signs") or record.get("vital_values"))
+        measurements = [
+            *_measurement_entries(record.get("vitals") or record.get("vital_signs") or record.get("vital_values"), encounter_date),
+            *_measurement_entries(record.get("labs") or record.get("lab_values") or record.get("lab_results"), encounter_date),
+            *_measurement_entries(record.get("measurements"), encounter_date),
+        ]
+        unique_measurements = []
+        seen_measurements = set()
+        for item in measurements:
+            identity = (item["name"], item["value"], item["unit"], item["measured_at"])
+            if identity not in seen_measurements:
+                unique_measurements.append(item)
+                seen_measurements.add(identity)
+        measurements = unique_measurements
 
         medication_history_raw = record.get("medication_history") or record.get("medications_history")
         if isinstance(medication_history_raw, str):
@@ -205,15 +342,14 @@ class EHRIngestionPipeline:
             "conditions": list(dict.fromkeys(conditions)),
             "current_medications": list(dict.fromkeys(current_medications)),
             "allergies": list(dict.fromkeys(allergies)),
+            "allergy_status": allergy_status,
+            "allergy_records": allergy_records,
             "labs": labs,
             "vitals": vitals,
+            "measurements": measurements,
             "medication_history": medication_history,
-            "encounter_date": parse_encounter_date(
-                record.get("encounter_date") or record.get("date") or datetime.now(timezone.utc)
-            ),
+            "encounter_date": encounter_date,
         }
-        if normalized["allergies"] and normalized["allergies"][0].lower() in {"none", "n/a", "unknown"}:
-            normalized["allergies"] = []
         return normalized
 
     @staticmethod
@@ -226,6 +362,8 @@ class EHRIngestionPipeline:
             sex=normalized["sex"],
             primary_conditions=normalized["conditions"],
             allergies=normalized["allergies"],
+            allergy_status=normalized["allergy_status"],
+            allergy_records=[AllergyRecord(**item) for item in normalized["allergy_records"]],
         )
         timeline = create_digital_twin(patient) if register else DigitalTwinTimeline(patient)
 
@@ -261,23 +399,34 @@ class EHRIngestionPipeline:
             drug_name = str(med.get("drug_name") or med.get("name") or med.get("medication") or "unknown").strip()
             if not drug_name:
                 continue
-            timeline.patient.current_medications.append(
-                MedicationEvent(
-                    drug_name=drug_name,
-                    dose=str(med.get("dose") or "standard dose"),
-                    route=str(med.get("route") or "oral"),
-                    frequency=str(med.get("frequency") or "daily"),
-                    event_type=EventType.MEDICATION_START,
-                    started_at=parse_encounter_date(med.get("started_at") or normalized["encounter_date"]),
-                    stopped_at=parse_encounter_date(med["stopped_at"]) if med.get("stopped_at") else None,
-                    indication=med.get("indication"),
-                    prescriber=med.get("prescriber"),
-                    notes=med.get("notes"),
-                )
+            event_type_name = str(med.get("event_type") or "medication_start").strip().casefold()
+            event_type = EventType(event_type_name)
+            stopped_at = parse_encounter_date(med["stopped_at"]) if med.get("stopped_at") else None
+            if event_type == EventType.MEDICATION_STOP and stopped_at is None:
+                stopped_at = normalized["encounter_date"]
+            medication_event = MedicationEvent(
+                drug_name=drug_name,
+                dose=str(med.get("dose") or "standard dose"),
+                route=str(med.get("route") or "oral"),
+                frequency=str(med.get("frequency") or "daily"),
+                event_type=event_type,
+                started_at=parse_encounter_date(med.get("started_at") or normalized["encounter_date"]),
+                stopped_at=stopped_at,
+                indication=med.get("indication"),
+                prescriber=med.get("prescriber"),
+                notes=med.get("notes"),
+                source=str(med.get("source") or "ehr_import"),
+                recorded_at=parse_encounter_date(med.get("recorded_at") or datetime.now(timezone.utc)),
             )
+            if event_type in {EventType.MEDICATION_STOP, EventType.MEDICATION_CHANGE}:
+                stopped_at_for_active = stopped_at or medication_event.started_at or normalized["encounter_date"]
+                for current in timeline.patient.current_medications:
+                    if current.drug_name.casefold() == drug_name.casefold() and current.stopped_at is None:
+                        current.stopped_at = stopped_at_for_active
+            timeline.patient.current_medications.append(medication_event)
 
-        for key, value in normalized["vitals"].items():
-            vital_name = _VITAL_ALIASES.get(str(key).lower(), str(key).lower().replace(" ", "_"))
+        for measurement in normalized["measurements"]:
+            vital_name = _VITAL_ALIASES.get(measurement["name"], measurement["name"])
             try:
                 vital_type = VitalType(vital_name)
             except ValueError:
@@ -285,28 +434,12 @@ class EHRIngestionPipeline:
             timeline.add_vital_sign(
                 VitalSign(
                     vital_type=vital_type,
-                    value=float(value),
-                    unit=_infer_unit(vital_name),
-                    measured_at=normalized["encounter_date"],
-                    source="ehr_import",
-                    is_abnormal=_is_abnormal(vital_type, float(value)),
-                )
-            )
-
-        for key, value in normalized["labs"].items():
-            vital_name = _VITAL_ALIASES.get(str(key).lower(), str(key).lower().replace(" ", "_"))
-            try:
-                vital_type = VitalType(vital_name)
-            except ValueError:
-                continue
-            timeline.add_vital_sign(
-                VitalSign(
-                    vital_type=vital_type,
-                    value=float(value),
-                    unit=_infer_unit(vital_name),
-                    measured_at=normalized["encounter_date"],
-                    source="ehr_import",
-                    is_abnormal=_is_abnormal(vital_type, float(value)),
+                    value=measurement["value"],
+                    unit=measurement["unit"] or _infer_unit(vital_name),
+                    measured_at=measurement["measured_at"],
+                    source=measurement["source"],
+                    is_abnormal=_is_abnormal(vital_type, measurement["value"]),
+                    recorded_at=measurement["recorded_at"],
                 )
             )
 

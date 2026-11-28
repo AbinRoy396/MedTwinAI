@@ -1,6 +1,6 @@
 # Heart Disease Model Card
 
-The active candidate is version 2, a seven-input logistic regression benchmark for the historical angiographic label. It uses a named preprocessing pipeline, and per-prediction contributors are signed log-odds differences relative to Cleveland reference values. See the [version 2 evaluation](../evaluation_reports/heart_disease.md#version-2-public-benchmark). The historical version 1 card follows.
+The active candidate is version 3.0, a seven-input logistic regression benchmark for the historical angiographic label. It uses a named preprocessing pipeline, a versioned decision threshold chosen from Cleveland training-only out-of-fold predictions, and per-prediction contributors are signed log-odds differences relative to Cleveland reference values. See the [current evaluation report](../evaluation_reports/heart_disease.md). The historical version 1 card follows.
 
 ## Model Overview
 - **Model Name**: Heart Disease Risk Classifier

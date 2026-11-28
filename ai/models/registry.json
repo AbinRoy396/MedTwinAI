@@ -3,7 +3,7 @@
   "models": {
     "heart-disease": {
       "artifact": "heart_disease_benchmark.joblib",
-      "version": "2.0",
+      "version": "3.0",
       "status": "candidate_unvalidated",
       "data_source": "real-data (UCI Heart Disease, Cleveland)",
       "dataset_card": "docs/dataset_cards/heart_disease.md",
@@ -23,7 +23,7 @@
     },
     "diabetes": {
       "artifact": "diabetes_public.joblib",
-      "version": "2.0",
+      "version": "3.0",
       "status": "candidate_unvalidated",
       "data_source": "real-data (OpenML Pima Indians Diabetes, dataset 37)",
       "dataset_card": "docs/dataset_cards/diabetes.md",
@@ -43,7 +43,7 @@
     },
     "chronic-kidney-disease": {
       "artifact": "ckd_public.joblib",
-      "version": "2.0",
+      "version": "3.0",
       "status": "candidate_unvalidated",
       "data_source": "real-data (UCI Chronic Kidney Disease)",
       "dataset_card": "docs/dataset_cards/ckd.md",
@@ -63,7 +63,7 @@
     },
     "liver-disease": {
       "artifact": "liver_disease_public.joblib",
-      "version": "2.0",
+      "version": "3.0",
       "status": "candidate_unvalidated",
       "data_source": "real-data (UCI Indian Liver Patient Dataset)",
       "dataset_card": "docs/dataset_cards/liver_disease.md",
@@ -83,7 +83,7 @@
     },
     "pneumonia": {
       "artifact": "pneumonia_public.joblib",
-      "version": "2.0",
+      "version": "3.0",
       "status": "candidate_unvalidated",
       "data_source": "real-data (MedMNIST PneumoniaMNIST)",
       "dataset_card": "docs/dataset_cards/pneumonia.md",

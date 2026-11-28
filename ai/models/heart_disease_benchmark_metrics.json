@@ -1,0 +1,634 @@
+{
+  "sklearn_version": "1.7.2",
+  "features": [
+    "age",
+    "sex",
+    "cp",
+    "trestbps",
+    "chol",
+    "fbs",
+    "restecg"
+  ],
+  "auc_intervals": {
+    "method": "stratified row bootstrap on fixed predictions",
+    "replicates": 1000,
+    "seed": 42,
+    "minimum_cases_per_class": 5
+  },
+  "cleveland": {
+    "url": "https://archive.ics.uci.edu/ml/machine-learning-databases/heart-disease/processed.cleveland.data",
+    "sha256": "a74b7efa387bc9d108d7d0115d831fe9b414b29ae7124f331b622b4efa0427c8",
+    "n": 303,
+    "positive": 139,
+    "auc": 0.8409808738375154,
+    "auc_ci_95": [
+      0.791323039129672,
+      0.883639673626952
+    ],
+    "brier": 0.16024708471018356,
+    "mean_probability": 0.4600998773797433,
+    "observed_fraction": 0.45874587458745875,
+    "calibration_bins": [
+      {
+        "lower": 0.0,
+        "upper": 0.2,
+        "n": 82,
+        "mean_probability": 0.09976986472182414,
+        "observed_fraction": 0.0975609756097561
+      },
+      {
+        "lower": 0.2,
+        "upper": 0.4,
+        "n": 64,
+        "mean_probability": 0.2940152493048761,
+        "observed_fraction": 0.265625
+      },
+      {
+        "lower": 0.4,
+        "upper": 0.6,
+        "n": 40,
+        "mean_probability": 0.5093106924501024,
+        "observed_fraction": 0.525
+      },
+      {
+        "lower": 0.6,
+        "upper": 0.8,
+        "n": 54,
+        "mean_probability": 0.7000171853560397,
+        "observed_fraction": 0.7222222222222222
+      },
+      {
+        "lower": 0.8,
+        "upper": 1.0,
+        "n": 63,
+        "mean_probability": 0.8609333694623861,
+        "observed_fraction": 0.8571428571428571
+      }
+    ],
+    "confusion_matrix_at_0_5": [
+      [
+        131,
+        33
+      ],
+      [
+        32,
+        107
+      ]
+    ]
+  },
+  "site_holdouts": {
+    "hungarian": {
+      "url": "https://archive.ics.uci.edu/ml/machine-learning-databases/heart-disease/processed.hungarian.data",
+      "sha256": "d1ad108f785768cd3d7e82dc522e6f5a61eea93cccfb3a46ee8076f73fc3d796",
+      "n": 293,
+      "positive": 105,
+      "auc": 0.8346504559270517,
+      "auc_ci_95": [
+        0.7858662613981764,
+        0.8811676798378927
+      ],
+      "brier": 0.15309537685309368,
+      "mean_probability": 0.38773415565544583,
+      "observed_fraction": 0.3583617747440273,
+      "calibration_bins": [
+        {
+          "lower": 0.0,
+          "upper": 0.2,
+          "n": 121,
+          "mean_probability": 0.09853467972060707,
+          "observed_fraction": 0.09917355371900827
+        },
+        {
+          "lower": 0.2,
+          "upper": 0.4,
+          "n": 54,
+          "mean_probability": 0.2829338384947559,
+          "observed_fraction": 0.18518518518518517
+        },
+        {
+          "lower": 0.4,
+          "upper": 0.6,
+          "n": 25,
+          "mean_probability": 0.5239563333907725,
+          "observed_fraction": 0.68
+        },
+        {
+          "lower": 0.6,
+          "upper": 0.8,
+          "n": 54,
+          "mean_probability": 0.7252354718187122,
+          "observed_fraction": 0.6296296296296297
+        },
+        {
+          "lower": 0.8,
+          "upper": 1.0,
+          "n": 39,
+          "mean_probability": 0.8754707761321949,
+          "observed_fraction": 0.8205128205128205
+        }
+      ],
+      "confusion_matrix_at_0_5": [
+        [
+          156,
+          32
+        ],
+        [
+          28,
+          77
+        ]
+      ],
+      "exact_training_feature_matches_excluded": 1,
+      "missing_inputs": {
+        "age": 0,
+        "sex": 0,
+        "cp": 0,
+        "trestbps": 1,
+        "chol": 23,
+        "fbs": 8,
+        "restecg": 1
+      },
+      "sex_subgroups": {
+        "0": {
+          "n": 81,
+          "positive": 12,
+          "auc": 0.7632850241545893,
+          "auc_ci_95": [
+            0.6340277777777779,
+            0.8852958937198068
+          ],
+          "brier": 0.1226863468192971,
+          "mean_probability": 0.12948791292130526,
+          "observed_fraction": 0.14814814814814814,
+          "calibration_bins": [
+            {
+              "lower": 0.0,
+              "upper": 0.2,
+              "n": 65,
+              "mean_probability": 0.060565991259084816,
+              "observed_fraction": 0.09230769230769231
+            },
+            {
+              "lower": 0.2,
+              "upper": 0.4,
+              "n": 11,
+              "mean_probability": 0.3051619885431375,
+              "observed_fraction": 0.36363636363636365
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.6,
+              "n": 2,
+              "mean_probability": 0.47704637119943305,
+              "observed_fraction": 0.5
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.8,
+              "n": 2,
+              "mean_probability": 0.7033771451719322,
+              "observed_fraction": 0.5
+            },
+            {
+              "lower": 0.8,
+              "upper": 1.0,
+              "n": 1,
+              "mean_probability": 0.8341026080679699,
+              "observed_fraction": 0.0
+            }
+          ],
+          "confusion_matrix_at_0_5": [
+            [
+              67,
+              2
+            ],
+            [
+              11,
+              1
+            ]
+          ]
+        },
+        "1": {
+          "n": 212,
+          "positive": 93,
+          "auc": 0.8265112496611547,
+          "auc_ci_95": [
+            0.7627993132736965,
+            0.8809184964308304
+          ],
+          "brier": 0.16471392134713866,
+          "mean_probability": 0.48640371066235805,
+          "observed_fraction": 0.4386792452830189,
+          "calibration_bins": [
+            {
+              "lower": 0.0,
+              "upper": 0.2,
+              "n": 56,
+              "mean_probability": 0.1426054788277311,
+              "observed_fraction": 0.10714285714285714
+            },
+            {
+              "lower": 0.2,
+              "upper": 0.4,
+              "n": 43,
+              "mean_probability": 0.27724756755214663,
+              "observed_fraction": 0.13953488372093023
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.6,
+              "n": 23,
+              "mean_probability": 0.5280354605378454,
+              "observed_fraction": 0.6956521739130435
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.8,
+              "n": 52,
+              "mean_probability": 0.7260761766897422,
+              "observed_fraction": 0.6346153846153846
+            },
+            {
+              "lower": 0.8,
+              "upper": 1.0,
+              "n": 38,
+              "mean_probability": 0.876559412133885,
+              "observed_fraction": 0.8421052631578947
+            }
+          ],
+          "confusion_matrix_at_0_5": [
+            [
+              89,
+              30
+            ],
+            [
+              17,
+              76
+            ]
+          ]
+        }
+      }
+    },
+    "switzerland": {
+      "url": "https://archive.ics.uci.edu/ml/machine-learning-databases/heart-disease/processed.switzerland.data",
+      "sha256": "834a405ccf5b66ab4056bb77794adc8df0b7125186454c0a1d002d33c6c3b314",
+      "n": 123,
+      "positive": 115,
+      "auc": 0.7641304347826088,
+      "auc_ci_95": [
+        0.5640489130434783,
+        0.9141304347826087
+      ],
+      "brier": 0.15710273620115703,
+      "mean_probability": 0.6725929355490032,
+      "observed_fraction": 0.9349593495934959,
+      "calibration_bins": [
+        {
+          "lower": 0.0,
+          "upper": 0.2,
+          "n": 9,
+          "mean_probability": 0.12412178725152875,
+          "observed_fraction": 0.7777777777777778
+        },
+        {
+          "lower": 0.2,
+          "upper": 0.4,
+          "n": 11,
+          "mean_probability": 0.2865594796335817,
+          "observed_fraction": 0.9090909090909091
+        },
+        {
+          "lower": 0.4,
+          "upper": 0.6,
+          "n": 15,
+          "mean_probability": 0.5162867507314107,
+          "observed_fraction": 0.8
+        },
+        {
+          "lower": 0.6,
+          "upper": 0.8,
+          "n": 43,
+          "mean_probability": 0.7253002139816638,
+          "observed_fraction": 0.9767441860465116
+        },
+        {
+          "lower": 0.8,
+          "upper": 1.0,
+          "n": 45,
+          "mean_probability": 0.8783882277580345,
+          "observed_fraction": 0.9777777777777777
+        }
+      ],
+      "confusion_matrix_at_0_5": [
+        [
+          5,
+          3
+        ],
+        [
+          22,
+          93
+        ]
+      ],
+      "exact_training_feature_matches_excluded": 0,
+      "missing_inputs": {
+        "age": 0,
+        "sex": 0,
+        "cp": 0,
+        "trestbps": 2,
+        "chol": 123,
+        "fbs": 75,
+        "restecg": 1
+      },
+      "sex_subgroups": {
+        "0": {
+          "n": 10,
+          "positive": 10,
+          "auc": null,
+          "auc_ci_95": null,
+          "brier": 0.4327929011221343,
+          "mean_probability": 0.3761847437931391,
+          "observed_fraction": 1.0,
+          "calibration_bins": [
+            {
+              "lower": 0.0,
+              "upper": 0.2,
+              "n": 3,
+              "mean_probability": 0.12892429665858832,
+              "observed_fraction": 1.0
+            },
+            {
+              "lower": 0.2,
+              "upper": 0.4,
+              "n": 3,
+              "mean_probability": 0.3322288574972057,
+              "observed_fraction": 1.0
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.6,
+              "n": 2,
+              "mean_probability": 0.5095490741064133,
+              "observed_fraction": 1.0
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.8,
+              "n": 2,
+              "mean_probability": 0.6796449136255912,
+              "observed_fraction": 1.0
+            }
+          ],
+          "confusion_matrix_at_0_5": [
+            [
+              0,
+              0
+            ],
+            [
+              7,
+              3
+            ]
+          ]
+        },
+        "1": {
+          "n": 113,
+          "positive": 105,
+          "auc": 0.794047619047619,
+          "auc_ci_95": [
+            0.5772619047619048,
+            0.9488095238095238
+          ],
+          "brier": 0.1327053764736369,
+          "mean_probability": 0.6988237489787256,
+          "observed_fraction": 0.9292035398230089,
+          "calibration_bins": [
+            {
+              "lower": 0.0,
+              "upper": 0.2,
+              "n": 6,
+              "mean_probability": 0.12172053254799899,
+              "observed_fraction": 0.6666666666666666
+            },
+            {
+              "lower": 0.2,
+              "upper": 0.4,
+              "n": 8,
+              "mean_probability": 0.26943346293472265,
+              "observed_fraction": 0.875
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.6,
+              "n": 13,
+              "mean_probability": 0.5173233163660258,
+              "observed_fraction": 0.7692307692307693
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.8,
+              "n": 41,
+              "mean_probability": 0.7275273018039112,
+              "observed_fraction": 0.975609756097561
+            },
+            {
+              "lower": 0.8,
+              "upper": 1.0,
+              "n": 45,
+              "mean_probability": 0.8783882277580345,
+              "observed_fraction": 0.9777777777777777
+            }
+          ],
+          "confusion_matrix_at_0_5": [
+            [
+              5,
+              3
+            ],
+            [
+              15,
+              90
+            ]
+          ]
+        }
+      }
+    },
+    "va": {
+      "url": "https://archive.ics.uci.edu/ml/machine-learning-databases/heart-disease/processed.va.data",
+      "sha256": "e7c93d8d0d2acdadfa4c5e8de768e2191e7f618b952e29623f1f0d5949ff6b8f",
+      "n": 200,
+      "positive": 149,
+      "auc": 0.6844321621265956,
+      "auc_ci_95": [
+        0.5983451769969734,
+        0.7633899197262797
+      ],
+      "brier": 0.1863384335792086,
+      "mean_probability": 0.7001326680451864,
+      "observed_fraction": 0.745,
+      "calibration_bins": [
+        {
+          "lower": 0.0,
+          "upper": 0.2,
+          "n": 8,
+          "mean_probability": 0.1424192750087514,
+          "observed_fraction": 0.125
+        },
+        {
+          "lower": 0.2,
+          "upper": 0.4,
+          "n": 24,
+          "mean_probability": 0.33691204062993635,
+          "observed_fraction": 0.5833333333333334
+        },
+        {
+          "lower": 0.4,
+          "upper": 0.6,
+          "n": 36,
+          "mean_probability": 0.49928994300996227,
+          "observed_fraction": 0.6944444444444444
+        },
+        {
+          "lower": 0.6,
+          "upper": 0.8,
+          "n": 33,
+          "mean_probability": 0.7217049952446533,
+          "observed_fraction": 0.7575757575757576
+        },
+        {
+          "lower": 0.8,
+          "upper": 1.0,
+          "n": 99,
+          "mean_probability": 0.8990968448728949,
+          "observed_fraction": 0.8484848484848485
+        }
+      ],
+      "confusion_matrix_at_0_5": [
+        [
+          24,
+          27
+        ],
+        [
+          28,
+          121
+        ]
+      ],
+      "exact_training_feature_matches_excluded": 0,
+      "missing_inputs": {
+        "age": 0,
+        "sex": 0,
+        "cp": 0,
+        "trestbps": 57,
+        "chol": 56,
+        "fbs": 7,
+        "restecg": 0
+      },
+      "sex_subgroups": {
+        "0": {
+          "n": 6,
+          "positive": 3,
+          "auc": 1.0,
+          "auc_ci_95": null,
+          "brier": 0.13772340622985077,
+          "mean_probability": 0.361890998312757,
+          "observed_fraction": 0.5,
+          "calibration_bins": [
+            {
+              "lower": 0.0,
+              "upper": 0.2,
+              "n": 2,
+              "mean_probability": 0.0914143113392412,
+              "observed_fraction": 0.0
+            },
+            {
+              "lower": 0.2,
+              "upper": 0.4,
+              "n": 1,
+              "mean_probability": 0.3753832895872128,
+              "observed_fraction": 0.0
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.6,
+              "n": 2,
+              "mean_probability": 0.48415305892932414,
+              "observed_fraction": 1.0
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.8,
+              "n": 1,
+              "mean_probability": 0.6448279597521988,
+              "observed_fraction": 1.0
+            }
+          ],
+          "confusion_matrix_at_0_5": [
+            [
+              3,
+              0
+            ],
+            [
+              1,
+              2
+            ]
+          ]
+        },
+        "1": {
+          "n": 194,
+          "positive": 146,
+          "auc": 0.670947488584475,
+          "auc_ci_95": [
+            0.5733411815068493,
+            0.7591716609589041
+          ],
+          "brier": 0.18784199112609593,
+          "mean_probability": 0.7105937506142307,
+          "observed_fraction": 0.7525773195876289,
+          "calibration_bins": [
+            {
+              "lower": 0.0,
+              "upper": 0.2,
+              "n": 6,
+              "mean_probability": 0.1594209295652548,
+              "observed_fraction": 0.16666666666666666
+            },
+            {
+              "lower": 0.2,
+              "upper": 0.4,
+              "n": 23,
+              "mean_probability": 0.33523937763179384,
+              "observed_fraction": 0.6086956521739131
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.6,
+              "n": 34,
+              "mean_probability": 0.5001803479558822,
+              "observed_fraction": 0.6764705882352942
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.8,
+              "n": 32,
+              "mean_probability": 0.7241074026037925,
+              "observed_fraction": 0.75
+            },
+            {
+              "lower": 0.8,
+              "upper": 1.0,
+              "n": 99,
+              "mean_probability": 0.8990968448728949,
+              "observed_fraction": 0.8484848484848485
+            }
+          ],
+          "confusion_matrix_at_0_5": [
+            [
+              21,
+              27
+            ],
+            [
+              27,
+              119
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

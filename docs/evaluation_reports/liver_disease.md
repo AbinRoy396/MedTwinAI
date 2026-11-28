@@ -1,5 +1,8 @@
 # Liver Disease Evaluation Report
 
+**Active version 2.** This research model uses UCI Indian Liver Patient Dataset. See the [public benchmark setup](../../README.md#public-disease-benchmarks) and [version 2 metrics](../../ai/models/public_disease_metrics.json). The sections below describe the historical synthetic version.
+
+
 ## Model Information
 - **Model**: Liver Disease Risk Classifier
 - **Type**: HistGradientBoostingClassifier (scikit-learn)

@@ -36,10 +36,13 @@ def test_predict_heart_disease_endpoint_returns_explanation():
     assert len(data["top_contributors"]) > 0
     assert data["recommendation"]
     assert data["clinical_summary"]
+    assert data["inputs_used"] == {key: payload[key] for key in (
+        "age", "sex", "cp", "trestbps", "chol", "fbs", "restecg",
+    )}
 
 
 def test_predict_diabetes_endpoint_returns_explanation():
-    # Use exact model features for diabetes (Pima Indians) - synthetic demo
+    # Use exact model features for the public Pima benchmark.
     payload = {
         "pregnancies": 6, "glucose": 148, "blood_pressure": 72,
         "skin_thickness": 35, "insulin": 0, "bmi": 33.6,
@@ -51,7 +54,8 @@ def test_predict_diabetes_endpoint_returns_explanation():
 
     data = response.json()
     assert data["condition"]["id"] == "diabetes"
-    assert data["prediction"]["label"] == "Demo Result"
+    assert data["prediction"]["label"] in {"High Risk", "Low Risk"}
+    assert data["top_contributors"]
     assert data["prediction_id"]
 
 
@@ -67,6 +71,23 @@ def test_conditions_catalog_lists_supported_models():
         assert "input_fields" in condition
         assert "example" in condition
         assert len(condition["input_fields"]) > 0
+
+
+def test_heart_benchmark_uses_named_inputs_and_ignores_legacy_fields():
+    from ai.diseases.models import HeartDiseaseModel
+
+    model = HeartDiseaseModel()
+    sample = dict(age=62, sex=1, cp=0, trestbps=158, chol=245, fbs=0, restecg=0,
+                  thalach=160, exang=0, oldpeak=1.2, slope=1, ca=0, thal=2)
+    changed = {**sample, "ca": 3, "thal": 0}
+    assert model.predict(sample) == model.predict(dict(reversed(list(changed.items()))))
+    assert set(item["feature"] for item in model.contributions(sample)) == set(model.feature_names)
+    response = client.post("/predict/disease-drug-safety", json={
+        "condition": "heart-disease", "patient_data": sample,
+        "current_medications": ["metformin", "lisinopril"], "patient_conditions": ["hypertension"],
+    })
+    assert response.status_code == 200
+    assert response.json()["disease_specific_recommendations"]["recommended_additions"] == []
 
 
 def test_prediction_rejects_invalid_clinical_input():
@@ -156,16 +177,23 @@ def test_model_artifact_feature_names_match_schema():
     import joblib
     from pathlib import Path
     from ai.diseases.feature_schemas import MODEL_FEATURE_SCHEMAS
+    from ai.model_registry import get_model_metadata
     
     for disease_id, schema in MODEL_FEATURE_SCHEMAS.items():
-        model_name = disease_id.replace("-", "_")
-        model_path = Path(__file__).resolve().parents[1] / '..' / 'ai' / 'models' / f'{model_name}_model.joblib'
+        name = get_model_metadata(disease_id)["artifact"]
+        model_path = Path(__file__).resolve().parents[2] / "ai" / "models" / name
         
         if model_path.exists():
             data = joblib.load(model_path)
             artifact_features = data.get('feature_names', [])
             schema_features = schema["features"]
             
+            if disease_id == "pneumonia":
+                assert data["model"].n_features_in_ == 784
+                continue
+            if disease_id == "heart-disease":
+                assert set(artifact_features) <= set(schema_features)
+                continue
             assert artifact_features == schema_features, \
                 f"{disease_id}: artifact features {artifact_features} != schema {schema_features}"
 
@@ -283,7 +311,7 @@ def test_all_disease_endpoints_require_correct_features():
         "diabetes": ["pregnancies", "glucose", "blood_pressure", "skin_thickness", "insulin", "bmi", "diabetes_pedigree", "age"],
         "chronic-kidney-disease": ["age", "bp", "sg", "al", "su", "rbc", "pc", "pcc", "ba", "bgr", "bu", "sc", "sod", "pot", "hemo", "pcv", "wc", "rc", "htn", "dm", "cad", "appet", "pe", "ane"],
         "liver-disease": ["age", "gender", "total_bilirubin", "direct_bilirubin", "alkaline_phosphotase", "sgpt", "sgot", "total_proteins", "albumin", "ag_ratio"],
-        "pneumonia": ["age", "fever", "cough", "shortness_of_breath", "oxygen_saturation", "chest_pain", "smoking", "immunocompromised", "wbc", "crp"],
+        "pneumonia": ["pixels"],
         "stroke-risk": ["age", "bmi", "systolic_bp", "smoking", "diabetes", "heart_disease", "exercise", "family_history", "atrial_fib", "cholesterol"],
         "sepsis": ["age", "temperature", "heart_rate", "respiratory_rate", "wbc_count", "oxygen_saturation", "map", "lactate", "sepsis_history", "immunocompromised"],
     }
@@ -308,11 +336,8 @@ def test_registry_covers_catalog_and_requires_governance_warning():
 
 
 def test_synthetic_model_response_is_non_clinical_demo():
-    response = client.post("/predict/diabetes", json={
-        "pregnancies": 6, "glucose": 148, "blood_pressure": 72,
-        "skin_thickness": 35, "insulin": 0, "bmi": 33.6,
-        "diabetes_pedigree": 0.627, "age": 50,
-    })
+    stroke = next(item for item in client.get("/conditions").json() if item["id"] == "stroke-risk")
+    response = client.post(stroke["endpoint"], json=stroke["example"])
     assert response.status_code == 200
     data = response.json()
     assert data["model_status"] == "synthetic_demo"
@@ -321,7 +346,7 @@ def test_synthetic_model_response_is_non_clinical_demo():
     assert data["recommendation"].startswith("DEMO ONLY:")
 
 
-def test_synthetic_model_cannot_drive_medication_recommendations():
+def test_unvalidated_public_model_cannot_drive_medication_recommendations():
     # Need 2+ medications for drug interaction check validation
     # Need 1+ condition for drug-disease check validation
     response = client.post("/predict/disease-drug-safety", json={
@@ -336,6 +361,25 @@ def test_synthetic_model_cannot_drive_medication_recommendations():
     })
     assert response.status_code == 200
     data = response.json()
-    assert data["disease_prediction"]["model_status"] == "synthetic_demo"
+    assert data["disease_prediction"]["model_status"] == "candidate_unvalidated"
     assert data["disease_specific_recommendations"]["recommended_additions"] == []
     assert "disabled" in data["disease_specific_recommendations"]["notes"][0]
+
+
+@pytest.mark.parametrize("condition", ["chronic-kidney-disease", "liver-disease", "pneumonia"])
+def test_new_public_model_routes(condition):
+    entry = next(item for item in client.get("/conditions").json() if item["id"] == condition)
+    payload = {"pixels": [128] * 784} if condition == "pneumonia" else entry["example"]
+    response = client.post(entry["endpoint"], json=payload)
+    assert response.status_code == 200, response.text
+    assert response.json()["model_status"] == "candidate_unvalidated"
+    if condition == "pneumonia":
+        from hashlib import sha256
+
+        data = response.json()
+        assert data["inputs_used"] is None
+        assert data["image_input"] == {
+            "width": 28, "height": 28, "pixel_format": "grayscale-u8-row-major",
+            "pixel_sha256": sha256(bytes([128] * 784)).hexdigest(),
+        }
+        assert client.post(entry["endpoint"], json={"pixels": [128] * 783}).status_code == 422

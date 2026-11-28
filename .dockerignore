@@ -1,0 +1,9 @@
+.git
+.venv
+.env
+backend/.medtwinai_state.json
+backend/.medtwinai_state.tmp
+ai/data/raw
+ai/data/processed
+frontend/node_modules
+frontend/.next

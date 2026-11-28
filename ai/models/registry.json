@@ -2,13 +2,13 @@
   "registry_version": "1.0",
   "models": {
     "heart-disease": {
-      "artifact": "heart_disease_model.joblib",
-      "version": "1.0",
+      "artifact": "heart_disease_benchmark.joblib",
+      "version": "2.0",
       "status": "candidate_unvalidated",
       "data_source": "real-data (UCI Heart Disease, Cleveland)",
       "dataset_card": "docs/dataset_cards/heart_disease.md",
       "model_card": "docs/model_cards/heart_disease.md",
-      "metrics_file": "ai/models/all_metrics.json",
+      "metrics_file": "ai/models/heart_disease_benchmark_metrics.json",
       "data_release_status": "restricted",
       "credential_gate_required": false,
       "review_required": true,
@@ -19,87 +19,87 @@
         "license": "Public benchmark dataset for educational and research use only; verify local institutional terms before reuse.",
         "review_status": "Institutional review and leakage audit required before any clinical deployment or clinical-grade retraining."
       },
-      "warning": "Candidate model only. The unusually high holdout AUC (0.99) requires leakage audit, nested cross-validation, and independent validation before clinical use. Nested CV AUC=0.88. Saved artifact broken (predicts all class 1)."
+      "warning": "Unvalidated research benchmark. Public site holdouts assess historical angiographic disease classification. Intended-use clinical validation is pending. Use sample inputs only."
     },
     "diabetes": {
-      "artifact": "diabetes_model.joblib",
-      "version": "1.0",
-      "status": "synthetic_demo",
-      "data_source": "synthetic-demo",
+      "artifact": "diabetes_public.joblib",
+      "version": "2.0",
+      "status": "candidate_unvalidated",
+      "data_source": "real-data (OpenML Pima Indians Diabetes, dataset 37)",
       "dataset_card": "docs/dataset_cards/diabetes.md",
       "model_card": "docs/model_cards/diabetes.md",
-      "metrics_file": "ai/models/all_metrics.json",
-      "data_release_status": "synthetic",
+      "metrics_file": "ai/models/public_disease_metrics.json",
+      "data_release_status": "public",
       "credential_gate_required": false,
       "review_required": true,
-      "synthetic_fallback_allowed": true,
+      "synthetic_fallback_allowed": false,
       "provenance": {
-        "source": "Synthetic realism dataset matching Pima-like feature structure",
-        "collection_context": "Generated from clinically informed distributions for interface and workflow demonstration only; no real patient records are used.",
-        "license": "Synthetic research demo only; not intended for clinical use or external benchmarking.",
-        "review_status": "No clinical review or dataset approval required for demo-only execution, but all outputs remain non-clinical."
+        "source": "OpenML Pima Indians Diabetes, dataset 37",
+        "collection_context": "Historically collected cohort of adult women of Pima Indian heritage.",
+        "license": "See the public source and dataset terms documented in the evaluation report.",
+        "review_status": "Research benchmark only; intended-use validation pending."
       },
-      "warning": "SYNTHETIC DEMO ONLY. Model trained on synthetic data (AUC=0.55, F1=0.37). No clinical validity. For UI/workflow demonstration only. Do not use for clinical decision making."
+      "warning": "Unvalidated public-data research benchmark. Evaluate sample inputs only."
     },
     "chronic-kidney-disease": {
-      "artifact": "ckd_model.joblib",
-      "version": "1.0",
-      "status": "synthetic_demo",
-      "data_source": "synthetic-demo",
+      "artifact": "ckd_public.joblib",
+      "version": "2.0",
+      "status": "candidate_unvalidated",
+      "data_source": "real-data (UCI Chronic Kidney Disease)",
       "dataset_card": "docs/dataset_cards/ckd.md",
       "model_card": "docs/model_cards/ckd.md",
-      "metrics_file": "ai/models/all_metrics.json",
-      "data_release_status": "synthetic",
+      "metrics_file": "ai/models/public_disease_metrics.json",
+      "data_release_status": "public",
       "credential_gate_required": false,
       "review_required": true,
-      "synthetic_fallback_allowed": true,
+      "synthetic_fallback_allowed": false,
       "provenance": {
-        "source": "Synthetic CKD feature generator",
-        "collection_context": "Constructed from CKD-related clinical patterns for workflow demonstration only; no real patient records are used.",
-        "license": "Synthetic demo only; not approved for clinical or research deployment.",
-        "review_status": "Requires approval before any real-data counterpart can be trained or deployed."
+        "source": "UCI Chronic Kidney Disease",
+        "collection_context": "Retrospective hospital benchmark with missing laboratory and categorical inputs.",
+        "license": "See the public source and dataset terms documented in the evaluation report.",
+        "review_status": "Research benchmark only; intended-use validation pending."
       },
-      "warning": "SYNTHETIC DEMO ONLY. Model trained on synthetic data (AUC=0.51, F1=0.00). No clinical validity. For UI/workflow demonstration only. Do not use for clinical decision making."
+      "warning": "Unvalidated public-data research benchmark. Evaluate sample inputs only."
     },
     "liver-disease": {
-      "artifact": "liver_disease_model.joblib",
-      "version": "1.0",
-      "status": "synthetic_demo",
-      "data_source": "synthetic-demo",
+      "artifact": "liver_disease_public.joblib",
+      "version": "2.0",
+      "status": "candidate_unvalidated",
+      "data_source": "real-data (UCI Indian Liver Patient Dataset)",
       "dataset_card": "docs/dataset_cards/liver_disease.md",
       "model_card": "docs/model_cards/liver_disease.md",
-      "metrics_file": "ai/models/all_metrics.json",
-      "data_release_status": "synthetic",
+      "metrics_file": "ai/models/public_disease_metrics.json",
+      "data_release_status": "public",
       "credential_gate_required": false,
       "review_required": true,
-      "synthetic_fallback_allowed": true,
+      "synthetic_fallback_allowed": false,
       "provenance": {
-        "source": "Synthetic liver-disease feature generator",
-        "collection_context": "Clinically inspired generation for interface testing and model workflow demonstrations only.",
-        "license": "Synthetic demo only; not approved for healthcare use.",
-        "review_status": "Any real hepatic cohort training must happen under an approved institutional data-review process."
+        "source": "UCI Indian Liver Patient Dataset",
+        "collection_context": "Regional benchmark of labeled liver disease and biochemical measurements.",
+        "license": "See the public source and dataset terms documented in the evaluation report.",
+        "review_status": "Research benchmark only; intended-use validation pending."
       },
-      "warning": "SYNTHETIC DEMO ONLY. Model trained on synthetic data (AUC=0.50, F1=0.00). No clinical validity. For UI/workflow demonstration only. Do not use for clinical decision making."
+      "warning": "Unvalidated public-data research benchmark. Evaluate sample inputs only."
     },
     "pneumonia": {
-      "artifact": "pneumonia_model.joblib",
-      "version": "1.0",
-      "status": "synthetic_demo",
-      "data_source": "synthetic-demo",
+      "artifact": "pneumonia_public.joblib",
+      "version": "2.0",
+      "status": "candidate_unvalidated",
+      "data_source": "real-data (MedMNIST PneumoniaMNIST)",
       "dataset_card": "docs/dataset_cards/pneumonia.md",
       "model_card": "docs/model_cards/pneumonia.md",
-      "metrics_file": "ai/models/all_metrics.json",
-      "data_release_status": "synthetic",
+      "metrics_file": "ai/models/public_disease_metrics.json",
+      "data_release_status": "public",
       "credential_gate_required": false,
       "review_required": true,
-      "synthetic_fallback_allowed": true,
+      "synthetic_fallback_allowed": false,
       "provenance": {
-        "source": "Synthetic pneumonia clinical feature generator",
-        "collection_context": "Synthetic surrogate for workflow demonstration and UI testing; no real patient data is embedded.",
-        "license": "Synthetic demo only; not approved for clinical workflows or external benchmarking.",
-        "review_status": "Institutional approval required before any patient-derived pneumonia dataset can be used for model training."
+        "source": "MedMNIST PneumoniaMNIST",
+        "collection_context": "28 x 28 grayscale pediatric chest X-rays with the published dataset split.",
+        "license": "See the public source and dataset terms documented in the evaluation report.",
+        "review_status": "Research benchmark only; intended-use validation pending."
       },
-      "warning": "SYNTHETIC DEMO ONLY. Model trained on synthetic data (AUC=0.54, F1=0.00). No clinical validity. For UI/workflow demonstration only. Do not use for clinical decision making."
+      "warning": "Unvalidated public-data research benchmark. Evaluate sample inputs only."
     },
     "stroke-risk": {
       "artifact": "stroke_model.joblib",

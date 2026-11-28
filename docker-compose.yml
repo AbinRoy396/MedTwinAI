@@ -6,7 +6,7 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-medtwinai}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-for-local-development}
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -19,24 +19,38 @@ services:
     build:
       context: .
       dockerfile: backend/Dockerfile
+      target: ${MEDTWIN_BACKEND_TARGET:-demo}
     environment:
       DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://medtwinai:change-me-for-local-development@db:5432/medtwinai}
       BACKEND_CORS_ORIGINS: ${BACKEND_CORS_ORIGINS:-http://localhost:3000}
+      MEDTWIN_STORAGE: ${MEDTWIN_STORAGE:-postgres}
+      MEDTWIN_AUTH: ${MEDTWIN_AUTH:-0}
+      MEDTWIN_AUTH_COOKIE_SECURE: ${MEDTWIN_AUTH_COOKIE_SECURE:-1}
+      MEDTWIN_STATE_FILE: /var/lib/medtwinai/.medtwinai_state.json
+    volumes:
+      - demo_state:/var/lib/medtwinai
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     depends_on:
       db:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
 
   frontend:
     build:
       context: ./frontend
-    environment:
-      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
 
 volumes:
   postgres_data:
+  demo_state:

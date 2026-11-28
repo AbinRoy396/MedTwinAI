@@ -11,11 +11,48 @@ This repository now contains a working MVP with:
 
 ## AI model scope
 
-The first validated ML use case is heart-risk decision support. Its intended use, safety limits, target definition, model-selection criteria, and dataset-governance rules are defined in [the model scope](docs/model-scope.md). The current small demonstration models are not clinically validated.
+The first ML use case is a heart-risk demonstration. Its intended use, safety limits, target definition, model-selection criteria, and dataset-governance rules are defined in [the model scope](docs/model-scope.md).
 
 ## Model governance
 
-The model registry at `ai/models/registry.json` is the source of truth for each artifact's status, documentation, provenance, and warning. Heart Disease is a `candidate_unvalidated` model pending a leakage audit and independent validation. All other disease models are `synthetic_demo` models: their responses are deliberately labelled as demos, receive a zero trust score, and cannot drive disease-specific medication recommendations. See [model governance](docs/model-governance.md).
+The model registry at `ai/models/registry.json` records each artifact's status, documentation, provenance, and warning. Heart disease, diabetes, chronic kidney disease, liver disease, and pneumonia use public-data research models and remain `candidate_unvalidated`. Stroke and sepsis use synthetic demo models. Disease-specific medication suggestions require a validated model. See the [heart evaluation report](docs/evaluation_reports/heart_disease.md) and [model governance](docs/model-governance.md).
+
+### Public disease benchmarks
+
+| Model | Training source and positive label | Input groups | Main limitation |
+| --- | --- | --- | --- |
+| Heart disease | [UCI Cleveland Heart Disease](https://archive.ics.uci.edu/dataset/45/heart+disease), angiographic disease label `num > 0` | Age, sex, chest pain category, resting blood pressure, cholesterol, fasting blood sugar category, resting ECG category | Historical referral cohorts. Performance varied by site, and all Swiss records lacked usable cholesterol. |
+| Diabetes | [Pima Indians Diabetes, OpenML 37](https://www.openml.org/d/37), `tested_positive` | Pregnancies, glucose, diastolic blood pressure, skinfold thickness, insulin, BMI, diabetes pedigree function, age | Cohort of adult women of Pima Indian heritage. Generalization to other populations is untested. |
+| Chronic kidney disease | [UCI Chronic Kidney Disease](https://archive.ics.uci.edu/dataset/336/chronic+kidney+disease), `ckd` | Age, blood pressure, urinalysis, renal blood tests, blood counts, and recorded comorbidities or symptoms | Small single-dataset holdout. The high score may reflect how measurements and labels were collected. |
+| Liver disease | [UCI Indian Liver Patient Dataset](https://archive.ics.uci.edu/dataset/225/ilpd), `Selector = 1` | Age, sex code, bilirubin, liver enzymes, total protein, albumin, albumin/globulin ratio | Regional cohort. At the benchmark cutoff, 33 of 41 negative holdout records were classified as positive. |
+| Pneumonia | [PneumoniaMNIST](https://zenodo.org/records/10519652), label `1` | 784 grayscale pixels from a 28 × 28 chest X-ray | Low-resolution pediatric images, evaluated on the source benchmark's published test split. |
+
+| Evaluation | Split | Rows | ROC-AUC | Brier score |
+| --- | --- | ---: | ---: | ---: |
+| Heart, Cleveland | Five-fold out-of-fold | 303 | 0.841 | 0.160 |
+| Heart, Hungary | Held-out site | 293 | 0.835 | 0.153 |
+| Heart, Switzerland | Held-out site | 123 | 0.764 | 0.157 |
+| Heart, VA Long Beach | Held-out site | 200 | 0.684 | 0.186 |
+| Diabetes | Within-dataset holdout | 192 | 0.824 | 0.170 |
+| Chronic kidney disease | Within-dataset holdout | 100 | 1.000 | 0.009 |
+| Liver disease | Within-dataset holdout | 143 | 0.752 | 0.173 |
+| Pneumonia | Published benchmark test split | 624 | 0.924 | 0.123 |
+
+The three non-heart tabular models use a seeded stratified 25% holdout and fit preprocessing on training rows. Scores describe different outcomes and populations, so the table is unsuitable for ranking the models. The [API input schemas](ai/diseases/feature_schemas.py) specify accepted fields and ranges. The heart API accepts six legacy fields in addition to the seven used by the fitted model.
+
+From the repository root, with the dependencies in `backend/requirements-demo.txt` installed, run:
+
+```bash
+python -m ai.train_heart_benchmark --report-only
+python -m ai.train_public_diseases
+python -m ai.evaluate_heart_exercise
+```
+
+The first command regenerates the heart report. Remove `--report-only` to rebuild the heart artifact. The second rebuilds the four other public-data artifacts and their metrics. The third reproduces the exploratory exercise-test comparison, which improved point estimates at two sites and worsened them in Switzerland. [Heart report](docs/evaluation_reports/heart_disease.md) · [Heart metrics](ai/models/heart_disease_benchmark_metrics.json) · [Four-model metrics](ai/models/public_disease_metrics.json)
+
+For `POST /predict/pneumonia`, send `{"pixels": [...]}` with 784 integers from 0 to 255 in row-major order. With the official PneumoniaMNIST NPZ file open in NumPy, `data["test_images"][0].ravel().tolist()` yields a sample payload's pixel list. The previous symptom fields are no longer accepted by this endpoint.
+
+In the dashboard, select **Pneumonia** under **Prediction condition** and choose a public benchmark PNG or JPEG. The browser previews the selected image, center-crops it, and converts it to 28 × 28 grayscale pixels. The demo patient's history stores the prediction, model version, review, and a SHA-256 fingerprint of the submitted pixel bytes. The image and pixel array are transient.
 
 ## Structure
 - backend/: FastAPI service and tests
@@ -25,21 +62,70 @@ The model registry at `ai/models/registry.json` is the source of truth for each 
 ## Run the backend
 ```bash
 cd backend
-python -m pip install -r requirements.txt
+python -m pip install -r requirements-demo.txt
 uvicorn app.main:app --reload
 ```
 
-Then open http://127.0.0.1:8000/docs for the Swagger UI.
+Then open http://localhost:8000/docs for the Swagger UI. To run the dashboard without Docker, open another terminal from the repository root:
 
-## Phase 1 stack (Docker)
+```bash
+cd frontend
+npm ci
+npm run dev -- --hostname 127.0.0.1
+```
 
-Phase 1 provides a Next.js/Tailwind frontend, FastAPI backend, and PostgreSQL service. Copy `.env.example` to `.env`, change the local password, then run:
+## Local stack with Docker
+
+Copy `.env.example` to `.env`. Set the same local password in `POSTGRES_PASSWORD` and `DATABASE_URL`, then run:
 
 ```bash
 docker compose up --build
 ```
 
-Open the frontend at http://localhost:3000, the API at http://localhost:8000/docs, and PostgreSQL on port 5432. The database connection and container setup are ready; persistent patient tables and migrations are introduced in Phase 2.
+Open the frontend at http://localhost:3000 and the API at http://localhost:8000/docs. Compose publishes the services on loopback and applies the PostgreSQL migrations before starting the API. Profiles, imported encounters, vitals, medication events, predictions, and reviews persist in the `postgres_data` volume. The standalone API uses JSON by default. Set `MEDTWIN_STORAGE=json` for Compose if you want to use the earlier demo store in the `demo_state` volume.
+
+The default Compose image installs the dependencies for the dashboard and tabular API. Set `MEDTWIN_BACKEND_TARGET=research` before building to include the optional imaging and experiment dependencies.
+
+### Migrate or back up demo data
+
+For an older Compose backend with records stored inside the container, copy `/app/backend/.medtwinai_state.json` out before replacing the container. If records are already in the `demo_state` volume, stop the backend and run the import against that file:
+
+```bash
+docker compose stop backend
+docker compose run --rm --no-deps backend python -m app.migrate --import-json /var/lib/medtwinai/.medtwinai_state.json
+docker compose up -d --wait backend
+```
+
+For a standalone JSON file, set `DATABASE_URL` for the destination PostgreSQL instance and run `python -m app.migrate --import-json /path/to/demo.json` from `backend`. Existing PostgreSQL rows are kept on repeat imports. Data in the previous API's in-memory timeline cannot be recovered from a JSON file.
+
+To copy a database backup and verify a restore into a fresh database, run the following with the default Compose database names and user:
+
+```bash
+docker compose exec -T db pg_dump -Fc -U medtwinai -d medtwinai -f /tmp/medtwin-demo.backup
+docker compose cp db:/tmp/medtwin-demo.backup ./medtwin-demo.backup
+docker compose exec -T db createdb -U medtwinai medtwin_restore
+docker compose exec -T db pg_restore --exit-on-error -U medtwinai -d medtwin_restore /tmp/medtwin-demo.backup
+```
+
+### Signed-in workspace for synthetic data
+
+Set `MEDTWIN_AUTH=1` in `.env` and start the Compose stack. Provision local accounts with the interactive CLI:
+
+```bash
+docker compose exec backend python -m app.create_account demo-admin administrator
+docker compose exec backend python -m app.create_account demo-reviewer clinician_reviewer
+docker compose exec backend python -m app.create_account demo-researcher researcher
+```
+
+Sign in at http://localhost:3000. The administrator can import sample records and manage assignments through the API documentation under **workspace access**. Use `PUT /auth/patients/{patient_id}/assignments` with `username` and `allowed` to add or revoke a patient assignment. Use `PUT /auth/patients/{patient_id}/research-consent` with `research_allowed` to record or revoke research consent.
+
+| Role | Access |
+| --- | --- |
+| Administrator | Import and manage synthetic records, assignments, and consent. |
+| Clinician reviewer | View assigned patients, run public benchmark predictions for those patients, record reviews, and export assigned records. |
+| Researcher | View assigned records with recorded research consent. |
+
+Sessions use secure, HTTP-only cookies. For local HTTP browsers that require it, set `MEDTWIN_AUTH_COOKIE_SECURE=0` only on the loopback synthetic stack. Keep the frontend and API on the same hostname so the browser can use the session cookie. Signed-in API actions record the account, route, patient, timestamp, and result in `medtwin_access_audit`. The signed-in account supplies the reviewer identity.
 
 ## Disease catalog and live demo
 
@@ -49,19 +135,19 @@ The API exposes all supported prediction models through `GET /conditions`. Each 
 curl http://127.0.0.1:8000/conditions
 ```
 
-Predictions now use a versioned response schema: `prediction_id`, `condition`, `prediction`, `trust`, `clinical_summary`, `top_contributors`, `recommendation`, and `clinician_review`. The compact `trust` object makes the prototype's model-confidence signal explicit and includes a clinical-use disclaimer. A new prediction is always marked `pending` clinician review.
+Public-data predictions return a model confidence signal and pending review. The four tabular models also return feature contributions. Stroke and sepsis use the synthetic demo schema.
 
 ```bash
 curl -X POST http://127.0.0.1:8000/predict/heart-disease \
   -H "Content-Type: application/json" \
-  -d '{"age":62,"bmi":31.2,"systolic_bp":158,"cholesterol":245,"glucose":160,"smoking":1,"exercise":0,"family_history":1}'
+  -d '{"age":62,"sex":1,"cp":0,"trestbps":145,"chol":233,"fbs":1,"restecg":0,"thalach":150,"exang":0,"oldpeak":1.2,"slope":1,"ca":0,"thal":2}'
 ```
 
-To try all supported conditions in the browser, start the backend and open `frontend/index.html` (or serve the `frontend` directory with a simple static server). The page loads `/conditions`, fills in each condition's example input, and displays the live prediction JSON. The interactive API documentation is also available at `/docs`.
+To try the dashboard, open http://localhost:3000 and click **Import records**. Select a demo patient and choose a condition under **Prediction condition**. The diabetes, kidney, and liver forms accept synthetic inputs or a prefilled benchmark example. Running one of these forms saves the submitted values and model version with the result. The pneumonia form uses the image workflow described above. Save a demo review and switch patients to check that each history stays with its own record. The **Export summary** action downloads the selected patient's medication summary.
 
 ### Record a clinician review
 
-The MVP provides a small in-memory review workflow so the clinical-decision-support boundary is visible in the demo. Replace `{prediction_id}` with the ID returned by a prediction request.
+To exercise the review workflow directly, replace `{prediction_id}` with the ID returned by a heart-risk prediction request.
 
 ```bash
 curl -X POST http://127.0.0.1:8000/predictions/{prediction_id}/clinician-review \
@@ -69,11 +155,11 @@ curl -X POST http://127.0.0.1:8000/predictions/{prediction_id}/clinician-review 
   -d '{"clinician_id":"demo-clinician","decision":"accepted","note":"Reviewed for demonstration."}'
 ```
 
-Review records disappear when the API restarts. Authentication, permanent audit storage, and patient records are intentionally deferred until the prototype has a proper database and security design.
+The dashboard records reviews under the shared `demo-reviewer` identity. Authenticated identities and audit storage are release gates for a clinical deployment.
 
 ### Demo digital twin timeline
 
-Create a demo-only profile, then include its `patient_id` in any prediction payload. `GET /patients/{patient_id}` returns that profile and its associated prediction timeline.
+Create a demo-only profile, then include its `patient_id` in a heart-risk prediction payload. `GET /patients/{patient_id}` returns that profile and its associated prediction history.
 
 ```bash
 curl -X POST http://127.0.0.1:8000/patients \
@@ -81,7 +167,26 @@ curl -X POST http://127.0.0.1:8000/patients \
   -d '{"display_name":"Demo patient","age":62,"sex":"not_recorded"}'
 ```
 
-Do not submit real patient-identifying information: profiles and timelines are kept only in memory and are deleted when the API restarts.
+Use sample or synthetic patient data for the local demo. Imported encounters retain their source and timestamp. Reimporting the same record preserves the existing timeline. Supply a stable patient ID to link separate encounters.
+
+## Verification
+
+Use **Export twin** to download the selected demo patient's JSON timeline, including medication history, prediction input records, and the latest review for each prediction.
+
+The **Check a proposed medication** panel uses the selected demo patient's saved medication list, conditions, and recent measurements. Try **amoxicillin** on the prefilled **R. Lee** record to see the prototype interaction finding with warfarin. **Recheck and save** runs the assessment against the latest saved context and stores the result in the patient's check history and twin export. The patient's prescribed medication list stays as it was.
+
+From the repository root with the backend dependencies installed:
+
+```bash
+python -m pytest backend/tests -q
+cd frontend
+npm ci
+npm run build
+```
+
+To run the browser check against a fresh synthetic demo stack, install Chromium for Playwright with `npx playwright install --only-shell chromium` from `frontend`, then run `npm run test:e2e` while the stack is running. CI also recreates the API container during this test to verify that reviews survive container replacement.
+
+See [MVP scope and release gates](docs/mvp-scope.md) for the project completion plan.
 
 ## Real MIMIC-like cohort workflow (credentialed, gated)
 

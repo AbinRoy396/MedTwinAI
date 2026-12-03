@@ -37,13 +37,26 @@ router = APIRouter(prefix="/auth", tags=["workspace access"])
 current_request: ContextVar[Request | None] = ContextVar("current_workspace_request", default=None)
 ResearchPurpose = Literal["longitudinal_measurements"]
 RESEARCH_PURPOSE = "longitudinal_measurements"
+DOCUMENT_PREFIX = "/v2/patients/{patient_id}/documents"
+DOCUMENT_ROUTES = {
+    ("POST", DOCUMENT_PREFIX),
+    ("GET", DOCUMENT_PREFIX + "/{document_id}"),
+    ("GET", DOCUMENT_PREFIX + "/{document_id}/original"),
+    ("GET", DOCUMENT_PREFIX + "/{document_id}/candidates"),
+    ("POST", DOCUMENT_PREFIX + "/{document_id}/reviews"),
+}
 
 PATIENT_READS = {
+    "/patients/{patient_id}/medical-history",
+    "/patients/{patient_id}/medication-history",
     "/digital-twin/{patient_id}/activity",
     "/patients/{patient_id}", "/digital-twin/{patient_id}",
     "/digital-twin/{patient_id}/summary", "/digital-twin/{patient_id}/risk-trajectory/{condition}",
 }
 CLINICIAN_ROUTES = {
+    ("POST", "/patients/{patient_id}/medical-history/consultations"),
+    ("POST", "/patients/{patient_id}/medical-history/patient-reports"),
+    ("POST", "/digital-twin/{patient_id}/medications"),
     ("GET", "/digital-twin/{patient_id}/medication-summary/export"),
     ("GET", "/digital-twin/{patient_id}/export"),
     ("POST", "/digital-twin/{patient_id}/medications/assess"),
@@ -143,11 +156,14 @@ def prediction_patient(prediction_id: str) -> str | None:
 async def authorize(request: Request) -> None:
     path = request.scope["route"].path
     method = request.method
-    if method not in {"GET", "HEAD", "OPTIONS"}:
+    document_route = (method, path) in DOCUMENT_ROUTES
+    if document_route or method not in {"GET", "HEAD", "OPTIONS"}:
         origin = request.headers.get("origin")
         if origin is not None and origin != str(request.base_url).rstrip("/") and origin not in get_settings().cors_origins:
             raise HTTPException(403, "Request origin is not allowed.")
     if not AUTH_ENABLED:
+        if document_route:
+            raise HTTPException(401, "Sign in to the workspace.")
         if request.url.hostname not in {"localhost", "127.0.0.1", "::1"}:
             raise HTTPException(403, "Local development requires a loopback hostname.")
         try:
@@ -177,6 +193,12 @@ async def authorize(request: Request) -> None:
         raise HTTPException(401, "Sign in to the workspace.")
     request.state.user = user
     role = user["role"]
+    if document_route:
+        if role != "clinician_reviewer":
+            raise HTTPException(403, "This route requires the clinician reviewer role.")
+        if patient_id is None or patient_id not in await run_in_threadpool(assigned_patients, user):
+            raise HTTPException(404, "Patient not found.")
+        return
     if path == "/auth/logout" and method == "POST":
         return
     research_route = path in {"/auth/research/patients", "/auth/research/patients/{research_id}"}

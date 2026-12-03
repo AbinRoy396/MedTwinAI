@@ -25,6 +25,8 @@ jobs:
         working-directory: frontend
       - run: npx playwright install --with-deps --only-shell chromium
         working-directory: frontend
+      - run: docker compose up -d --wait db
+      - run: docker compose run --rm --build --no-deps backend python -m app.migrate
       - run: docker compose up --build --wait
       - run: docker compose exec -T backend python - < scripts/check_container_isolation.py
       - run: docker compose exec -T -e MEDTWIN_STORAGE=json -e MEDTWIN_STATE_FILE=/tmp/unit-demo.json backend python -m pytest tests -q -p no:cacheprovider

@@ -15,20 +15,25 @@ from app.database import engine
 _workspace_connection: ContextVar[Connection | None] = ContextVar("workspace_connection", default=None)
 
 
+def lock_workspace_scope(connection: Connection, write: bool, patient_id: str | None = None) -> None:
+    """Acquire the workspace locks on a caller-owned transaction."""
+    if write and patient_id is None:
+        connection.execute(text("SELECT pg_advisory_xact_lock(49172023)"))
+    else:
+        connection.execute(text("SELECT pg_advisory_xact_lock_shared(49172023)"))
+    if patient_id is not None:
+        statement = (
+            "SELECT pg_advisory_xact_lock(49172, hashtext(:patient_id))" if write
+            else "SELECT pg_advisory_xact_lock_shared(49172, hashtext(:patient_id))"
+        )
+        connection.execute(text(statement), {"patient_id": patient_id})
+
+
 @contextmanager
 def workspace_transaction(write: bool, patient_id: str | None = None):
     """Coordinate scoped operations with workspace-wide bulk writes."""
     with engine.begin() as connection:
-        if write and patient_id is None:
-            connection.execute(text("SELECT pg_advisory_xact_lock(49172023)"))
-        else:
-            connection.execute(text("SELECT pg_advisory_xact_lock_shared(49172023)"))
-        if patient_id is not None:
-            statement = (
-                "SELECT pg_advisory_xact_lock(49172, hashtext(:patient_id))" if write
-                else "SELECT pg_advisory_xact_lock_shared(49172, hashtext(:patient_id))"
-            )
-            connection.execute(text(statement), {"patient_id": patient_id})
+        lock_workspace_scope(connection, write, patient_id)
         token = _workspace_connection.set(connection)
         try:
             yield connection

@@ -12,6 +12,8 @@ This is an educational decision-support prototype, not a clinically validated sy
 The supported clean-checkout route uses Docker Compose, Node.js 22 for the frontend, and Git. From a fresh clone, copy `.env.example` to `.env`, set the same non-production local password in `POSTGRES_PASSWORD` and `DATABASE_URL`, and run:
 
 ```bash
+docker compose up -d --wait db
+docker compose run --rm --build --no-deps backend python -m app.migrate
 docker compose up --build --wait
 ```
 
@@ -73,10 +75,11 @@ In the dashboard, select **Pneumonia** under **Prediction condition** and choose
 ## Run the backend
 ```bash
 python -m pip install -r backend/requirements-demo.txt
+PYTHONPATH=.:backend python -m app.migrate
 PYTHONPATH=.:backend python -m app.serve
 ```
 
-The API binds to loopback and defaults to authenticated PostgreSQL. Set `DATABASE_URL` to a local PostgreSQL database and provision a workspace account. For an isolated JSON-backed synthetic demo, set `MEDTWIN_AUTH=0`, `MEDTWIN_LOCAL_DEVELOPMENT=1`, and `MEDTWIN_STORAGE=json` before starting. Then open http://localhost:8000/docs for the Swagger UI. To run the dashboard without Docker, open another terminal from the repository root:
+The API binds to loopback and defaults to authenticated PostgreSQL. Set `DATABASE_URL` before running the explicit migration command with a migration identity. Start the API with a separate application identity and provision a workspace account. For an isolated JSON-backed synthetic demo, skip the migration command and set `MEDTWIN_AUTH=0`, `MEDTWIN_LOCAL_DEVELOPMENT=1`, and `MEDTWIN_STORAGE=json` before starting. Then open http://localhost:8000/docs for the Swagger UI. To run the dashboard without Docker, open another terminal from the repository root:
 
 ```bash
 cd frontend
@@ -89,10 +92,12 @@ npm run dev -- --hostname 127.0.0.1
 Copy `.env.example` to `.env`. Set the same local password in `POSTGRES_PASSWORD` and `DATABASE_URL`, then run:
 
 ```bash
+docker compose up -d --wait db
+docker compose run --rm --build --no-deps backend python -m app.migrate
 docker compose up --build
 ```
 
-Open the frontend at http://localhost:3000 and the API at http://localhost:8000/docs. Compose publishes the services on loopback and applies the PostgreSQL migrations, including `003_security_integrity.sql`, before starting the API. Profiles, imported encounters, vitals, medication events, predictions, and review revisions persist in the `postgres_data` volume. Set `MEDTWIN_AUTH=0` and `MEDTWIN_LOCAL_DEVELOPMENT=1` only for a synthetic, isolated loopback demo. To also use the earlier JSON demo store in the `demo_state` volume, set `MEDTWIN_STORAGE=json`. Keep the Compose bridge isolated and avoid proxies in local-development mode.
+Open the frontend at http://localhost:3000 and the API at http://localhost:8000/docs. Compose publishes the services on loopback. API startup checks the migration ledger and requires the explicit migration step above. Profiles, imported encounters, vitals, medication events, predictions, and review revisions persist in the `postgres_data` volume. Set `MEDTWIN_AUTH=0` and `MEDTWIN_LOCAL_DEVELOPMENT=1` only for a synthetic, isolated loopback demo. To also use the earlier JSON demo store in the `demo_state` volume, set `MEDTWIN_STORAGE=json`. Keep the Compose bridge isolated and avoid proxies in local-development mode. [Phase 2D.1 deployment handoff](docs/deployment-foundation-phase-2d.1.md)
 
 The default Compose image installs the dependencies for the dashboard and tabular API. Set `MEDTWIN_BACKEND_TARGET=research` before building to include the optional imaging and experiment dependencies.
 

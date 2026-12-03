@@ -21,6 +21,7 @@ ALERT_CATEGORIES = (
     "contraindication",
     "missing_allergy_status",
     "unsupported_drug",
+    "partial_coverage",
 )
 
 
@@ -34,6 +35,8 @@ def _client_for_scenario(client, scenario):
         "allergies": scenario.get("allergies", []),
         "allergy_status": scenario["allergy_status"],
     }
+    if "egfr" in scenario:
+        base["measurements"] = [{"name": "egfr", "value": scenario["egfr"], "unit": "mL/min/1.73m2"}]
     history = scenario.get("medication_history", [])
     records = [{**base, "medication_history": []}]
     records.extend({
@@ -44,14 +47,9 @@ def _client_for_scenario(client, scenario):
     imported = client.post("/ehr/import", json={"records": records})
     if imported.status_code != 200:
         raise RuntimeError(f"Scenario {scenario['id']} could not be imported: {imported.text}")
-    payload = {
+    response = client.post(f"/digital-twin/{patient_id}/medications/assess", json={
         "medication_name": scenario["medication_name"],
-        "patient_id": patient_id,
-        "conditions": scenario.get("conditions", []),
-        "current_medications": scenario.get("current_medications", []),
-        "egfr": scenario.get("egfr"),
-    }
-    response = client.post("/medications/assess", json=payload)
+    })
     if response.status_code != 200:
         raise RuntimeError(f"Scenario {scenario['id']} could not be assessed: {response.text}")
     return response.json()
@@ -71,6 +69,7 @@ def evaluate_medication_rules(client, scenarios):
             "contraindication": bool(assessment["contraindications"]),
             "missing_allergy_status": assessment.get("allergy_status") == "unknown",
             "unsupported_drug": assessment["drug_coverage_status"] == "unsupported",
+            "partial_coverage": assessment["drug_coverage_status"] == "partial",
         }
         expected = set(scenario["expected_alerts"])
         for category in ALERT_CATEGORIES:
@@ -94,6 +93,7 @@ def evaluate_medication_rules(client, scenarios):
             "drug_catalog_version": assessment["drug_catalog_version"],
             "drug_coverage_status": assessment["drug_coverage_status"],
             "allergy_status": assessment.get("allergy_status"),
+            "reference": scenario.get("reference"),
         })
     for row in counts.values():
         row["missed_alerts"] = row["false_negative"]
@@ -174,16 +174,18 @@ def _write_reports(medication, simulation):
             f"| {category} | {values['cases']} | {values['true_positive'] + values['false_negative']} | "
             f"{values['missed_alerts']} | {values['incorrect_alerts']} | {precision} | {recall} |"
         )
-    case_rows = ["| Scenario | Expected labels | Observed labels | Catalog coverage | Allergy status |", "| --- | --- | --- | --- | --- |"]
+    case_rows = ["| Scenario | Expected labels | Observed labels | Catalog coverage | Allergy status | Reference |", "| --- | --- | --- | --- | --- | --- |"]
     for case in medication["cases"]:
         case_rows.append(
             f"| {case['id']} | {', '.join(case['expected_alerts']) or 'none'} | "
-            f"{', '.join(case['actual_alerts']) or 'none'} | {case['drug_coverage_status']} | {case['allergy_status']} |"
+            f"{', '.join(case['actual_alerts']) or 'none'} | {case['drug_coverage_status']} | {case['allergy_status']} | "
+            + (f"[Product label]({case['reference']}) |" if case["reference"] else "— |")
         )
     (REPORT_DIR / "medication_rules.md").write_text(
         "# Medication Rule Evaluation\n\n"
         f"Evaluated {medication['scenario_count']} labeled synthetic software-conformance scenarios against the local, versioned catalog. "
-        "Labels describe expected implementation behavior, not clinical ground truth.\n\n"
+        "Most scenarios check implementation behavior. Product-label scenarios use a public reference to identify coverage gaps. "
+        "These synthetic scenarios have no independent reviewer.\n\n"
         + "\n".join(medication_rows)
         + "\n\n## Scenario detail\n\n"
         + "\n".join(case_rows)
@@ -215,12 +217,19 @@ def _write_reports(medication, simulation):
 def main():
     scenarios = json.loads(SCENARIO_FILE.read_text(encoding="utf-8"))["scenarios"]
     with TemporaryDirectory(prefix="medtwin-rule-eval-") as directory:
+        os.environ["MEDTWIN_AUTH"] = "0"
+        os.environ["MEDTWIN_LOCAL_DEVELOPMENT"] = "1"
         os.environ["MEDTWIN_STORAGE"] = "json"
         os.environ["MEDTWIN_STATE_FILE"] = str(Path(directory) / "state.json")
         from fastapi.testclient import TestClient
         from app.main import app
 
-        with TestClient(app) as client:
+        async def loopback(scope, receive, send):
+            if scope["type"] == "http":
+                scope = {**scope, "client": ("127.0.0.1", 50000)}
+            await app(scope, receive, send)
+
+        with TestClient(loopback, base_url="http://localhost") as client:
             medication = evaluate_medication_rules(client, scenarios)
     _write_reports(medication, evaluate_simulation())
 

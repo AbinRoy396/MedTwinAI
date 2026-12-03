@@ -34,7 +34,9 @@ export default function MeasurementHistory({ measurements }: { measurements: Twi
   const [selected, setSelected] = useState("");
   const byType = useMemo(() => {
     const groups = new Map<string, TwinMeasurement[]>();
-    for (const measurement of [...measurements].sort((a, b) => Date.parse(b.measured_at) - Date.parse(a.measured_at))) {
+    for (const measurement of [...measurements].sort((a, b) =>
+      Date.parse(b.measured_at) - Date.parse(a.measured_at) || Date.parse(b.recorded_at) - Date.parse(a.recorded_at)
+    )) {
       const group = groups.get(measurement.vital_type) ?? [];
       group.push(measurement);
       groups.set(measurement.vital_type, group);
@@ -88,6 +90,9 @@ export default function MeasurementHistory({ measurements }: { measurements: Twi
                     </td>
                     <td className="py-2 pr-2 font-semibold text-white">
                       {reading.value} {reading.unit}
+                      {index === 0 && <span className="block text-xs font-normal text-cyan-200">Latest recorded reading</span>}
+                      {index > 0 && Date.parse(readings[index - 1].measured_at) === Date.parse(reading.measured_at)
+                        && <span className="block text-xs font-normal text-slate-400">Another entry at the same measured time</span>}
                       {reading.is_abnormal && <span className="block text-xs font-normal text-amber-300">Flagged in record</span>}
                     </td>
                     <td className="py-2 text-slate-300">{reading.source || "Unknown"}</td>

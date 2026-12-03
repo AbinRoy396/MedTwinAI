@@ -1,5 +1,7 @@
 # Liver Disease Risk Model Card
 
+> **Historical record.** This card describes a superseded experiment. Claims and metrics below do not apply to the academic release. See the [active index](README.md).
+
 ## Model Overview
 - **Model Name**: Liver Disease Risk Predictor
 - **Version**: 1.0

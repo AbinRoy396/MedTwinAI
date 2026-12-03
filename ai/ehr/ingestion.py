@@ -202,6 +202,7 @@ def _coerce_allergy_records(value: Any, recorded_at: datetime) -> List[Dict[str,
             "reactions": _coerce_list(reaction),
             "recorded_at": parse_encounter_date(item.get("recorded_at") or item.get("date") or recorded_at),
             "source": str(item.get("source") or "ehr_import"),
+            "severity": str(item["severity"]).strip() or None if item.get("severity") else None,
         })
     return records
 

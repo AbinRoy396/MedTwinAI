@@ -19,9 +19,11 @@ evidence of an intervention effect.
 
 ```powershell
 python -m digital_twin.train_twin --cohort-csv ai/data/real_cohort/train.csv
-uvicorn backend.digital_twin_api:app --port 8100
+python -m backend.digital_twin_api
 pytest -q digital_twin/tests
 ```
+
+The standalone service listens on `127.0.0.1:8100`. For trained predictions, set `MEDTWIN_TWIN_MODEL_PATH` to the absolute path of an approved joblib artifact and `MEDTWIN_TWIN_MODEL_SHA256` to the digest from its trusted release record. Keep both the deployment settings and the artifact under operator control. The service verifies the exact bytes before loading and fails startup if verification fails. Without an approved artifact configured, it uses the existing research heuristic.
 
 To convert a tabular cohort into canonical JSONL snapshots:
 

@@ -1,24 +1,17 @@
 from uuid import uuid4
 
-from uuid import uuid4
+from conftest import test_client as make_client
 
-from fastapi.testclient import TestClient
-
-from ai.digital_twin import models
-from app import main, state_store
+from app import state_store
 from app.main import app
 
 
-client = TestClient(app)
+client = make_client(app)
 
 
 def test_imported_patient_keeps_reviewed_prediction_after_state_reload(monkeypatch, tmp_path):
     monkeypatch.setattr(state_store, "STATE_FILE", tmp_path / "demo.json")
     monkeypatch.setattr(state_store, "_STATE", state_store._empty_state())
-    for name in ("PATIENTS", "PATIENT_TIMELINES", "PREDICTIONS"):
-        monkeypatch.setattr(main, name, {})
-    monkeypatch.setattr(models, "DIGITAL_TWINS", {})
-    monkeypatch.setattr(main, "DIGITAL_TWINS", models.DIGITAL_TWINS)
     batch = {
         "format": "json",
         "records": [
@@ -54,10 +47,6 @@ def test_imported_patient_keeps_reviewed_prediction_after_state_reload(monkeypat
     })
     assert review.status_code == 200
 
-    main.PATIENTS.clear()
-    main.PATIENT_TIMELINES.clear()
-    main.PREDICTIONS.clear()
-    main.DIGITAL_TWINS.clear()
     monkeypatch.setattr(state_store, "_STATE", state_store._read_state())
     history = client.get("/patients/test-primary")
     assert history.status_code == 200
@@ -282,7 +271,6 @@ def test_older_allergy_status_cannot_replace_newer_status_after_reload(monkeypat
         assert response.status_code == 200, response.text
 
     import_encounter("2026-09-02", allergies=["Coumadin"])
-    monkeypatch.setattr(main, "DIGITAL_TWINS", {})
     import_encounter("2026-09-01", allergy_status="none_known")
     result = client.post(medication_url, json={"medication_name": "warfarin"}).json()
     assert result["allergy_status"] == "known"
@@ -298,3 +286,29 @@ def test_older_allergy_status_cannot_replace_newer_status_after_reload(monkeypat
     result = client.post(medication_url, json={"medication_name": "warfarin"}).json()
     assert result["allergy_status"] == "known"
     assert result["recorded_allergy_matches"] == []
+
+
+def test_allergy_correction_and_equal_time_conflict():
+    patient_id = str(uuid4())
+    root = f"/digital-twin/{patient_id}"
+    encounter = {"patient_id": patient_id, "encounter_date": "2026-09-02"}
+    for encounter_data in ({"allergies": ["Coumadin"]}, {"allergy_status": "none_known"}):
+        imported = client.post("/ehr/import", json={"records": [{**encounter, **encounter_data}]})
+        assert imported.status_code == 200, imported.text
+    context = client.get(f"{root}/medications/context").json()
+    assert context["allergy_status"] == "known"
+    record = context["allergy_records"][0]
+    assert record["severity"] is None
+    correction = {
+        "previous": record, "reactions": ["Hives"], "severity": "Moderate",
+        "recorded_at": "2026-09-02T09:15:00Z", "source": "Chart review",
+    }
+    url = f"{root}/allergy-records/0"
+    updated = client.patch(url, json=correction)
+    assert updated.status_code == 200, updated.text
+    assert updated.json()["allergy_records"][0]["severity"] == "Moderate"
+    assert client.patch(url, json=correction).status_code == 409
+    exported = client.get(f"{root}/export").json()["patient"]["allergy_records"][0]
+    assert exported["reactions"] == ["Hives"]
+    assert exported["source"] == "Chart review"
+    assert exported["severity"] == "Moderate"

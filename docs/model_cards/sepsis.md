@@ -1,5 +1,7 @@
 # Sepsis Model Card
 
+**Active registry status:** Synthetic demonstration (`synthetic_demo`). Clinical uncertainty is unestimated.
+
 ## Model Overview
 - **Model Name**: Sepsis Risk Classifier
 - **Model Type**: HistGradientBoostingClassifier (scikit-learn)

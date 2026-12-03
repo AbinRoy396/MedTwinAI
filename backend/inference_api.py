@@ -4,7 +4,7 @@ Exposes /predict (POST) and /metrics (Prometheus) endpoints.
 
 Run locally for testing:
   pip install fastapi uvicorn torch prometheus-client
-  python backend\inference_api.py
+  python -m backend.inference_api
 
 Environment variables:
   MODEL_PATH - model file to load (defaults to ai/models/cxr_model_chexpert.pt)
@@ -14,10 +14,18 @@ import json
 from typing import List
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
+from starlette.responses import Response
+
+from ai.model_artifacts import load_verified_joblib, load_verified_weights
+from pathlib import Path
+
+from backend.request_limits import LoopbackOnly, RequestSizeLimit
 
 MODEL_PATH = os.environ.get('MODEL_PATH', 'ai/models/cxr_model_chexpert.pt')
 
 app = FastAPI(title='MedTwinAI Inference API (Phase 4)')
+app.add_middleware(RequestSizeLimit)
+app.add_middleware(LoopbackOnly)
 
 # Prometheus metrics
 try:
@@ -45,30 +53,26 @@ def load_model(path):
     global _model
     if _model is not None:
         return _model
-    try:
-        import torch
-        _model = torch.load(path, map_location='cpu')
-        _model.eval()
-        return _model
-    except Exception:
-        # Try joblib sklearn model
-        try:
-            import joblib
-            _model = joblib.load(path)
-            return _model
-        except Exception as e:
-            raise RuntimeError(f'Failed to load model from {path}: {e}')
+    if Path(path).suffix == ".joblib":
+        artifact = load_verified_joblib(path)
+        _model = artifact["model"] if isinstance(artifact, dict) else artifact
+    else:
+        checkpoint = load_verified_weights(path, map_location="cpu")
+        if Path(path).name != "cxr_model_chexpert.pt":
+            raise ValueError("This inference route supports the packaged chest X-ray checkpoint.")
+        from ai.imaging.chest_xray.chest_xray_model import CHEXPERT_TARGET_CLASSES, ChestXrayClassifier
+
+        labels = checkpoint.get("target_classes", CHEXPERT_TARGET_CLASSES)
+        image_model = ChestXrayClassifier(num_classes=len(labels), pretrained=False)
+        image_model.load_state_dict(checkpoint["model_state_dict"])
+        _model = image_model.eval()
+    return _model
 
 
-@app.on_event('startup')
+@app.on_event("startup")
 def startup_event():
-    try:
-        load_model(MODEL_PATH)
-        app.state.model_loaded = True
-    except Exception as e:
-        app.state.model_loaded = False
-        app.state.model_load_error = str(e)
-        print('Model load failed at startup:', e)
+    load_model(MODEL_PATH)
+    app.state.model_loaded = True
 
 
 @app.get('/health')
@@ -79,7 +83,7 @@ def health():
 @app.post('/predict', response_model=PredictResponse)
 def predict(req: PredictRequest):
     if not getattr(app.state, 'model_loaded', False):
-        raise HTTPException(status_code=503, detail={'model_loaded': False, 'error': app.state.model_load_error})
+        raise HTTPException(status_code=503, detail="Model unavailable.")
     import time
     from math import isfinite
     t0 = time.time()
@@ -98,13 +102,14 @@ def predict(req: PredictRequest):
     probs = None
     try:
         import torch
+        from ai.imaging.chest_xray.chest_xray_model import IMAGE_SIZE
         with torch.no_grad():
             t = torch.tensor(arr, dtype=torch.float32)
+            t = t.reshape(t.shape[0], 3, IMAGE_SIZE, IMAGE_SIZE)
             out = model(t)
             if isinstance(out, (list, tuple)):
                 out = out[0]
-            import torch.nn.functional as F
-            p = F.softmax(out, dim=1).cpu().numpy().tolist()
+            p = out.cpu().numpy().tolist()
             preds = [int(p_i.index(max(p_i))) for p_i in p]
             probs = p
     except Exception:
@@ -136,4 +141,4 @@ def metrics():
 
 if __name__ == '__main__':
     import uvicorn
-    uvicorn.run('backend.inference_api:app', host='0.0.0.0', port=8000, reload=False)
+    uvicorn.run(app, host='127.0.0.1', port=8000, proxy_headers=False)

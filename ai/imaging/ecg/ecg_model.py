@@ -11,6 +11,7 @@ from pathlib import Path
 import json
 
 import numpy as np
+from ai.model_artifacts import load_verified_weights
 import torch
 import torch.nn as nn
 from torch.utils.data import Dataset, DataLoader
@@ -136,7 +137,7 @@ class ECGModel:
         self.classes = PTBXL_SUPERCLASSES
         self.model_version = "1.0"
         
-        if model_path and model_path.exists():
+        if model_path is not None:
             self.load_model(model_path)
         else:
             self._init_weights()
@@ -152,7 +153,7 @@ class ECGModel:
                 nn.init.constant_(m.bias, 0)
     
     def load_model(self, path: Path):
-        checkpoint = torch.load(path, map_location=self.device)
+        checkpoint = load_verified_weights(path, map_location=self.device)
         self.model.load_state_dict(checkpoint['model_state_dict'])
         self.threshold = checkpoint.get('threshold', self.threshold)
         self.model_version = checkpoint.get('version', self.model_version)

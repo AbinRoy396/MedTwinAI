@@ -1,0 +1,21 @@
+{
+  "ckd_model.joblib": "191f54e1b754282035c3286d3453ebf9f4139ac6a3790f5584941a6f676e3a64",
+  "ckd_public.joblib": "52a10f1174ae71be55fcc886a99b23976a14fc7f19de62a9c49aad57cda47b1d",
+  "cxr_model_chexpert.pt": "55e4e4bb6c8a63e30301f2a6fe175e97ce37cca0d813f8cf2a231f6c0ebcf1ef",
+  "diabetes_model.joblib": "1559a7497248cac58785938cc6aeee7985158187c64c04b3daf501c6cc64a9ac",
+  "diabetes_public.joblib": "b72caa8b0d95457018660d960ea22732eb941d090e6897ac194c9e85eb6d48c4",
+  "ecg_model_ptbxl.pt": "3ecaca395849c4467f098fcec2c8d85785175068f4d05197474b94f8b7a9517e",
+  "fusion_model_gbdt.joblib": "ceec7cc29317c1eb7a39780f9b8428c7aafafe1426f6a0ad85af553c8616143d",
+  "heart_disease_benchmark.joblib": "afe78eea95333794b9b278a63020839b1ab09478838fffe0b190cb645aaa5006",
+  "heart_disease_model.joblib": "0662f93dc3a4eba1e2fceab5269ecad6ac1abadb90d6a10d94f9cf3bffd1af8a",
+  "liver_disease_model.joblib": "03e8315d7bcf9e2813286ea67128f291fad9dafb3389260de451fc5b70d71972",
+  "liver_disease_public.joblib": "57dcad52713688f7fcd8eb811a4a14aeb43a70a5fad1a87b6854aa9346d7f801",
+  "medication_adr_model.joblib": "c389a7418e6d87ebc9d100684db0471837c28db9eac9c88c05830fae44b00576",
+  "medication_ddi_model.joblib": "ec2b685f4a1288cf24d1cf0b2f4478b5e7fde438c0f0e53b87c187df66806331",
+  "medication_outcome_model.joblib": "c0d9123b63ec40a40535a546bdc0ae5a4f512e9d1b916ec40e1cac470f4eb615",
+  "pneumonia_model.joblib": "a6548f06043b4b2d3be36d6e868657f690d8ee537f2195ab7a0ad562d17e9fa7",
+  "pneumonia_public.joblib": "4236c5fc612e0e292e68a16a2daa66b7806a8dfec43cd1c42b08c043b6de3249",
+  "sepsis_model.joblib": "fdf4648051ee0f44dc318ca422bbc96a659d6f5f423489e7d56ac6b2782cec2a",
+  "stroke_model.joblib": "23f1bd1ec4a8073c1adc89968a5523c74b43058cbe8947a48e49e814d4c7cd3a",
+  "tabular_model_hgb.joblib": "9440d41ae089514b249126e72dd501c73d97604aa2962b97bfa23d7ec1888b53"
+}

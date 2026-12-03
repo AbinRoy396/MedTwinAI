@@ -16,6 +16,7 @@ import torch.nn as nn
 from sklearn.ensemble import RandomForestClassifier, GradientBoostingClassifier
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import roc_auc_score, f1_score, accuracy_score, classification_report
+from ai.model_artifacts import load_verified_joblib
 import joblib
 
 
@@ -70,7 +71,7 @@ class MultimodalFusionModel:
         self.ecg_model = None
         self.cxr_model = None
         
-        if model_path and model_path.exists():
+        if model_path is not None:
             self.load_model(model_path)
     
     def set_imaging_models(self, ecg_model=None, cxr_model=None):
@@ -297,7 +298,7 @@ class MultimodalFusionModel:
         }, path)
     
     def load_model(self, path: Path):
-        checkpoint = joblib.load(path)
+        checkpoint = load_verified_joblib(path)
         self.fusion_model = checkpoint['model']
         self.tabular_feature_names = checkpoint['tabular_feature_names']
         self.ecg_feature_dim = checkpoint['ecg_feature_dim']

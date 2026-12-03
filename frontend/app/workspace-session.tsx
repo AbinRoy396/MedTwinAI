@@ -16,6 +16,71 @@ export function apiFetch(url: string, options?: RequestInit) {
   return fetch(url, { ...options, credentials: "include" });
 }
 
+type ResearchTimeline = {
+  measurements: { name: string; value: number; unit: string; day_from_first_measurement: number }[];
+};
+
+function ResearchWorkspace({ signOut }: { signOut: () => Promise<void> }) {
+  const [patients, setPatients] = useState<{ research_id: string }[]>([]);
+  const [selected, setSelected] = useState("");
+  const [timeline, setTimeline] = useState<ResearchTimeline | null>(null);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const controller = new AbortController();
+    apiFetch(`${apiUrl}/auth/research/patients`, { signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) throw new Error();
+        setPatients(await response.json());
+      })
+      .catch(() => { if (!controller.signal.aborted) setError("Research access is unavailable."); });
+    return () => controller.abort();
+  }, []);
+
+  useEffect(() => {
+    if (!selected) return;
+    const controller = new AbortController();
+    apiFetch(`${apiUrl}/auth/research/patients/${encodeURIComponent(selected)}`, { signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) throw new Error();
+        const result = await response.json();
+        if (!controller.signal.aborted) setTimeline(result);
+      })
+      .catch(() => { if (!controller.signal.aborted) setError("Consent or assignment is unavailable."); });
+    return () => controller.abort();
+  }, [selected]);
+
+  return (
+    <main className="min-h-screen bg-slate-950 px-5 py-8 text-slate-100">
+      <section className="mx-auto max-w-7xl space-y-4 rounded-2xl border border-cyan-500/40 bg-slate-900 p-6">
+        <div className="flex items-center justify-between gap-4">
+          <h1 className="text-2xl font-semibold">Longitudinal measurement research</h1>
+          <button onClick={signOut} className="rounded-lg border border-slate-600 px-4 py-2">Sign out</button>
+        </div>
+        <label className="grid gap-1">
+          Consented research record
+          <select value={selected} className="rounded-lg bg-slate-950 p-3" onChange={(event) => {
+            setTimeline(null);
+            setError("");
+            setSelected(event.target.value);
+          }}>
+            <option value="">Select a record</option>
+            {patients.map(({ research_id }) => <option key={research_id}>{research_id}</option>)}
+          </select>
+        </label>
+        {error && <p role="alert">{error}</p>}
+        {timeline && (
+          <ul className="space-y-2">
+            {timeline.measurements.map((item, index) => (
+              <li key={index}>Day {item.day_from_first_measurement} · {item.name.replaceAll("_", " ")} · {item.value} {item.unit}</li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </main>
+  );
+}
+
 export default function WorkspaceSession({
   children,
 }: {
@@ -76,7 +141,7 @@ export default function WorkspaceSession({
     return (
       <>
         {error && <p role="alert" className="bg-red-950 p-3 text-center text-red-200">{error}</p>}
-        {children(session.user, signOut)}
+        {session.user?.role === "researcher" ? <ResearchWorkspace signOut={signOut} /> : children(session.user, signOut)}
       </>
     );
   }

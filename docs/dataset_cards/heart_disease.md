@@ -1,5 +1,7 @@
 # Heart Disease Dataset Card
 
+**Active registry evidence status:** `candidate_unvalidated`.
+
 ## Dataset Overview
 - **Name**: UCI Cleveland Heart Disease Dataset
 - **Source**: UCI Machine Learning Repository

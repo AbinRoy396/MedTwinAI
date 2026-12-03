@@ -1,5 +1,7 @@
 # Liver Disease (Synthetic) Dataset Card
 
+> **Historical record.** This card describes a superseded experiment. Claims and metrics below do not apply to the academic release. See the [active index](README.md).
+
 ## Dataset Overview
 - **Name**: Synthetic Liver Disease Training Dataset
 - **Source**: Programmatically generated (no real patient data)

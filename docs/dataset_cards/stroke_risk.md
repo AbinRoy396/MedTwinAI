@@ -1,5 +1,7 @@
 # Stroke Risk Dataset Card
 
+**Active registry evidence status:** `synthetic_demo`.
+
 ## Dataset Overview
 - **Name**: Clinical Stroke Risk Factors (synthetic, CHADS₂-VASc inspired)
 - **Source**: **SYNTHETIC DATA ONLY** - Generated from stroke risk factor literature

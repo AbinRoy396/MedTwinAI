@@ -25,7 +25,7 @@ from ai.imaging.ecg.ecg_model import ECGModel, load_ptbxl_data
 from ai.imaging.chest_xray.chest_xray_model import ChestXrayModel, load_chexpert_data
 from ai.imaging.multimodal.fusion_model import MultimodalFusionModel
 from ai.imaging.explainability.explainer import ModelExplainer
-import joblib
+from ai.model_artifacts import load_verified_joblib
 
 
 def evaluate_ecg_model(model_path: Path, data_dir: Path, output_dir: Path):
@@ -173,7 +173,7 @@ def evaluate_fusion_model(model_path: Path, data_dir: Path, output_dir: Path):
     X = df[feature_cols].values
     y = df['target'].values
     
-    model_data = joblib.load(model_path)
+    model_data = load_verified_joblib(model_path)
     model = model_data['model']
     scaler = model_data.get('scaler')
     
@@ -281,7 +281,7 @@ def generate_explanations(model_path: Path, data_dir: Path, output_dir: Path, n_
     feature_cols = [c for c in df.columns if c != 'target']
     X = df[feature_cols].values[:n_samples]
     
-    model_data = joblib.load(model_path)
+    model_data = load_verified_joblib(model_path)
     model = model_data['model']
     
     explainer = ModelExplainer(

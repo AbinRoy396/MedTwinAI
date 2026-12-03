@@ -1,10 +1,10 @@
 import pytest
-from fastapi.testclient import TestClient
+from conftest import test_client as make_client
 
 from app.main import app
 
 
-client = TestClient(app)
+client = make_client(app)
 
 
 def test_health_endpoint():
@@ -128,7 +128,7 @@ def test_prediction_can_be_clinician_reviewed():
     assert response.status_code == 200
     review = response.json()["clinician_review"]
     assert review["status"] == "accepted"
-    assert review["clinician_id"] == "demo-clinician"
+    assert review["clinician_id"] is None
 
 
 def test_demo_patient_collects_prediction_timeline():

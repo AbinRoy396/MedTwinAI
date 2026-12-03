@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from typing import Dict, List, Optional
 from pathlib import Path
 
-import joblib
+from ai.model_artifacts import load_verified_joblib
 import numpy as np
 import pandas as pd
 
@@ -40,7 +40,7 @@ class BaseDiseaseModel:
     def _load_model(self):
         model_path = Path(__file__).resolve().parents[1] / 'models' / f'{self.model_name}_model.joblib'
         if model_path.exists():
-            data = joblib.load(model_path)
+            data = load_verified_joblib(model_path)
             self.model = data['model']
             self.imputer = data.get('imputer')
             self.scaler = data.get('scaler')
@@ -97,7 +97,7 @@ class PublicTabularModel(BaseDiseaseModel):
     def _load_model(self):
         condition = "chronic-kidney-disease" if self.model_name == "ckd" else self.model_name.replace("_", "-")
         artifact_name = get_model_metadata(condition)["artifact"]
-        artifact = joblib.load(Path(__file__).resolve().parents[1] / "models" / artifact_name)
+        artifact = load_verified_joblib(Path(__file__).resolve().parents[1] / "models" / artifact_name)
         self.model = artifact["model"]
         self.feature_names = artifact["feature_names"]
         self.reference = artifact["reference"]
@@ -162,7 +162,7 @@ class PneumoniaModel(BaseDiseaseModel):
 
     def _load_model(self):
         name = get_model_metadata("pneumonia")["artifact"]
-        artifact = joblib.load(Path(__file__).resolve().parents[1] / "models" / name)
+        artifact = load_verified_joblib(Path(__file__).resolve().parents[1] / "models" / name)
         self.model = artifact["model"]
         self.threshold = float(artifact.get("threshold", 0.5))
 

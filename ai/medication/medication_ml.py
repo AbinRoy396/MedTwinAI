@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence
 
+from ai.model_artifacts import load_verified_joblib
 import joblib
 import numpy as np
 import pandas as pd
@@ -414,12 +415,6 @@ def _feature_row_for_payload(payload: Dict[str, Any], medication_name: str) -> p
     return result.reindex(OUTCOME_FEATURE_COLUMNS if len(result.index) >= len(OUTCOME_FEATURE_COLUMNS) else OUTCOME_FEATURE_COLUMNS, fill_value=0.0)
 
 
-def _load_or_train_model(path: Path, trainer) -> Any:
-    if path.exists():
-        return joblib.load(path)
-    return trainer()
-
-
 def _ddi_findings_for_payload(payload: Dict[str, Any]) -> List[Dict[str, Any]]:
     target_med = _canonical_drug_name(str(payload.get('medication_name', '')))
     meds = [target_med] + [_canonical_drug_name(item) for item in payload.get('current_medications', []) if str(item).strip()]
@@ -445,9 +440,9 @@ def _ddi_findings_for_payload(payload: Dict[str, Any]) -> List[Dict[str, Any]]:
 
 
 def predict_medication_intelligence(payload: Dict[str, Any]) -> MedicationModelPrediction:
-    outcome_bundle = _load_or_train_model(OUTCOME_MODEL_PATH, train_medication_models)
-    adr_bundle = _load_or_train_model(ADR_MODEL_PATH, train_medication_models)
-    ddi_bundle = _load_or_train_model(DDI_MODEL_PATH, train_medication_models)
+    outcome_bundle = load_verified_joblib(OUTCOME_MODEL_PATH)
+    adr_bundle = load_verified_joblib(ADR_MODEL_PATH)
+    ddi_bundle = load_verified_joblib(DDI_MODEL_PATH)
 
     outcome_model = outcome_bundle['model']
     adr_model = adr_bundle['model']

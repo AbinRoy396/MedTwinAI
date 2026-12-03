@@ -24,11 +24,16 @@ services:
       DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://medtwinai:change-me-for-local-development@db:5432/medtwinai}
       BACKEND_CORS_ORIGINS: ${BACKEND_CORS_ORIGINS:-http://localhost:3000}
       MEDTWIN_STORAGE: ${MEDTWIN_STORAGE:-postgres}
-      MEDTWIN_AUTH: ${MEDTWIN_AUTH:-0}
+      MEDTWIN_AUTH: ${MEDTWIN_AUTH:-1}
+      MEDTWIN_LOCAL_DEVELOPMENT: ${MEDTWIN_LOCAL_DEVELOPMENT:-0}
+      MEDTWIN_CONTAINER_BIND: "1"
       MEDTWIN_AUTH_COOKIE_SECURE: ${MEDTWIN_AUTH_COOKIE_SECURE:-1}
       MEDTWIN_STATE_FILE: /var/lib/medtwinai/.medtwinai_state.json
     volumes:
       - demo_state:/var/lib/medtwinai
+    read_only: true
+    tmpfs:
+      - /tmp
     ports:
       - "127.0.0.1:8000:8000"
     depends_on:

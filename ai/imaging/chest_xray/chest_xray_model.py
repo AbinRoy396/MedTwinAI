@@ -13,6 +13,7 @@ from pathlib import Path
 import json
 
 import numpy as np
+from ai.model_artifacts import load_verified_weights
 import torch
 import torch.nn as nn
 from torch.utils.data import Dataset, DataLoader
@@ -134,7 +135,7 @@ class ChestXrayModel:
         self.device = torch.device(device)
         self.threshold = threshold
         self.target_classes = target_classes or CHEXPERT_TARGET_CLASSES
-        self.model = ChestXrayClassifier(num_classes=len(self.target_classes)).to(self.device)
+        self.model = ChestXrayClassifier(num_classes=len(self.target_classes), pretrained=model_path is None).to(self.device)
         self.model_version = "1.0"
         
         self.transform = transforms.Compose([
@@ -143,7 +144,7 @@ class ChestXrayModel:
             transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]),
         ])
         
-        if model_path and model_path.exists():
+        if model_path is not None:
             self.load_model(model_path)
         else:
             self._init_weights()
@@ -156,7 +157,7 @@ class ChestXrayModel:
                     nn.init.constant_(m.bias, 0)
     
     def load_model(self, path: Path):
-        checkpoint = torch.load(path, map_location=self.device)
+        checkpoint = load_verified_weights(path, map_location=self.device)
         self.model.load_state_dict(checkpoint['model_state_dict'])
         self.threshold = checkpoint.get('threshold', self.threshold)
         self.target_classes = checkpoint.get('target_classes', self.target_classes)

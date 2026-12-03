@@ -5,7 +5,7 @@
 | Status | Meaning | API behaviour |
 | --- | --- | --- |
 | `candidate_unvalidated` | Uses real data but has not passed leakage audit, nested cross-validation, and independent validation. | Returns an explicit warning and requires clinician review. No diagnostic claim. |
-| `synthetic_demo` | Trained or evaluated using synthetic data. | Returns `Demo Result`, trust score `0`, and no clinical-style recommendation. |
+| `synthetic_demo` | Trained or evaluated using synthetic data. | Returns `Demo Result` with synthetic evidence labeling. |
 | `validated` | Reserved for future independently validated models with approved governance. | Not currently assigned to any artifact. |
 
 ## Dataset provenance and real-data controls
@@ -34,11 +34,19 @@ If the gate is missing, the pipeline falls back to the synthetic baseline and re
 
 ## Current release decision
 
-- Heart Disease is `candidate_unvalidated`. Its reported holdout AUC must be treated as suspicious until an independent leakage audit and external/untouched evaluation are complete.
-- Diabetes, CKD, liver disease, pneumonia, stroke risk, and sepsis are `synthetic_demo`. Their outputs support UI and workflow demonstrations only.
+- Heart disease, diabetes, CKD, liver disease, and PneumoniaMNIST are `candidate_unvalidated` public benchmarks.
+- Stroke risk and sepsis are `synthetic_demo` workflow demonstrations.
+- The `validated` status remains reserved. Historical API fields named `trust` carry a model score for compatibility. Clinical uncertainty is explicitly unestimated.
 - Medication intelligence is prototype-grade and may only be used in a clinician-reviewed research context until the real cohort workflow is executed in a secure, approved environment.
 
 Every registry update must include the artifact version, dataset card, model card, metrics reference, provenance metadata, explicit warning, and the security boundary under which the artifact is allowed to run. Promoting a model to `validated` requires documented approval, reproducible training, calibration and subgroup analysis, and external or untouched validation.
+
+## Evaluation required before a clinical claim
+
+- **CKD.** The reported within-cohort AUROC is 1.000. The exploratory missingness-only comparison reaches .823, and several inputs are diagnostic measurements with unresolved timing. Lock an assessment-time definition and audit measurement availability, site workflow, and missingness before verifying the existing artifact on a separate patient-disjoint cohort. The current analysis cannot establish leakage or its absence. [CKD audit](evaluation_reports/ckd.md#kidney-feature-leakage-audit) · [Operating-point audit](evaluation_reports/public_operating_point_audit.md)
+- **Liver.** The current holdout missed 43 of 102 positive examples. Report errors by prespecified subgroups and intended-use context on independent data before requesting a new operating point. [Liver report](evaluation_reports/liver_disease.md)
+- **Heart and diabetes.** Heart performance differs by site, and the target is historical angiographic classification. The historical diabetes cohort represents adult women of Pima Indian heritage. Define intended populations, index time, and prevalence before external evaluation. [Heart report](evaluation_reports/heart_disease.md) · [Diabetes report](evaluation_reports/diabetes.md)
+- **Minimum evaluation.** Preserve predictions from a locked artifact on the independent evaluation set. Report AUROC, average precision with the prevalence baseline, threshold-specific sensitivity, specificity, false negatives, PPV and NPV, Brier score, calibration intercept and slope, calibration plots, and denominators and uncertainty intervals for prespecified subgroups. Account for clustering and quantify variation across sites and time periods. The current aggregate scores cannot reconstruct AUPRC. The existing fixed-prediction bootstrap does not quantify model-development or deployment uncertainty. [TRIPOD+AI](https://www.bmj.com/content/385/bmj-2023-078378)
 
 ## Institutional review expectations for MIMIC-IV or equivalent data
 

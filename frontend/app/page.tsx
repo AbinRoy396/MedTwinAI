@@ -43,7 +43,7 @@ type DigitalTwin = {
   };
   vital_signs: TwinMeasurement[];
   clinical_events: Array<{ event_type: string; title: string; description: string; occurred_at: string; severity: string }>; 
-  risk_trajectories: Record<string, Array<{ risk_score: number; risk_category: string; confidence: number; timestamp: string }>>;
+  risk_trajectories: Record<string, Array<{ risk_score: number | null; risk_category: string; confidence: number; timestamp: string }>>;
   predictions_count: number;
   drug_safety_checks_count: number;
   last_updated: string;
@@ -275,25 +275,11 @@ function Dashboard({ user, signOut }: { user: WorkspaceUser | null; signOut: () 
   };
 
   const riskEntries = useMemo(() => {
-    if (!timeline && !clinicalSummary) return [] as Array<[string, number]>;
-    const summary: Record<string, number> = {};
-
-    if (clinicalSummary && clinicalSummary.risk_summary) {
-      Object.entries(clinicalSummary.risk_summary).forEach(([label, category]) => {
-        const numericWeight = category.toLowerCase().includes("very high") ? 0.9 : category.toLowerCase().includes("high") ? 0.75 : category.toLowerCase().includes("moderate") ? 0.5 : category.toLowerCase().includes("low") ? 0.25 : 0.15;
-        summary[label] = Number(numericWeight);
-      });
-    }
-
-    if (timeline) {
-      Object.values(timeline.risk_trajectories || {}).forEach((points) => {
-        const last = points[points.length - 1];
-        if (last) summary[last.risk_category] = Number(last.risk_score || 0);
-      });
-    }
-
-    return Object.entries(summary);
-  }, [timeline, clinicalSummary]);
+    return Object.entries(timeline?.risk_trajectories ?? {}).flatMap(([condition, points]) => {
+      const last = points.at(-1);
+      return last ? [[condition, last.risk_category]] : [];
+    });
+  }, [timeline]);
 
   return (
     <main className="min-h-screen bg-slate-950 px-5 py-8 text-slate-100">
@@ -413,15 +399,15 @@ function Dashboard({ user, signOut }: { user: WorkspaceUser | null; signOut: () 
                       )}
                     </div>
                     <div className="rounded-xl border border-slate-700 bg-slate-950 p-4">
-                      <h3 className="font-semibold text-cyan-300">Risk trajectory</h3>
+                      <h3 className="font-semibold text-cyan-300">Historical model categories</h3>
                       {riskEntries.length === 0 ? (
-                        <p className="mt-3 text-sm text-slate-400">No risk trajectory recorded yet.</p>
+                        <p className="mt-3 text-sm text-slate-400">No model predictions recorded yet.</p>
                       ) : (
                         <ul className="mt-3 space-y-2 text-sm text-slate-200">
                           {riskEntries.map(([label, score]) => (
                             <li key={label} className="flex items-center justify-between rounded bg-slate-800 px-2 py-2">
                               <span>{label}</span>
-                              <span className="font-semibold text-cyan-300">{Number(score).toFixed(2)}</span>
+                              <span className="font-semibold text-cyan-300">{score}</span>
                             </li>
                           ))}
                         </ul>

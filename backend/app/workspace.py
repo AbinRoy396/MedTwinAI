@@ -1,11 +1,15 @@
 """Optional access controls for the synthetic PostgreSQL workspace."""
 
 import os
+from contextvars import ContextVar
+from datetime import datetime
 import re
 from hashlib import scrypt, sha256
 from hmac import compare_digest
+from ipaddress import ip_address, ip_network
 from secrets import token_hex, token_urlsafe
 from typing import Literal
+from uuid import UUID, uuid4
 
 from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import BaseModel, Field
@@ -14,16 +18,25 @@ from starlette.concurrency import run_in_threadpool
 
 from app.config import get_settings
 from app.database import engine
+from app.postgres_store import read_twin, state_connection, workspace_transaction
 
-AUTH_ENABLED = os.getenv("MEDTWIN_AUTH", "0") == "1"
-if AUTH_ENABLED and os.getenv("MEDTWIN_STORAGE") != "postgres":
+LOCAL_DEVELOPMENT = os.getenv("MEDTWIN_LOCAL_DEVELOPMENT") == "1"
+AUTH_ENABLED = os.getenv("MEDTWIN_AUTH", "1") != "0"
+if not AUTH_ENABLED and not LOCAL_DEVELOPMENT:
+    raise RuntimeError("Disabling workspace sign-in requires explicit local development mode.")
+if AUTH_ENABLED and os.getenv("MEDTWIN_STORAGE", "postgres") != "postgres":
     raise RuntimeError("Workspace sign-in requires PostgreSQL.")
 if AUTH_ENABLED and "*" in get_settings().cors_origins:
     raise RuntimeError("Workspace sign-in requires explicit allowed origins.")
 COOKIE = "medtwin_session"
 COOKIE_SECURE = os.getenv("MEDTWIN_AUTH_COOKIE_SECURE", "1") == "1"
+CONTAINER_BIND = os.getenv("MEDTWIN_CONTAINER_BIND") == "1"
+CONTAINER_PEER_NETWORKS = tuple(map(ip_network, ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")))
 ROLES = ("administrator", "clinician_reviewer", "researcher")
 router = APIRouter(prefix="/auth", tags=["workspace access"])
+current_request: ContextVar[Request | None] = ContextVar("current_workspace_request", default=None)
+ResearchPurpose = Literal["longitudinal_measurements"]
+RESEARCH_PURPOSE = "longitudinal_measurements"
 
 PATIENT_READS = {
     "/digital-twin/{patient_id}/activity",
@@ -36,6 +49,7 @@ CLINICIAN_ROUTES = {
     ("POST", "/digital-twin/{patient_id}/medications/assess"),
     ("GET", "/digital-twin/{patient_id}/medications/checks"),
     ("GET", "/digital-twin/{patient_id}/medications/context"),
+    ("PATCH", "/digital-twin/{patient_id}/allergy-records/{index}"),
     ("POST", "/digital-twin/{patient_id}/medications/checks"),
     ("POST", "/predict/heart-disease"),
     ("POST", "/predict/diabetes"),
@@ -54,15 +68,33 @@ def session_digest(token: str) -> str:
     return sha256(token.encode()).hexdigest()
 
 
+def _insert_audit(connection, username, action, patient_ids, status):
+    connection.execute(text("""
+        INSERT INTO medtwin_access_audit (username, action, patient_id, status)
+        VALUES (:username, :action, :patient_id, :status)
+    """), [
+        {"username": username, "action": action, "patient_id": patient_id, "status": status}
+        for patient_id in patient_ids
+    ])
+
+
 def audit(username: str | None, action: str, patient_ids: list[str | None], status: int) -> None:
     with engine.begin() as connection:
-        connection.execute(text("""
-            INSERT INTO medtwin_access_audit (username, action, patient_id, status)
-            VALUES (:username, :action, :patient_id, :status)
-        """), [
-            {"username": username, "action": action, "patient_id": patient_id, "status": status}
-            for patient_id in patient_ids
-        ])
+        _insert_audit(connection, username, action, patient_ids, status)
+
+
+def audit_mutation(request: Request, connection=None) -> None:
+    action = getattr(request.state, "audit_action", None)
+    if not action:
+        return
+    patient_ids = getattr(request.state, "audit_patient_ids", None) or [request.state.patient_id]
+    status = request.scope["route"].status_code or 200
+    if connection is None:
+        with state_connection(write=True) as active:
+            _insert_audit(active, request.state.user["username"], action, patient_ids, status)
+    else:
+        _insert_audit(connection, request.state.user["username"], action, patient_ids, status)
+    request.state.audit_in_mutation = True
 
 
 def principal(token: str | None) -> dict[str, str] | None:
@@ -78,12 +110,27 @@ def principal(token: str | None) -> dict[str, str] | None:
 
 
 def assigned_patients(user: dict[str, str]) -> set[str]:
-    with engine.connect() as connection:
+    with state_connection() as connection:
         return set(connection.execute(text("""
-            SELECT a.patient_id FROM medtwin_assignments a
-            LEFT JOIN medtwin_research_consent c ON c.patient_id = a.patient_id
-            WHERE a.username = :username AND (:role <> 'researcher' OR c.allowed IS TRUE)
+            SELECT patient_id FROM medtwin_assignments WHERE username = :username
         """), user).scalars())
+
+
+def recheck_patient_access(request: Request | None, patient_id: str | None) -> None:
+    if request is None or patient_id is None:
+        return
+    user = request.state.user
+    if user["role"] == "administrator":
+        return
+    with state_connection() as connection:
+        allowed = connection.execute(text("""
+            SELECT EXISTS (
+                SELECT 1 FROM medtwin_assignments
+                WHERE username = :username AND patient_id = :patient_id
+            )
+        """), {"username": user["username"], "patient_id": patient_id}).scalar_one()
+    if not allowed:
+        raise HTTPException(403, "Patient assignment is no longer active.")
 
 
 def prediction_patient(prediction_id: str) -> str | None:
@@ -94,14 +141,22 @@ def prediction_patient(prediction_id: str) -> str | None:
 
 
 async def authorize(request: Request) -> None:
-    if not AUTH_ENABLED:
-        return
     path = request.scope["route"].path
     method = request.method
     if method not in {"GET", "HEAD", "OPTIONS"}:
         origin = request.headers.get("origin")
         if origin is not None and origin != str(request.base_url).rstrip("/") and origin not in get_settings().cors_origins:
             raise HTTPException(403, "Request origin is not allowed.")
+    if not AUTH_ENABLED:
+        if request.url.hostname not in {"localhost", "127.0.0.1", "::1"}:
+            raise HTTPException(403, "Local development requires a loopback hostname.")
+        try:
+            peer = ip_address(request.client.host if request.client else "")
+        except ValueError:
+            raise HTTPException(403, "Local development requires a local connection.") from None
+        if not (peer.is_loopback or (CONTAINER_BIND and any(peer in network for network in CONTAINER_PEER_NETWORKS))):
+            raise HTTPException(403, "Local development requires a local connection.")
+        return
     if path in {"/health", "/auth/login", "/auth/session"}:
         return
 
@@ -122,9 +177,16 @@ async def authorize(request: Request) -> None:
         raise HTTPException(401, "Sign in to the workspace.")
     request.state.user = user
     role = user["role"]
-    if role == "administrator" or (method == "GET" and path in {"/conditions", "/patients"}):
-        return
     if path == "/auth/logout" and method == "POST":
+        return
+    research_route = path in {"/auth/research/patients", "/auth/research/patients/{research_id}"}
+    if research_route:
+        if role == "researcher" and method == "GET":
+            return
+        raise HTTPException(403, "This route requires the researcher role.")
+    if role == "researcher":
+        raise HTTPException(403, "Use the purpose-specific research view.")
+    if role == "administrator" or (method == "GET" and path in {"/conditions", "/patients"}):
         return
     permitted = (method == "GET" and path in PATIENT_READS) or (
         role == "clinician_reviewer" and (method, path) in CLINICIAN_ROUTES
@@ -134,12 +196,17 @@ async def authorize(request: Request) -> None:
 
 
 async def audit_request(request: Request, call_next):
-    response = await call_next(request)
+    token = current_request.set(request)
+    try:
+        response = await call_next(request)
+    finally:
+        current_request.reset(token)
     action = getattr(request.state, "audit_action", None)
     if action:
         user = getattr(request.state, "user", None)
         patient_ids = getattr(request.state, "audit_patient_ids", None) or [request.state.patient_id]
-        await run_in_threadpool(audit, user["username"] if user else None, action, patient_ids, response.status_code)
+        if not getattr(request.state, "audit_in_mutation", False):
+            await run_in_threadpool(audit, user["username"] if user else None, action, patient_ids, response.status_code)
         response.headers["Cache-Control"] = "no-store"
     return response
 
@@ -147,6 +214,37 @@ async def audit_request(request: Request, call_next):
 class LoginInput(BaseModel):
     username: str = Field(min_length=1, max_length=64)
     password: str = Field(min_length=1, max_length=256)
+
+
+def admit_login(source: str, username: str) -> None:
+    with engine.begin() as connection:
+        attempts = connection.execute(text("""
+            INSERT INTO medtwin_login_sources (source, window_started, attempts)
+            VALUES (:source, now(), 1)
+            ON CONFLICT (source) DO UPDATE SET
+                attempts = CASE WHEN medtwin_login_sources.window_started > now() - interval '1 minute'
+                    THEN LEAST(medtwin_login_sources.attempts + 1, 21) ELSE 1 END,
+                window_started = CASE WHEN medtwin_login_sources.window_started > now() - interval '1 minute'
+                    THEN medtwin_login_sources.window_started ELSE now() END
+            RETURNING attempts
+        """), {"source": source}).scalar_one()
+    if attempts > 20:
+        raise HTTPException(429, "Too many sign-in attempts from this source.")
+
+    with engine.begin() as connection:
+        failures = connection.execute(text("""
+            INSERT INTO medtwin_login_accounts (username, failures, next_attempt, updated_at)
+            VALUES (:username, 0, now() + interval '1 second', now())
+            ON CONFLICT (username) DO UPDATE SET
+                failures = CASE WHEN medtwin_login_accounts.updated_at < now() - interval '15 minutes'
+                    THEN 0 ELSE medtwin_login_accounts.failures END,
+                next_attempt = now() + interval '1 second',
+                updated_at = now()
+            WHERE medtwin_login_accounts.next_attempt <= now()
+            RETURNING failures
+        """), {"username": username}).scalar_one_or_none()
+    if failures is None:
+        raise HTTPException(429, "Try signing in again shortly.")
 
 
 @router.get("/session")
@@ -162,20 +260,22 @@ def login(payload: LoginInput, request: Request, response: Response):
     username = payload.username.strip().lower()
     if not re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,63}", username):
         raise HTTPException(401, "Invalid sign-in credentials.")
-    with engine.begin() as connection:
-        connection.execute(text("SELECT pg_advisory_xact_lock(49172022)"))
-        failures = connection.execute(text("""
-            SELECT count(*), count(*) FILTER (WHERE username = :username) FROM medtwin_access_audit
-            WHERE action = 'sign_in' AND status = 401
-            AND occurred_at > now() - interval '5 minutes'
-        """), {"username": username}).one()
-        if failures[0] >= 100 or failures[1] >= 10:
-            raise HTTPException(429, "Too many sign-in attempts. Try again in a few minutes.")
+    admit_login(request.client.host if request.client else "unknown", username)
+    with engine.connect() as connection:
         user = connection.execute(text("""
             SELECT role, password_salt, password_digest FROM medtwin_users WHERE username = :username
         """), {"username": username}).mappings().one_or_none()
-        digest = password_digest(payload.password, user["password_salt"] if user else "0" * 64)
-        valid = compare_digest(digest, user["password_digest"] if user else "0" * 128) and user is not None
+    digest = password_digest(payload.password, user["password_salt"] if user else "0" * 64)
+    valid = compare_digest(digest, user["password_digest"] if user else "0" * 128) and user is not None
+    with engine.begin() as connection:
+        connection.execute(text("""
+            UPDATE medtwin_login_accounts
+            SET failures = CASE WHEN :valid THEN 0 ELSE LEAST(failures + 1, 6) END,
+                next_attempt = CASE WHEN :valid THEN now()
+                    ELSE now() + make_interval(secs => LEAST(60, 1 << LEAST(failures + 1, 6))) END,
+                updated_at = now()
+            WHERE username = :username
+        """), {"username": username, "valid": valid})
         connection.execute(text("""
             INSERT INTO medtwin_access_audit (username, action, status)
             VALUES (:username, 'sign_in', :status)
@@ -214,10 +314,10 @@ class AssignmentInput(BaseModel):
 
 
 @router.put("/patients/{patient_id}/assignments")
-def set_assignment(patient_id: str, payload: AssignmentInput):
+def set_assignment(patient_id: str, payload: AssignmentInput, request: Request):
     if not AUTH_ENABLED:
         raise HTTPException(404, "Workspace sign-in is disabled.")
-    with engine.begin() as connection:
+    with workspace_transaction(write=True, patient_id=patient_id) as connection:
         params = {"patient_id": patient_id, "username": payload.username}
         if payload.allowed:
             inserted = connection.execute(text("""
@@ -234,28 +334,102 @@ def set_assignment(patient_id: str, payload: AssignmentInput):
             connection.execute(text("""
                 DELETE FROM medtwin_assignments WHERE username = :username AND patient_id = :patient_id
             """), params)
+        audit_mutation(request, connection)
     return {"allowed": payload.allowed}
 
 
 class ConsentInput(BaseModel):
     research_allowed: bool
+    purpose: ResearchPurpose
 
 
 @router.put("/patients/{patient_id}/research-consent")
 def set_consent(patient_id: str, payload: ConsentInput, request: Request):
     if not AUTH_ENABLED:
         raise HTTPException(404, "Workspace sign-in is disabled.")
-    with engine.begin() as connection:
+    with workspace_transaction(write=True, patient_id=patient_id) as connection:
         result = connection.execute(text("""
-            INSERT INTO medtwin_research_consent (patient_id, allowed, recorded_by)
-            SELECT patient_id, :allowed, :username FROM medtwin_patients WHERE patient_id = :patient_id
-            ON CONFLICT (patient_id) DO UPDATE SET
+            INSERT INTO medtwin_research_consent (patient_id, allowed, recorded_by, purpose, research_id)
+            SELECT patient_id, :allowed, :username, :purpose, :research_id FROM medtwin_patients WHERE patient_id = :patient_id
+            ON CONFLICT (patient_id, purpose) DO UPDATE SET
                 allowed = excluded.allowed, recorded_by = excluded.recorded_by, recorded_at = now()
             RETURNING patient_id
-        """), {"patient_id": patient_id, "allowed": payload.research_allowed, "username": request.state.user["username"]})
+        """), {"patient_id": patient_id, "allowed": payload.research_allowed, "username": request.state.user["username"],
+                  "purpose": payload.purpose, "research_id": uuid4()})
         if result.scalar_one_or_none() is None:
             raise HTTPException(404, "Patient was not found.")
-    return {"research_allowed": payload.research_allowed}
+        audit_mutation(request, connection)
+    return {"research_allowed": payload.research_allowed, "purpose": payload.purpose}
+
+
+class ResearchPatient(BaseModel):
+    research_id: UUID
+
+
+class ResearchMeasurement(BaseModel):
+    name: Literal["heart_rate", "blood_pressure_systolic", "blood_pressure_diastolic", "oxygen_saturation"]
+    value: float
+    unit: Literal["bpm", "mmHg", "%"]
+    day_from_first_measurement: int
+
+
+class ResearchTimeline(ResearchPatient):
+    purpose: ResearchPurpose = RESEARCH_PURPOSE
+    measurements: list[ResearchMeasurement]
+
+
+def _research_membership(connection, username: str, research_id: UUID | None = None):
+    statement = """
+        SELECT c.patient_id, c.research_id FROM medtwin_research_consent c
+        JOIN medtwin_assignments a USING (patient_id)
+        WHERE a.username = :username AND c.purpose = :purpose AND c.allowed
+    """
+    params = {"username": username, "purpose": RESEARCH_PURPOSE}
+    if research_id is not None:
+        statement += " AND c.research_id = :research_id"
+        params["research_id"] = research_id
+    return connection.execute(text(statement + " ORDER BY c.research_id"), params).all()
+
+
+@router.get("/research/patients", response_model=list[ResearchPatient])
+def list_research_patients(request: Request):
+    if not AUTH_ENABLED:
+        raise HTTPException(404, "Research access requires authentication.")
+    with state_connection() as connection:
+        records = _research_membership(connection, request.state.user["username"])
+    request.state.audit_patient_ids = [record.patient_id for record in records]
+    return [ResearchPatient(research_id=record.research_id) for record in records]
+
+
+@router.get("/research/patients/{research_id}", response_model=ResearchTimeline)
+def research_timeline(research_id: UUID, request: Request):
+    if not AUTH_ENABLED:
+        raise HTTPException(404, "Research access requires authentication.")
+    username = request.state.user["username"]
+    with state_connection() as connection:
+        records = _research_membership(connection, username, research_id)
+    if not records:
+        raise HTTPException(403, "Research consent or assignment is unavailable.")
+    patient_id = records[0].patient_id
+    request.state.patient_id = patient_id
+    with workspace_transaction(write=False, patient_id=patient_id) as connection:
+        if not _research_membership(connection, username, research_id):
+            raise HTTPException(403, "Research consent or assignment is no longer active.")
+        stored = read_twin(patient_id) or {}
+        allowed = {"heart_rate": "bpm", "blood_pressure_systolic": "mmHg",
+                   "blood_pressure_diastolic": "mmHg", "oxygen_saturation": "%"}
+        accepted_units = {name: {unit} for name, unit in allowed.items()}
+        accepted_units["heart_rate"].add("/min")
+        measurements = sorted(
+            (datetime.fromisoformat(item["measured_at"]), item["vital_type"], item["value"])
+            for item in stored.get("vital_signs", [])
+            if item.get("unit") in accepted_units.get(item.get("vital_type"), ())
+        )
+        return ResearchTimeline(research_id=research_id, measurements=[
+            ResearchMeasurement(name=name, value=value, unit=allowed[name],
+                                day_from_first_measurement=(timestamp - measurements[0][0]).days)
+            for timestamp, name, value in measurements
+        ])
 
 
 def create_account(username: str, role: Literal["administrator", "clinician_reviewer", "researcher"], password: str) -> None:

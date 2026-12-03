@@ -1,5 +1,7 @@
 # Heart Disease Dataset Card
 
+> **Historical record.** This card describes a superseded experiment. Claims and metrics below do not apply to the academic release. See the [active index](README.md).
+
 ## Dataset Overview
 - **Name**: Combined Heart Disease Dataset (Cleveland + UCI)
 - **Source**: UCI Machine Learning Repository

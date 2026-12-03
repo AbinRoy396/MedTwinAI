@@ -7,3 +7,6 @@ ai/data/raw
 ai/data/processed
 frontend/node_modules
 frontend/.next
+digital_twin/store.json
+digital_twin/store.json.lock
+digital_twin/store.tmp

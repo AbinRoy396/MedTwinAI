@@ -1,5 +1,7 @@
 # MedTwinAI
 
+[Academic release 0.2.0-academic.1](docs/releases/0.2.0-academic.1.md) covers installation, the synthetic demonstration, verification, and the release checklist.
+
 An explainable and trustworthy multimodal digital twin prototype for personalized healthcare decision support.
 
 ## Project Status
@@ -15,7 +17,7 @@ docker compose up --build --wait
 
 Follow [Disease catalog and live demo](#disease-catalog-and-live-demo) to import the sample records, select a patient, run a prediction, record a review, check a proposed medication, and export the timeline. The Compose stack uses PostgreSQL; do not use real patient data.
 
-The CI job in `.github/workflows/ci.yml` is the release verification source of truth. It builds the Compose stack, runs backend tests and the browser demo, recreates the API container, runs authenticated workspace checks against PostgreSQL, and verifies a database backup/restore. To run the non-container checks locally, install the pinned API dependencies with `python -m pip install -r backend/requirements-demo.txt`, run `python -m pytest backend/tests -q` from the repository root, and run `npm ci` followed by `npm run build` in `frontend`. The browser demo needs reachable frontend/API services and Playwright's Chromium shell; it can also run against locally started JSON-backed services. PostgreSQL, the authenticated database workspace, backup/restore, and API-container recreation require Docker.
+The CI job in `.github/workflows/ci.yml` builds the Compose stack, runs backend tests and the browser demo, recreates the API container, checks authenticated access against PostgreSQL, and verifies backup and restore. To run the local checks, install the pinned API dependencies with `python -m pip install -r backend/requirements-demo.txt`, run `python -m pytest backend/tests -q` from the repository root, and run `npm ci` followed by `npm run build` in `frontend`. For authenticated integration tests, migrate a disposable loopback PostgreSQL database, set `DATABASE_URL`, `MEDTWIN_AUTH=1`, and `MEDTWIN_STORAGE=postgres`, then run `python -m pytest backend/tests/test_workspace.py -q`. The browser demo requires local frontend and API services and Playwright's Chromium shell.
 
 ## AI model scope
 
@@ -70,12 +72,11 @@ In the dashboard, select **Pneumonia** under **Prediction condition** and choose
 
 ## Run the backend
 ```bash
-cd backend
-python -m pip install -r requirements-demo.txt
-uvicorn app.main:app --reload
+python -m pip install -r backend/requirements-demo.txt
+PYTHONPATH=.:backend python -m app.serve
 ```
 
-Then open http://localhost:8000/docs for the Swagger UI. To run the dashboard without Docker, open another terminal from the repository root:
+The API binds to loopback and defaults to authenticated PostgreSQL. Set `DATABASE_URL` to a local PostgreSQL database and provision a workspace account. For an isolated JSON-backed synthetic demo, set `MEDTWIN_AUTH=0`, `MEDTWIN_LOCAL_DEVELOPMENT=1`, and `MEDTWIN_STORAGE=json` before starting. Then open http://localhost:8000/docs for the Swagger UI. To run the dashboard without Docker, open another terminal from the repository root:
 
 ```bash
 cd frontend
@@ -91,7 +92,7 @@ Copy `.env.example` to `.env`. Set the same local password in `POSTGRES_PASSWORD
 docker compose up --build
 ```
 
-Open the frontend at http://localhost:3000 and the API at http://localhost:8000/docs. Compose publishes the services on loopback and applies the PostgreSQL migrations before starting the API. Profiles, imported encounters, vitals, medication events, predictions, and reviews persist in the `postgres_data` volume. The standalone API uses JSON by default. Set `MEDTWIN_STORAGE=json` for Compose if you want to use the earlier demo store in the `demo_state` volume.
+Open the frontend at http://localhost:3000 and the API at http://localhost:8000/docs. Compose publishes the services on loopback and applies the PostgreSQL migrations, including `003_security_integrity.sql`, before starting the API. Profiles, imported encounters, vitals, medication events, predictions, and review revisions persist in the `postgres_data` volume. Set `MEDTWIN_AUTH=0` and `MEDTWIN_LOCAL_DEVELOPMENT=1` only for a synthetic, isolated loopback demo. To also use the earlier JSON demo store in the `demo_state` volume, set `MEDTWIN_STORAGE=json`. Keep the Compose bridge isolated and avoid proxies in local-development mode.
 
 The default Compose image installs the dependencies for the dashboard and tabular API. Set `MEDTWIN_BACKEND_TARGET=research` before building to include the optional imaging and experiment dependencies.
 
@@ -118,7 +119,7 @@ docker compose exec -T db pg_restore --exit-on-error -U medtwinai -d medtwin_res
 
 ### Signed-in workspace for synthetic data
 
-Set `MEDTWIN_AUTH=1` in `.env` and start the Compose stack. Provision local accounts with the interactive CLI:
+Sign-in is enabled by default. Start the Compose stack and provision local accounts with the interactive CLI:
 
 ```bash
 docker compose exec backend python -m app.create_account demo-admin administrator
@@ -126,15 +127,27 @@ docker compose exec backend python -m app.create_account demo-reviewer clinician
 docker compose exec backend python -m app.create_account demo-researcher researcher
 ```
 
-Sign in at http://localhost:3000. The administrator can import sample records and manage assignments through the API documentation under **workspace access**. Use `PUT /auth/patients/{patient_id}/assignments` with `username` and `allowed` to add or revoke a patient assignment. Use `PUT /auth/patients/{patient_id}/research-consent` with `research_allowed` to record or revoke research consent.
+Sign in at http://localhost:3000. The administrator can import sample records and manage assignments through the API documentation under **workspace access**. Use `PUT /auth/patients/{patient_id}/assignments` with `username` and `allowed` to add or revoke a patient assignment. To record or revoke research consent, use `PUT /auth/patients/{patient_id}/research-consent` with the explicit purpose and `research_allowed`.
 
 | Role | Access |
 | --- | --- |
 | Administrator | Import and manage synthetic records, assignments, and consent. |
 | Clinician reviewer | View assigned patients, run public benchmark predictions for those patients, record reviews, and export assigned records. |
-| Researcher | View assigned records with recorded research consent. |
+| Researcher | View selected pseudonymous measurements where assignment and purpose-specific consent are active. |
 
 Sessions use secure, HTTP-only cookies. For local HTTP browsers that require it, set `MEDTWIN_AUTH_COOKIE_SECURE=0` only on the loopback synthetic stack. Keep the frontend and API on the same hostname so the browser can use the session cookie. Signed-in API actions record the account, route, patient, timestamp, and result in `medtwin_access_audit`. The signed-in account supplies the reviewer identity.
+
+Review revisions are append-only in PostgreSQL and update the latest-review projection in the same transaction. Legacy reviews and reviews created in explicit unauthenticated demo mode have no verified actor in revision history. Login allows 20 attempts per direct client address per minute and applies per-account backoff capped at 60 seconds. The normal launchers ignore forwarded client headers.
+
+Migration `004_research_purpose.sql` retains legacy consent for audit history. Research access requires an explicit grant with `{"purpose":"longitudinal_measurements","research_allowed":true}` and a patient assignment. Researchers get a separate pseudonymous view with selected measurements and relative observation days. A patient-scoped read rechecks assignment and consent after taking the same lock used by revocation. Previously delivered information remains outside that transaction guarantee.
+
+The backend container runs as UID/GID 10001 with a read-only root filesystem and a separate state volume. Before reusing a JSON demo volume, verify that UID 10001 owns its state directory and files. The runtime deserializes packaged artifacts only after verifying them against `ai/models/release_manifest.json`. Review manifest changes with the corresponding artifact release. The standalone Digital Twin also supports an explicit operator-configured path and digest.
+
+See [medication safety evidence and limits](docs/medication-safety-evidence.md) for chart versus scenario behavior and rule provenance. The Digital Twin shows recorded measurements and historical model categories. What-if medication additions are experimental catalog comparisons, and the API does not estimate treatment effects.
+
+The API limits write request bodies to 8 MiB and login requests to 8 KiB. EHR imports are capped at 500 records and CSV text at 1,048,576 characters. Research imaging accepts single-frame PNG or JPEG up to 4096 pixels per side and 12 million pixels total. ECG inputs require 12 leads with 1,000 finite samples per lead.
+
+Apply `005_clinical_idempotency.sql` for authenticated PostgreSQL retries. Clients may send an `Idempotency-Key` UUID with clinician review, vital, medication-event, clinical-event, allergy-correction, and saved-medication-check writes. Repeat the same key and inputs for a retry. An authorized repeat returns the original response, and reused keys with different inputs return 409. Keys are scoped by actor, route, and resource. The JSON demo and unkeyed requests retain their existing retry behavior. [Research evaluation](docs/evaluation_reports/research_evaluation.md)
 
 ## Disease catalog and live demo
 
@@ -177,6 +190,8 @@ curl -X POST http://127.0.0.1:8000/patients \
 ```
 
 Use sample or synthetic patient data for the local demo. Imported encounters retain their source and timestamp. Reimporting the same record preserves the existing timeline. Supply a stable patient ID to link separate encounters.
+
+The proposed-medication check recognizes Augmentin and the mapped generic combination names. It lists both verified ingredients, checks recorded allergies against their names, and runs the available amoxicillin catalog rules. The result stays at partial coverage and has no combination-level risk score. [DailyMed product label](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=04a31a42-d79e-bbb4-e063-6394a90a63ee)
 
 ## Verification
 

@@ -1,5 +1,7 @@
 # Sepsis Dataset Card
 
+**Active registry evidence status:** `synthetic_demo`.
+
 ## Dataset Overview
 - **Name**: Clinical Sepsis Criteria (synthetic, qSOFA/Sepsis-3 inspired)
 - **Source**: **SYNTHETIC DATA ONLY** - Generated from sepsis clinical criteria

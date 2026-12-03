@@ -2,30 +2,37 @@ import csv
 import io
 import json
 from copy import deepcopy
-from dataclasses import asdict
-from datetime import datetime, timezone
+from dataclasses import asdict, replace
+from datetime import datetime, timedelta, timezone
 from functools import wraps
+from inspect import signature
 from hashlib import sha256
-from threading import RLock
 from typing import Annotated, Any, Dict, List, Literal, Optional
 from uuid import UUID, uuid4
 
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
 
+from ai.model_artifacts import MODEL_ROOT, load_verified_joblib
 from app.config import get_settings
 from app import workspace
+from app import postgres_store
+from backend.request_limits import RequestSizeLimit
 from app.state_store import (
-    get_patient_prediction_ids,
+    get_patient_predictions,
+    get_patient_profiles,
     get_patient_record,
     get_prediction_record,
     get_twin_record,
     save_patient_record,
     save_patient_records,
     save_prediction_record,
-    snapshot as load_persisted_state,
+    save_review_revision,
+    workspace_transaction,
 )
 from ai.medication.medication_module import MedicationAssessmentInput as MedicationAssessmentServiceInput
 from ai.medication.medication_module import analyze_medication_assessment
@@ -59,7 +66,7 @@ except Exception:
 from ai.drugs.drug_database import (
     DRUG_DATABASE, DRUG_INTERACTIONS, DRUG_DISEASE_CONTRAINDICATIONS,
     RENAL_DOSING_GUIDELINES, HEPATIC_DOSING_GUIDELINES,
-    DRUG_CATALOG_VERSION,
+    COMBINATION_PRODUCTS, DRUG_CATALOG_VERSION, DISABLED_CONTRAINDICATION_NOTICES,
     Drug, DrugInteraction, DrugContraindication, AdverseDrugReaction, DrugDosing,
     InteractionSeverity, ContraindicationType
 )
@@ -68,7 +75,6 @@ from ai.digital_twin.models import (
     AllergyRecord, DigitalTwinPatient, DigitalTwinTimeline, VitalSign, VitalType,
     ClinicalEvent, EventType, MedicationEvent, RiskTrajectoryPoint,
     WhatIfScenario, ClinicalSummary,
-    DIGITAL_TWINS, WHAT_IF_SCENARIOS, CLINICAL_SUMMARIES
 )
 
 from ai.diseases.feature_schemas import (
@@ -87,6 +93,7 @@ app = FastAPI(
 app.include_router(workspace.router)
 if workspace.AUTH_ENABLED:
     app.middleware("http")(workspace.audit_request)
+app.add_middleware(RequestSizeLimit, path_limits={"/auth/login": 8192})
 settings = get_settings()
 app.add_middleware(
     CORSMiddleware,
@@ -95,6 +102,12 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.exception_handler(RequestValidationError)
+async def safe_validation_error(_: Request, exception: RequestValidationError):
+    errors = [{key: error[key] for key in ("type", "loc", "msg")} for error in exception.errors()[:30]]
+    return JSONResponse({"detail": errors}, status_code=422)
 
 
 Age = Annotated[int, Field(ge=0, le=120, description="Age in years (0–120).")]
@@ -147,22 +160,29 @@ class SepsisInput(PatientLinkedInput, SepsisFeatures):
     pass
 
 
+ECGSample = Annotated[float, Field(ge=-3.4e38, le=3.4e38, allow_inf_nan=False)]
+ECGLead = Annotated[list[ECGSample], Field(min_length=1000, max_length=1000)]
+ECGSignal = Annotated[list[ECGLead], Field(min_length=12, max_length=12)]
+ImagePayload = Annotated[str, Field(min_length=1, max_length=4 * 1024 * 1024)]
+MAX_IMPORT_RECORDS = 500
+
+
 class ECGInput(PatientLinkedInput):
-    ecg_signal: List[List[float]] = Field(
+    ecg_signal: ECGSignal = Field(
         description="12-lead ECG signal as list of 12 lists, each with 1000 samples (10 seconds at 100Hz)"
     )
-    sampling_rate: int = Field(default=100, description="Sampling rate in Hz")
+    sampling_rate: int = Field(default=100, ge=1, le=10000, description="Sampling rate in Hz")
 
 
 class ChestXrayInput(PatientLinkedInput):
-    image_base64: str = Field(description="Base64 encoded chest X-ray image (PNG/JPEG)")
+    image_base64: ImagePayload = Field(description="Base64 encoded chest X-ray image (PNG/JPEG)")
     view: str = Field(default="PA", description="X-ray view: PA, AP, or LATERAL")
 
 
 class MultimodalInput(PatientLinkedInput):
     tabular_data: Dict[str, float] = Field(description="Clinical tabular features")
-    ecg_signal: List[List[float]] | None = Field(default=None, description="Optional 12-lead ECG signal")
-    image_base64: str | None = Field(default=None, description="Optional base64 encoded chest X-ray image")
+    ecg_signal: ECGSignal | None = Field(default=None, description="Optional 12-lead ECG signal")
+    image_base64: ImagePayload | None = Field(default=None, description="Optional base64 encoded chest X-ray image")
 
 
 class ReportSummarizationInput(BaseModel):
@@ -215,7 +235,8 @@ class PredictionDetails(BaseModel):
 
 
 class TrustSummary(BaseModel):
-    score: int = Field(ge=0, le=100, description="A compact prototype trust indicator based on model confidence.")
+    score: int = Field(ge=0, le=100, description="Legacy field for assigned-category model score.")
+    uncertainty: Literal["clinical_uncertainty_not_estimated"] = "clinical_uncertainty_not_estimated"
     level: str
     summary: str
     disclaimer: str = "Prototype decision support only; this result is not a diagnosis and requires clinician review."
@@ -231,7 +252,6 @@ class ClinicianReview(BaseModel):
 
 
 class ClinicianReviewInput(BaseModel):
-    clinician_id: str = Field(min_length=1, max_length=100)
     decision: Literal["accepted", "overridden", "needs_more_information"]
     note: str | None = Field(default=None, max_length=500)
 
@@ -272,8 +292,8 @@ class EHRIngestionInput(BaseModel):
 
 class EHRImportRequest(BaseModel):
     format: Literal["json", "csv"] = "json"
-    records: List[Dict[str, Any]] | None = Field(default=None, description="JSON array of patient records to import")
-    csv_text: str | None = Field(default=None, description="CSV text with a hospital-style encounter schema")
+    records: List[Dict[str, Any]] | None = Field(default=None, max_length=MAX_IMPORT_RECORDS, description="JSON array of patient records to import")
+    csv_text: str | None = Field(default=None, max_length=1024 * 1024, description="CSV text with a hospital-style encounter schema")
 
 
 class EHRIngestionSummary(BaseModel):
@@ -377,7 +397,8 @@ class ClinicalEventOutput(BaseModel):
 
 class RiskTrajectoryPointOutput(BaseModel):
     condition: str
-    risk_score: float
+    risk_score: float | None = None
+    series_kind: Literal["historical_model_category"] = "historical_model_category"
     risk_category: str
     confidence: float
     timestamp: datetime
@@ -392,6 +413,15 @@ class AllergyRecordInput(BaseModel):
     reactions: List[str] = Field(default_factory=list)
     recorded_at: Optional[datetime] = None
     source: str = "manual"
+    severity: str | None = Field(default=None, max_length=80)
+
+
+class AllergyRecordCorrection(BaseModel):
+    previous: AllergyRecordInput
+    reactions: list[str]
+    severity: str | None = Field(default=None, max_length=80)
+    recorded_at: datetime
+    source: str = Field(min_length=1, max_length=120)
 
 
 class DigitalTwinPatientInput(BaseModel):
@@ -443,6 +473,8 @@ class DigitalTwinTimelineOutput(BaseModel):
 
 
 class WhatIfScenarioInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     name: str
     description: str = ""
     medication_changes: List[Dict[str, Any]] = []  # {"action": "add|remove|change", "drug": "...", "dose": "..."}
@@ -458,6 +490,7 @@ class WhatIfScenarioOutput(BaseModel):
     medication_changes: List[Dict[str, Any]]
     vital_changes: List[Dict[str, Any]]
     condition_changes: List[str]
+    evidence_status: Literal["experimental_unvalidated"] = "experimental_unvalidated"
     predicted_risk_changes: Dict[str, float] = {}
     drug_safety_impact: Optional[Dict[str, Any]] = None
     clinical_summary: Optional[str] = None
@@ -526,9 +559,9 @@ class SyntheticDemoResponse(BaseModel):
 heart_model = HeartDiseaseModel(); diabetes_model = DiabetesModel(); ckd_model = CKDModel()
 pneumonia_model = PneumoniaModel(); stroke_model = StrokeRiskModel(); sepsis_model = SepsisModel(); liver_model = LiverDiseaseModel()
 
-ecg_model = ECGModel() if IMAGING_AVAILABLE else None
-cxr_model = ChestXrayModel() if IMAGING_AVAILABLE else None
-fusion_model = MultimodalFusionModel() if IMAGING_AVAILABLE else None
+ecg_model = ECGModel(model_path=MODEL_ROOT / "ecg_model_ptbxl.pt") if IMAGING_AVAILABLE else None
+cxr_model = ChestXrayModel(model_path=MODEL_ROOT / "cxr_model_chexpert.pt") if IMAGING_AVAILABLE else None
+fusion_model = MultimodalFusionModel(model_path=MODEL_ROOT / "fusion_model_gbdt.joblib") if IMAGING_AVAILABLE else None
 report_summarizer = ReportSummarizer() if IMAGING_AVAILABLE else None
 ecg_report_summarizer = ECGReportSummarizer() if IMAGING_AVAILABLE else None
 radiology_report_summarizer = RadiologyReportSummarizer() if IMAGING_AVAILABLE else None
@@ -654,32 +687,82 @@ def _validate_prediction_payload(prediction_payload: Dict[str, Any]) -> Predicti
         metadata = get_model_metadata(condition_id)
         payload.setdefault("model_status", metadata["status"])
         payload.setdefault("warning", metadata["warning"])
+    if isinstance(payload.get("trust"), dict) and payload.get("model_status") != "synthetic_demo":
+        payload["trust"] = {
+            **payload["trust"], "level": "Unvalidated model score",
+            "summary": "The assigned-category model score does not quantify diagnostic certainty or clinical reliability.",
+        }
     return PredictionResponse.model_validate(payload)
 
 
-_PERSISTED_STATE = load_persisted_state()
-PREDICTIONS: Dict[str, PredictionResponse] = {
-    prediction_id: _validate_prediction_payload(prediction_payload)
-    for prediction_id, prediction_payload in _PERSISTED_STATE["predictions"].items()
-}
-PATIENTS: Dict[str, PatientProfile] = {
-    patient_id: PatientProfile.model_validate(patient_payload)
-    for patient_id, patient_payload in _PERSISTED_STATE["patients"].items()
-}
-PATIENT_TIMELINES: Dict[str, List[str]] = {
-    patient_id: list(prediction_ids)
-    for patient_id, prediction_ids in _PERSISTED_STATE["patient_timelines"].items()
-}
 _twin_adapter = TypeAdapter(DigitalTwinTimeline)
-_demo_write_lock = RLock()
+_RETRYABLE_CLINICAL_WRITES = {
+    "record_clinician_review", "add_vital_sign", "add_medication_event",
+    "add_clinical_event", "correct_allergy_record", "save_medication_check",
+}
+
+
+def _clinical_retry(request, payload):
+    key = request.headers.get("Idempotency-Key")
+    if key is None:
+        return None
+    try:
+        request_key = UUID(key)
+    except ValueError:
+        raise HTTPException(422, "Idempotency-Key must be a UUID.") from None
+    identity = {
+        "actor": request.state.user["username"],
+        "action": request.state.audit_action,
+        "resource": json.dumps(request.path_params, sort_keys=True),
+        "request_key": request_key,
+    }
+    encoded = json.dumps(jsonable_encoder(payload, exclude_unset=True), sort_keys=True, separators=(",", ":"))
+    return identity, sha256(encoded.encode()).hexdigest()
+
+
+def _workspace_operation(function, *, write: bool):
+    parameters = signature(function)
+
+    @wraps(function)
+    def locked(*args, **kwargs):
+        arguments = parameters.bind(*args, **kwargs).arguments
+        request = workspace.current_request.get()
+        patient_id = arguments.get("patient_id") or getattr(arguments.get("payload"), "patient_id", None)
+        if function.__name__ in {"ingest_ehr", "import_ehr_records"}:
+            patient_id = None
+        elif patient_id is None and request is not None:
+            patient_id = getattr(request.state, "patient_id", None)
+        with workspace_transaction(write, patient_id):
+            workspace.recheck_patient_access(request, patient_id)
+            retry = (
+                _clinical_retry(request, arguments["payload"])
+                if request is not None and function.__name__ in _RETRYABLE_CLINICAL_WRITES
+                else None
+            )
+            if retry is not None:
+                identity, digest = retry
+                prior = postgres_store.read_clinical_retry(identity)
+                if prior is not None:
+                    if prior["request_digest"] != digest:
+                        raise HTTPException(409, "Idempotency key already used for different inputs.")
+                    request.state.audit_action += " (idempotent replay)"
+                    workspace.audit_mutation(request)
+                    return prior["response"]
+            result = function(*args, **kwargs)
+            if write and request is not None:
+                workspace.audit_mutation(request)
+            if retry is not None:
+                postgres_store.save_clinical_retry(identity, digest, jsonable_encoder(result))
+            return result
+    return locked
 
 
 def _serialize_demo_write(function):
-    @wraps(function)
-    def locked(*args, **kwargs):
-        with _demo_write_lock:
-            return function(*args, **kwargs)
-    return locked
+    return _workspace_operation(function, write=True)
+
+
+def _read_workspace(function):
+    return _workspace_operation(function, write=False)
 
 
 def _twin_record(timeline: DigitalTwinTimeline) -> dict[str, Any]:
@@ -688,7 +771,7 @@ def _twin_record(timeline: DigitalTwinTimeline) -> dict[str, Any]:
 
 def _profile_for_twin(timeline: DigitalTwinTimeline) -> PatientProfile:
     patient = timeline.patient
-    existing = PATIENTS.get(patient.patient_id)
+    existing = _hydrate_patient(patient.patient_id)
     return PatientProfile(
         patient_id=patient.patient_id,
         display_name=patient.display_name,
@@ -702,38 +785,16 @@ def _profile_for_twin(timeline: DigitalTwinTimeline) -> PatientProfile:
 def _save_twin(timeline: DigitalTwinTimeline) -> None:
     profile = _profile_for_twin(timeline)
     save_patient_record(profile.model_dump(mode="json"), _twin_record(timeline))
-    PATIENTS[profile.patient_id] = profile
-    PATIENT_TIMELINES.setdefault(profile.patient_id, [])
-    DIGITAL_TWINS[profile.patient_id] = timeline
 
 
 def _hydrate_patient(patient_id: str) -> PatientProfile | None:
-    patient = PATIENTS.get(patient_id)
-    if patient is not None:
-        return patient
-
-    patient_payload = get_patient_record(patient_id)
-    if patient_payload is None:
-        return None
-
-    patient = PatientProfile.model_validate(patient_payload)
-    PATIENTS[patient_id] = patient
-    PATIENT_TIMELINES[patient_id] = get_patient_prediction_ids(patient_id)
-    return patient
+    record = get_patient_record(patient_id)
+    return PatientProfile.model_validate(record) if record is not None else None
 
 
 def _hydrate_prediction(prediction_id: str) -> PredictionResponse | None:
-    prediction = PREDICTIONS.get(prediction_id)
-    if prediction is not None:
-        return prediction
-
-    prediction_payload = get_prediction_record(prediction_id)
-    if prediction_payload is None:
-        return None
-
-    prediction = _validate_prediction_payload(prediction_payload)
-    PREDICTIONS[prediction_id] = prediction
-    return prediction
+    record = get_prediction_record(prediction_id)
+    return _validate_prediction_payload(record) if record is not None else None
 
 
 @app.get("/health")
@@ -786,8 +847,17 @@ def _parse_ehr_import_records(payload: EHRImportRequest) -> List[Dict[str, Any]]
     if payload.records:
         records = payload.records
     elif payload.csv_text:
-        reader = csv.DictReader(io.StringIO(payload.csv_text))
-        records = list(reader)
+        reader = csv.DictReader(io.StringIO(payload.csv_text), strict=True)
+        try:
+            records = []
+            for record in reader:
+                if len(records) >= MAX_IMPORT_RECORDS:
+                    raise HTTPException(422, "Too many EHR records in one import.")
+                if None in record:
+                    raise HTTPException(422, "CSV row has more values than columns.")
+                records.append(record)
+        except csv.Error as exc:
+            raise HTTPException(422, "Invalid EHR CSV.") from exc
     else:
         raise HTTPException(status_code=400, detail="Provide records or csv_text for EHR import.")
 
@@ -889,8 +959,6 @@ def _import_encounters(records: list[dict[str, Any]]) -> EHRIngestionResult:
             (profiles[patient_id].model_dump(mode="json"), _twin_record(timeline))
             for patient_id, timeline in staged.items()
         ])
-        PATIENTS.update(profiles)
-        DIGITAL_TWINS.update(staged)
     return EHRIngestionResult(
         status="success",
         ingested_records=len(imported),
@@ -984,14 +1052,12 @@ def _append_imported_encounter(
 
 
 @app.get("/patients", response_model=List[PatientProfile], tags=["digital twin"])
+@_read_workspace
 def list_patients(request: Request):
     """List all known demo and imported patient profiles."""
     user = getattr(request.state, "user", None)
-    if user is not None and user["role"] != "administrator":
-        allowed = workspace.assigned_patients(user)
-        patients = [patient for patient_id, patient in PATIENTS.items() if patient_id in allowed]
-    else:
-        patients = list(PATIENTS.values())
+    allowed = sorted(workspace.assigned_patients(user)) if user and user["role"] != "administrator" else None
+    patients = [PatientProfile.model_validate(profile) for profile in get_patient_profiles(allowed)]
     request.state.audit_patient_ids = [patient.patient_id for patient in patients]
     return patients
 
@@ -1006,32 +1072,25 @@ def create_patient(payload: PatientProfileInput, request: Request):
         **payload.model_dump(),
     )
     save_patient_record(patient.model_dump(mode="json"))
-    PATIENTS[patient.patient_id] = patient
-    PATIENT_TIMELINES[patient.patient_id] = []
     request.state.audit_patient_ids = [patient.patient_id]
     return patient
 
 
 @app.get("/patients/{patient_id}", response_model=PatientTimeline, tags=["digital twin"])
+@_read_workspace
 def get_patient_timeline(patient_id: str):
     patient = _hydrate_patient(patient_id)
     if patient is None:
         raise HTTPException(status_code=404, detail="Demo patient not found.")
-    prediction_ids = PATIENT_TIMELINES.get(patient_id, [])
-    predictions = [prediction for item in prediction_ids if (prediction := _hydrate_prediction(item)) is not None]
+    predictions = [_validate_prediction_payload(item) for item in get_patient_predictions(patient_id)]
     return PatientTimeline(patient=patient, predictions=predictions)
 
 
 # Enhanced Digital Twin Endpoints
 
-@_serialize_demo_write
 def _convert_to_digital_twin(patient_id: str) -> DigitalTwinTimeline:
     """Convert legacy patient to enhanced digital twin if needed."""
-    if patient_id in DIGITAL_TWINS:
-        return DIGITAL_TWINS[patient_id]
-    
-    # Create from legacy patient
-    legacy_patient = PATIENTS.get(patient_id)
+    legacy_patient = _hydrate_patient(patient_id)
     if not legacy_patient:
         raise HTTPException(status_code=404, detail="Patient not found")
     
@@ -1055,11 +1114,8 @@ def _convert_to_digital_twin(patient_id: str) -> DigitalTwinTimeline:
         ]
     
     # Migrate existing predictions
-    for pred_id in PATIENT_TIMELINES.get(patient_id, []):
-        pred = PREDICTIONS.get(pred_id)
-        if pred:
-            _add_prediction_to_twin(timeline, pred)
-    DIGITAL_TWINS[patient_id] = timeline
+    for record in get_patient_predictions(patient_id):
+        _add_prediction_to_twin(timeline, _validate_prediction_payload(record))
     return timeline
 
 
@@ -1102,6 +1158,7 @@ def create_digital_twin_endpoint(payload: DigitalTwinPatientInput, request: Requ
                 reactions=item.reactions,
                 recorded_at=item.recorded_at or datetime.now(timezone.utc),
                 source=item.source,
+                severity=item.severity,
             )
             for item in payload.allergy_records
         ],
@@ -1138,6 +1195,7 @@ def create_digital_twin_endpoint(payload: DigitalTwinPatientInput, request: Requ
 
 
 @app.get("/digital-twin/{patient_id}", response_model=DigitalTwinTimelineOutput, tags=["digital twin"])
+@_read_workspace
 def get_digital_twin_timeline(patient_id: str):
     """Get the complete digital twin timeline with all longitudinal data."""
     timeline = _convert_to_digital_twin(patient_id)
@@ -1405,6 +1463,7 @@ def add_clinical_event(patient_id: str, payload: ClinicalEventInput):
 
 
 @app.get("/digital-twin/{patient_id}/risk-trajectory/{condition}", response_model=List[RiskTrajectoryPointOutput], tags=["digital twin"])
+@_read_workspace
 def get_risk_trajectory(patient_id: str, condition: str, limit: int = 20):
     """Get the risk trajectory for a specific condition."""
     timeline = _convert_to_digital_twin(patient_id)
@@ -1424,107 +1483,45 @@ def get_risk_trajectory(patient_id: str, condition: str, limit: int = 20):
 
 
 @app.post("/digital-twin/{patient_id}/what-if", response_model=WhatIfScenarioOutput, tags=["digital twin"])
+@_read_workspace
 def simulate_what_if(patient_id: str, payload: WhatIfScenarioInput):
     """Run a what-if simulation for treatment changes."""
     timeline = _convert_to_digital_twin(patient_id)
     
-    scenario = WhatIfScenario(
+    if payload.vital_changes or payload.condition_changes:
+        raise HTTPException(422, "Vital and condition counterfactuals are unsupported.")
+    if not payload.medication_changes or len(payload.medication_changes) > 20:
+        raise HTTPException(422, "Supply between one and twenty proposed medication additions.")
+    assessments = []
+    for change in payload.medication_changes:
+        drug = change.get("drug")
+        if change.get("action") != "add" or not isinstance(drug, str) or not drug.strip() or set(change) - {"action", "drug"}:
+            raise HTTPException(422, "Only named medication additions without dose changes are supported.")
+        assessments.append(_medication_assessment_response(
+            MedicationAssessmentInput(medication_name=drug), patient_id=patient_id,
+        ).model_dump(mode="json"))
+    chart = _medication_check_context(timeline)
+    interaction_check = check_drug_interactions(DrugInteractionCheckInput(
+        drugs=[*chart.current_medications, *(change["drug"] for change in payload.medication_changes)],
+    )) if len(chart.current_medications) + len(payload.medication_changes) >= 2 else None
+    return WhatIfScenarioOutput(
+        scenario_id=str(uuid4()),
         name=payload.name,
         description=payload.description,
+        created_at=datetime.now(timezone.utc),
         medication_changes=payload.medication_changes,
-        vital_changes=payload.vital_changes,
-        condition_changes=payload.condition_changes,
-    )
-    
-    # Simulate risk changes (simplified - in production would use actual models)
-    risk_changes = {}
-    for condition, trajectory in timeline.risk_trajectories.items():
-        if trajectory:
-            current_risk = trajectory[-1].risk_score
-            # Simple heuristic: adding statin/ACEi reduces CV risk by ~15%
-            # Adding metformin reduces diabetes risk by ~20%
-            # Stopping harmful meds reduces risk
-            delta = 0.0
-            for change in payload.medication_changes:
-                action = change.get("action", "")
-                drug = change.get("drug", "").lower()
-                if action == "add":
-                    if drug in ["atorvastatin", "simvastatin", "rosuvastatin"] and condition in ["heart-disease", "stroke-risk"]:
-                        delta -= 0.15
-                    elif drug in ["lisinopril", "ramipril", "enalapril"] and condition in ["heart-disease", "chronic-kidney-disease"]:
-                        delta -= 0.10
-                    elif drug == "metformin" and condition == "diabetes":
-                        delta -= 0.20
-                    elif drug in ["empagliflozin", "dapagliflozin"] and condition in ["diabetes", "heart-disease", "chronic-kidney-disease"]:
-                        delta -= 0.15
-                elif action == "remove":
-                    if drug in ["warfarin"] and condition in ["heart-disease"]:
-                        delta += 0.10  # Removing anticoagulation increases stroke risk
-            
-            new_risk = max(0.0, min(1.0, current_risk + delta))
-            risk_changes[condition] = round(new_risk - current_risk, 3)
-    
-    scenario.predicted_risk_changes = risk_changes
-    
-    # Drug safety impact
-    if payload.medication_changes:
-        new_meds = [c.get("drug", "") for c in payload.medication_changes if c.get("action") == "add"]
-        current_meds = [m.drug_name for m in timeline.patient.current_medications if m.stopped_at is None]
-        all_meds = current_meds + new_meds
-        
-        if len(all_meds) >= 2:
-            safety_input = ComprehensiveSafetyCheckInput(
-                drugs=all_meds,
-                conditions=timeline.patient.primary_conditions,
-                egfr=None,
-                hepatic_impairment=None,
-                age=timeline.patient.age
-            )
-            scenario.drug_safety_impact = comprehensive_drug_safety_check(safety_input)
-        elif len(all_meds) == 1:
-            # Single drug - just check contraindications and dosing
-            drug_name = all_meds[0]
-            contra_result = check_drug_contraindications(DrugDiseaseCheckInput(
-                drug=drug_name, conditions=timeline.patient.primary_conditions
-            ))
-            dose_result = calculate_dosage_adjustment(DosageAdjustmentInput(
-                drug=drug_name,
-                egfr=None,
-                hepatic_impairment=None,
-                age=timeline.patient.age
-            ))
-            scenario.drug_safety_impact = {
-                "safety_level": "Safe" if contra_result.absolute_count == 0 else "High Risk",
-                "drugs_analyzed": all_meds,
-                "contraindications": [{"drug": drug_name, "result": contra_result.model_dump()}],
-                "dosing_adjustments": [dose_result.model_dump()],
-            }
-    
-    # Generate clinical summary
-    summary_parts = []
-    if risk_changes:
-        for cond, delta in risk_changes.items():
-            direction = "decrease" if delta < 0 else "increase"
-            summary_parts.append(f"{cond}: predicted {abs(delta)*100:.0f}% {direction} in risk")
-    scenario.clinical_summary = "; ".join(summary_parts) if summary_parts else "No significant risk changes predicted."
-    
-    WHAT_IF_SCENARIOS[scenario.scenario_id] = scenario
-    
-    return WhatIfScenarioOutput(
-        scenario_id=scenario.scenario_id,
-        name=scenario.name,
-        description=scenario.description,
-        created_at=scenario.created_at,
-        medication_changes=scenario.medication_changes,
-        vital_changes=scenario.vital_changes,
-        condition_changes=scenario.condition_changes,
-        predicted_risk_changes=scenario.predicted_risk_changes,
-        drug_safety_impact=scenario.drug_safety_impact,
-        clinical_summary=scenario.clinical_summary
+        vital_changes=[],
+        condition_changes=[],
+        drug_safety_impact={
+            "assessments_against_documented_chart": assessments,
+            "proposed_list_interactions": interaction_check.model_dump(mode="json") if interaction_check else None,
+        },
+        clinical_summary="Experimental catalog check. Treatment effects and disease-risk changes are unavailable.",
     )
 
 
 @app.get("/digital-twin/{patient_id}/summary", response_model=ClinicalSummaryOutput, tags=["digital twin"])
+@_read_workspace
 def generate_clinical_summary(patient_id: str, days_back: int = 90):
     """Generate an AI clinical summary for the digital twin."""
     timeline = _convert_to_digital_twin(patient_id)
@@ -1625,7 +1622,6 @@ def generate_clinical_summary(patient_id: str, days_back: int = 90):
         model_version="1.0",
         confidence=0.85,  # Placeholder
     )
-    CLINICAL_SUMMARIES[summary.summary_id] = summary
     
     return ClinicalSummaryOutput(
         summary_id=summary.summary_id,
@@ -1653,6 +1649,7 @@ class TwinActivity(BaseModel):
 
 
 @app.get("/digital-twin/{patient_id}/activity", response_model=list[TwinActivity], tags=["digital twin"])
+@_read_workspace
 def get_twin_activity(patient_id: str, request: Request):
     timeline = _convert_to_digital_twin(patient_id)
     activity = [
@@ -1701,6 +1698,7 @@ def get_twin_activity(patient_id: str, request: Request):
                     id=f"check-{entry['check_id']}", kind="medication_check", occurred_at=entry["saved_at"],
                     title=f"Saved medication check · {assessment['resolved_drug_name'] or assessment['medication_name']}",
                     details={"prototype risk": assessment["medication_risk_level"] if assessment["resolved_drug_name"] else None,
+                             "catalog coverage": assessment.get("drug_coverage_status"),
                              "recorded allergy matches": assessment.get("recorded_allergy_matches"),
                              "interactions": assessment["interactions"], "contraindications": assessment["contraindications"]},
                 ))
@@ -1708,6 +1706,7 @@ def get_twin_activity(patient_id: str, request: Request):
 
 
 @app.get("/digital-twin/{patient_id}/export", tags=["digital twin"])
+@_read_workspace
 def export_digital_twin(patient_id: str, format: str = "json"):
     """Export digital twin data for clinician handoff or backup."""
     if format.lower() != "json":
@@ -1741,6 +1740,7 @@ def export_digital_twin(patient_id: str, format: str = "json"):
                     "reactions": item.reactions,
                     "recorded_at": item.recorded_at.isoformat(),
                     "source": item.source,
+                    "severity": item.severity,
                 }
                 for item in timeline.patient.allergy_records
             ],
@@ -1777,6 +1777,7 @@ def export_digital_twin(patient_id: str, format: str = "json"):
             condition: [
                 {
                     "risk_score": p.risk_score,
+                    "series_kind": "historical_model_category",
                     "risk_category": p.risk_category,
                     "confidence": p.confidence,
                     "timestamp": p.timestamp.isoformat(),
@@ -1794,6 +1795,7 @@ def export_digital_twin(patient_id: str, format: str = "json"):
 
 
 @app.get("/digital-twin/{patient_id}/medication-summary/export", tags=["digital twin"])
+@_read_workspace
 def export_medication_summary(patient_id: str):
     """Export clinician-oriented medication review with fit-for-purpose DDI graph context."""
     timeline = _convert_to_digital_twin(patient_id)
@@ -1804,24 +1806,7 @@ def export_medication_summary(patient_id: str):
         if med.stopped_at is not None:
             continue
 
-        payload = MedicationAssessmentInput(
-            medication_name=med.drug_name,
-            patient_id=patient_id,
-            current_medications=[item.drug_name for item in timeline.patient.current_medications if item.stopped_at is None],
-            conditions=list(timeline.patient.primary_conditions),
-            labs={
-                key: float(value)
-                for key, value in _latest_timeline_signals(timeline).items()
-                if isinstance(value, (int, float))
-            },
-            vitals={
-                key: float(value)
-                for key, value in _latest_timeline_signals(timeline).items()
-                if isinstance(value, (int, float))
-            },
-            age=timeline.patient.age,
-            previous_response=None,
-        )
+        payload = MedicationAssessmentInput(medication_name=med.drug_name)
         assessment = _medication_assessment_response(payload, patient_id=patient_id)
         medication_assessments.append(assessment.model_dump(mode="json"))
         summary_lines.append(
@@ -1852,7 +1837,7 @@ def create_prediction_response(
     if patient_id is not None and _hydrate_patient(patient_id) is None:
         raise HTTPException(status_code=404, detail="Demo patient not found.")
     confidence = result.confidence
-    level = "High" if confidence >= 80 else "Moderate" if confidence >= 60 else "Low"
+    level = "Unvalidated model score"
     prediction = PredictionResponse(
         prediction_id=str(uuid4()),
         generated_at=datetime.now(timezone.utc),
@@ -1868,7 +1853,7 @@ def create_prediction_response(
         trust=TrustSummary(
             score=confidence,
             level=level,
-            summary=f"{level} trust signal: the prototype model was {confidence}% confident in its assigned risk category.",
+            summary="The assigned-category model score does not quantify diagnostic certainty or clinical reliability.",
         ),
         clinical_summary=result.explanation,
         top_contributors=result.top_contributors,
@@ -1916,16 +1901,7 @@ def create_synthetic_demo_response(condition_id: str, result: Any, patient_id: s
 
 
 def _save_new_prediction(prediction: PredictionResponse | SyntheticDemoResponse) -> None:
-    patient_id = prediction.patient_id
-    timeline = deepcopy(DIGITAL_TWINS[patient_id]) if patient_id in DIGITAL_TWINS else None
-    if timeline is not None:
-        _add_prediction_to_twin(timeline, prediction)
     save_prediction_record(prediction.model_dump(mode="json"))
-    PREDICTIONS[prediction.prediction_id] = prediction
-    if patient_id is not None:
-        PATIENT_TIMELINES.setdefault(patient_id, []).append(prediction.prediction_id)
-        if timeline is not None:
-            DIGITAL_TWINS[patient_id] = timeline
 
 
 @app.post("/predictions/{prediction_id}/clinician-review", response_model=PredictionResponse, tags=["clinical review"])
@@ -1941,11 +1917,17 @@ def record_clinician_review(prediction_id: str, payload: ClinicianReviewInput, r
         status=payload.decision,
         summary=f"Clinician review recorded as '{payload.decision}'.",
         reviewed_at=datetime.now(timezone.utc),
-        clinician_id=user["username"] if user else payload.clinician_id,
+        clinician_id=user["username"] if user else None,
         note=payload.note,
     )})
-    save_prediction_record(prediction.model_dump(mode="json"))
-    PREDICTIONS[prediction_id] = prediction
+    review = prediction.clinician_review
+    save_review_revision(prediction.model_dump(mode="json"), {
+        "prediction_id": prediction_id,
+        "actor": review.clinician_id,
+        "decision": review.status,
+        "note": review.note,
+        "reviewed_at": review.reviewed_at.isoformat(),
+    })
     return prediction
 
 
@@ -2016,18 +1998,28 @@ def analyze_ecg(payload: ECGInput):
     )
 
 
+def _decode_chest_image(encoded: str):
+    from base64 import b64decode
+    from binascii import Error
+    from PIL import Image
+
+    try:
+        with Image.open(io.BytesIO(b64decode(encoded, validate=True)), formats=["PNG", "JPEG"]) as source:
+            width, height = source.size
+            if width > 4096 or height > 4096 or width * height > 12_000_000:
+                raise HTTPException(400, "Chest X-ray image exceeds the decoded size limit.")
+            if getattr(source, "n_frames", 1) != 1:
+                raise HTTPException(400, "Chest X-ray image must contain a single frame.")
+            return source.convert("RGB")
+    except (Error, ValueError, OSError, SyntaxError, Image.DecompressionBombError) as exc:
+        raise HTTPException(400, "Invalid PNG or JPEG image.") from exc
+
+
 @app.post("/analyze/chest-xray", response_model=ImagingAnalysisResult, tags=["medical imaging"])
 def analyze_chest_xray(payload: ChestXrayInput):
     """Analyze chest X-ray image for pulmonary and cardiac findings."""
-    import base64
-    from PIL import Image
-    import io
+    image = _decode_chest_image(payload.image_base64)
     model = _require_imaging_model(cxr_model, "Chest X-ray analysis")
-    try:
-        image_data = base64.b64decode(payload.image_base64)
-        image = Image.open(io.BytesIO(image_data)).convert('RGB')
-    except Exception as e:
-        raise HTTPException(status_code=400, detail=f"Invalid image data: {str(e)}")
     result = model.predict(image)
     top_preds = [TopPrediction(condition=p["condition"], probability=p["probability"]) for p in result.top_predictions]
     contributors = [Contributor(feature=c["feature"], value=c["value"]) for c in result.contributors]
@@ -2047,25 +2039,10 @@ def analyze_chest_xray(payload: ChestXrayInput):
 def predict_multimodal(payload: MultimodalInput):
     """Multimodal risk prediction combining tabular, ECG, and Chest X-ray data."""
     import numpy as np
-    from PIL import Image
-    import io
-    import base64
+    ecg_array = np.array(payload.ecg_signal, dtype=np.float32) if payload.ecg_signal is not None else None
+    cxr_image = _decode_chest_image(payload.image_base64) if payload.image_base64 is not None else None
     model = _require_imaging_model(fusion_model, "Multimodal prediction")
-    
-    ecg_array = None
-    if payload.ecg_signal is not None:
-        ecg_array = np.array(payload.ecg_signal, dtype=np.float32)
-        if ecg_array.shape != (12, 1000):
-            raise HTTPException(status_code=400, detail="ECG signal must be 12 leads x 1000 samples")
-    
-    cxr_image = None
-    if payload.image_base64 is not None:
-        try:
-            image_data = base64.b64decode(payload.image_base64)
-            cxr_image = Image.open(io.BytesIO(image_data)).convert('RGB')
-        except Exception as e:
-            raise HTTPException(status_code=400, detail=f"Invalid image data: {str(e)}")
-    
+
     result = model.predict(
         tabular_data=payload.tabular_data,
         ecg_data=ecg_array,
@@ -2109,7 +2086,6 @@ def summarize_report(payload: ReportSummarizationInput):
 
 def _load_tabular_model_artifact(disease_id: str) -> Dict:
     """Load the actual sklearn model artifact from joblib."""
-    import joblib
     from pathlib import Path
     
     model_name = disease_id.replace("-", "_")
@@ -2118,7 +2094,7 @@ def _load_tabular_model_artifact(disease_id: str) -> Dict:
     if not model_path.exists():
         raise FileNotFoundError(f"Model artifact not found: {model_path}")
     
-    data = joblib.load(model_path)
+    data = load_verified_joblib(model_path)
     return {
         'model': data['model'],
         'imputer': data.get('imputer'),
@@ -2266,8 +2242,8 @@ class UnifiedPredictionResponse(BaseModel):
 
 class UnifiedPredictionInput(BaseModel):
     """Input for unified prediction."""
-    ecg_signal: Optional[List[List[float]]] = None
-    image_base64: Optional[str] = None
+    ecg_signal: ECGSignal | None = None
+    image_base64: ImagePayload | None = None
     tabular_data: Optional[Dict[str, float]] = None
 
 
@@ -2278,6 +2254,7 @@ class MedicationAssessmentInput(BaseModel):
     conditions: List[str] = Field(default_factory=list, description="Active diagnoses or conditions")
     labs: Dict[str, float] = Field(default_factory=dict, description="Recent laboratory values")
     vitals: Dict[str, float] = Field(default_factory=dict, description="Recent vital signs")
+    allergies: list[str] = Field(default_factory=list)
     previous_response: str | None = Field(default=None, description="Observed prior medication response")
     age: Optional[int] = Field(default=None, ge=0, le=120)
     egfr: Optional[float] = Field(default=None, ge=0, le=200)
@@ -2318,6 +2295,7 @@ class MedicationCheckContext(BaseModel):
     measurements: list[MedicationContextMeasurement]
     age: int | None
     missing: list[str]
+    measurement_conflicts: list[str] = Field(default_factory=list)
     recorded_allergies: list[str] = Field(default_factory=list)
     allergy_status: Literal["unknown", "none_known", "known"] = "unknown"
     allergy_records: List[AllergyRecordInput] = Field(default_factory=list)
@@ -2327,7 +2305,10 @@ class MedicationAssessmentOutput(BaseModel):
     medication_name: str
     resolved_drug_name: str | None = None
     drug_catalog_version: str = "legacy"
-    drug_coverage_status: Literal["covered", "unsupported"] = "unsupported"
+    drug_coverage_status: Literal["covered", "partial", "unsupported"] = "unsupported"
+    combination_ingredients: list[str] = Field(default_factory=list)
+    ingredients_with_catalog_rules: list[str] = Field(default_factory=list)
+    combination_reference: str | None = None
     expected_outcome: str | None
     expected_outcome_score: int | None
     medication_risk_score: int | None
@@ -2344,6 +2325,8 @@ class MedicationAssessmentOutput(BaseModel):
     conditions_considered: List[str] = Field(default_factory=list)
     current_medications_considered: List[str] = Field(default_factory=list)
     disclaimer: str
+    assessment_basis: Literal["documented_chart", "hypothetical", "legacy"] = "legacy"
+    context_warnings: list[str] = Field(default_factory=list)
     saved_record_context: MedicationCheckContext | None = None
     recorded_allergy_matches: list[str] | None = None
     allergy_status: Literal["unknown", "none_known", "known"] | None = None
@@ -2389,6 +2372,7 @@ class MedicationIntelligenceOutput(BaseModel):
     clinical_summary: str
     recommendation: str
     determinant_assessment: Dict[str, Any] = Field(default_factory=dict)
+    documented_safety: MedicationAssessmentOutput | None = None
     disclaimer: str = "Prototype medication intelligence only; clinician review required before treatment decisions."
 
 
@@ -2507,14 +2491,11 @@ class DosageAdjustmentResult(BaseModel):
 def predict_all_conditions(payload: UnifiedPredictionInput):
     """Predict all 5 ECG + 7 CXR + 1 Heart Disease conditions in one call."""
     import numpy as np
-    import base64
-    from PIL import Image
-    import io
+    ecg_array = np.array(payload.ecg_signal, dtype=np.float32) if payload.ecg_signal is not None else None
+    cxr_image = _decode_chest_image(payload.image_base64) if payload.image_base64 is not None else None
     if ecg_model is None or cxr_model is None or fusion_model is None:
         raise HTTPException(status_code=503, detail="Unified imaging prediction is unavailable in this environment.")
-    
-    ecg_signal = payload.ecg_signal
-    image_base64 = payload.image_base64
+
     tabular_data = payload.tabular_data
     
     # Default tabular data if not provided
@@ -2527,39 +2508,12 @@ def predict_all_conditions(payload: UnifiedPredictionInput):
     
     results = {"ecg": {}, "cxr": {}, "heart": 0.5}
     
-    # ECG predictions (5 conditions)
-    if ecg_signal is not None:
-        ecg_array = np.array(ecg_signal, dtype=np.float32)
-        if ecg_array.shape == (12, 1000):
-            ecg_result = ecg_model.predict(ecg_array)
-            results["ecg"] = ecg_result.predictions
-    
-    # CXR predictions (7 conditions)
-    if image_base64 is not None:
-        try:
-            image_data = base64.b64decode(image_base64)
-            image = Image.open(io.BytesIO(image_data)).convert('RGB')
-            cxr_result = cxr_model.predict(image)
-            results["cxr"] = cxr_result.predictions
-        except Exception as e:
-            results["cxr"] = {"error": str(e)}
-    
-    # Heart disease risk (tabular + multimodal)
-    if ecg_signal is not None or image_base64 is not None:
-        ecg_array = None
-        if ecg_signal is not None:
-            ecg_array = np.array(ecg_signal, dtype=np.float32)
-            if ecg_array.shape != (12, 1000):
-                ecg_array = None
-        
-        cxr_image = None
-        if image_base64 is not None:
-            try:
-                image_data = base64.b64decode(image_base64)
-                cxr_image = Image.open(io.BytesIO(image_data)).convert('RGB')
-            except:
-                pass
-        
+    if ecg_array is not None:
+        results["ecg"] = ecg_model.predict(ecg_array).predictions
+    if cxr_image is not None:
+        results["cxr"] = cxr_model.predict(cxr_image).predictions
+
+    if ecg_array is not None or cxr_image is not None:
         fusion_result = fusion_model.predict(
             tabular_data=tabular_data,
             ecg_data=ecg_array,
@@ -2606,17 +2560,21 @@ def _find_drug(drug_name: str) -> Optional[Drug]:
     return None
 
 
-def _latest_timeline_signals(timeline: DigitalTwinTimeline) -> Dict[str, float]:
-    signals: Dict[str, float] = {}
-    for vital in sorted(timeline.vital_signs, key=lambda item: item.measured_at):
-        signals[vital.vital_type.value] = float(vital.value)
-    return signals
-
-
 def _medication_check_context(timeline: DigitalTwinTimeline) -> MedicationCheckContext:
     latest = {}
-    for measurement in sorted(timeline.vital_signs, key=lambda item: item.measured_at):
-        latest[measurement.vital_type.value] = measurement
+    conflicts = set()
+    for measurement in sorted(timeline.vital_signs, key=lambda item: (item.measured_at, item.recorded_at)):
+        name = measurement.vital_type.value
+        previous = latest.get(name)
+        if previous is not None and measurement.measured_at == previous.measured_at:
+            if measurement.value != previous.value or _unit_key(measurement.unit) != _unit_key(previous.unit):
+                conflicts.add(name)
+                if name == "egfr" and _unit_key(measurement.unit) == _unit_key(previous.unit):
+                    if 0 <= previous.value <= measurement.value:
+                        continue
+        else:
+            conflicts.discard(name)
+        latest[name] = measurement
     medications = [med.drug_name for med in timeline.patient.current_medications if med.stopped_at is None]
     conditions = list(timeline.patient.primary_conditions)
     age = timeline.patient.age
@@ -2662,7 +2620,7 @@ def _medication_check_context(timeline: DigitalTwinTimeline) -> MedicationCheckC
             )
             for name, item in sorted(latest.items())
         ],
-        missing=missing,
+        missing=missing, measurement_conflicts=sorted(conflicts),
         recorded_allergies=allergies,
         allergy_status=allergy_status,
         allergy_records=[
@@ -2671,10 +2629,18 @@ def _medication_check_context(timeline: DigitalTwinTimeline) -> MedicationCheckC
                 reactions=item.reactions,
                 recorded_at=item.recorded_at,
                 source=item.source,
+                severity=item.severity,
             )
             for item in allergy_records
         ],
     )
+
+
+def _disabled_contraindication_notice(drug: Drug | None) -> str | None:
+    for name, notice in DISABLED_CONTRAINDICATION_NOTICES.items():
+        if DRUG_DATABASE[name] is drug:
+            return notice
+    return None
 
 
 def _recorded_allergy_matches(medication_name: str, allergies: list[str]) -> list[str]:
@@ -2686,35 +2652,108 @@ def _recorded_allergy_matches(medication_name: str, allergies: list[str]) -> lis
     ))
 
 
+@app.patch("/digital-twin/{patient_id}/allergy-records/{index}", response_model=MedicationCheckContext, tags=["digital twin"])
+@_serialize_demo_write
+def correct_allergy_record(patient_id: str, index: int, payload: AllergyRecordCorrection):
+    timeline = deepcopy(_convert_to_digital_twin(patient_id))
+    records = timeline.patient.allergy_records
+    if index < 0 or index >= len(records):
+        raise HTTPException(status_code=404, detail="Allergy record not found.")
+    record = records[index]
+    current = AllergyRecordInput.model_validate(record)
+    if current != payload.previous:
+        raise HTTPException(status_code=409, detail="The allergy record changed. Reload it before editing.")
+    record.reactions = [reaction.strip() for reaction in payload.reactions if reaction.strip()]
+    record.severity = payload.severity.strip() or None if payload.severity else None
+    record.recorded_at = parse_encounter_date(payload.recorded_at)
+    record.source = payload.source.strip()
+    if not record.source:
+        raise HTTPException(status_code=422, detail="A source is required.")
+    _save_twin(timeline)
+    return _medication_check_context(timeline)
+
+
+def _unit_key(unit: str) -> str:
+    return unit.casefold().replace("\u00b2", "2").replace(" ", "").replace("^", "")
+
+
+def _recorded_safety_measurements(context: MedicationCheckContext):
+    from math import isfinite
+
+    units = {
+        "egfr": {"ml/min/1.73m2"}, "alt": {"u/l", "iu/l"}, "ast": {"u/l", "iu/l"},
+        "bilirubin": {"mg/dl"}, "albumin": {"g/dl"}, "creatinine": {"mg/dl"},
+    }
+    labs = {}
+    warnings = [f"Recorded {name} has conflicting values or units at the latest measurement time."
+                for name in context.measurement_conflicts]
+    now = datetime.now(timezone.utc)
+    for item in context.measurements:
+        unit = _unit_key(item.unit)
+        if item.name in context.measurement_conflicts and item.name != "egfr":
+            continue
+        if item.name in units and unit not in units[item.name]:
+            warnings.append(f"Recorded {item.name} has a missing or incompatible unit and was excluded.")
+            continue
+        if not isfinite(item.value) or (item.name == "egfr" and not 0 <= item.value <= 200):
+            warnings.append(f"Recorded {item.name} has an unusable value and was excluded.")
+            continue
+        if item.measured_at > now:
+            warnings.append(f"Recorded {item.name} is future-dated and was excluded.")
+            continue
+        if item.name in units and now - item.measured_at > timedelta(days=30):
+            warnings.append(f"Recorded {item.name} is older than 30 days. Verify a current result.")
+        labs[item.name] = item.value
+    conditions = {value.strip().casefold().replace("_", " ") for value in context.conditions}
+    hepatic = next((grade for grade, labels in (
+        ("severe", {"severe hepatic impairment", "child-pugh c"}),
+        ("moderate", {"moderate hepatic impairment", "child-pugh b"}),
+        ("mild", {"mild hepatic impairment", "child-pugh a"}),
+    ) if conditions & labels), None)
+    if "egfr" not in labs:
+        warnings.append("Usable documented eGFR is missing. Renal safety is undetermined.")
+    if hepatic is None:
+        warnings.append("Documented hepatic impairment grade is missing. Liver tests alone do not establish a grade.")
+    if context.allergy_status == "unknown":
+        warnings.append("Documented allergy status is unknown.")
+    return labs, labs.get("egfr"), hepatic, warnings
+
+
 def _medication_assessment_response(
     payload: MedicationAssessmentInput,
     patient_id: str | None = None,
 ) -> MedicationAssessmentOutput:
+    if patient_id is not None and payload.patient_id not in (None, patient_id):
+        raise HTTPException(422, "The submitted patient identifier does not match the chart route.")
     resolved_patient_id = patient_id or payload.patient_id
     timeline = _convert_to_digital_twin(resolved_patient_id) if resolved_patient_id is not None else None
 
-    current_medications = payload.current_medications
-    conditions = payload.conditions
-    age = payload.age
-    egfr = payload.egfr
-    vitals = dict(payload.vitals)
-    labs = dict(payload.labs)
+    current_medications, conditions, age = payload.current_medications, payload.conditions, payload.age
+    egfr, hepatic, weight = payload.egfr, payload.hepatic_impairment, payload.weight_kg
+    vitals, labs = dict(payload.vitals), dict(payload.labs)
     context = _medication_check_context(timeline) if timeline is not None else None
-
+    warnings = []
     if context is not None:
-        if not current_medications:
-            current_medications = context.current_medications
-        if not conditions:
-            conditions = context.conditions
-        if age is None:
-            age = context.age
-        for item in context.measurements:
-            vitals.setdefault(item.name, item.value)
-            labs.setdefault(item.name, item.value)
-        if egfr is None:
-            recorded_egfr = labs.get("egfr")
-            if recorded_egfr is not None and 0 <= recorded_egfr <= 200:
-                egfr = recorded_egfr
+        current_medications, conditions, age = context.current_medications, context.conditions, context.age
+        labs, egfr, hepatic, warnings = _recorded_safety_measurements(context)
+        vitals = dict(labs)
+        weight = timeline.patient.weight_kg
+        expected = {
+            "current_medications": current_medications, "conditions": conditions,
+            "allergies": context.recorded_allergies, "age": age, "egfr": egfr,
+            "hepatic_impairment": hepatic, "weight_kg": weight, "previous_response": None,
+        }
+        for field, recorded in expected.items():
+            if field in payload.model_fields_set and getattr(payload, field) != recorded:
+                warnings.append(f"Submitted {field} differs from the chart and was excluded.")
+        for field in ("labs", "vitals"):
+            for name, value in getattr(payload, field).items():
+                if labs.get(name) != value:
+                    warnings.append(f"Submitted {field}.{name} differs from the chart and was excluded.")
+
+    disabled_notice = _disabled_contraindication_notice(_find_drug(payload.medication_name))
+    if disabled_notice:
+        warnings.append(disabled_notice)
 
     service_input = MedicationAssessmentServiceInput(
         medication_name=payload.medication_name,
@@ -2723,30 +2762,41 @@ def _medication_assessment_response(
         conditions=conditions,
         labs=labs,
         vitals=vitals,
-        previous_response=payload.previous_response,
+        previous_response=None if context is not None else payload.previous_response,
         age=age,
         egfr=egfr,
-        hepatic_impairment=payload.hepatic_impairment,
-        weight_kg=payload.weight_kg,
+        hepatic_impairment=hepatic,
+        weight_kg=weight,
     )
     result = analyze_medication_assessment(service_input, timeline=timeline)
     result_dict = asdict(result)
-    allergy_matches = (
-        _recorded_allergy_matches(payload.medication_name, context.recorded_allergies)
-        if context is not None and context.allergy_status == "known" else []
-    )
+    ingredients, combination_reference = COMBINATION_PRODUCTS.get(payload.medication_name.strip().casefold(), ((), None))
+    allergy_matches = []
+    if (context is not None and context.allergy_status == "known") or (context is None and payload.allergies):
+        allergy_matches = list(dict.fromkeys(
+            label for name in (payload.medication_name, *ingredients)
+            for label in _recorded_allergy_matches(name, context.recorded_allergies if context else payload.allergies)
+        ))
     result_dict.update(
         {
             "patient_id": resolved_patient_id,
             "conditions_considered": conditions,
             "current_medications_considered": current_medications,
+            "assessment_basis": "documented_chart" if context else "hypothetical",
+            "context_warnings": warnings,
             "saved_record_context": context,
-            "recorded_allergy_matches": allergy_matches if context is not None else None,
+            "recorded_allergy_matches": allergy_matches if context or payload.allergies else None,
             "allergy_status": context.allergy_status if context is not None else None,
             "drug_catalog_version": DRUG_CATALOG_VERSION,
             "drug_coverage_status": "covered" if result.resolved_drug_name else "unsupported",
         }
     )
+    if allergy_matches:
+        result_dict["recommendation"] = "Potential allergy match. Review before proceeding."
+    elif disabled_notice:
+        result_dict["recommendation"] = "Review disabled screening areas before drawing any safety conclusion."
+    elif context is not None and (warnings or result.contraindications or result.interactions):
+        result_dict["recommendation"] = "Review chart findings and incomplete context before making a medication decision."
     if not result.resolved_drug_name:
         result_dict.update(
             expected_outcome=None, expected_outcome_score=None,
@@ -2757,71 +2807,59 @@ def _medication_assessment_response(
         )
         if allergy_matches:
             result_dict["recommendation"] = "Review the recorded allergy match. Drug-specific assessment is unavailable."
+    if ingredients:
+        ingredient_findings = {}
+        contraindications = []
+        covered_ingredients = []
+        catalog_keys = {id(drug): key for key, drug in DRUG_DATABASE.items()}
+        normalized_medications = [catalog_keys.get(id(_find_drug(name)), name) for name in current_medications]
+        for ingredient in ingredients:
+            drug = _find_drug(ingredient)
+            if drug is None:
+                continue
+            covered_ingredients.append(ingredient)
+            assessment = analyze_medication_assessment(
+                replace(service_input, medication_name=ingredient, current_medications=normalized_medications)
+            )
+            for finding in assessment.interactions:
+                if any(_find_drug(name) is drug for name in (finding.drug_a, finding.drug_b)):
+                    ingredient_findings[finding.drug_a, finding.drug_b] = asdict(finding)
+            contraindications.extend(asdict(finding) for finding in assessment.contraindications)
+        interactions = list(ingredient_findings.values())
+        result_dict.update(
+            drug_coverage_status="partial", combination_ingredients=list(ingredients),
+            ingredients_with_catalog_rules=covered_ingredients, combination_reference=combination_reference,
+            interaction_count=len(interactions), interactions=interactions, contraindications=contraindications,
+            recommendation="Review the ingredient findings. Combination-level assessment is unavailable.",
+        )
     return MedicationAssessmentOutput(**result_dict)
 
 
 @app.post("/medications/intelligence", response_model=MedicationIntelligenceOutput, tags=["medication module"])
+@_read_workspace
 def medication_intelligence(payload: MedicationIntelligenceInput):
     """Run the trained medication outcome and ADR model with patient-specific digital-twin context."""
     patient_id = payload.patient_id
     timeline = _convert_to_digital_twin(patient_id) if patient_id else None
 
-    conditions = list(payload.conditions)
-    current_medications = list(payload.current_medications)
-    age = payload.age
-    labs = dict(payload.labs)
-    vitals = dict(payload.vitals)
-
+    assessment_payload = MedicationAssessmentInput.model_validate(payload.model_dump(exclude_unset=True))
+    assessment = _medication_assessment_response(assessment_payload)
+    baseline_payload = payload.model_dump(exclude={"patient_id"})
     if timeline is not None:
-        if not conditions:
-            conditions = list(timeline.patient.primary_conditions)
-        if not current_medications:
-            current_medications = [med.drug_name for med in timeline.patient.current_medications if med.stopped_at is None]
-        if age is None:
-            age = timeline.patient.age
-        timeline_signals = _latest_timeline_signals(timeline)
-        for key, value in timeline_signals.items():
-            vitals.setdefault(key, value)
-            labs.setdefault(key, value)
-
-    baseline_payload = {
-        'medication_name': payload.medication_name,
-        'current_medications': current_medications,
-        'conditions': conditions,
-        'labs': labs,
-        'vitals': vitals,
-        'previous_response': payload.previous_response,
-        'age': age,
-        'sex': payload.sex or 'not_recorded',
-        'egfr': payload.egfr,
-        'hepatic_impairment': payload.hepatic_impairment,
-        'weight_kg': payload.weight_kg,
-    }
-
-    assessment = analyze_medication_assessment(
-        MedicationAssessmentServiceInput(
-            medication_name=payload.medication_name,
-            patient_id=patient_id,
-            current_medications=current_medications,
-            conditions=conditions,
-            labs=labs,
-            vitals=vitals,
-            previous_response=payload.previous_response,
-            age=age,
-            egfr=payload.egfr,
-            hepatic_impairment=payload.hepatic_impairment,
-            weight_kg=payload.weight_kg,
-        ),
-        timeline=timeline,
-    )
+        context = _medication_check_context(timeline)
+        labs, egfr, hepatic, _ = _recorded_safety_measurements(context)
+        baseline_payload.update(
+            conditions=context.conditions, current_medications=context.current_medications,
+            age=context.age, sex=timeline.patient.sex or "not_recorded",
+            labs=labs, vitals=labs, egfr=egfr, hepatic_impairment=hepatic,
+            weight_kg=timeline.patient.weight_kg, previous_response=None,
+        )
     model_prediction = predict_medication_intelligence(baseline_payload)
 
-    if assessment.medication_risk_level in {'high', 'moderate'} or model_prediction.combined_risk_score >= 75:
-        recommendation = 'Medication should be reviewed before continuation; monitor closely and consider alternatives if risk remains elevated.'
-    elif model_prediction.outcome_label == 'respond_well' and model_prediction.adr_label == 'low':
-        recommendation = 'Medication appears suitable for continuation with routine monitoring and reassessment.'
+    if assessment.contraindications or assessment.recorded_allergy_matches or assessment.interactions:
+        recommendation = "Review the catalog findings with a clinician before making a medication decision."
     else:
-        recommendation = 'Expected benefit is uncertain; consider dose review, alternative therapy, or closer follow-up.'
+        recommendation = "Experimental model output. Clinical safety and suitability remain undetermined."
 
     top_contributors = [
         {str(name): float(value)} for name, value in sorted(model_prediction.feature_importance.items(), key=lambda item: item[1], reverse=True)[:6]
@@ -2845,6 +2883,7 @@ def medication_intelligence(payload: MedicationIntelligenceInput):
         top_contributors=top_contributors,
         clinical_summary=summary,
         recommendation=recommendation,
+        documented_safety=assessment if timeline is not None else None,
         determinant_assessment={
             'baseline_risk_level': assessment.medication_risk_level,
             'baseline_outcome': assessment.expected_outcome,
@@ -3041,7 +3080,8 @@ def check_drug_contraindications(payload: DrugDiseaseCheckInput):
     relative_count = sum(1 for c in found_contraindications if c.type == "relative")
     precaution_count = sum(1 for c in found_contraindications if c.type == "precaution")
     
-    warnings = []
+    disabled_notice = _disabled_contraindication_notice(drug)
+    warnings = [disabled_notice] if disabled_notice else []
     if absolute_count > 0:
         warnings.append(f"{absolute_count} ABSOLUTE contraindication(s) - drug should not be used")
     if relative_count > 0:
@@ -3235,7 +3275,7 @@ def comprehensive_drug_safety_check(payload: ComprehensiveSafetyCheckInput):
     for dr in dosing_results:
         all_warnings.extend(dr.warnings)
     
-    safety_level = "Safe"
+    safety_level = "Undetermined"
     if interaction_result.highest_severity == "contraindicated":
         safety_level = "Contraindicated"
     elif interaction_result.highest_severity == "major" or any(cr["result"].absolute_count > 0 for cr in contraindication_results):
@@ -3253,7 +3293,7 @@ def comprehensive_drug_safety_check(payload: ComprehensiveSafetyCheckInput):
         "contraindications": contraindication_results,
         "dosing_adjustments": dosing_results,
         "overall_warnings": all_warnings,
-        "disclaimer": "This is a prototype decision support tool. Results require clinician review and are not a substitute for clinical judgment."
+        "disclaimer": "A missing catalog finding does not establish medication safety. Prototype results require clinician review."
     }
 
 
@@ -3458,23 +3498,34 @@ def get_disease_drug_recommendations(
 
 
 @app.post("/medications/assess", response_model=MedicationAssessmentOutput, tags=["medication module"])
+@_read_workspace
 def assess_medication(payload: MedicationAssessmentInput):
     """Assess expected medication outcome, patient-specific medication risk, and interactions."""
     return _medication_assessment_response(payload)
 
 
+@app.post("/medications/scenario", response_model=MedicationAssessmentOutput, tags=["medication module"])
+def assess_medication_scenario(payload: MedicationAssessmentInput):
+    if payload.patient_id is not None:
+        raise HTTPException(422, "Hypothetical assessments cannot reference a patient record.")
+    return _medication_assessment_response(payload)
+
+
 @app.post("/digital-twin/{patient_id}/medications/assess", response_model=MedicationAssessmentOutput, tags=["medication module"])
+@_read_workspace
 def assess_medication_for_patient(patient_id: str, payload: MedicationAssessmentInput):
     """Assess medication using the patient digital twin as longitudinal context."""
     return _medication_assessment_response(payload, patient_id=patient_id)
 
 
 @app.get("/digital-twin/{patient_id}/medications/context", response_model=MedicationCheckContext, tags=["medication module"])
+@_read_workspace
 def get_medication_check_context(patient_id: str):
     return _medication_check_context(_convert_to_digital_twin(patient_id))
 
 
 @app.get("/digital-twin/{patient_id}/medications/checks", response_model=list[SavedMedicationCheck], tags=["medication module"])
+@_read_workspace
 def list_saved_medication_checks(patient_id: str):
     timeline = _convert_to_digital_twin(patient_id)
     return [entry for entry in reversed(timeline.drug_safety_checks) if "check_id" in entry and "assessment" in entry]
@@ -3494,8 +3545,8 @@ def save_medication_check(patient_id: str, payload: SaveMedicationCheckInput):
     assessment = _medication_assessment_response(
         MedicationAssessmentInput(medication_name=name), patient_id=patient_id,
     )
-    if not assessment.resolved_drug_name and not assessment.recorded_allergy_matches:
-        raise HTTPException(status_code=422, detail="Save requires a recognized medication or a recorded allergy match.")
+    if assessment.drug_coverage_status == "unsupported" and not assessment.recorded_allergy_matches:
+        raise HTTPException(status_code=422, detail="Save requires catalog coverage or a recorded allergy match.")
     saved = SavedMedicationCheck(check_id=payload.check_id, saved_at=datetime.now(timezone.utc), assessment=assessment)
     updated = deepcopy(timeline)
     updated.add_drug_safety_check(saved.model_dump(mode="json"))

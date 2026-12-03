@@ -9,10 +9,9 @@ extended once a validated outcome dataset is available.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import datetime
 from typing import Any, Dict, Iterable, List, Optional, Sequence
 
-from ai.digital_twin.models import DigitalTwinTimeline, VitalType
+from ai.digital_twin.models import DigitalTwinTimeline, VitalSign, VitalType
 from ai.drugs.drug_database import (
     ContraindicationType,
     DRUG_DATABASE,
@@ -122,6 +121,10 @@ def _find_drug(drug_name: str) -> Optional[Drug]:
     return None
 
 
+def _catalog_key(drug: Drug) -> str:
+    return next((name for name, entry in DRUG_DATABASE.items() if entry is drug), drug.generic_name.casefold())
+
+
 def _severity_rank(severity: str) -> int:
     return {"contraindicated": 0, "major": 1, "moderate": 2, "minor": 3, "unknown": 4}.get(severity, 5)
 
@@ -148,22 +151,24 @@ def _collect_longitudinal_signal(timeline: Optional[DigitalTwinTimeline]) -> Dic
     if timeline is None:
         return {}
 
-    signals: Dict[str, List[tuple[datetime, float]]] = {}
+    signals: Dict[str, List[VitalSign]] = {}
     for vital in timeline.vital_signs:
         marker = vital.vital_type.value.lower()
-        signals.setdefault(marker, []).append((vital.measured_at, float(vital.value)))
+        signals.setdefault(marker, []).append(vital)
 
     longitudinal: Dict[str, Dict[str, Any]] = {}
     for marker, observations in signals.items():
-        observations.sort(key=lambda item: item[0])
-        latest_time, latest_value = observations[-1]
-        previous_value = observations[-2][1] if len(observations) > 1 else None
+        observations.sort(key=lambda item: (item.measured_at, item.recorded_at), reverse=True)
+        latest = observations[0]
+        previous = next((item for item in observations if item.measured_at < latest.measured_at), None)
+        latest_value = float(latest.value)
+        previous_value = float(previous.value) if previous and latest.unit and latest.unit == previous.unit else None
         change = latest_value - previous_value if previous_value is not None else None
         longitudinal[marker] = {
             "latest": latest_value,
             "previous": previous_value,
             "change": change,
-            "measured_at": latest_time.isoformat(),
+            "measured_at": latest.measured_at.isoformat(),
         }
     return longitudinal
 
@@ -283,7 +288,7 @@ def _contraindications_for_context(drug: Drug, conditions: Sequence[str], egfr: 
             )
 
     for contraindication in DRUG_DISEASE_CONTRAINDICATIONS:
-        if _normalize(contraindication.drug) == _normalize(drug.generic_name) and _normalize(contraindication.condition) in conditions_lower:
+        if _normalize(contraindication.drug) == _catalog_key(drug) and _normalize(contraindication.condition) in conditions_lower:
             exists = any(_normalize(item.condition) == _normalize(contraindication.condition) for item in findings)
             if not exists:
                 findings.append(
@@ -307,7 +312,7 @@ def _contraindications_for_context(drug: Drug, conditions: Sequence[str], egfr: 
             )
         )
 
-    if hepatic_impairment and drug.generic_name in {"atorvastatin", "warfarin", "prednisone", "omeprazole"}:
+    if hepatic_impairment and _catalog_key(drug) in {"atorvastatin", "warfarin", "prednisone", "omeprazole"}:
         if hepatic_impairment.lower() in {"severe", "child-pugh c", "child-pugh_c"}:
             findings.append(
                 ContraindicationFinding(
@@ -352,7 +357,7 @@ def _interaction_findings(drugs: Sequence[str]) -> List[InteractionFinding]:
 
 def _monitoring_recommendations(drug: Drug, conditions: Sequence[str], egfr: Optional[float], hepatic_impairment: Optional[str]) -> List[str]:
     recommendations = []
-    generic = drug.generic_name
+    generic = _catalog_key(drug)
 
     if generic == "warfarin":
         recommendations.append("Monitor INR regularly and assess for bleeding signs.")

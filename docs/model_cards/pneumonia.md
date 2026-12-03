@@ -1,5 +1,7 @@
 # Pneumonia Model Card
 
+**Active registry status:** Unvalidated public benchmark (`candidate_unvalidated`). Clinical uncertainty is unestimated.
+
 **Active version 3.0.** This research model uses MedMNIST PneumoniaMNIST. See the [public benchmark setup](../../README.md#public-disease-benchmarks), [current evaluation report](../evaluation_reports/pneumonia.md), and [metrics](../../ai/models/public_disease_metrics.json). The sections below describe the historical synthetic version.
 
 

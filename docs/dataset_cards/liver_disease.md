@@ -1,5 +1,7 @@
 # Liver Disease Dataset Card
 
+**Active registry evidence status:** `candidate_unvalidated`.
+
 **Active version 3.0.** This research model uses UCI Indian Liver Patient Dataset. See the [public benchmark setup](../../README.md#public-disease-benchmarks), [current evaluation report](../evaluation_reports/liver_disease.md), and [metrics](../../ai/models/public_disease_metrics.json). The sections below describe the historical synthetic version.
 
 

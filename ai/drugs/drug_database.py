@@ -10,7 +10,27 @@ import json
 from pathlib import Path
 
 
-DRUG_CATALOG_VERSION = "1.0.0"
+DRUG_CATALOG_VERSION = "1.2.0"
+
+DISABLED_CONTRAINDICATION_NOTICES = {
+    "atorvastatin": (
+        "Automated atorvastatin screening for active liver disease, pregnancy, and breastfeeding is unavailable. "
+        "The legacy rules are disabled pending product-specific review."
+    ),
+    "warfarin": (
+        "Automated warfarin pregnancy screening is unavailable. The legacy rule is disabled "
+        "because it did not account for the label's high-risk mechanical heart valve exception."
+    ),
+}
+
+# DailyMed AUGMENTIN prescribing information, active ingredients.
+AUGMENTIN_LABEL = "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=04a31a42-d79e-bbb4-e063-6394a90a63ee"
+AUGMENTIN_INGREDIENTS = ("amoxicillin", "clavulanate potassium")
+COMBINATION_PRODUCTS = {
+    "augmentin": (AUGMENTIN_INGREDIENTS, AUGMENTIN_LABEL),
+    "amoxicillin and clavulanate potassium": (AUGMENTIN_INGREDIENTS, AUGMENTIN_LABEL),
+    "amoxicillin/clavulanate potassium": (AUGMENTIN_INGREDIENTS, AUGMENTIN_LABEL),
+}
 
 
 class InteractionSeverity(Enum):
@@ -171,11 +191,6 @@ DRUG_DATABASE: Dict[str, Drug] = {
         drug_class="HMG-CoA reductase inhibitor (statin)",
         mechanism_of_action="Inhibits HMG-CoA reductase, reducing cholesterol synthesis and upregulating LDL receptors",
         indications=["Hyperlipidemia", "Cardiovascular risk reduction", "Familial hypercholesterolemia"],
-        contraindications=[
-            DrugContraindication("atorvastatin", "active liver disease", ContraindicationType.ABSOLUTE, "Risk of hepatotoxicity"),
-            DrugContraindication("atorvastatin", "pregnancy", ContraindicationType.ABSOLUTE, "Fetal harm (Category X)"),
-            DrugContraindication("atorvastatin", "breastfeeding", ContraindicationType.ABSOLUTE, "Excreted in breast milk"),
-        ],
         adverse_reactions=[
             AdverseDrugReaction("atorvastatin", "myalgia", "common", "moderate", "Musculoskeletal disorders", "Weeks to months"),
             AdverseDrugReaction("atorvastatin", "elevated liver enzymes", "common", "moderate", "Hepatobiliary disorders", "Weeks to months"),
@@ -190,8 +205,8 @@ DRUG_DATABASE: Dict[str, Drug] = {
                       elderly_adjustment="No adjustment needed",
                       max_daily_dose="80mg"),
         ],
-        pregnancy_category="X",
-        breastfeeding_safety="contraindicated",
+        pregnancy_category="Unavailable pending product-specific review",
+        breastfeeding_safety="Unavailable pending product-specific review",
         half_life="14 hours",
         metabolism="CYP3A4",
         excretion="Biliary (80%), renal (2%)",
@@ -206,7 +221,6 @@ DRUG_DATABASE: Dict[str, Drug] = {
         indications=["Atrial fibrillation", "Venous thromboembolism", "Mechanical heart valves", "Post-MI"],
         contraindications=[
             DrugContraindication("warfarin", "active major bleeding", ContraindicationType.ABSOLUTE, "Risk of fatal hemorrhage"),
-            DrugContraindication("warfarin", "pregnancy", ContraindicationType.ABSOLUTE, "Fetal teratogenicity (Category X)"),
             DrugContraindication("warfarin", "uncontrolled hypertension", ContraindicationType.RELATIVE, "Increased bleeding risk"),
             DrugContraindication("warfarin", "recent CNS surgery/trauma", ContraindicationType.ABSOLUTE, "Intracranial hemorrhage risk"),
         ],
@@ -224,7 +238,7 @@ DRUG_DATABASE: Dict[str, Drug] = {
                       elderly_adjustment="Lower initial doses (2-3mg), frequent INR monitoring",
                       max_daily_dose="Variable (INR-guided)"),
         ],
-        pregnancy_category="X",
+        pregnancy_category="Unavailable pending product-specific review",
         breastfeeding_safety="compatible (low transfer)",
         half_life="36-42 hours",
         metabolism="CYP2C9, CYP3A4, CYP1A2",
@@ -656,7 +670,6 @@ DRUG_DISEASE_CONTRAINDICATIONS: List[DrugContraindication] = [
     DrugContraindication("furosemide", "gout", ContraindicationType.RELATIVE, "Increases uric acid, may precipitate gout flare"),
     DrugContraindication("furosemide", "hepatic cirrhosis", ContraindicationType.RELATIVE, "Risk of hepatic encephalopathy from electrolyte shifts"),
     DrugContraindication("lisinopril", "bilateral renal artery stenosis", ContraindicationType.ABSOLUTE, "Can precipitate acute renal failure"),
-    DrugContraindication("atorvastatin", "active liver disease", ContraindicationType.ABSOLUTE, "Risk of worsening hepatotoxicity"),
     DrugContraindication("warfarin", "recent stroke (hemorrhagic)", ContraindicationType.ABSOLUTE, "Risk of re-bleeding"),
     DrugContraindication("warfarin", "active GI bleeding", ContraindicationType.ABSOLUTE, "Risk of fatal hemorrhage"),
     

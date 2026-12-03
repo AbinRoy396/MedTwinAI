@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { apiFetch, apiUrl } from "./workspace-session";
 
 type Prediction = {
@@ -11,6 +11,7 @@ type Prediction = {
   inputs_used?: Record<string, number> | null;
   image_input?: { width: number; height: number; pixel_sha256: string } | null;
   warning: string;
+  model_status?: "candidate_unvalidated" | "synthetic_demo" | "validated";
   prediction: { label: string; confidence_percent: number };
   trust: { disclaimer: string };
   clinical_summary: string;
@@ -120,6 +121,7 @@ function PredictionDemo({
   const [history, setHistory] = useState<Prediction[]>([]);
   const [selectedId, setSelectedId] = useState("");
   const [decision, setDecision] = useState("accepted");
+  const pendingReviews = useRef(new Map<string, string>());
   const [historyLoading, setHistoryLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -214,13 +216,17 @@ function PredictionDemo({
     setBusy(true);
     setError("");
     try {
+      const review = JSON.stringify({ predictionId, decision });
+      const key = pendingReviews.current.get(review) ?? crypto.randomUUID();
+      pendingReviews.current.set(review, key);
       const response = await apiFetch(`${apiUrl}/predictions/${encodeURIComponent(predictionId)}/clinician-review`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ clinician_id: "demo-reviewer", decision }),
+        headers: { "Content-Type": "application/json", "Idempotency-Key": key },
+        body: JSON.stringify({ decision }),
       });
       if (!response.ok) throw new Error("Review failed");
       const updated: Prediction = await response.json();
+      pendingReviews.current.delete(review);
       setHistory((items) => items.map((item) => item.prediction_id === predictionId ? updated : item));
       onSaved();
     } catch {
@@ -302,7 +308,10 @@ function PredictionDemo({
               ))}
             </select>
           </label>
-          <p className="font-semibold text-white">{prediction.prediction.label} · {prediction.prediction.confidence_percent}% model confidence</p>
+          <p className="font-semibold text-white">{prediction.prediction.label} · {prediction.prediction.confidence_percent}% assigned-category score</p>
+          <p>{prediction.model_status === "synthetic_demo" ? "Synthetic demonstration" :
+            prediction.model_status === "candidate_unvalidated" ? "Unvalidated public benchmark" :
+            prediction.model_status === "validated" ? "Validated release" : "Evidence status unavailable"}</p>
           <p className="text-amber-200">{prediction.warning} {prediction.trust.disclaimer}</p>
           <p>{prediction.clinical_summary}</p>
           {prediction.model_version && <p>Model version {prediction.model_version}</p>}

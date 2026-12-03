@@ -1,5 +1,5 @@
 {
-  "version": "1.0",
+  "version": "1.2",
   "purpose": "Software conformance cases for the local prototype medication rules; not clinical ground truth.",
   "scenarios": [
     {
@@ -66,6 +66,47 @@
       "allergy_status": "none_known",
       "allergies": [],
       "expected_alerts": ["unsupported_drug"]
+    },
+    {
+      "id": "combination-ingredient-allergy",
+      "category": "source-labeled-coverage-gap",
+      "medication_name": "Augmentin",
+      "allergy_status": "known",
+      "allergies": ["amoxicillin"],
+      "expected_alerts": ["allergy_match", "partial_coverage"],
+      "reference": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=04a31a42-d79e-bbb4-e063-6394a90a63ee"
+    },
+    {
+      "id": "combination-anticoagulant-interaction",
+      "category": "source-labeled-coverage-gap",
+      "medication_name": "Augmentin",
+      "current_medications": ["warfarin"],
+      "allergy_status": "none_known",
+      "expected_alerts": ["drug_interaction", "partial_coverage"],
+      "reference": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=04a31a42-d79e-bbb4-e063-6394a90a63ee"
+    },
+    {
+      "id": "mapped-combination-without-context",
+      "category": "catalog-coverage",
+      "medication_name": "amoxicillin and clavulanate potassium",
+      "allergy_status": "unknown",
+      "expected_alerts": ["partial_coverage", "missing_allergy_status"]
+    },
+    {
+      "id": "combination-unrelated-allergy",
+      "category": "catalog-coverage",
+      "medication_name": "Augmentin",
+      "allergy_status": "known",
+      "allergies": ["metformin"],
+      "expected_alerts": ["partial_coverage"]
+    },
+    {
+      "id": "unsupported-drug-exact-recorded-allergy",
+      "category": "allergy-match",
+      "medication_name": "example-unlisted-medication",
+      "allergy_status": "known",
+      "allergies": ["EXAMPLE-UNLISTED-MEDICATION"],
+      "expected_alerts": ["allergy_match", "unsupported_drug"]
     },
     {
       "id": "stopped-interacting-medication",

@@ -1,12 +1,12 @@
 from uuid import uuid4
 
-from fastapi.testclient import TestClient
+from conftest import test_client as make_client
 
 from ai.medication.medication_module import MedicationAssessmentInput, analyze_medication_assessment
 from app.main import app
 
 
-client = TestClient(app)
+client = make_client(app)
 
 
 def test_medication_module_identifies_known_interaction():
@@ -133,6 +133,34 @@ def test_recorded_allergy_alias_matches_are_saved_with_the_check():
     assert client.post(f"{medication_url}/checks", json={
         "check_id": str(uuid4()), "medication_name": "unrecorded-demo-medication",
     }).status_code == 422
+
+
+def test_combination_ingredient_findings_are_saved_and_exported():
+    patient_id = str(uuid4())
+    imported = client.post("/ehr/import", json={"records": [{
+        "patient_id": patient_id, "allergies": ["amoxicillin", "metformin"],
+        "current_medications": ["Coumadin"],
+    }]})
+    assert imported.status_code == 200, imported.text
+    twin = f"/digital-twin/{patient_id}"
+    response = client.post(f"{twin}/medications/checks", json={
+        "check_id": str(uuid4()), "medication_name": "Augmentin",
+    })
+    assert response.status_code == 200, response.text
+    saved = response.json()
+    assessment = saved["assessment"]
+    assert assessment["drug_coverage_status"] == "partial"
+    assert assessment["combination_ingredients"] == ["amoxicillin", "clavulanate potassium"]
+    assert assessment["ingredients_with_catalog_rules"] == ["amoxicillin"]
+    assert assessment["recorded_allergy_matches"] == ["amoxicillin"]
+    assert assessment["medication_risk_score"] is None
+    assert [(item["drug_a"], item["drug_b"]) for item in assessment["interactions"]] == [("warfarin", "amoxicillin")]
+    assert client.get(f"{twin}/medications/checks").json() == [saved]
+    assert client.get(f"{twin}/export").json()["drug_safety_checks"] == [saved]
+    unknown = client.post(f"{twin}/medications/assess", json={"medication_name": "unknown combination"}).json()
+    assert unknown["drug_coverage_status"] == "unsupported"
+    assert unknown["combination_ingredients"] == []
+    assert unknown["interactions"] == unknown["recorded_allergy_matches"] == []
 
 
 def test_stopped_medications_are_not_used_as_current_interaction_context():

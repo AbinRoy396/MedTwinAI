@@ -2,6 +2,8 @@
 
 import json
 from collections.abc import Mapping
+from contextlib import contextmanager
+from contextvars import ContextVar
 from pathlib import Path
 from typing import Any
 
@@ -9,6 +11,39 @@ from sqlalchemy import text
 from sqlalchemy.engine import Connection
 
 from app.database import engine
+
+_workspace_connection: ContextVar[Connection | None] = ContextVar("workspace_connection", default=None)
+
+
+@contextmanager
+def workspace_transaction(write: bool, patient_id: str | None = None):
+    """Coordinate scoped operations with workspace-wide bulk writes."""
+    with engine.begin() as connection:
+        if write and patient_id is None:
+            connection.execute(text("SELECT pg_advisory_xact_lock(49172023)"))
+        else:
+            connection.execute(text("SELECT pg_advisory_xact_lock_shared(49172023)"))
+        if patient_id is not None:
+            statement = (
+                "SELECT pg_advisory_xact_lock(49172, hashtext(:patient_id))" if write
+                else "SELECT pg_advisory_xact_lock_shared(49172, hashtext(:patient_id))"
+            )
+            connection.execute(text(statement), {"patient_id": patient_id})
+        token = _workspace_connection.set(connection)
+        try:
+            yield connection
+        finally:
+            _workspace_connection.reset(token)
+
+
+@contextmanager
+def state_connection(write: bool = False):
+    active = _workspace_connection.get()
+    if active is not None:
+        yield active
+    else:
+        with workspace_transaction(write) as connection:
+            yield connection
 
 
 def migrate() -> None:
@@ -39,7 +74,7 @@ def _save_patient(connection: Connection, patient: Mapping[str, Any], twin: Mapp
 
 
 def save_patients(records: list[tuple[dict[str, Any], dict[str, Any] | None]]) -> None:
-    with engine.begin() as connection:
+    with state_connection(write=True) as connection:
         for patient, twin in records:
             _save_patient(connection, patient, twin)
 
@@ -58,21 +93,84 @@ def _save_prediction(connection: Connection, prediction: Mapping[str, Any]) -> N
 
 
 def save_prediction(prediction: Mapping[str, Any]) -> None:
-    with engine.begin() as connection:
+    with state_connection(write=True) as connection:
         _save_prediction(connection, prediction)
 
 
+def _append_review(connection: Connection, revision: Mapping[str, Any]) -> None:
+    connection.execute(text("""
+        INSERT INTO medtwin_review_revisions (prediction_id, actor, decision, note, reviewed_at)
+        VALUES (:prediction_id, :actor, :decision, :note, CAST(:reviewed_at AS timestamptz))
+    """), revision)
+
+
+def save_review_revision(prediction: Mapping[str, Any], revision: Mapping[str, Any]) -> None:
+    with state_connection(write=True) as connection:
+        _append_review(connection, revision)
+        _save_prediction(connection, prediction)
+
+
+def read_clinical_retry(identity):
+    with state_connection() as connection:
+        return connection.execute(text("""
+            SELECT request_digest, response FROM medtwin_clinical_idempotency
+            WHERE actor = :actor AND action = :action AND resource = :resource AND request_key = :request_key
+        """), identity).mappings().one_or_none()
+
+
+def save_clinical_retry(identity, digest, response):
+    with state_connection(write=True) as connection:
+        connection.execute(text("""
+            INSERT INTO medtwin_clinical_idempotency
+                (actor, action, resource, request_key, request_digest, response)
+            VALUES (:actor, :action, :resource, :request_key, :digest, CAST(:response AS jsonb))
+        """), {**identity, "digest": digest, "response": json.dumps(response, allow_nan=False)})
+
+
 def read_twin(patient_id: str) -> dict[str, Any] | None:
-    with engine.connect() as connection:
+    with state_connection() as connection:
         return connection.execute(
             text("SELECT twin FROM medtwin_patients WHERE patient_id = :patient_id"),
             {"patient_id": patient_id},
         ).scalar_one_or_none()
 
 
+def read_patient(patient_id: str) -> dict[str, Any] | None:
+    with state_connection() as connection:
+        return connection.execute(
+            text("SELECT profile FROM medtwin_patients WHERE patient_id = :patient_id"),
+            {"patient_id": patient_id},
+        ).scalar_one_or_none()
+
+
+def read_profiles(patient_ids: list[str] | None) -> list[dict[str, Any]]:
+    with state_connection() as connection:
+        if patient_ids is None:
+            return list(connection.execute(text("SELECT profile FROM medtwin_patients ORDER BY patient_id")).scalars())
+        return list(connection.execute(text("""
+            SELECT profile FROM medtwin_patients WHERE patient_id = ANY(:ids) ORDER BY patient_id
+        """), {"ids": patient_ids}).scalars())
+
+
+def read_prediction(prediction_id: str) -> dict[str, Any] | None:
+    with state_connection() as connection:
+        return connection.execute(
+            text("SELECT payload FROM medtwin_predictions WHERE prediction_id = :id"),
+            {"id": prediction_id},
+        ).scalar_one_or_none()
+
+
+def read_patient_predictions(patient_id: str) -> list[dict[str, Any]]:
+    with state_connection() as connection:
+        return list(connection.execute(text("""
+            SELECT payload FROM medtwin_predictions WHERE patient_id = :patient_id
+            ORDER BY generated_at, prediction_id
+        """), {"patient_id": patient_id}).scalars())
+
+
 def read_snapshot() -> dict[str, dict[str, Any]]:
     state: dict[str, dict[str, Any]] = {"patients": {}, "twins": {}, "patient_timelines": {}, "predictions": {}}
-    with engine.connect().execution_options(isolation_level="REPEATABLE READ") as connection:
+    with state_connection() as connection:
         for patient_id, profile, twin in connection.execute(text(
             "SELECT patient_id, profile, twin FROM medtwin_patients ORDER BY patient_id"
         )):
@@ -91,7 +189,7 @@ def read_snapshot() -> dict[str, dict[str, Any]]:
 
 def import_legacy_state(state: dict[str, dict[str, Any]]) -> None:
     """Import a stopped demo's JSON state in one transaction."""
-    with engine.begin() as connection:
+    with workspace_transaction(write=True), state_connection() as connection:
         existing_patients = set(connection.execute(text("SELECT patient_id FROM medtwin_patients")).scalars())
         existing_predictions = set(connection.execute(text("SELECT prediction_id FROM medtwin_predictions")).scalars())
         for patient_id, patient in state["patients"].items():
@@ -111,4 +209,16 @@ def import_legacy_state(state: dict[str, dict[str, Any]]) -> None:
                     "sex": "not_recorded",
                 }, None)
                 existing_patients.add(patient_id)
+            review = prediction.get("clinician_review")
+            if review is not None:
+                prediction = {**prediction, "clinician_review": {**review, "clinician_id": None}}
             _save_prediction(connection, prediction)
+            prediction_id = prediction["prediction_id"]
+            revisions = state.get("review_revisions", {}).get(prediction_id, [])
+            if not revisions:
+                if review and review.get("status") in {"accepted", "overridden", "needs_more_information"} and review.get("reviewed_at"):
+                    revisions = [{
+                        "decision": review["status"], "note": review.get("note"), "reviewed_at": review["reviewed_at"],
+                    }]
+            for revision in revisions:
+                _append_review(connection, {**revision, "prediction_id": prediction_id, "actor": None})

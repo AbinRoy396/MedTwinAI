@@ -11,6 +11,9 @@ jobs:
   demo:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      MEDTWIN_AUTH: "0"
+      MEDTWIN_LOCAL_DEVELOPMENT: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -23,7 +26,8 @@ jobs:
       - run: npx playwright install --with-deps --only-shell chromium
         working-directory: frontend
       - run: docker compose up --build --wait
-      - run: docker compose exec -T -e MEDTWIN_STORAGE=json -e MEDTWIN_STATE_FILE=/tmp/unit-demo.json backend python -m pytest tests -q
+      - run: docker compose exec -T backend python - < scripts/check_container_isolation.py
+      - run: docker compose exec -T -e MEDTWIN_STORAGE=json -e MEDTWIN_STATE_FILE=/tmp/unit-demo.json backend python -m pytest tests -q -p no:cacheprovider
       - run: npm run test:e2e --prefix frontend
         env:
           MEDTWIN_RESTART_COMPOSE: "1"

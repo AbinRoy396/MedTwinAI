@@ -1,5 +1,7 @@
 # Diabetes Dataset Card
 
+**Active registry evidence status:** `candidate_unvalidated`.
+
 **Active version 3.0.** This research model uses OpenML Pima Indians Diabetes (dataset 37). See the [public benchmark setup](../../README.md#public-disease-benchmarks), [current evaluation report](../evaluation_reports/diabetes.md), and [metrics](../../ai/models/public_disease_metrics.json). The sections below describe the historical synthetic version.
 
 

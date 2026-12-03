@@ -79,6 +79,7 @@ class AllergyRecord:
     reactions: List[str] = field(default_factory=list)
     recorded_at: datetime = field(default_factory=datetime.now)
     source: str = "manual"
+    severity: Optional[str] = None
 
 
 @dataclass
@@ -121,7 +122,7 @@ class ClinicalEvent:
 class RiskTrajectoryPoint:
     """A single point in a disease risk trajectory."""
     condition: str
-    risk_score: float  # 0-1
+    risk_score: Optional[float]  # 0-1
     risk_category: str  # Low/Moderate/High
     confidence: float
     timestamp: datetime
@@ -193,11 +194,9 @@ class DigitalTwinTimeline:
         self.predictions.append(prediction)
         # Also add to risk trajectory
         if "condition" in prediction and "risk_category" in prediction:
-            risk_map = {"Low Risk": 0.2, "Moderate Risk": 0.5, "High Risk": 0.8, "Very High Risk": 0.9}
-            risk_score = risk_map.get(prediction.get("risk_category", ""), 0.5)
             point = RiskTrajectoryPoint(
                 condition=prediction["condition"],
-                risk_score=risk_score,
+                risk_score=None,
                 risk_category=prediction.get("risk_category", "Unknown"),
                 confidence=prediction.get("confidence", 0) / 100.0,
                 timestamp=prediction.get("generated_at", datetime.now()),

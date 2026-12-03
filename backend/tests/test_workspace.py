@@ -63,6 +63,39 @@ def test_synthetic_workspace_roles_consent_and_audit(monkeypatch):
 
     assert [patient["patient_id"] for patient in clinician.get("/patients").json()] == [assigned]
     assert clinician.get(f"/digital-twin/{assigned}").status_code == 200
+    history = f"/patients/{assigned}/medical-history"
+    assert unauthorized.get(history).status_code == 401
+    assert clinician.get(f"/patients/{other}/medical-history").status_code == 403
+    assert researcher.get(history).status_code == 403
+    second_username = f"second-clinician-{suffix}"
+    workspace.create_account(second_username, "clinician_reviewer", password)
+    assert admin.put(f"/auth/patients/{assigned}/assignments", json={
+        "username": second_username, "allowed": True,
+    }).status_code == 200
+    second_clinician = TestClient(app, base_url="https://testserver")
+    assert second_clinician.post("/auth/login", json={"username": second_username, "password": password}).status_code == 200
+    for actor, username, day in ((second_clinician, second_username, 2),
+                                 (clinician, usernames["clinician_reviewer"], 1)):
+        visit = actor.post(history + "/consultations", json={
+            "event_id": str(uuid4()), "occurred_at": f"2020-01-0{day}T00:00:00Z",
+            "title": "Synthetic consultation", "diagnoses": ["synthetic diagnosis"],
+        })
+        assert visit.status_code == 200, visit.text
+        assert visit.json()["author"] == username
+        assert visit.json()["verification_status"] == "clinician_recorded"
+    assert [row["author"] for row in clinician.get(history).json() if row["event_type"] == "consultation"] == [
+        usernames["clinician_reviewer"], second_username,
+    ]
+    medication = {
+        "drug_name": "metformin", "dose": "", "route": "", "frequency": "",
+        "event_type": "medication_start", "prescriber": "untrusted-label",
+    }
+    written = second_clinician.post(f"/digital-twin/{assigned}/medications", json=medication)
+    assert written.status_code == 200, written.text
+    assert written.json()["prescriber"] == second_username
+    assert second_clinician.post(f"/digital-twin/{other}/medications", json=medication).status_code == 403
+    assert any(row.get("author") == second_username and row["event_type"] == "medication_start"
+               for row in clinician.get(f"/patients/{assigned}/medication-history").json())
     assert clinician.get(f"/digital-twin/{other}").status_code == 403
     assert clinician.post("/ehr/import", json={"records": [{"patient_id": other}]}).status_code == 403
     research_url = "/auth/research/patients"
@@ -86,6 +119,7 @@ def test_synthetic_workspace_roles_consent_and_audit(monkeypatch):
         "name": "heart_rate", "value": 70.0, "unit": "bpm", "day_from_first_measurement": 0,
     }]
     assert researcher.get(f"/digital-twin/{assigned}").status_code == 403
+    assert researcher.get(history).status_code == 403
     assert clinician.get(f"/digital-twin/{assigned}/medication-summary/export").status_code == 200
 
     initially_allowed = Event()

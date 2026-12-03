@@ -49,7 +49,7 @@ class BaseDiseaseModel:
         else:
             raise FileNotFoundError(f"Model not found: {model_path}")
     
-    def predict(self, payload: Dict[str, float]) -> DiseasePredictionResult:
+    def _features(self, payload: Dict[str, float]):
         # Validate all required features are present - NO DEFAULTS
         missing = [name for name in self.feature_names if name not in payload or payload[name] is None]
         if missing:
@@ -61,7 +61,11 @@ class BaseDiseaseModel:
             features = self.imputer.transform(features)
         if self.scaler:
             features = self.scaler.transform(features)
-        
+
+        return features
+
+    def predict(self, payload: Dict[str, float]) -> DiseasePredictionResult:
+        features = self._features(payload)
         label = int(self.model.predict(features)[0])
         probs = self.model.predict_proba(features)[0]
         confidence = int(round(max(probs) * 100))
@@ -166,9 +170,12 @@ class PneumoniaModel(BaseDiseaseModel):
         self.model = artifact["model"]
         self.threshold = float(artifact.get("threshold", 0.5))
 
+    @staticmethod
+    def _pixels(payload):
+        return np.asarray(payload["pixels"], dtype=float).reshape(1, 784) / 255
+
     def predict(self, payload):
-        pixels = np.asarray(payload["pixels"], dtype=float).reshape(1, 784) / 255
-        probability = float(self.model.predict_proba(pixels)[0, 1])
+        probability = float(self.model.predict_proba(self._pixels(payload))[0, 1])
         positive = probability >= self.threshold
         return DiseasePredictionResult(
             prediction="Pneumonia pattern" if positive else "Normal pattern",

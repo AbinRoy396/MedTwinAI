@@ -19,6 +19,7 @@ from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
 
 from ai.model_artifacts import MODEL_ROOT, load_verified_joblib
 from app.config import get_settings
+from app.document_routes import mount_document_api
 from app import workspace
 from app import postgres_store
 from backend.request_limits import RequestSizeLimit
@@ -35,7 +36,7 @@ from app.state_store import (
     workspace_transaction,
 )
 from ai.medication.medication_module import MedicationAssessmentInput as MedicationAssessmentServiceInput
-from ai.medication.medication_module import analyze_medication_assessment
+from ai.medication.medication_module import analyze_medication_assessment, recorded_allergy_matches as _recorded_allergy_matches
 from ai.medication.medication_ml import predict_medication_intelligence
 from ai.ehr.ingestion import EHRIngestionPipeline, parse_encounter_date
 
@@ -71,6 +72,9 @@ from ai.drugs.drug_database import (
     InteractionSeverity, ContraindicationType
 )
 
+from ai.digital_twin.medical_history import (
+    active_medications, chart_measurements, close_medication_courses, normalized_history, normalized_unit, utc,
+)
 from ai.digital_twin.models import (
     AllergyRecord, DigitalTwinPatient, DigitalTwinTimeline, VitalSign, VitalType,
     ClinicalEvent, EventType, MedicationEvent, RiskTrajectoryPoint,
@@ -91,6 +95,7 @@ app = FastAPI(
     dependencies=[Depends(workspace.authorize)],
 )
 app.include_router(workspace.router)
+mount_document_api(app)
 if workspace.AUTH_ENABLED:
     app.middleware("http")(workspace.audit_request)
 app.add_middleware(RequestSizeLimit, path_limits={"/auth/login": 8192})
@@ -949,7 +954,7 @@ def _import_encounters(records: list[dict[str, Any]]) -> EHRIngestionResult:
             patient_id=patient.patient_id,
             display_name=patient.display_name,
             conditions=patient.primary_conditions,
-            active_medications=[m.drug_name for m in patient.current_medications if m.stopped_at is None],
+            active_medications=[m.drug_name for m in active_medications(timeline)],
             vital_count=len(timeline.vital_signs),
             event_count=len(timeline.clinical_events),
         ))
@@ -1027,14 +1032,11 @@ def _append_imported_encounter(
             duplicate = next((current for current in profile.current_medications if current == medication), None)
             if duplicate is not None:
                 continue
-            if medication.event_type in {EventType.MEDICATION_START, EventType.MEDICATION_CHANGE}:
-                for current in profile.current_medications:
-                    if current.drug_name.casefold() == medication.drug_name.casefold() and current.stopped_at is None:
-                        current.stopped_at = medication.started_at or incoming.patient.updated_at
-            elif medication.event_type == EventType.MEDICATION_STOP:
-                for current in profile.current_medications:
-                    if current.drug_name.casefold() == medication.drug_name.casefold() and current.stopped_at is None:
-                        current.stopped_at = medication.stopped_at or medication.started_at or incoming.patient.updated_at
+            if medication.event_type == EventType.MEDICATION_STOP:
+                effective_at = medication.stopped_at or medication.started_at or incoming.patient.updated_at
+            else:
+                effective_at = medication.started_at or incoming.patient.updated_at
+            close_medication_courses(profile.current_medications, medication.drug_name, utc(effective_at))
             profile.current_medications.append(medication)
         for vital in incoming.vital_signs:
             if vital not in timeline.vital_signs:
@@ -1213,7 +1215,7 @@ def get_digital_twin_timeline(patient_id: str):
             reference_range=v.reference_range,
             is_abnormal=v.is_abnormal,
             notes=v.notes
-        ) for v in timeline.vital_signs
+        ) for v in chart_measurements(timeline)
     ]
     
     # Convert clinical events
@@ -1355,6 +1357,8 @@ def add_medication_event(patient_id: str, payload: MedicationEventInput):
     except ValueError:
         raise HTTPException(status_code=400, detail=f"Unknown event type: {payload.event_type}")
     
+    request = workspace.current_request.get()
+    user = getattr(request.state, "user", None) if request else None
     med_event = MedicationEvent(
         drug_name=payload.drug_name,
         dose=payload.dose,
@@ -1365,36 +1369,34 @@ def add_medication_event(patient_id: str, payload: MedicationEventInput):
         stopped_at=parse_encounter_date(payload.stopped_at) if payload.stopped_at else None,
         recorded_at=parse_encounter_date(payload.recorded_at or datetime.now(timezone.utc)),
         indication=payload.indication,
-        prescriber=payload.prescriber,
+        prescriber=user["username"] if user and user["role"] == "clinician_reviewer" else payload.prescriber,
         notes=payload.notes,
         source=payload.source,
     )
     
-    # Update patient's medication list
+    if event_type not in {EventType.MEDICATION_START, EventType.MEDICATION_STOP, EventType.MEDICATION_CHANGE}:
+        raise HTTPException(422, "Use a medication start, stop, or change event.")
     patient = timeline.patient
-    if event_type == EventType.MEDICATION_START:
-        patient.current_medications.append(med_event)
-    elif event_type == EventType.MEDICATION_STOP:
-        # Mark existing medication as stopped
-        for m in patient.current_medications:
-            if m.drug_name.lower() == payload.drug_name.lower() and m.stopped_at is None:
-                m.stopped_at = med_event.stopped_at or datetime.now(timezone.utc)
-                m.event_type = EventType.MEDICATION_STOP
-    elif event_type == EventType.MEDICATION_CHANGE:
-        # Stop old, start new
-        for m in patient.current_medications:
-            if m.drug_name.lower() == payload.drug_name.lower() and m.stopped_at is None:
-                m.stopped_at = datetime.now(timezone.utc)
-                m.event_type = EventType.MEDICATION_STOP
-        patient.current_medications.append(med_event)
-    
+    if event_type == EventType.MEDICATION_STOP:
+        med_event.stopped_at = med_event.stopped_at or med_event.started_at or med_event.recorded_at
+        effective_at = med_event.stopped_at
+    else:
+        med_event.started_at = med_event.started_at or med_event.recorded_at
+        effective_at = med_event.started_at
+    if med_event.started_at and med_event.stopped_at and med_event.stopped_at < med_event.started_at:
+        raise HTTPException(422, "Medication stop precedes its start.")
+    if event_type in {EventType.MEDICATION_STOP, EventType.MEDICATION_CHANGE}:
+        close_medication_courses(patient.current_medications, med_event.drug_name, effective_at)
+    patient.current_medications.append(med_event)
+
     # Add clinical event
     event = ClinicalEvent(
         event_type=event_type,
         title=f"Medication {event_type.value.replace('medication_', '')}: {payload.drug_name} {payload.dose} {payload.route} {payload.frequency}",
         description=payload.indication or "",
-        occurred_at=med_event.started_at or datetime.now(timezone.utc),
-        source="manual",
+        occurred_at=effective_at,
+        recorded_at=med_event.recorded_at,
+        source=med_event.source,
         severity="info",
         metadata={"drug": payload.drug_name, "dose": payload.dose, "route": payload.route, "frequency": payload.frequency}
     )
@@ -1430,6 +1432,9 @@ def add_clinical_event(patient_id: str, payload: ClinicalEventInput):
     except ValueError:
         raise HTTPException(status_code=400, detail=f"Unknown event type: {payload.event_type}")
     
+    if event_type in {EventType.CONSULTATION, EventType.PATIENT_REPORT}:
+        raise HTTPException(422, "Use the dedicated medical history submission route.")
+
     event = ClinicalEvent(
         event_type=event_type,
         title=payload.title,
@@ -1556,7 +1561,7 @@ def generate_clinical_summary(patient_id: str, days_back: int = 90):
             risk_summary[condition] = latest.risk_category
     
     # Medication review
-    active_meds = patient.current_medications
+    active_meds = active_medications(timeline)
     med_review = f"Currently on {len(active_meds)} medications: " + ", ".join([
         f"{m.drug_name} {m.dose} {m.route} {m.frequency}" for m in active_meds
     ]) if active_meds else "No active medications."
@@ -1705,6 +1710,106 @@ def get_twin_activity(patient_id: str, request: Request):
     return sorted(activity, key=lambda entry: (parse_encounter_date(entry.occurred_at), entry.id), reverse=True)
 
 
+class MedicalHistoryEvent(BaseModel):
+    patient_id: str
+    event_id: str
+    event_type: str
+    occurred_at: datetime | None
+    recorded_at: datetime | None
+    source: str
+    author: str | None = None
+    verification_status: Literal["unverified", "patient_reported", "clinician_recorded"]
+    document_reference: UUID | None = None
+    corrects_event_id: UUID | None = None
+    quality_flags: list[str] = Field(default_factory=list)
+    data: dict[str, Any]
+
+
+class HistorySubmission(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    event_id: UUID
+    occurred_at: datetime
+    title: str = Field(min_length=1, max_length=160)
+    document_reference: UUID | None = None
+    corrects_event_id: UUID | None = None
+
+
+class ConsultationSubmission(HistorySubmission):
+    diagnoses: list[Annotated[str, Field(min_length=1, max_length=120)]] = Field(default_factory=list, max_length=30)
+    notes: str | None = Field(default=None, max_length=2000)
+
+
+class ReportSubmission(HistorySubmission):
+    observation_name: str = Field(min_length=1, max_length=120)
+    value: float | None = Field(default=None, allow_inf_nan=False)
+    unit: str | None = Field(default=None, max_length=40)
+
+
+def _submit_history_event(patient_id: str, payload: HistorySubmission, event_type: EventType, request: Request):
+    if payload.occurred_at.tzinfo is None or utc(payload.occurred_at) > datetime.now(timezone.utc):
+        raise HTTPException(422, "Event timestamp must include a timezone and cannot be in the future.")
+    user = getattr(request.state, "user", None)
+    if event_type == EventType.CONSULTATION and user and user["role"] != "clinician_reviewer":
+        raise HTTPException(403, "Consultation submission requires the clinician reviewer role.")
+    timeline = _convert_to_digital_twin(patient_id)
+    metadata = {
+        "author": user["username"] if user else None,
+        "verification_status": (
+            "patient_reported" if event_type == EventType.PATIENT_REPORT else
+            "clinician_recorded" if user else "unverified"
+        ),
+        "document_reference": str(payload.document_reference) if payload.document_reference else None,
+        "corrects_event_id": str(payload.corrects_event_id) if payload.corrects_event_id else None,
+        "details": payload.model_dump(mode="json", exclude=set(HistorySubmission.model_fields)),
+    }
+    event_id = str(payload.event_id)
+    existing = next((event for event in timeline.clinical_events if event.event_id == event_id), None)
+    if existing is not None:
+        if (existing.event_type, existing.title, utc(existing.occurred_at), existing.metadata) != (
+            event_type, payload.title, utc(payload.occurred_at), metadata,
+        ):
+            raise HTTPException(409, "Event identifier already exists with different content.")
+    else:
+        if payload.corrects_event_id and not any(
+            event.event_id == str(payload.corrects_event_id) and event.event_type == event_type
+            for event in timeline.clinical_events
+        ):
+            raise HTTPException(422, "Correction must reference an existing event of the same type for this patient.")
+        timeline.add_event(ClinicalEvent(
+            event_id=event_id, event_type=event_type, title=payload.title,
+            occurred_at=utc(payload.occurred_at), recorded_at=datetime.now(timezone.utc),
+            source="patient_submission" if event_type == EventType.PATIENT_REPORT else "consultation",
+            metadata=metadata,
+        ))
+        _save_twin(timeline)
+    return next(event for event in normalized_history(timeline) if event["event_id"] == event_id)
+
+
+@app.get("/patients/{patient_id}/medical-history", response_model=list[MedicalHistoryEvent], tags=["medical history"])
+@_read_workspace
+def get_medical_history(patient_id: str):
+    return normalized_history(_convert_to_digital_twin(patient_id))
+
+
+@app.post("/patients/{patient_id}/medical-history/patient-reports", response_model=MedicalHistoryEvent, tags=["medical history"])
+@_serialize_demo_write
+def submit_patient_report(patient_id: str, payload: ReportSubmission, request: Request):
+    return _submit_history_event(patient_id, payload, EventType.PATIENT_REPORT, request)
+
+
+@app.post("/patients/{patient_id}/medical-history/consultations", response_model=MedicalHistoryEvent, tags=["medical history"])
+@_serialize_demo_write
+def submit_consultation(patient_id: str, payload: ConsultationSubmission, request: Request):
+    return _submit_history_event(patient_id, payload, EventType.CONSULTATION, request)
+
+
+@app.get("/patients/{patient_id}/medication-history", response_model=list[MedicalHistoryEvent], tags=["medical history"])
+@_read_workspace
+def get_medication_history(patient_id: str):
+    return [event for event in normalized_history(_convert_to_digital_twin(patient_id))
+            if event["event_type"] in {"medication_start", "medication_stop", "medication_change", "medication_check"}]
+
+
 @app.get("/digital-twin/{patient_id}/export", tags=["digital twin"])
 @_read_workspace
 def export_digital_twin(patient_id: str, format: str = "json"):
@@ -1725,6 +1830,7 @@ def export_digital_twin(patient_id: str, format: str = "json"):
         for medication in timeline.patient.current_medications
     ]
     
+    active_courses = active_medications(timeline)
     export_data = {
         "patient": {
             "patient_id": timeline.patient.patient_id,
@@ -1744,7 +1850,10 @@ def export_digital_twin(patient_id: str, format: str = "json"):
                 }
                 for item in timeline.patient.allergy_records
             ],
-            "current_medications": [medication for medication in medications if medication["stopped_at"] is None],
+            "current_medications": [
+                serialized for item, serialized in zip(timeline.patient.current_medications, medications)
+                if item in active_courses
+            ],
             "medication_history": medications,
             "care_team": timeline.patient.care_team,
         },
@@ -1802,9 +1911,7 @@ def export_medication_summary(patient_id: str):
     medication_assessments = []
     summary_lines = []
 
-    for med in timeline.patient.current_medications:
-        if med.stopped_at is not None:
-            continue
+    for med in active_medications(timeline):
 
         payload = MedicationAssessmentInput(medication_name=med.drug_name)
         assessment = _medication_assessment_response(payload, patient_id=patient_id)
@@ -2563,19 +2670,19 @@ def _find_drug(drug_name: str) -> Optional[Drug]:
 def _medication_check_context(timeline: DigitalTwinTimeline) -> MedicationCheckContext:
     latest = {}
     conflicts = set()
-    for measurement in sorted(timeline.vital_signs, key=lambda item: (item.measured_at, item.recorded_at)):
+    for measurement in chart_measurements(timeline):
         name = measurement.vital_type.value
         previous = latest.get(name)
         if previous is not None and measurement.measured_at == previous.measured_at:
-            if measurement.value != previous.value or _unit_key(measurement.unit) != _unit_key(previous.unit):
+            if measurement.value != previous.value or normalized_unit(measurement.unit) != normalized_unit(previous.unit):
                 conflicts.add(name)
-                if name == "egfr" and _unit_key(measurement.unit) == _unit_key(previous.unit):
+                if name == "egfr" and normalized_unit(measurement.unit) == normalized_unit(previous.unit):
                     if 0 <= previous.value <= measurement.value:
                         continue
         else:
             conflicts.discard(name)
         latest[name] = measurement
-    medications = [med.drug_name for med in timeline.patient.current_medications if med.stopped_at is None]
+    medications = [med.drug_name for med in active_medications(timeline)]
     conditions = list(timeline.patient.primary_conditions)
     age = timeline.patient.age
     allergy_status = timeline.patient.allergy_status
@@ -2643,15 +2750,6 @@ def _disabled_contraindication_notice(drug: Drug | None) -> str | None:
     return None
 
 
-def _recorded_allergy_matches(medication_name: str, allergies: list[str]) -> list[str]:
-    proposed = _find_drug(medication_name)
-    return list(dict.fromkeys(
-        label for label in allergies
-        if label.casefold() == medication_name.strip().casefold()
-        or (proposed is not None and _find_drug(label) is proposed)
-    ))
-
-
 @app.patch("/digital-twin/{patient_id}/allergy-records/{index}", response_model=MedicationCheckContext, tags=["digital twin"])
 @_serialize_demo_write
 def correct_allergy_record(patient_id: str, index: int, payload: AllergyRecordCorrection):
@@ -2673,10 +2771,6 @@ def correct_allergy_record(patient_id: str, index: int, payload: AllergyRecordCo
     return _medication_check_context(timeline)
 
 
-def _unit_key(unit: str) -> str:
-    return unit.casefold().replace("\u00b2", "2").replace(" ", "").replace("^", "")
-
-
 def _recorded_safety_measurements(context: MedicationCheckContext):
     from math import isfinite
 
@@ -2689,7 +2783,7 @@ def _recorded_safety_measurements(context: MedicationCheckContext):
                 for name in context.measurement_conflicts]
     now = datetime.now(timezone.utc)
     for item in context.measurements:
-        unit = _unit_key(item.unit)
+        unit = normalized_unit(item.unit)
         if item.name in context.measurement_conflicts and item.name != "egfr":
             continue
         if item.name in units and unit not in units[item.name]:

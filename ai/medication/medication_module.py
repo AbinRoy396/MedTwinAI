@@ -121,6 +121,16 @@ def _find_drug(drug_name: str) -> Optional[Drug]:
     return None
 
 
+def recorded_allergy_matches(medication_name: str, allergies: Sequence[str]) -> list[str]:
+    """Existing exact label or catalog-alias allergy match."""
+    proposed = _find_drug(medication_name)
+    return list(dict.fromkeys(
+        label for label in allergies
+        if label.casefold() == medication_name.strip().casefold()
+        or (proposed is not None and _find_drug(label) is proposed)
+    ))
+
+
 def _catalog_key(drug: Drug) -> str:
     return next((name for name, entry in DRUG_DATABASE.items() if entry is drug), drug.generic_name.casefold())
 

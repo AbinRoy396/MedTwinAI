@@ -5,6 +5,7 @@ import re
 from datetime import datetime, timezone
 from typing import Any, Dict, Iterable, List
 
+from ai.digital_twin.medical_history import close_medication_courses
 from ai.digital_twin.models import (
     AllergyRecord,
     ClinicalEvent,
@@ -385,31 +386,34 @@ class EHRIngestionPipeline:
             timeline.patient.current_medications.append(
                 MedicationEvent(
                     drug_name=medication,
-                    dose="standard dose",
-                    route="oral",
-                    frequency="daily",
+                    dose="",
+                    route="",
+                    frequency="",
                     event_type=EventType.MEDICATION_START,
                     started_at=normalized["encounter_date"],
-                    indication="Imported from EHR medication list",
+                    source="ehr_import",
+                    recorded_at=datetime.now(timezone.utc),
                 )
             )
 
         for med in normalized["medication_history"]:
             if not isinstance(med, dict):
                 continue
-            drug_name = str(med.get("drug_name") or med.get("name") or med.get("medication") or "unknown").strip()
+            drug_name = str(med.get("drug_name") or med.get("name") or med.get("medication") or "").strip()
             if not drug_name:
                 continue
             event_type_name = str(med.get("event_type") or "medication_start").strip().casefold()
             event_type = EventType(event_type_name)
+            if event_type not in {EventType.MEDICATION_START, EventType.MEDICATION_STOP, EventType.MEDICATION_CHANGE}:
+                raise ValueError("Invalid medication history event type.")
             stopped_at = parse_encounter_date(med["stopped_at"]) if med.get("stopped_at") else None
             if event_type == EventType.MEDICATION_STOP and stopped_at is None:
                 stopped_at = normalized["encounter_date"]
             medication_event = MedicationEvent(
                 drug_name=drug_name,
-                dose=str(med.get("dose") or "standard dose"),
-                route=str(med.get("route") or "oral"),
-                frequency=str(med.get("frequency") or "daily"),
+                dose=str(med.get("dose") or ""),
+                route=str(med.get("route") or ""),
+                frequency=str(med.get("frequency") or ""),
                 event_type=event_type,
                 started_at=parse_encounter_date(med.get("started_at") or normalized["encounter_date"]),
                 stopped_at=stopped_at,
@@ -419,11 +423,13 @@ class EHRIngestionPipeline:
                 source=str(med.get("source") or "ehr_import"),
                 recorded_at=parse_encounter_date(med.get("recorded_at") or datetime.now(timezone.utc)),
             )
+            if med.get("started_at") and stopped_at and stopped_at < medication_event.started_at:
+                raise ValueError("Medication stop precedes start.")
+            if event_type == EventType.MEDICATION_STOP and not med.get("started_at"):
+                medication_event.started_at = None
             if event_type in {EventType.MEDICATION_STOP, EventType.MEDICATION_CHANGE}:
                 stopped_at_for_active = stopped_at or medication_event.started_at or normalized["encounter_date"]
-                for current in timeline.patient.current_medications:
-                    if current.drug_name.casefold() == drug_name.casefold() and current.stopped_at is None:
-                        current.stopped_at = stopped_at_for_active
+                close_medication_courses(timeline.patient.current_medications, drug_name, stopped_at_for_active)
             timeline.patient.current_medications.append(medication_event)
 
         for measurement in normalized["measurements"]:

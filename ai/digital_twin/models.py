@@ -25,6 +25,8 @@ class EventType(Enum):
     CLINICAL_NOTE = "clinical_note"
     VACCINATION = "vaccination"
     ALLERGY = "allergy"
+    CONSULTATION = "consultation"
+    PATIENT_REPORT = "patient_report"
 
 
 class VitalType(Enum):

@@ -20,6 +20,7 @@ class EvidenceKind(StrEnum):
     DISPENSING = "dispensing"
     MENTION = "historical_mention"
     EXTRACTION = "document_extraction"
+    OBSERVATION = "clinician_medication_observation"
 
 
 class MedicationStatus(StrEnum):
@@ -149,6 +150,10 @@ def _status(row: MedicationEvidence, at: datetime) -> MedicationStatus:
         return MedicationStatus.REPORTED
     if row.kind is EvidenceKind.MENTION:
         return MedicationStatus.HISTORICAL
+    if row.kind is EvidenceKind.OBSERVATION:
+        if row.source_context == "historical":
+            return MedicationStatus.HISTORICAL
+        return MedicationStatus.UNKNOWN
     if row.kind is EvidenceKind.EXTRACTION and row.verification != "clinician_verified":
         return MedicationStatus.EXTRACTION
     if row.kind is not EvidenceKind.COURSE or row.verification != "clinician_verified" or not row.course_id:

@@ -14,14 +14,12 @@ from sqlalchemy import text
 from ai.digital_twin.medical_history import normalized_history
 from ai.digital_twin.models import ClinicalEvent, DigitalTwinPatient, DigitalTwinTimeline, EventType, MedicationEvent
 from app import workspace
-from app.clinical_api_contracts import project_comparison, project_evidence_summary
-from app.clinical_evidence import PostgresClinicalEvidenceReader
+from app.clinical_api_adapter import ClinicalApiAdapter
 from app.clinical_history_projection import PostgresClinicalHistoryProjection
 from app.clinical_publication import ClinicalPublicationPreparation
 from app.document_integration import queue_extraction, run_extraction
 from app.document_lifecycle import DocumentServiceError
 from app.document_review import Decision, ReviewRequest
-from app.treatment_option_comparison import PostgresTreatmentOptionComparer
 from conftest import test_client as local_client
 from test_clinical_publication_postgres import assert_database_state, publication
 from test_document_postgres import postgres_docs
@@ -88,8 +86,10 @@ def test_phase8_synthetic_clinic_rehearsal(publication, pdf, monkeypatch):
                          {"actor": username, "patient": patient})
     prepare = ClinicalPublicationPreparation(writer)
     history = PostgresClinicalHistoryProjection(documents)
-    evidence = PostgresClinicalEvidenceReader(documents)
-    compare = PostgresTreatmentOptionComparer(evidence)
+    adapter = ClinicalApiAdapter(documents)
+    with engine.connect() as conn:
+        versions = set(conn.exec_driver_sql("SELECT version FROM medtwin_schema_migrations").scalars())
+    assert {"006_clinical_documents", "007_clinical_publication", "008_clinical_lock_capabilities"} <= versions
 
     def publish(patient, marker, value, replaces=None):
         content = pdf(["Collection date: 2026-01-02", f"Glucose {value} mg/dL"])
@@ -121,27 +121,27 @@ def test_phase8_synthetic_clinic_rehearsal(publication, pdf, monkeypatch):
     for index, patient in enumerate(patients):
         first = publish(patient, "initial", 91 + index)
         last = publish(patient, "correction", 92 + index, replaces=first) if index == 0 else first
-        page = history.page(token, patient, limit=1)
+        page = adapter.observations(token, patient, limit=1)
         state = history.load_longitudinal_state(token, patient)
         assert state == history.load_longitudinal_state(token, patient, page_size=1)
         assert dict(state.latest)["glucose"].event_id == str(last.event_id)
-        assert page.items[0]["reviewer_id"] == username and page.items[0]["source_anchors"]
+        assert page.items[0].reviewer_id == username and page.items[0].anchors
         if index == 0:
             assert page.next_cursor and len(state.timeline) == 2
-        response = project_evidence_summary(evidence.load(token, patient))
+        response = adapter.evidence(token, patient)
         assert response.trends and not response.trends[0].trend_eligible
         assert response.medications.records[0].status == "unknown_status"
         assert "verified_renal_context" in response.medication_safety.missing_context
         assert all(model.status != "READY" for model in response.model_readiness)
-        comparison = project_comparison(compare.compare(token, patient, request(
+        comparison = adapter.compare(token, patient, request(
             option(), other(observation_ids=(str(last.event_id),)),
-        )))
+        ).model_dump_json().encode())
         assert "proposed_medication_safety_assessment" in comparison.options[0].checks_not_performed
         assert comparison.options[1].observations and comparison.patient_id == patient
 
     elapsed = perf_counter() - started
     with pytest.raises(DocumentServiceError, match="^not_found$"):
-        evidence.load(token, "synthetic-b")
+        adapter.evidence(token, "synthetic-b")
     with engine.begin() as conn:
         for patient, original in original_twins.items():
             assert conn.execute(text("SELECT twin FROM medtwin_patients WHERE patient_id = :patient"),
@@ -149,11 +149,11 @@ def test_phase8_synthetic_clinic_rehearsal(publication, pdf, monkeypatch):
         conn.execute(text("DELETE FROM medtwin_assignments WHERE username = :actor AND patient_id = :patient"),
                      {"actor": username, "patient": patients[0]})
     with pytest.raises(DocumentServiceError, match="^not_found$"):
-        evidence.load(token, patients[0])
+        adapter.evidence(token, patients[0])
     with engine.begin() as conn:
         conn.execute(text("UPDATE medtwin_sessions SET expires_at = clock_timestamp() - interval '1 second'"
                           " WHERE session_digest = :digest"), {"digest": workspace.session_digest(token)})
     with pytest.raises(DocumentServiceError, match="^session_required$"):
-        evidence.load(token, patients[1])
+        adapter.evidence(token, patients[1])
     assert_database_state(publication, 13)
-    print(f"PHASE8_PILOT patients={len(patients)} documents=13 publications=13 elapsed_seconds={elapsed:.3f}")
+    print(f"PHASE9_PILOT patients={len(patients)} documents=13 publications=13 elapsed_seconds={elapsed:.3f}")

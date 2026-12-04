@@ -1,5 +1,7 @@
 # Phase 2C.3A clinical integration and deployment readiness
 
+> Historical phase report. Phase 9 replaced the disposable clinical DDL with [versioned migrations](phase-9a-postgresql-migrations.md).
+
 The synthetic pathway runs from document upload through extraction and clinician review to an atomically committed lab event, a verified receipt, the read-only history projection and a read-only Digital Twin input candidate. The test app mounts the existing document routes on an isolated ASGI harness with a loopback peer. Publication is invoked directly by the test. The application has no publication route, scheduler or new activation wiring.
 
 ## Integration and reliability evidence
@@ -38,7 +40,7 @@ The eight full-suite skips were four Linux-only document composition tests, thre
 
 ## Database owner migration handoff
 
-Apply the document and publication schema contracts through owner-approved migrations. The [document fixture](../backend/tests/document_contract_fixture.sql) and [publication fixture](../backend/tests/clinical_publication_contract_fixture.sql) specify the tested keys and column shapes. No production migrations have been changed.
+Apply the document and publication schema contracts through owner-approved migrations. The [document fixture](../backend/migrations/006_clinical_documents.sql) and [publication fixture](../backend/migrations/007_clinical_publication.sql) specify the tested keys and column shapes. No production migrations have been changed.
 
 | Area | Required contract |
 | --- | --- |

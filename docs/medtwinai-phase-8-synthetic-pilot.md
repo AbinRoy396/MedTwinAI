@@ -1,4 +1,6 @@
-﻿# MedTwinAI Phase 8 synthetic clinic pilot
+# MedTwinAI Phase 8 synthetic clinic pilot
+
+> Historical phase report. The opt-in rehearsal now uses the [Phase 9 migrations and adapters](phase-9d-fullstack-synthetic-pilot.md).
 
 The executable rehearsal is [test_phase8_synthetic_pilot.py](../backend/tests/test_phase8_synthetic_pilot.py).
 It uses twelve deterministic synthetic patient identities and one test clinician, fixed consultation dates and

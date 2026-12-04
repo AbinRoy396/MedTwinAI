@@ -58,22 +58,29 @@ class PostgresDocumentTransaction:
         return self.connection.execute(text(statement), params)
 
     def authenticate(self, session_token: str) -> Actor | None:
-        row = self.execute("""
-            SELECT s.username, u.role FROM medtwin_sessions s JOIN medtwin_users u USING (username)
-            WHERE s.session_digest = :digest AND s.expires_at > clock_timestamp()
-            FOR SHARE OF s, u
-        """, digest=session_digest(session_token)).one_or_none()
+        row = self.execute("SELECT * FROM medtwin_lock_session(:digest)",
+                           digest=session_digest(session_token)).one_or_none()
         return Actor(*row) if row else None
 
     def assigned(self, actor_id: str, patient_id: str) -> bool:
-        return self.execute("""
-            SELECT true FROM medtwin_assignments WHERE username = :actor AND patient_id = :patient FOR SHARE
-        """, actor=actor_id, patient=patient_id).scalar_one_or_none() is True
+        return self.execute("SELECT medtwin_lock_assignment(:actor, :patient)",
+                            actor=actor_id, patient=patient_id).scalar_one() is True
 
     def record(self, patient_id: str, document_id: UUID) -> DocumentRecord | None:
-        row = self.execute("""
-            SELECT * FROM medtwin_documents WHERE patient_id = :patient AND document_id = :doc FOR UPDATE
-        """, patient=patient_id, doc=document_id).one_or_none()
+        # Read in the same transaction after acquiring the scoped lock.
+        if self.execute("SELECT medtwin_lock_document(:patient, :doc)",
+                        patient=patient_id, doc=document_id).scalar_one() is not True:
+            return None
+        row = self.execute("SELECT * FROM medtwin_documents WHERE patient_id = :patient AND document_id = :doc",
+                           patient=patient_id, doc=document_id).one_or_none()
+        if row and row.attachment_id is not None:
+            active = self.execute("""
+                SELECT 1 FROM medtwin_medical_files
+                WHERE patient_id=:patient AND file_id=:doc AND review_state='awaiting_review'
+                  AND expires_at > clock_timestamp()
+            """, patient=patient_id, doc=document_id).scalar_one_or_none()
+            if active is None:
+                raise DocumentServiceError("document_not_ready")
         return _record(row) if row else None
 
     def document(self, patient_id: str, document_id: UUID) -> Document | None:
@@ -274,19 +281,30 @@ class PostgresDocumentRepository:
 
     def enqueue(self, document, audit, *, expected_revision):
         with self.transaction() as tx:
-            changed = tx.execute("""
-                UPDATE medtwin_documents SET state = 'queued', revision = :revision
-                WHERE patient_id = :patient AND document_id = :doc AND state = 'quarantined'
-                  AND revision = :expected AND (expires_at IS NULL OR expires_at > clock_timestamp())
-                  AND attempts < :maximum
-            """, patient=document.patient_id, doc=document.document_id, revision=document.revision,
-                expected=expected_revision, maximum=self.max_attempts).rowcount
-            if changed:
-                tx.audit(audit, 202)
-            return bool(changed)
+            return self.enqueue_transaction(tx, document.patient_id, document.document_id, expected_revision, audit)
+
+    def enqueue_transaction(self, tx, patient, doc, revision, audit):
+        changed = tx.execute("""
+            UPDATE medtwin_documents SET state = 'queued', revision = revision + 1
+            WHERE patient_id = :patient AND document_id = :doc AND state = 'quarantined'
+              AND revision = :revision AND (expires_at IS NULL OR expires_at > clock_timestamp())
+              AND attempts < :maximum
+        """, patient=patient, doc=doc, revision=revision, maximum=self.max_attempts).rowcount
+        if changed:
+            tx.audit(audit, 202)
+        return bool(changed)
 
     def claim(self, patient_id, document_id, run_id):
         with self.transaction() as tx:
+            tx.execute("SELECT pg_advisory_xact_lock(49172025)")
+            if tx.execute("""
+                SELECT count(*) FROM medtwin_documents
+                WHERE state='extracting' AND lease_until > clock_timestamp()
+            """).scalar_one() >= 4:
+                return None
+            record = tx.record(patient_id, document_id)
+            if record is None:
+                return None
             row = tx.execute("""
                 UPDATE medtwin_documents SET state = 'extracting', revision = revision + 1, active_run = :run,
                     attempts = attempts + 1, lease_until = clock_timestamp() + :lease * interval '1 second'
@@ -308,6 +326,7 @@ class PostgresDocumentRepository:
     def finish(self, document: Document, run: ExtractionRun, audit: AuditRecord,
                *, expected_revision: int, failure_code: str | None, retryable: bool) -> bool:
         with self.transaction() as tx:
+            tx.record(document.patient_id, document.document_id)
             keys = {"patient": document.patient_id, "doc": document.document_id, "run": run.run_id}
             changed = tx.execute("""
                 UPDATE medtwin_documents SET state = :state, revision = :next, lease_until = NULL,
@@ -319,7 +338,7 @@ class PostgresDocumentRepository:
                 failure=failure_code, retryable=retryable, maximum=self.max_attempts).rowcount
             if not changed:
                 return False
-            self._finish_run(tx, keys, run.result, failure_code, run.page_issues)
+            self._finish_run(tx, keys, run.result, failure_code, run.page_issues, run.pages)
             for row in run.candidates:
                 if (row.patient_id, row.document_id, row.run_id) != (document.patient_id, document.document_id, run.run_id):
                     raise DocumentServiceError("invalid_candidate_scope")
@@ -332,12 +351,12 @@ class PostgresDocumentRepository:
             return True
 
     @staticmethod
-    def _finish_run(tx, keys, result, failure, issues=()):
+    def _finish_run(tx, keys, result, failure, issues=(), pages=()):
         if not tx.execute("""
             UPDATE medtwin_document_runs SET result = :result, failure_code = :failure,
-                page_issues = CAST(:issues AS jsonb), finished_at = clock_timestamp()
+                page_issues = CAST(:issues AS jsonb), extracted_pages = CAST(:pages AS jsonb), finished_at = clock_timestamp()
             WHERE patient_id = :patient AND document_id = :doc AND run_id = :run AND result = 'extracting'
-        """, **keys, result=result, failure=failure, issues=json.dumps(issues)).rowcount:
+        """, **keys, result=result, failure=failure, issues=json.dumps(issues), pages=json.dumps(pages)).rowcount:
             raise DocumentServiceError("stale_document")
 
     def recover(self, patient_id: str, document_id: UUID) -> bool:
@@ -389,16 +408,21 @@ class PostgresDocumentRepository:
                 if row.state == "extracting":
                     self._finish_run(tx, {"patient": patient_id, "doc": document_id, "run": row.active_run},
                                      "expired", None)
+                tx.execute("""
+                    UPDATE medtwin_document_runs SET extracted_pages = '[]'::jsonb
+                    WHERE patient_id = :patient AND document_id = :doc
+                """, patient=patient_id, doc=document_id)
                 tx.audit(AuditRecord(patient_id, document_id, "document_worker", "document_expired",
                                      datetime.now(timezone.utc)), 200)
         with self.transaction() as tx:
             record = tx.execute("""
-                SELECT blob_reference FROM medtwin_documents WHERE patient_id = :patient AND document_id = :doc
+                SELECT blob_reference, attachment_id FROM medtwin_documents WHERE patient_id = :patient AND document_id = :doc
                     AND state = 'expired' AND purged_at IS NULL FOR UPDATE
-            """, patient=patient_id, doc=document_id).scalar_one_or_none()
+            """, patient=patient_id, doc=document_id).one_or_none()
             if record is None:
                 return False
-            storage.purge(patient_id, document_id, record)
+            if record.attachment_id is None:
+                storage.purge(patient_id, document_id, record.blob_reference)
             tx.execute("""
                 UPDATE medtwin_documents SET purged_at = clock_timestamp()
                 WHERE patient_id = :patient AND document_id = :doc
@@ -415,6 +439,7 @@ class PostgresDocumentRepository:
             tx.execute("SELECT pg_advisory_xact_lock(49172024)")
             names = set(tx.execute("""
                 SELECT split_part(blob_reference, '.', 1) FROM medtwin_documents WHERE purged_at IS NULL
+                UNION SELECT split_part(blob_reference, '.', 1) FROM medtwin_medical_files
             """).scalars())
             removed = storage.reconcile_orphans(names, datetime.now(timezone.utc) - grace)
             if removed:

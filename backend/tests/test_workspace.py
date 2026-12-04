@@ -11,7 +11,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 
-from app import postgres_store, workspace
+from app import database, postgres_store, workspace
 from app.database import engine
 from app.main import app
 from conftest import test_client as make_client
@@ -257,7 +257,13 @@ def test_login_source_limits_and_account_backoff_are_independent():
     assert second.post("/auth/login", json=credentials).status_code == 200
 
 
-def test_concurrent_postgres_writers_preserve_independent_timeline_changes():
+def test_concurrent_postgres_writers_preserve_independent_timeline_changes(
+    postgres_schema, monkeypatch,
+):
+    postgres_store.migrate(postgres_schema)
+    monkeypatch.setattr(database, "engine", postgres_schema)
+    monkeypatch.setattr(postgres_store, "engine", postgres_schema)
+    monkeypatch.setattr(workspace, "engine", postgres_schema)
     patient_id = f"concurrent-{token_hex(5)}"
     profile = {"patient_id": patient_id, "display_name": "Synthetic concurrency fixture"}
     postgres_store.save_patients([(profile, {"observations": []})])
@@ -271,5 +277,3 @@ def test_concurrent_postgres_writers_preserve_independent_timeline_changes():
     with ThreadPoolExecutor(max_workers=4) as workers:
         list(workers.map(append_observation, range(12)))
     assert sorted(postgres_store.read_twin(patient_id)["observations"]) == list(range(12))
-    with engine.begin() as connection:
-        connection.execute(text("DELETE FROM medtwin_patients WHERE patient_id = :patient_id"), {"patient_id": patient_id})

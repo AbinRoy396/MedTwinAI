@@ -52,8 +52,15 @@ def diabetes():
     return frame, source, []
 
 
-def kidney():
-    raw, source = download(CKD_URL)
+def _benchmark_bytes(url, local):
+    if local is None:
+        return download(url)
+    raw = local.read_bytes()
+    return raw, {"url": url, "sha256": hashlib.sha256(raw).hexdigest()}
+
+
+def kidney(*, local=None):
+    raw, source = _benchmark_bytes(CKD_URL, local)
     frame = pd.read_csv(io.BytesIO(raw), na_values="?").rename(columns={"wbcc": "wc", "rbcc": "rc", "class": "target"})
     encodings = {
         "rbc": {"normal": 0, "abnormal": 1}, "pc": {"normal": 0, "abnormal": 1},
@@ -69,8 +76,8 @@ def kidney():
     return frame[[*CKDFeatures.model_fields, "target"]], source, [name for name in encodings if name != "target"]
 
 
-def liver():
-    raw, source = download(LIVER_URL)
+def liver(*, local=None):
+    raw, source = _benchmark_bytes(LIVER_URL, local)
     frame = pd.read_csv(io.BytesIO(raw))
     frame.columns = [*LiverDiseaseFeatures.model_fields, "target"]
     frame["gender"] = frame["gender"].str.strip().str.lower().map({"female": 0, "male": 1})

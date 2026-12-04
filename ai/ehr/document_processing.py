@@ -14,7 +14,8 @@ from .document_sandbox import isolated_worker_command
 MAX_DOCUMENT_BYTES = 6 * 1024 * 1024
 WORKER_SECONDS = 12
 PDF_MEDIA_TYPE = "application/pdf"
-KINDS = {"lab_report", "prescription", "discharge_summary"}
+KINDS = {"lab_report", "prescription", "discharge_summary", "radiology_report", "clinical_note"}
+PHOTO_TYPES = {"image/jpeg": "JPEG", "image/png": "PNG"}
 WORKER_ERRORS = {
     "encrypted_pdf", "malformed_pdf", "parser_failure", "parser_unavailable",
     "payload_too_large", "pdf_resource_limit", "suspicious_pdf",
@@ -67,9 +68,13 @@ def _inspect(content: bytes, kind: str, declared_media_type: str, *, ocr: bool, 
         raise DocumentError("format_mismatch")
     if not content.rstrip(b" \t\r\n\x00\x0c").endswith(b"%%EOF"):
         raise DocumentError("malformed_pdf")
+    pages = _run_worker(content, "ocr" if ocr else "native", isolated=isolated)
+    return _with_metadata(content, kind, PDF_MEDIA_TYPE, pages)
+
+
+def _run_worker(content, mode, *, isolated):
     try:
         script = Path(__file__).with_name("_document_worker.py")
-        mode = "ocr" if ocr else "native"
         command = isolated_worker_command(script, mode) if isolated else [sys.executable, "-I", str(script), mode]
         completed = subprocess.run(
             command,
@@ -81,11 +86,13 @@ def _inspect(content: bytes, kind: str, declared_media_type: str, *, ocr: bool, 
         raise DocumentError("parser_timeout") from None
     except (OSError, subprocess.CalledProcessError, ValueError):
         raise DocumentError("parser_failure") from None
-    result = _worker_result(result)
-    result["metadata"] = DocumentMetadata(
-        kind, PDF_MEDIA_TYPE, len(content), sha256(content).hexdigest(), len(result["pages"]),
-    )
-    return result
+    return _worker_result(result)
+
+
+def _with_metadata(content, kind, media_type, result):
+    return {**result, "metadata": DocumentMetadata(
+        kind, media_type, len(content), sha256(content).hexdigest(), len(result["pages"]),
+    )}
 
 
 def _worker_result(result: object) -> dict:
@@ -97,7 +104,7 @@ def _worker_result(result: object) -> dict:
         if isinstance(pages, list) and 1 <= len(pages) <= 20 and all(
             isinstance(page, dict) and set(page) == {"number", "text", "method", "issue"}
             and type(page["number"]) is int and page["number"] == number
-            and isinstance(page["text"], str)
+            and isinstance(page["text"], str) and "\x00" not in page["text"]
             and page["method"] in ("native", "ocr")
             and page["issue"] in tuple(PAGE_ISSUES)
             and (page["issue"] is None or not page["text"].strip())
@@ -117,6 +124,22 @@ def process_document(
 ) -> ExtractionResult:
     """Produce transient review candidates. Call once for combined validation and extraction."""
     parsed = _inspect(content, kind, declared_media_type, ocr=enable_ocr, isolated=isolated)
+    return _structured_result(parsed, kind)
+
+
+def process_photo(content: bytes, kind: str, media_type: str, *, isolated: bool = True) -> ExtractionResult:
+    if len(content) > MAX_DOCUMENT_BYTES:
+        raise DocumentError("payload_too_large")
+    if kind not in KINDS:
+        raise DocumentError("invalid_document_kind")
+    mode = PHOTO_TYPES.get(media_type)
+    if mode is None:
+        raise DocumentError("unsupported_media_type")
+    return _structured_result(_with_metadata(content, kind, media_type,
+                              _run_worker(content, mode, isolated=isolated)), kind)
+
+
+def _structured_result(parsed, kind):
     try:
         candidates = extract_candidates(parsed["pages"], kind, parsed["metadata"].sha256)
     except CandidateLimitExceeded:

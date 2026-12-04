@@ -17,7 +17,7 @@ def isolated_worker_command(script: Path, *args: str) -> list[str]:
         "/usr/bin/bwrap", "--unshare-all", "--unshare-net", "--new-session",
         "--die-with-parent", "--cap-drop", "ALL", "--clearenv",
         "--ro-bind", "/usr", "/usr", "--proc", "/proc", "--dev", "/dev",
-        "--size", str(16 * 1024 * 1024), "--tmpfs", "/tmp",
+        "--tmpfs", "/tmp", "--remount-ro", "/tmp",
         "--setenv", "TMPDIR", "/tmp", "--chdir", "/tmp",
     ]
     for directory in ("/lib", "/lib64", "/bin"):

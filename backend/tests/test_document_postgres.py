@@ -9,8 +9,7 @@ from threading import Barrier, Event
 from uuid import uuid4
 
 import pytest
-from sqlalchemy import create_engine, text
-from sqlalchemy.engine import make_url
+from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 
 from app.document_integration import DocumentIntegration, queue_extraction, run_extraction
@@ -19,6 +18,7 @@ from app.document_postgres import PostgresDocumentRepository, PostgresDocumentTr
 from app.document_review import Decision, ReviewRequest
 from app.document_storage import FixedDocumentRetention, PrivateFileStorage
 from app.workspace import session_digest
+from app.postgres_store import migrate
 from test_document_processing import pdf
 
 PATIENT = "synthetic-a"
@@ -55,26 +55,12 @@ class SyntheticWindowsStorage:
 
 
 @pytest.fixture
-def postgres_docs(tmp_path):
-    url = os.getenv("MEDTWIN_DOCUMENT_TEST_DATABASE_URL")
-    if not url:
-        pytest.skip("Requires a disposable loopback PostgreSQL 16 server (MEDTWIN_DOCUMENT_TEST_DATABASE_URL)")
-    url = make_url(url)
-    if url.host not in {"localhost", "127.0.0.1", "::1"} or url.query:
-        pytest.fail("Document integration tests require an explicit loopback URL without overrides")
-    root = create_engine(url)
-    schema = "document_test_" + uuid4().hex
-    with root.begin() as conn:
-        assert int(conn.exec_driver_sql("SHOW server_version_num").scalar_one()) // 10000 == 16
-        conn.exec_driver_sql(f"CREATE SCHEMA {schema}")
-    engine = create_engine(url, connect_args={"options": f"-csearch_path={schema} -clock_timeout=5000"})
+def postgres_docs(postgres_schema, tmp_path):
+    engine = postgres_schema
     storage = None
     try:
+        migrate(engine)
         with engine.begin() as conn:
-            migrations = Path(__file__).resolve().parents[1] / "migrations"
-            for migration in sorted(migrations.glob("*.sql")):
-                conn.exec_driver_sql(migration.read_text(encoding="utf-8"))
-            conn.exec_driver_sql(Path(__file__).with_name("document_contract_fixture.sql").read_text(encoding="utf-8"))
             conn.exec_driver_sql("""
                 INSERT INTO medtwin_patients (patient_id, profile, twin)
                 VALUES ('synthetic-a', '{}', '{"synthetic":true}'), ('synthetic-b', '{}', '{}');
@@ -97,10 +83,6 @@ def postgres_docs(tmp_path):
     finally:
         if isinstance(storage, PrivateFileStorage):
             storage.close()
-        engine.dispose()
-        with root.begin() as conn:
-            conn.exec_driver_sql(f"DROP SCHEMA {schema} CASCADE")
-        root.dispose()
 
 
 def upload(service, content, key=None, predecessor=None, kind="lab_report"):

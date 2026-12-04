@@ -9,6 +9,7 @@ from typing import Any
 
 from sqlalchemy import text
 from sqlalchemy.engine import Connection
+from fastapi import HTTPException
 
 from app.database import engine
 
@@ -34,6 +35,17 @@ def workspace_transaction(write: bool, patient_id: str | None = None):
     """Coordinate scoped operations with workspace-wide bulk writes."""
     with engine.begin() as connection:
         lock_workspace_scope(connection, write, patient_id)
+        if patient_id is not None:
+            from app import workspace
+
+            request = workspace.current_request.get()
+            user = getattr(request.state, "user", None) if request is not None else None
+            if user is not None and user["role"] in {"patient", "doctor"}:
+                active = connection.execute(text("""
+                    SELECT medtwin_lock_assignment(:username, :patient)
+                """), {"username": user["username"], "patient": patient_id}).scalar_one()
+                if not active:
+                    raise HTTPException(403, "Patient access is no longer active.")
         token = _workspace_connection.set(connection)
         try:
             yield connection
@@ -51,9 +63,13 @@ def state_connection(write: bool = False):
             yield connection
 
 
-def migrate() -> None:
-    migrations = Path(__file__).resolve().parents[1] / "migrations"
-    with engine.begin() as connection:
+def migrate(bind=None, *, directory: Path | None = None) -> None:
+    """Apply the versioned ledger through one transaction and one advisory lock."""
+    migrations = directory if directory is not None else Path(__file__).resolve().parents[1] / "migrations"
+    target = engine if bind is None else bind
+    with target.begin() as connection:
+        if int(connection.exec_driver_sql("SHOW server_version_num").scalar_one()) // 10_000 != 16:
+            raise RuntimeError("workspace_database_version_unsupported")
         connection.execute(text("SELECT pg_advisory_xact_lock(49172021)"))
         connection.exec_driver_sql(
             "CREATE TABLE IF NOT EXISTS medtwin_schema_migrations (version text PRIMARY KEY)"
@@ -62,7 +78,7 @@ def migrate() -> None:
         for migration in sorted(migrations.glob("*.sql")):
             if migration.stem in applied:
                 continue
-            connection.exec_driver_sql(migration.read_text(encoding="utf-8"))
+            connection.exec_driver_sql(migration.read_text(encoding="utf-8"), execution_options={"no_parameters": True})
             connection.execute(
                 text("INSERT INTO medtwin_schema_migrations (version) VALUES (:version)"),
                 {"version": migration.stem},

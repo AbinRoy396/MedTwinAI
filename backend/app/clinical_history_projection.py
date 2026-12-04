@@ -97,7 +97,7 @@ def _validated(row) -> tuple[PublicationPlan, PublicationReceipt] | None:
         return None
 
 
-def _finding_fields(finding: dict | None) -> dict | None:
+def _finding_fields(finding: dict | None, context: dict | None = None) -> dict | None:
     if finding is None:
         return None
     value, unit = finding.get("value"), finding.get("unit")
@@ -109,12 +109,16 @@ def _finding_fields(finding: dict | None) -> dict | None:
         "value": value if type(value) in (int, float) and abs(value) <= 1e30 and math.isfinite(value) else None,
         "unit": unit if isinstance(unit, str) and len(unit) <= 80 else None,
         "effective": effective,
+        **({"context": context} if context else {}),
     }
 
 
 def _projection(plan: PublicationPlan, receipt: PublicationReceipt, status: str,
                 successor: UUID | None) -> dict:
     event = plan.event
+    evidence = event.get("source_evidence", {})
+    context = {key: value for key in ("specimen", "collection_timing", "method")
+               if isinstance(value := evidence.get(key), str) and 0 < len(value) <= 160}
     return {
         "patient_id": receipt.patient_id, "event_id": str(receipt.event_id),
         # The receipt's stable key is patient_id plus event_id.
@@ -123,8 +127,8 @@ def _projection(plan: PublicationPlan, receipt: PublicationReceipt, status: str,
         "document_id": event["document_id"], "candidate_id": event["candidate_id"],
         "review_id": event["review_id"], "reviewer_id": event["reviewer_id"], "run_id": event["run_id"],
         "verification_status": event["verification_status"], "published_at": receipt.published_at.isoformat(),
-        "code": event["finding"]["code"], "finding": _finding_fields(event["finding"]),
-        "original": _finding_fields(event["original"]), "corrected": _finding_fields(event["corrected"]),
+        "code": event["finding"]["code"], "finding": _finding_fields(event["finding"], context),
+        "original": _finding_fields(event["original"], context), "corrected": _finding_fields(event["corrected"], context),
         "quality_flags": event["quality_flags"], "parser_version": event["parser_version"],
         "source_anchors": [{"page": anchor["page"], "anchor_id": anchor["anchor_id"]}
                            for anchor in event["source_anchors"]],

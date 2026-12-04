@@ -6,6 +6,7 @@ from pydantic import ValidationError
 
 from app import clinical_api_contracts as contracts
 from app import document_routes
+from app import workspace
 from app.clinical_evidence import _summarize
 from app.clinical_history_projection import PostgresClinicalHistoryProjection
 from app.main import app
@@ -33,6 +34,31 @@ def test_actual_openapi_keeps_document_and_internal_contracts_off_live_app(monke
     monkeypatch.setenv(document_routes.FEATURE_FLAG, "1")
     with pytest.raises(RuntimeError):
         document_routes.mount_document_api(empty)
+
+
+def test_actual_openapi_describes_cookie_auth_only_on_protected_routes(monkeypatch):
+    previous_schema = app.openapi_schema
+    monkeypatch.setattr(workspace, "AUTH_ENABLED", True)
+    app.openapi_schema = None
+    try:
+        spec = app.openapi()
+        assert spec["components"]["securitySchemes"]["WorkspaceSessionCookie"] == {
+            "type": "apiKey",
+            "in": "cookie",
+            "name": "medtwin_session",
+            "description": "Workspace session cookie set by POST /auth/login.",
+        }
+        assert spec["paths"]["/patients/{patient_id}/medical-history"]["get"]["security"] == [
+            {"WorkspaceSessionCookie": []}
+        ]
+        assert spec["paths"]["/auth/logout"]["post"]["security"] == [{"WorkspaceSessionCookie": []}]
+        for path in ("/health", "/auth/login", "/auth/session",
+                     "/auth/register/patient", "/auth/register/doctor"):
+            for operation in spec["paths"][path].values():
+                if isinstance(operation, dict) and "responses" in operation:
+                    assert "security" not in operation
+    finally:
+        app.openapi_schema = previous_schema
 
 
 def test_document_test_router_openapi_preserves_limits_and_idempotency():

@@ -1,4 +1,4 @@
--- Disposable PostgreSQL test schema only. This is not a migration.
+-- Append-only clinical ledger, scoped review provenance and publication receipts.
 CREATE TABLE medtwin_clinical_lab_events (
     patient_id text NOT NULL REFERENCES medtwin_patients,
     event_id uuid NOT NULL,
@@ -9,7 +9,7 @@ CREATE TABLE medtwin_clinical_lab_events (
     publication_seq bigint GENERATED ALWAYS AS IDENTITY (NO CYCLE CACHE 1) UNIQUE,
     effective_day date,
     effective_instant timestamptz,
-    payload jsonb NOT NULL,
+    payload jsonb NOT NULL CHECK (jsonb_typeof(payload) = 'object'),
     PRIMARY KEY (patient_id, event_id),
     UNIQUE (patient_id, event_id, event_revision, published_at),
     UNIQUE (patient_id, corrects_event_id),
@@ -21,9 +21,9 @@ CREATE TABLE medtwin_clinical_lab_events (
     CHECK ((effective_day IS NULL) OR (effective_instant IS NULL))
 );
 
-CREATE INDEX test_publication_chronology ON medtwin_clinical_lab_events
+CREATE INDEX medtwin_lab_publication_chronology ON medtwin_clinical_lab_events
     (patient_id, (COALESCE(effective_instant, effective_day::timestamp AT TIME ZONE 'UTC', 'infinity'::timestamptz)), event_id);
-CREATE INDEX test_publication_watermark ON medtwin_clinical_lab_events (patient_id, publication_seq);
+CREATE INDEX medtwin_lab_publication_watermark ON medtwin_clinical_lab_events (patient_id, publication_seq);
 
 CREATE TABLE medtwin_clinical_lab_provenance (
     patient_id text NOT NULL,

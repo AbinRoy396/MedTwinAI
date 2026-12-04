@@ -208,7 +208,7 @@ def accepted_finding(extraction: dict, decision: Decision, corrected: dict | Non
     # Source conflicts need a separate reconciliation decision. A value edit cannot resolve one.
     if not extraction["anchors"] or flags & {
         "potential_lab_conflict", "conflicting_dates", "excess_date_labels",
-        "ambiguous_medication_date_scope",
+        "ambiguous_medication_date_scope", "patient_identity_conflict",
     }:
         raise DocumentServiceError("ineligible_finding")
     if decision is Decision.CORRECT:
@@ -219,10 +219,22 @@ def accepted_finding(extraction: dict, decision: Decision, corrected: dict | Non
         tolerated = {"missing_date"} if original["kind"] != "observation" else set()
         if original["kind"] == "medication":
             tolerated |= {"missing_dose", "missing_route", "missing_frequency"}
+        if original["kind"] == "observation" and original["code"] is None:
+            tolerated |= {"unmapped_test", "missing_unit", "non_numeric_result", "missing_date"}
         if flags - tolerated:
             raise DocumentServiceError("ineligible_finding")
         finding = original
-    validate_finding(finding)
+    if original["kind"] == "observation" and original["code"] is None and finding.get("code") is None:
+        if (set(finding) != {"kind", "name", "code", "unit", "value", "effective"}
+                or not nonempty_text(finding.get("name"), 96)
+                or finding["unit"] is not None and not nonempty_text(finding["unit"], 64)
+                or finding["value"] is not None and (
+                    type(finding["value"]) not in (int, float) or not abs(finding["value"]) <= 1e30
+                )
+                or finding["effective"] is not None and clinical_time(finding["effective"]) is None):
+            raise DocumentServiceError("ineligible_finding")
+    else:
+        validate_finding(finding)
     return finding
 
 
@@ -233,8 +245,9 @@ def prepare_history_event(review: Review) -> dict:
     extraction = json.loads(review.extraction_json)
     corrected = json.loads(review.corrected_json) if review.corrected_json else None
     finding = accepted_finding(extraction, review.decision, corrected)
-    if finding["kind"] != "observation":
+    if finding["kind"] != "observation" or extraction["proposed"]["code"] is None:
         raise DocumentServiceError("unsupported_publication")
+    validate_finding(finding)
     return {
         "event_type": "observation", "patient_id": review.patient_id,
         "document_id": str(review.document_id), "candidate_id": str(review.candidate_id),

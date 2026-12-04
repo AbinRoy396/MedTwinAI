@@ -179,13 +179,18 @@ assert set(socket.if_nameindex()) == {(1, "lo")}
 with socket.socket() as connection:
     connection.settimeout(2)
     assert connection.connect_ex(("127.0.0.1", int(sys.argv[2]))) != 0
-with open("/tmp/quota-probe", "wb") as output:
-    try:
-        os.posix_fallocate(output.fileno(), 0, 17 * 1024 * 1024)
-    except OSError as error:
-        assert error.errno == errno.ENOSPC
-    else:
-        raise AssertionError("sandbox scratch exceeds its limit")
+try:
+    output = open("/tmp/quota-probe", "wb")
+except OSError as error:
+    assert error.errno == errno.EROFS
+else:
+    with output:
+        try:
+            os.posix_fallocate(output.fileno(), 0, 17 * 1024 * 1024)
+        except OSError as error:
+            assert error.errno == errno.ENOSPC
+        else:
+            raise AssertionError("sandbox scratch exceeds its limit")
 print("sandbox verified")
 """, encoding="utf-8")
     with engine.connect() as conn:

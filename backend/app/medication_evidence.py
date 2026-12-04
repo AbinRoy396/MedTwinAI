@@ -15,6 +15,7 @@ from .document_lifecycle import DocumentServiceError, require_active
 from .document_postgres import PostgresDocumentRepository
 from .document_review import Candidate, Decision, Review, accepted_finding, fingerprint
 from .longitudinal_state import ClinicalDate
+from .manual_clinical_entry import MedicationDetail, manual_entries
 from .medication_reconciliation import (
     EvidenceKind, MedicationEvidence, MedicationProvenance, MedicationRegimen, ReconciliationError,
     reconcile_medications,
@@ -102,6 +103,29 @@ def document_medication_evidence(candidate: Candidate, received_at: datetime,
         raise ReconciliationError("invalid_medication_evidence") from None
 
 
+def manual_medication_evidence(timeline: DigitalTwinTimeline) -> tuple[MedicationEvidence, ...]:
+    """Carry clinician observations into reconciliation without inferring a course."""
+    rows = []
+    for entry in manual_entries(timeline):
+        detail = entry.details
+        if not isinstance(detail, MedicationDetail):
+            continue
+        kind = EvidenceKind.OBSERVATION
+        source = "clinician_manual"
+        name = detail.name.strip().casefold()
+        predecessor = (fingerprint([entry.patient_id, kind, source, str(entry.corrects_event_id)])
+                       if entry.corrects_event_id else None)
+        rows.append(MedicationEvidence(
+            entry.patient_id, kind, str(entry.event_id), detail.name,
+            MedicationProvenance(source, entry.author), _instant(entry.recorded_at),
+            entry.verification_status, name if name in DRUG_DATABASE else None,
+            MedicationRegimen(dose=detail.dose, route=detail.route, frequency=detail.frequency),
+            _instant(detail.starts_at), _instant(detail.ends_at), corrects_evidence_id=predecessor,
+            source_context=detail.status, flags=("manual_observation_without_course_identity",),
+        ))
+    return tuple(rows)
+
+
 class PostgresMedicationEvidenceReader:
     """Internal authorized read. Candidate IDs must be selected explicitly."""
 
@@ -142,6 +166,7 @@ class PostgresMedicationEvidenceReader:
             if timeline.patient.patient_id != patient_id:
                 raise DocumentServiceError("not_found")
             evidence.extend(legacy_medication_evidence(timeline))
+            evidence.extend(manual_medication_evidence(timeline))
         for document_id, candidate_id in sorted({tuple(pair) for pair in candidate_refs}):
             document = scoped_record(tx, patient_id, document_id)
             require_active(document.document, datetime.now(timezone.utc))

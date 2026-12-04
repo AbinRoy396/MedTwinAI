@@ -1,5 +1,7 @@
 # Phase 2D.1 deployment foundation
 
+> Historical phase report. Phase 9 replaced the disposable clinical DDL with [versioned migrations](phase-9a-postgresql-migrations.md).
+
 Runtime startup now validates configuration and checks the existing workspace migration ledger without running migrations. The Compose and CI startup sequence provisions the database explicitly before starting the API. All clinical deployment capabilities remain disabled. The document and publication adapters are exercised only in isolated synthetic tests.
 
 ## Startup and preflight
@@ -27,7 +29,7 @@ Provision encrypted storage and secure secret mounts outside the repository. Con
 
 ## Database migration and privilege handoff
 
-The approved migration directory contains only workspace migrations 001–005. Document and publication tables are missing from the approved schema. The [document fixture](../backend/tests/document_contract_fixture.sql), [publication fixture](../backend/tests/clinical_publication_contract_fixture.sql) and [Phase 2C.3A handoff](clinical-integration-readiness-phase-2c.3a.md) specify the tested table shapes. The fixtures are disposable-test DDL, outside the migration runner.
+The approved migration directory contains only workspace migrations 001–005. Document and publication tables are missing from the approved schema. The [document fixture](../backend/migrations/006_clinical_documents.sql), [publication fixture](../backend/migrations/007_clinical_publication.sql) and [Phase 2C.3A handoff](clinical-integration-readiness-phase-2c.3a.md) specify the tested table shapes. The fixtures are disposable-test DDL, outside the migration runner.
 
 The database teammate should approve the document, run, candidate, review, replay, lab-event, provenance and receipt tables. Preserve composite patient-scope FKs, one active successor, one receipt per event and publication per review, typed date precision, an identity watermark with `CACHE 1 NO CYCLE`, the chronology and watermark indexes, and append-only evidence. Keep the workspace audit insert in the same transaction as publication. Add scheduler claim and retention indexes based on target query plans. Verify backfill and constraints before activating any service.
 

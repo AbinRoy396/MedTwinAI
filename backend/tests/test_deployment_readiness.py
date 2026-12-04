@@ -40,8 +40,8 @@ def test_foundation_preflight_stays_blocked(monkeypatch, capsys):
             "target_security_approval_required"} <= set(report)
 
 
-def test_workspace_preflight_never_creates_schema(postgres_docs, monkeypatch):
-    engine, _, _ = postgres_docs
+def test_workspace_preflight_never_creates_schema(postgres_schema, monkeypatch):
+    engine = postgres_schema
     monkeypatch.setenv("MEDTWIN_STORAGE", "postgres")
     monkeypatch.setattr(readiness, "create_engine", lambda *args, **kwargs: engine)
     with pytest.raises(readiness.ReadinessError, match="^workspace_migrations_required$"):
@@ -78,7 +78,7 @@ def test_disposable_ledger_has_typed_dates_and_scoped_integrity(publication):
             SELECT indexname FROM pg_indexes WHERE schemaname = current_schema()
             AND tablename = 'medtwin_clinical_lab_events'
         """).scalars())
-        assert {"test_publication_chronology", "test_publication_watermark"} <= indexes
+        assert {"medtwin_lab_publication_chronology", "medtwin_lab_publication_watermark"} <= indexes
 
 
 @pytest.mark.parametrize(("grant", "allowed", "denied"), [

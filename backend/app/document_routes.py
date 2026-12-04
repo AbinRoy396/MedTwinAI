@@ -24,7 +24,7 @@ from .document_lifecycle import DocumentServiceError, DocumentState
 from .document_review import Candidate, Decision, Review, ReviewRequest
 
 FEATURE_FLAG = "MEDTWIN_DOCUMENT_API"
-Kind = Literal["lab_report", "prescription", "discharge_summary"]
+Kind = Literal["lab_report", "prescription", "discharge_summary", "radiology_report", "clinical_note"]
 Failure = Literal[
     "encrypted_pdf", "malformed_pdf", "suspicious_pdf", "format_mismatch",
     "unsupported_media_type", "payload_too_large", "pdf_resource_limit", "candidate_limit",
@@ -32,10 +32,18 @@ Failure = Literal[
     "storage_unavailable", "processing_failed", "no_candidates", "ocr_unavailable", "unsupported_scan",
 ]
 ERRORS = {
+    "research_disabled": 503, "research_unavailable": 503,
+    "research_busy": 429, "research_timeout": 504,
+    "format_mismatch": 415, "unsupported_dicom_profile": 415,
+    "malformed_medical_file": 422, "image_dimensions_exceeded": 413,
+    "modality_category_mismatch": 422, "missing_dicom_modality": 422, "unsupported_dicom_modality": 422,
+    "patient_metadata_conflict": 409, "study_metadata_conflict": 409,
     "session_required": 401, "forbidden": 403, "not_found": 404, "document_expired": 410,
-    "cursor_expired": 410, "payload_too_large": 413, "unsupported_media_type": 415,
+    "snapshot_limit_exceeded": 413, "cursor_expired": 410, "payload_too_large": 413, "unsupported_media_type": 415,
     "invalid_input": 422, "invalid_correction": 422, "ineligible_finding": 422,
     "version_conflict": 409, "idempotency_conflict": 409, "document_not_ready": 409,
+    "review_pending": 409, "review_not_accepted": 409, "unresolved_ambiguity": 409,
+    "missing_clinical_date": 422, "incompatible_unit": 422, "missing_source_evidence": 422, "unsupported_publication": 422, "unresolved_publication_conflicts": 409,
     "stale_revision": 409, "stale_document": 409, "temporarily_unavailable": 503,
     "review_unavailable": 503, "integrity_failure": 503,
 }
@@ -116,6 +124,8 @@ class ReviewOutput(BaseModel):
     reviewed_at: datetime
     note: str | None
     event_ids: list[UUID] = Field(default_factory=list)
+    supersedes_review_id: UUID | None = None
+    corrected: FindingOutput | None = None
 
 
 class AnchorOutput(BaseModel):
@@ -123,6 +133,9 @@ class AnchorOutput(BaseModel):
     page: int
     text: str
     box: tuple[float, float, float, float] | None
+    method: Literal["native", "ocr"] | None = None
+    start: int | None = None
+    end: int | None = None
 
 
 class CandidateOutput(BaseModel):
@@ -135,6 +148,7 @@ class CandidateOutput(BaseModel):
     flags: list[str]
     proposed: FindingOutput
     latest_review: ReviewOutput | None
+    evidence: dict
 
 
 class CandidatePage(BaseModel):
@@ -161,6 +175,8 @@ def review_output(review: Review) -> ReviewOutput:
         review_id=review.review_id, candidate_id=review.candidate_id,
         reviewed_revision=review.reviewed_revision, reviewer_id=review.reviewer_id,
         decision=review.decision, reviewed_at=review.reviewed_at, note=review.note,
+        supersedes_review_id=review.supersedes_review_id,
+        corrected=json.loads(review.corrected_json) if review.corrected_json else None,
     )
 
 
@@ -171,7 +187,7 @@ def candidate_output(row: Candidate, review: Review | None) -> CandidateOutput:
         candidate_id=row.candidate_id, run_id=row.run_id, revision=row.revision,
         parser_version=extraction["parser_version"], anchors=extraction["anchors"],
         extraction_status=extraction["extraction_status"], flags=extraction["flags"],
-        proposed=finding,
+        proposed=finding, evidence=extraction["evidence"],
         latest_review=review_output(review) if review else None,
     )
 
@@ -192,7 +208,7 @@ class DocumentRoute(APIRoute):
             except DocumentServiceError as error:
                 code = str(error)
                 status = ERRORS.get(code, 503)
-                if status == 503:
+                if status == 503 and code not in {"research_disabled", "research_unavailable"}:
                     code = "temporarily_unavailable"
             except RequestValidationError:
                 status, code = 422, "invalid_input"
@@ -250,7 +266,7 @@ def build_router(service: DocumentIntegration, *, enable_binary: bool = False) -
                          "type": "object", "required": ["file", "kind"], "additionalProperties": False,
                          "properties": {
                              "file": {"type": "string", "format": "binary"},
-                             "kind": {"type": "string", "enum": ["lab_report", "prescription", "discharge_summary"]},
+                             "kind": {"type": "string", "enum": ["lab_report", "prescription", "discharge_summary", "radiology_report", "clinical_note"]},
                              "supersedes_document_id": {"type": "string", "format": "uuid"},
                          },
                      }}}},
@@ -274,6 +290,10 @@ def build_router(service: DocumentIntegration, *, enable_binary: bool = False) -
                 if (file.content_type or "").strip().lower() != PDF_MEDIA_TYPE:
                     raise DocumentServiceError("unsupported_media_type")
                 content = await file.read(MAX_DOCUMENT_BYTES + 1)
+                if len(content) > MAX_DOCUMENT_BYTES:
+                    raise DocumentServiceError("payload_too_large")
+                if not content.startswith(b"%PDF-"):
+                    raise DocumentServiceError("format_mismatch")
                 predecessor = UUID(fields["supersedes_document_id"]) if "supersedes_document_id" in fields else None
             finally:
                 await form.close()
@@ -301,9 +321,10 @@ def build_router(service: DocumentIntegration, *, enable_binary: bool = False) -
     def original(request: Request, patient_id: str, document_id: UUID):
         if not enable_binary or service.storage is None:
             raise DocumentServiceError("temporarily_unavailable")
-        content = service.original(request.cookies.get(workspace.COOKIE), patient_id, document_id)
-        return Response(content, media_type=PDF_MEDIA_TYPE, headers={
-            "Content-Disposition": 'attachment; filename="document.pdf"',
+        mime, content = service.original_with_type(request.cookies.get(workspace.COOKIE), patient_id, document_id)
+        extension = {"application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png"}[mime]
+        return Response(content, media_type=mime, headers={
+            "Content-Disposition": f'attachment; filename="document.{extension}"',
             "Content-Security-Policy": "sandbox",
         })
 

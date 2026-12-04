@@ -1,5 +1,7 @@
 # Phase 2C.2A transactional laboratory publication
 
+> Historical phase report. Phase 9 replaced the disposable clinical DDL with [versioned migrations](phase-9a-postgresql-migrations.md).
+
 `PostgresClinicalPublication` implements the internal writer against a proposed PostgreSQL schema. It is absent from application startup, API routing and background jobs. Its ledger is append-only and separate from the existing Twin snapshot. The history API does not project this ledger yet.
 
 ## Transaction and locking
@@ -19,7 +21,7 @@ An explicit correction appends a new event with an incremented revision and a li
 
 ## Database owner handoff
 
-The document migrations and this publication schema both require owner approval. [Disposable PostgreSQL fixture](../backend/tests/clinical_publication_contract_fixture.sql)
+The document migrations and this publication schema both require owner approval. [Disposable PostgreSQL fixture](../backend/migrations/007_clinical_publication.sql)
 
 | Table | Required constraints and access |
 | --- | --- |

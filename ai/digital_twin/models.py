@@ -27,6 +27,7 @@ class EventType(Enum):
     ALLERGY = "allergy"
     CONSULTATION = "consultation"
     PATIENT_REPORT = "patient_report"
+    MANUAL_ENTRY = "manual_entry"
 
 
 class VitalType(Enum):

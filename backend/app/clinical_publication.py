@@ -119,7 +119,7 @@ def verified_proposal(
     if corrects_event_id is not None and review.decision is not Decision.CORRECT:
         raise DocumentServiceError("invalid_correction")
     extraction = json.loads(review.extraction_json)
-    if extraction["proposed"]["kind"] != "observation":
+    if extraction["proposed"]["kind"] != "observation" or extraction["proposed"]["code"] is None:
         raise DocumentServiceError("unsupported_publication")
     if review.decision is Decision.CORRECT:
         if not review.note or not review.note.strip() or not review.corrected_json:

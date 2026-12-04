@@ -8,6 +8,7 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.exc import SQLAlchemyError
 
 from .config import get_settings, read_secret
+from .clinical_grants import GRANTS, role_permissions_ok
 from .document_storage import FixedDocumentRetention, PrivateFileStorage
 
 MIGRATIONS = Path(__file__).resolve().parents[1] / "migrations"
@@ -21,6 +22,7 @@ CLINICAL_TABLES = (
     "medtwin_documents", "medtwin_document_runs", "medtwin_document_candidates",
     "medtwin_document_reviews", "medtwin_document_replays", "medtwin_clinical_lab_events",
     "medtwin_clinical_lab_provenance", "medtwin_publication_receipts", "medtwin_access_audit",
+    "medtwin_schema_migrations",
 )
 PROBE_CONNECT = {"connect_timeout": 5, "options": "-c statement_timeout=3000 -c lock_timeout=2000"}
 
@@ -96,25 +98,52 @@ def clinical_foundation_blockers() -> tuple[str, ...]:
                 or len({(url.host, url.port or 5432, url.database) for url in urls}) != 1):
             blockers.append("database_role_separation_required")
         else:
-            for url in urls:
+            schemas = set()
+            for role, url in zip(GRANTS, urls):
                 engine = None
                 try:
                     engine = create_engine(url, hide_parameters=True, connect_args=PROBE_CONNECT)
                     with engine.connect() as connection:
                         state = connection.execute(text("""
                             SELECT current_user, (SELECT ssl FROM pg_stat_ssl WHERE pid = pg_backend_pid()),
-                                current_setting('server_version_num')::integer / 10000
+                                current_setting('server_version_num')::integer / 10000, current_schema()
                         """)).one()
+                        schemas.add(state[3])
                         if state[0] != url.username or state[1] is not True or state[2] != 16:
                             blockers.append("database_identity_tls_or_version_unverified")
-                        if not all(connection.execute(text("SELECT to_regclass(:table) IS NOT NULL"),
+                        if not all(connection.execute(text("SELECT to_regclass(format('%I.%I', current_schema(), :table)) IS NOT NULL"),
                                                       {"table": table}).scalar_one() for table in CLINICAL_TABLES):
                             blockers.append("clinical_migrations_required")
+                        else:
+                            expected = {"006_clinical_documents", "007_clinical_publication",
+                                        "008_clinical_lock_capabilities"}
+                            installed = set(connection.exec_driver_sql(
+                                "SELECT version FROM medtwin_schema_migrations"
+                            ).scalars())
+                            if not expected <= installed or not connection.exec_driver_sql("""
+                                SELECT count(*) = 3 FROM pg_catalog.pg_constraint
+                                WHERE (conrelid = 'medtwin_clinical_lab_events'::regclass
+                                    AND pg_get_constraintdef(oid) IN ('UNIQUE (patient_id, corrects_event_id)'))
+                                   OR (conrelid = 'medtwin_clinical_lab_provenance'::regclass
+                                    AND pg_get_constraintdef(oid) = 'UNIQUE (patient_id, review_id)')
+                                   OR (conrelid = 'medtwin_publication_receipts'::regclass
+                                    AND pg_get_constraintdef(oid) = 'PRIMARY KEY (patient_id, event_id)')
+                            """).scalar_one():
+                                blockers.append("clinical_constraints_or_ledger_unverified")
+                            other_roles = [entry.username for entry in urls if entry.username != url.username]
+                            cross_role = connection.execute(text("""
+                                SELECT EXISTS (SELECT 1 FROM pg_catalog.pg_roles
+                                WHERE rolname = ANY(:roles) AND pg_has_role(oid, 'MEMBER'))
+                            """), {"roles": other_roles}).scalar_one()
+                            if cross_role or not role_permissions_ok(connection, role):
+                                blockers.append("clinical_" + role + "_permissions_unverified")
                 except (SQLAlchemyError, ImportError):
                     blockers.append("clinical_database_unavailable")
                 finally:
                     if engine is not None:
                         engine.dispose()
+            if len(schemas) != 1 or not next(iter(schemas), None) or "public" in schemas:
+                blockers.append("dedicated_clinical_schema_unverified")
     try:
         storage_key = bytes.fromhex(read_secret("MEDTWIN_STORAGE_SCOPE_KEY", file_only=True) or "")
         cursor_key = bytes.fromhex(read_secret("MEDTWIN_CURSOR_SIGNING_KEY", file_only=True) or "")

@@ -1,0 +1,5 @@
+﻿# Phase 25 initial audit
+
+Phase 24 exists in the workspace. It finished at 439 backend passes, 15 skips, and left a metadata-only catalogue with five Phase 22 artifacts. Phase 23 verified those artifacts independently. Phase 22 includes UCI CKD, symptom-survey diabetes, ILPD, pediatric CXR and ECG checkpoints. The standard release still uses its original seven artifacts. Both `sepsis` and `stroke-risk` entries in the active release are synthetic demonstration estimators and their clinical readiness checks are blocked. No production model or threshold is replaced here.
+
+The Phase 21 environment was reused, separate from the development backend. The current probe verified PyTorch 2.12.0+cu132, runtime 13.2, CUDA availability, a tensor result of 13.0 and zero allocated tensor bytes after deletion and cache cleanup in that probe. Hardware is RTX 4050 Laptop GPU, driver 621.24, 6,141 MiB VRAM, and 25,534,783,488 bytes of system RAM. D: had approximately 128 GB free at audit. Both models use CPU only. Official project/provider URLs were reachable. No prior sepsis or stroke data copy was found in the inspected phase workspaces.

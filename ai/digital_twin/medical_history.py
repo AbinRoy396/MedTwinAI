@@ -67,6 +67,8 @@ def normalized_history(timeline: DigitalTwinTimeline) -> list[dict]:
             "verification_status": "unverified", "data": data, **metadata,
         })
 
+    successors = {event.metadata.get("corrects_event_id"): event.event_id for event in timeline.clinical_events
+                  if event.event_type is EventType.MANUAL_ENTRY}
     represented_conditions = set()
     for event in timeline.clinical_events:
         kind = event.event_type
@@ -103,6 +105,13 @@ def normalized_history(timeline: DigitalTwinTimeline) -> list[dict]:
                     event.recorded_at, event.source, {"linked_event_id": event.event_id},
                     author=metadata.get("author"), document_reference=metadata["document_reference"],
                     verification_status="unverified")
+            continue
+        if kind is EventType.MANUAL_ENTRY:
+            metadata = event.metadata
+            add(event.event_id, kind.value, event.occurred_at, event.recorded_at, event.source,
+                {"title": event.title, "details": metadata["details"], "superseded_by": successors.get(event.event_id)},
+                author=metadata["author"], verification_status="clinician_recorded",
+                corrects_event_id=metadata["corrects_event_id"])
             continue
         if kind == EventType.DIAGNOSIS:
             represented_conditions.add(event.title.casefold())

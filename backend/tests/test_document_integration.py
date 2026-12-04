@@ -211,11 +211,11 @@ def test_upload_replay_duplicate_conflict_and_failed_transaction(harness):
     replay = upload(client, key=key)
     assert replay.status_code == 202 and replay.json() == first.json()
     assert upload(client).status_code == 200
-    assert upload(client, b"changed", key=key).json()["error"]["code"] == "idempotency_conflict"
+    assert upload(client, b"%PDF-1.4\nchanged", key=key).json()["error"]["code"] == "idempotency_conflict"
     assert len(storage.blobs) == len(repository.records) == 1
     assert "private" not in first.text
     repository.fail_upload = True
-    failed = upload(client, b"different")
+    failed = upload(client, b"%PDF-1.4\ndifferent")
     assert failed.status_code == 503 and "private" not in failed.text
     assert len(repository.records) == 1
 
@@ -239,7 +239,7 @@ def test_multipart_pdf_does_not_roll_to_ambient_temp_storage(harness, monkeypatc
 
     monkeypatch.setattr(SpooledTemporaryFile, "rollover", rollover)
     _, _, client = harness
-    assert upload(client, b"synthetic" * (150_000)).status_code == 202
+    assert upload(client, b"%PDF-1.4\n" + b"synthetic" * 150_000).status_code == 202
     oversized = upload(client, b"x" * (6 * 1024 * 1024 + 65_537))
     assert oversized.status_code == 413
 
@@ -279,7 +279,7 @@ def test_failed_extraction_rejects_malformed_and_integrity_failures(harness):
     document_id = queued_doc(repository, client)
     run = run_extraction(repository, storage, PATIENT, document_id)
     assert run.result == "rejected" and not run.candidates
-    document_id = queued_doc(repository, client, b"another")
+    document_id = queued_doc(repository, client, b"%PDF-1.4\nAnother malformed document")
     record = repository.records[document_id]
     storage.blobs[PATIENT, document_id, record.blob_reference] = b"altered"
     run = run_extraction(repository, storage, PATIENT, document_id)
@@ -317,3 +317,10 @@ def test_worker_timeout_finalizes_failed_run(harness, monkeypatch):
     assert client.get(f"{PATH}/{document_id}").json()["failure"] == {
         "code": "parser_timeout", "retryable": True,
     }
+
+
+def test_pdf_upload_rejects_spoofed_signature(harness):
+    repository, storage, client = harness
+    response = upload(client, b"not a PDF")
+    assert response.status_code == 415 and response.json()["error"]["code"] == "format_mismatch"
+    assert not storage.blobs and not repository.records

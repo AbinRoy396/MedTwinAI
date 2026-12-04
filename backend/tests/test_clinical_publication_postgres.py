@@ -5,7 +5,6 @@ from copy import deepcopy
 from dataclasses import replace
 from datetime import datetime, timezone
 import json
-from pathlib import Path
 from threading import Event
 from uuid import uuid4
 
@@ -35,8 +34,6 @@ def publication(postgres_docs):
     )
     payload = TypeAdapter(DigitalTwinTimeline).dump_python(twin, mode="json")
     with engine.begin() as conn:
-        schema = Path(__file__).with_name("clinical_publication_contract_fixture.sql")
-        conn.exec_driver_sql(schema.read_text(encoding="utf-8"))
         conn.execute(text("UPDATE medtwin_patients SET twin = CAST(:twin AS jsonb) WHERE patient_id = :patient"),
                      {"twin": json.dumps(payload), "patient": PATIENT})
     return engine, documents, service, PostgresClinicalPublication(documents), payload

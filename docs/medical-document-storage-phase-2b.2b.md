@@ -1,10 +1,12 @@
 # Phase 2B.2B PostgreSQL and private document storage
 
+> Historical phase report. Phase 9 replaced the disposable clinical DDL with [versioned migrations](phase-9a-postgresql-migrations.md).
+
 The repository now includes the PostgreSQL adapter and POSIX private storage adapter. The application still supplies no production document adapter or scheduler. The document flag remains off and setting it alone fails startup. There is no clinical publication operation or medication-course mutation in this integration.
 
 ## Database owner contract
 
-The adapter uses the existing SQLAlchemy engine conventions. Deploy the database owner's migration after review. The SQL fixture under `backend/tests/document_contract_fixture.sql` describes the columns and constraints used in the synthetic transaction tests. It is applied only to a randomly named disposable schema on an explicitly configured loopback PostgreSQL 16 test server, then dropped. It is absent from the migration runner.
+The adapter uses the existing SQLAlchemy engine conventions. Deploy the database owner's migration after review. The SQL fixture under `backend/migrations/006_clinical_documents.sql` describes the columns and constraints used in the synthetic transaction tests. It is applied only to a randomly named disposable schema on an explicitly configured loopback PostgreSQL 16 test server, then dropped. It is absent from the migration runner.
 
 | Records | Required contract |
 | --- | --- |

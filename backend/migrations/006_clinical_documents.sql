@@ -1,4 +1,4 @@
--- Synthetic disposable-schema fixture only. Never applied by the app or migration runner.
+-- Document lifecycle and verified review source ledger.
 CREATE TABLE medtwin_documents (
     patient_id text NOT NULL REFERENCES medtwin_patients,
     document_id uuid NOT NULL,
@@ -37,7 +37,7 @@ CREATE TABLE medtwin_document_runs (
     started_at timestamptz NOT NULL DEFAULT clock_timestamp(),
     finished_at timestamptz,
     failure_code text,
-    page_issues jsonb NOT NULL DEFAULT '[]',
+    page_issues jsonb NOT NULL DEFAULT '[]' CHECK (jsonb_typeof(page_issues) = 'array'),
     PRIMARY KEY (patient_id, document_id, run_id),
     FOREIGN KEY (patient_id, document_id) REFERENCES medtwin_documents
 );
@@ -65,7 +65,7 @@ CREATE TABLE medtwin_document_reviews (
     candidate_id uuid NOT NULL,
     reviewed_revision integer NOT NULL CHECK (reviewed_revision > 0),
     review_id uuid NOT NULL,
-    payload jsonb NOT NULL,
+    payload jsonb NOT NULL CHECK (jsonb_typeof(payload) = 'object'),
     PRIMARY KEY (patient_id, document_id, review_id),
     UNIQUE (patient_id, document_id, run_id, candidate_id, reviewed_revision),
     UNIQUE (patient_id, document_id, run_id, candidate_id, review_id),
@@ -89,3 +89,11 @@ CREATE TABLE medtwin_document_replays (
     FOREIGN KEY (patient_id, document_id) REFERENCES medtwin_documents,
     CHECK ((operation = 'upload') = (receipt IS NOT NULL))
 );
+
+-- Patient-scoped scheduling, recovery and retention scans.
+CREATE INDEX medtwin_documents_pending
+    ON medtwin_documents (patient_id, received_at, document_id)
+    WHERE state IN ('quarantined', 'queued', 'extracting', 'failed');
+CREATE INDEX medtwin_documents_retention
+    ON medtwin_documents (expires_at, patient_id, document_id)
+    WHERE expires_at IS NOT NULL AND purged_at IS NULL;

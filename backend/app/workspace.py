@@ -32,13 +32,32 @@ COOKIE = "medtwin_session"
 COOKIE_SECURE = os.getenv("MEDTWIN_AUTH_COOKIE_SECURE", "1") == "1"
 CONTAINER_BIND = os.getenv("MEDTWIN_CONTAINER_BIND") == "1"
 CONTAINER_PEER_NETWORKS = tuple(map(ip_network, ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")))
-ROLES = ("administrator", "clinician_reviewer", "researcher")
+ROLES = ("administrator", "clinician_reviewer", "researcher", "patient", "doctor")
 router = APIRouter(prefix="/auth", tags=["workspace access"])
 current_request: ContextVar[Request | None] = ContextVar("current_workspace_request", default=None)
 ResearchPurpose = Literal["longitudinal_measurements"]
 RESEARCH_PURPOSE = "longitudinal_measurements"
 DOCUMENT_PREFIX = "/v2/patients/{patient_id}/documents"
+MEDICAL_FILE_PREFIX = "/v2/patients/{patient_id}/medical-files"
 DOCUMENT_ROUTES = {
+    ("POST", DOCUMENT_PREFIX + "/{document_id}/extraction/run"),
+    ("POST", "/v2/patients/{patient_id}/research/heart-benchmark"),
+    ("GET", "/v2/patients/{patient_id}/longitudinal-evidence"),
+    ("GET", "/v2/patients/{patient_id}/clinician-report"),
+    ("GET", DOCUMENT_PREFIX + "/{document_id}/scan-associations"),
+    ("POST", DOCUMENT_PREFIX + "/{document_id}/scan-associations/reviews"),
+    ("POST", DOCUMENT_PREFIX + "/{document_id}/extraction"),
+    ("POST", MEDICAL_FILE_PREFIX + "/{file_id}/extraction"),
+    ("GET", DOCUMENT_PREFIX + "/{document_id}/extraction/text"),
+    ("GET", DOCUMENT_PREFIX + "/{document_id}/candidates/{candidate_id}"),
+    ("POST", DOCUMENT_PREFIX + "/{document_id}/reviews/{review_id}/publication"),
+    ("POST", MEDICAL_FILE_PREFIX),
+    ("GET", MEDICAL_FILE_PREFIX),
+    ("POST", MEDICAL_FILE_PREFIX + "/batch"),
+    ("GET", MEDICAL_FILE_PREFIX + "/{file_id}"),
+    ("GET", MEDICAL_FILE_PREFIX + "/{file_id}/status"),
+    ("GET", MEDICAL_FILE_PREFIX + "/{file_id}/original"),
+    ("POST", MEDICAL_FILE_PREFIX + "/{file_id}/flags"),
     ("POST", DOCUMENT_PREFIX),
     ("GET", DOCUMENT_PREFIX + "/{document_id}"),
     ("GET", DOCUMENT_PREFIX + "/{document_id}/original"),
@@ -48,6 +67,7 @@ DOCUMENT_ROUTES = {
 
 PATIENT_READS = {
     "/patients/{patient_id}/medical-history",
+    "/patients/{patient_id}/medical-history/entries",
     "/patients/{patient_id}/medication-history",
     "/digital-twin/{patient_id}/activity",
     "/patients/{patient_id}", "/digital-twin/{patient_id}",
@@ -55,6 +75,7 @@ PATIENT_READS = {
 }
 CLINICIAN_ROUTES = {
     ("POST", "/patients/{patient_id}/medical-history/consultations"),
+    ("POST", "/patients/{patient_id}/medical-history/entries"),
     ("POST", "/patients/{patient_id}/medical-history/patient-reports"),
     ("POST", "/digital-twin/{patient_id}/medications"),
     ("GET", "/digital-twin/{patient_id}/medication-summary/export"),
@@ -136,12 +157,22 @@ def recheck_patient_access(request: Request | None, patient_id: str | None) -> N
     if user["role"] == "administrator":
         return
     with state_connection() as connection:
-        allowed = connection.execute(text("""
+        assigned = connection.execute(text("""
             SELECT EXISTS (
                 SELECT 1 FROM medtwin_assignments
                 WHERE username = :username AND patient_id = :patient_id
             )
         """), {"username": user["username"], "patient_id": patient_id}).scalar_one()
+        allowed = bool(assigned)
+        if not allowed and user["role"] in {"patient", "doctor"}:
+            from app import patient_access
+
+            access = getattr(request.state, "patient_access_event", {})
+            scope = access.get("scope")
+            if user["role"] == "patient":
+                allowed, _ = patient_access.access_allowed(user["username"], user["role"], patient_id, None)
+            elif scope is not None:
+                allowed, _ = patient_access.access_allowed(user["username"], user["role"], patient_id, scope)
     if not allowed:
         raise HTTPException(403, "Patient assignment is no longer active.")
 
@@ -161,6 +192,19 @@ async def authorize(request: Request) -> None:
         origin = request.headers.get("origin")
         if origin is not None and origin != str(request.base_url).rstrip("/") and origin not in get_settings().cors_origins:
             raise HTTPException(403, "Request origin is not allowed.")
+    if path in {"/research/models", "/research/models/{model_id}", "/research/inference/{model_id}"}:
+        if origin := request.headers.get("origin"):
+            if origin != str(request.base_url).rstrip("/") and origin not in get_settings().cors_origins:
+                raise HTTPException(403, "Request origin is not allowed.")
+        user = await run_in_threadpool(principal, request.cookies.get(COOKIE)) if AUTH_ENABLED else None
+        if user is None:
+            raise HTTPException(401, "Sign in to the workspace.")
+        if user["role"] != "researcher":
+            raise HTTPException(403, "This route requires the researcher role.")
+        request.state.audit_action = f"{method} {path}"
+        request.state.patient_id = None
+        request.state.user = user
+        return
     if not AUTH_ENABLED:
         if document_route:
             raise HTTPException(401, "Sign in to the workspace.")
@@ -173,7 +217,8 @@ async def authorize(request: Request) -> None:
         if not (peer.is_loopback or (CONTAINER_BIND and any(peer in network for network in CONTAINER_PEER_NETWORKS))):
             raise HTTPException(403, "Local development requires a local connection.")
         return
-    if path in {"/health", "/auth/login", "/auth/session"}:
+    if path in {"/health", "/auth/login", "/auth/session",
+                "/auth/register/patient", "/auth/register/doctor"}:
         return
 
     user = await run_in_threadpool(principal, request.cookies.get(COOKIE))
@@ -193,11 +238,68 @@ async def authorize(request: Request) -> None:
         raise HTTPException(401, "Sign in to the workspace.")
     request.state.user = user
     role = user["role"]
+    phase20_routes = {
+        "/v2/me/profile", "/v2/me/access-requests", "/v2/me/access-requests/{request_id}/decision",
+        "/v2/me/grants", "/v2/me/grants/{grant_id}/revoke", "/v2/me/notification-preferences",
+        "/v2/me/notifications", "/v2/me/notifications/{notification_id}/read",
+        "/v2/me/sharing-challenges", "/v2/me/access-events",
+        "/v2/doctors/me/status", "/v2/doctors/access-requests", "/v2/doctors/grants",
+    }
+    if path in phase20_routes:
+        expected_role = "doctor" if path.startswith("/v2/doctors/") else "patient"
+        if role != expected_role:
+            raise HTTPException(403, "This action is unavailable for this account.")
+        return
+    if path == "/v2/admin/doctors/{doctor_username}/verification":
+        if role != "administrator":
+            raise HTTPException(403, "This action requires the administrator role.")
+        return
+    if path == "/v2/doctors/access-requests" and method == "POST":
+        if role != "doctor":
+            raise HTTPException(403, "This action requires a doctor account.")
+        return
+    if patient_id is not None and role in {"patient", "doctor", "clinician_reviewer"}:
+        from app import patient_access
+
+        scope = patient_access.grant_scope_for_request(method, path)
+        category = (
+            "documents" if path.startswith("/v2/patients/") else
+            "medical_history" if "medical-history" in path else
+            "digital_twin" if "digital-twin" in path else "health_profile"
+        )
+        request.state.patient_access_event = {
+            "username": user["username"], "role": role, "patient_id": patient_id,
+            "action": f"{method} {path}", "scope": scope, "category": category,
+            "grant_required": False,
+        }
     if document_route:
-        if role != "clinician_reviewer":
-            raise HTTPException(403, "This route requires the clinician reviewer role.")
-        if patient_id is None or patient_id not in await run_in_threadpool(assigned_patients, user):
+        if patient_id is None:
+            raise HTTPException(403, "Patient-scoped access is required.")
+        from app import patient_access
+
+        if role not in {"patient", "doctor", "clinician_reviewer"}:
+            raise HTTPException(403, "This route requires clinician or patient-scoped access.")
+        if role == "patient":
+            allowed = patient_access.patient_document_route_allowed(method, path)
+            if not allowed:
+                raise HTTPException(403, "Patient document review is not permitted.")
+            authorized, grant_id = await run_in_threadpool(
+                patient_access.access_allowed, user["username"], role, patient_id, None
+            )
+        elif role == "doctor":
+            scope = patient_access.grant_scope_for_request(method, path)
+            authorized, grant_id = (False, None) if scope is None else await run_in_threadpool(
+                patient_access.access_allowed, user["username"], role, patient_id, scope
+            )
+            request.state.patient_access_event["grant_required"] = True
+        elif role == "clinician_reviewer":
+            authorized = patient_id in await run_in_threadpool(assigned_patients, user)
+            grant_id = None
+        else:
+            authorized, grant_id = False, None
+        if not authorized:
             raise HTTPException(404, "Patient not found.")
+        request.state.patient_access_event["grant_id"] = str(grant_id) if grant_id else None
         return
     if path == "/auth/logout" and method == "POST":
         return
@@ -208,12 +310,41 @@ async def authorize(request: Request) -> None:
         raise HTTPException(403, "This route requires the researcher role.")
     if role == "researcher":
         raise HTTPException(403, "Use the purpose-specific research view.")
-    if role == "administrator" or (method == "GET" and path in {"/conditions", "/patients"}):
+    if role == "administrator":
+        if patient_id is not None:
+            from app import patient_access
+            if await run_in_threadpool(patient_access.is_patient_owned, patient_id):
+                raise HTTPException(403, "Patient-owned records require patient-approved access.")
         return
-    permitted = (method == "GET" and path in PATIENT_READS) or (
-        role == "clinician_reviewer" and (method, path) in CLINICIAN_ROUTES
+    if method == "GET" and path in {"/conditions", "/patients"}:
+        if role == "clinician_reviewer":
+            return
+        raise HTTPException(403, "This account cannot list the clinical workspace.")
+    permitted = (
+        (method == "GET" and path in PATIENT_READS)
+        or (role == "clinician_reviewer" and (method, path) in CLINICIAN_ROUTES)
+        or (role == "doctor" and (method, path) in CLINICIAN_ROUTES)
+        or (role == "patient" and (method, path) == (
+            "POST", "/patients/{patient_id}/medical-history/patient-reports"
+        ))
     )
-    if not permitted or patient_id is None or patient_id not in await run_in_threadpool(assigned_patients, user):
+    authorized = False
+    if permitted and patient_id is not None:
+        if role == "patient":
+            authorized, _ = await run_in_threadpool(
+                patient_access.access_allowed, user["username"], role, patient_id, None
+            )
+        elif role == "doctor":
+            scope = patient_access.grant_scope_for_request(method, path)
+            if scope is not None:
+                authorized, grant_id = await run_in_threadpool(
+                    patient_access.access_allowed, user["username"], role, patient_id, scope
+                )
+                request.state.patient_access_event["grant_required"] = True
+                request.state.patient_access_event["grant_id"] = str(grant_id) if grant_id else None
+        else:
+            authorized = patient_id in await run_in_threadpool(assigned_patients, user)
+    if not authorized:
         raise HTTPException(403, "You do not have access to this workspace action.")
 
 
@@ -229,6 +360,16 @@ async def audit_request(request: Request, call_next):
         patient_ids = getattr(request.state, "audit_patient_ids", None) or [request.state.patient_id]
         if not getattr(request.state, "audit_in_mutation", False):
             await run_in_threadpool(audit, user["username"] if user else None, action, patient_ids, response.status_code)
+        if getattr(request.state, "patient_access_event", None):
+            from app.patient_access import record_request_event
+            still_allowed = await run_in_threadpool(record_request_event, request, response.status_code)
+            if not still_allowed and response.status_code < 400:
+                from fastapi.responses import JSONResponse
+                response = JSONResponse(
+                    {"detail": "Patient access is no longer active."},
+                    status_code=403,
+                    headers={"Cache-Control": "no-store"},
+                )
         response.headers["Cache-Control"] = "no-store"
     return response
 
@@ -454,7 +595,9 @@ def research_timeline(research_id: UUID, request: Request):
         ])
 
 
-def create_account(username: str, role: Literal["administrator", "clinician_reviewer", "researcher"], password: str) -> None:
+def create_account(username: str, role: Literal[
+    "administrator", "clinician_reviewer", "researcher", "patient", "doctor"
+], password: str) -> None:
     if not re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,63}", username) or not 12 <= len(password) <= 256:
         raise ValueError("Use a valid account name and a password of 12 to 256 characters.")
     salt = token_hex(32)

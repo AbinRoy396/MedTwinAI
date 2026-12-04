@@ -64,3 +64,9 @@ with one correction and no unintended chart mutations or inference.
   mismatch through a separately reviewed compatibility decision. Obtain independent labeled evaluation and calibration
   evidence and qualify the Torch runtime. Stroke and sepsis remain synthetic demonstrations. All seven models remain
   blocked for clinical inference. A real clinical pilot requires separate governance approval and independent validation.
+
+## Phase 9 continuation
+
+See the [Phase 9 final report](medtwinai-phase-9-final-report.md) for current migration, role, API and pilot status.
+Migrations 006–008 replace the old disposable clinical DDL in the test harness. The earlier phase table above is a
+historical handoff. Clinical HTTP adapters remain unmounted, and target deployment and real clinical use remain blocked.

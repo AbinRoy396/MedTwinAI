@@ -63,3 +63,27 @@ without raw document bytes, storage references, review-note text or model scores
 minimized to provenance, identity, evidence status and course linkage. Some source metadata is deliberately absent
 from the transport projection. Future HTTP response limits and access audit behavior require review before mounting.
 All clinical prediction blockers and unavailable proposed-option safety checks remain visible.
+
+## Phase 9C adapter and example payloads
+
+The proposed contracts are still unmounted. [ClinicalApiAdapter](../backend/app/clinical_api_adapter.py) takes the
+session token and path patient ID as separate arguments. Its observation input is limit and opaque cursor. Its
+evidence input is `{"candidate_refs":[]}`. The comparison input shown above is passed as bounded JSON bytes.
+Its output is the exact Phase 7A contract. The evidence response's top-level fields are patient_id,
+source_snapshot_id, generated_at, longitudinal, trends, medications, medication_safety, model_readiness,
+missing_information, conflicting_evidence, unsupported_evidence and limitations.
+
+Synthetic examples using existing interfaces:
+
+| Established interface | Synthetic input and response detail |
+| --- | --- |
+| POST /auth/login | `{"username":"phase8-clinician","password":"synthetic-demo-only"}` illustrates the shape. Successful output contains username and role and sets the session cookie. |
+| GET /patients | Select a returned patient_id using the clinician's authenticated session. Identity belongs to the route or session, never a comparison option. |
+| GET /patients/{patient_id}/medical-history | Returns a list of MedicalHistoryEvent records. Stable event_id, verification_status and correction references are meaningful independently of the legacy Twin. |
+| POST disabled document review definition | Header Idempotency-Key is a UUID. Example JSON `{"candidate_id":"00000000-0000-0000-0000-000000000001","expected_revision":1,"decision":"accept"}`. ReviewOutput returns the authenticated reviewer and latest review event fields. |
+| GET /digital-twin/{patient_id} | Existing legacy Twin response. Do not substitute its descriptive or demo model fields for a future committed clinical evidence view. |
+| Unmounted evidence adapter | LongitudinalEvidence holds observations and eligible/latest IDs. ReconciliationContract returns snapshot_id, as_of, records and discrepancies. SafetyContract carries catalog_version, checks, missing_context and limitation. |
+| Unmounted comparison adapter | ComparisonContract includes comparison_id, captured_at, ordered options and model_readiness. Proposed-medication safety is explicitly unsupported. |
+
+Frontend source connects legacy authentication, patient selection, Twin and medication views. It has no integration
+for the new document/evidence/comparison workflow. The API mount and browser rehearsal remain blocked pending approval.

@@ -1,0 +1,5 @@
+﻿# Phase 26 document integration
+
+The local profile assembles existing binary document and medical-file routes, extraction queue and status, candidate and clinician-review routes, plus a bounded `POST /v2/patients/{patient_id}/documents/{document_id}/extraction/run`. It runs an explicitly queued document through the existing one-job sandbox with real OCR. Non-root Linux, Bubblewrap and local OCR data are required. The worker reads integrity-verified private bytes and emits candidates. An optional separate writer can publish only an accepted eligible lab under the existing transaction and audit contract.
+
+Real scoped WSL integration exercised an image-only PDF with a synthetic lab reading, OCR provenance, direct acceptance rejection, explicit clinician correction and a committed publication visible in the evidence route. Existing regression coverage handles PDF text, JPEG and PNG intake, unsupported formats, malformed input and patient scoping. The latest composition does not independently qualify complex multi-page OCR or enable scheduled processing.

@@ -1,5 +1,7 @@
 # Phase 2B.2C deployment readiness
 
+> Historical phase report. Phase 9 replaced the disposable clinical DDL with [versioned migrations](phase-9a-postgresql-migrations.md).
+
 The document workflow passed a synthetic composition test in non-root Ubuntu under WSL, using PostgreSQL 16.13 bound to loopback, the real private POSIX store, the existing authenticated HTTP handlers exercised through ASGI, and a Bubblewrap-isolated parser. The application still supplies no production document adapter or scheduler. Setting `MEDTWIN_DOCUMENT_API=1` alone fails startup. Clinical chart publication and medication-course writes remain unwired.
 
 ## Verified configuration and limits
@@ -11,7 +13,7 @@ The document workflow passed a synthetic composition test in non-root Ubuntu und
 
 ## Database owner migration specification
 
-The approved migration directory still lacks document tables. [Phase 2B.2B database contract](medical-document-storage-phase-2b.2b.md) and [synthetic schema fixture](../backend/tests/document_contract_fixture.sql) describe the required shapes. The fixture ran only in disposable PostgreSQL schemas. The database teammate needs to supply the approved migration and target grants, with verification for:
+The approved migration directory still lacks document tables. [Phase 2B.2B database contract](medical-document-storage-phase-2b.2b.md) and [synthetic schema fixture](../backend/migrations/006_clinical_documents.sql) describe the required shapes. The fixture ran only in disposable PostgreSQL schemas. The database teammate needs to supply the approved migration and target grants, with verification for:
 
 1. Composite patient/document/run/candidate foreign keys, deferred active-run and latest-review references, monotonic revisions, and immutable extraction evidence. Grant append access to review rows and restrict candidate updates to revision and review pointers.
 2. Null-safe uniqueness for document deduplication, one successor per predecessor, uniqueness per reviewed candidate revision, and replay uniqueness by patient, actor, operation and key. Index scheduler discovery, expiration and candidate pagination.

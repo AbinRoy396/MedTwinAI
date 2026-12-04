@@ -1,13 +1,14 @@
 """Storage and transaction contracts for the disabled document API."""
 
 from contextlib import AbstractContextManager
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from hashlib import sha256
+import re
 from typing import Protocol
 from uuid import UUID, uuid4
 
-from ai.ehr.document_processing import DocumentError, MAX_DOCUMENT_BYTES, process_document
+from ai.ehr.document_processing import DocumentError, MAX_DOCUMENT_BYTES, process_document, process_photo
 
 from .document_lifecycle import (
     Document, DocumentRetentionPolicy, DocumentServiceError, DocumentState,
@@ -58,6 +59,7 @@ class ExtractionRun:
     result: str
     candidates: tuple[Candidate, ...] = field(default=(), repr=False)
     page_issues: tuple[tuple[int, str], ...] = ()
+    pages: tuple[dict, ...] = field(default=(), repr=False)
 
 
 class DocumentTransaction(ReviewTransaction, Protocol):
@@ -111,7 +113,7 @@ def scoped_actor(tx: DocumentTransaction, token: str | None, patient_id: str) ->
     actor = tx.authenticate(token) if token else None
     if actor is None:
         raise DocumentServiceError("session_required")
-    if actor.role != "clinician_reviewer":
+    if actor.role not in {"clinician_reviewer", "doctor", "patient"}:
         raise DocumentServiceError("forbidden")
     if not tx.assigned(actor.actor_id, patient_id):
         raise DocumentServiceError("not_found")
@@ -189,6 +191,9 @@ class DocumentIntegration:
             return scoped_record(tx, patient_id, document_id)
 
     def original(self, token, patient_id, document_id) -> bytes:
+        return self.original_with_type(token, patient_id, document_id)[1]
+
+    def original_with_type(self, token, patient_id, document_id) -> tuple[str, bytes]:
         if self.storage is None:
             raise DocumentServiceError("temporarily_unavailable")
         with self.repository.transaction() as tx:
@@ -199,7 +204,7 @@ class DocumentIntegration:
                 raise DocumentServiceError("document_not_ready")
             content = verified_bytes(self.storage, record)
             require_active(record.document, datetime.now(timezone.utc))
-            return content
+            return record.media_type, content
 
     def candidates(self, token, patient_id, document_id, limit, cursor):
         with self.repository.transaction() as tx:
@@ -263,10 +268,23 @@ def run_extraction(repository: ExtractionRepository, storage: PrivateDocumentSto
     state = DocumentState.FAILED
     candidates = ()
     page_issues = ()
+    pages = ()
     failure_code = None
     try:
-        result = process_document(verified_bytes(storage, record), record.kind, record.media_type,
-                                  enable_ocr=enable_ocr, isolated=isolated)
+        content = verified_bytes(storage, record)
+        if record.media_type == "application/pdf":
+            result = process_document(content, record.kind, record.media_type, enable_ocr=enable_ocr, isolated=isolated)
+        else:
+            result = process_photo(content, record.kind, record.media_type)
+        pages = tuple(asdict(page) for page in result.pages)
+        reported_ids = {match.strip() for page in result.pages for match in re.findall(
+            r"(?im)^[ \t]*patient id[ \t]*:[ \t]*([^\r\n]+)", page.text
+        )}
+        conflict = bool(reported_ids - {patient_id})
+        for row in result.candidates:
+            if conflict:
+                row["flags"].append("patient_identity_conflict")
+                row["extraction_status"] = "needs_clarification"
         candidates = tuple(Candidate.from_extraction(doc, run_id, row) for row in result.candidates)
         page_issues = result.page_issues
         if candidates:
@@ -285,7 +303,7 @@ def run_extraction(repository: ExtractionRepository, storage: PrivateDocumentSto
         failure_code = "processing_failed"
     now = datetime.now(timezone.utc)
     updated = transition_document(doc, state, doc.revision, now=now)
-    run = ExtractionRun(run_id, patient_id, document_id, doc.revision, state.value, candidates, page_issues)
+    run = ExtractionRun(run_id, patient_id, document_id, doc.revision, state.value, candidates, page_issues, pages)
     if not repository.finish(
         updated, run, AuditRecord(patient_id, document_id, "document_worker", "document_extraction", now),
         expected_revision=doc.revision, failure_code=failure_code, retryable=failure_code in RETRYABLE_FAILURES,

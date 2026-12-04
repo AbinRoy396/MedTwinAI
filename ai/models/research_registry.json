@@ -1,0 +1,359 @@
+{
+  "schema_version": 1,
+  "purpose": "Offline research artifact inventory; not an inference or release registry.",
+  "artifact_root_env": "MEDTWIN_RESEARCH_ARTIFACT_ROOT",
+  "training_provenance": "docs/PHASE22_SEVEN_DISEASE_TRAINING.md",
+  "integrity_and_replay_report": "docs/PHASE23_ARTIFACT_REGISTRY.md",
+  "clinical_activation_enabled": false,
+  "models": {
+    "phase22-ckd-extratrees": {
+      "task": "Retrospective CKD classification benchmark",
+      "dataset": "UCI Chronic Kidney Disease",
+      "artifact": {
+        "filename": "phase22_ckd_extra_trees_leaf3.joblib",
+        "format": "joblib",
+        "sha256": "a05e4a646262e61a8c10aa28ca03d9ac6b86f44ceb2966fe5a1614351b67d7f5"
+      },
+      "training_device": "CPU",
+      "held_out_test": {
+        "n": 100,
+        "accuracy": 0.97,
+        "auroc": 1.0,
+        "auprc": 1.0
+      },
+      "verification": "Loaded and replayed against the recorded test split in Phase 23",
+      "inference_enabled": false,
+      "clinical_ready": false,
+      "version": "phase22-v1",
+      "disease_category": "chronic-kidney-disease",
+      "task_id": "ckd",
+      "modality": "uci_ckd_tabular",
+      "feature_order": [
+        "age",
+        "bp",
+        "sg",
+        "al",
+        "su",
+        "rbc",
+        "pc",
+        "pcc",
+        "ba",
+        "bgr",
+        "bu",
+        "sc",
+        "sod",
+        "pot",
+        "hemo",
+        "pcv",
+        "wc",
+        "rc",
+        "htn",
+        "dm",
+        "cad",
+        "appet",
+        "pe",
+        "ane"
+      ],
+      "framework": "scikit-learn",
+      "architecture": "ExtraTrees with fitted column transformer",
+      "preprocessing": "Frozen fitted preprocessing in checkpoint",
+      "dataset_version": "Phase 22 UCI snapshot",
+      "output_classes": [
+        "benchmark_negative",
+        "benchmark_positive"
+      ],
+      "limitation": "Feature timing and patient independence are unverified; missingness is informative."
+    },
+    "phase22-diabetes-529-extratrees": {
+      "task": "Early-stage symptom-survey classification benchmark",
+      "dataset": "UCI dataset 529",
+      "artifact": {
+        "filename": "phase22_diabetes_529_extra_trees_leaf3.joblib",
+        "format": "joblib",
+        "sha256": "53cf4f1582f9e21161267f0aa0d661d51bd324497af04135427f10939c26d87b"
+      },
+      "training_device": "CPU",
+      "held_out_test": {
+        "n": 105,
+        "accuracy": 0.829,
+        "auroc": 0.958,
+        "auprc": 0.98
+      },
+      "verification": "Loaded and replayed against the recorded test split in Phase 23",
+      "inference_enabled": false,
+      "clinical_ready": false,
+      "version": "phase22-v1",
+      "disease_category": "diabetes",
+      "task_id": "diabetes_529",
+      "modality": "uci_529_symptom_survey",
+      "feature_order": [
+        "age",
+        "gender",
+        "polyuria",
+        "polydipsia",
+        "sudden_weight_loss",
+        "weakness",
+        "polyphagia",
+        "genital_thrush",
+        "visual_blurring",
+        "itching",
+        "irritability",
+        "delayed_healing",
+        "partial_paresis",
+        "muscle_stiffness",
+        "alopecia",
+        "obesity"
+      ],
+      "framework": "scikit-learn",
+      "architecture": "ExtraTrees with fitted column transformer",
+      "preprocessing": "Frozen fitted preprocessing in checkpoint",
+      "dataset_version": "Phase 22 UCI snapshot",
+      "output_classes": [
+        "benchmark_negative",
+        "benchmark_positive"
+      ],
+      "limitation": "Symptom-survey labels from one benchmark, without verified patient linkage."
+    },
+    "phase22-ptbxl-ecg": {
+      "task": "Binary ECG abnormal-record classification benchmark",
+      "dataset": "PTB-XL bounded subset",
+      "artifact": {
+        "filename": "phase22_ecg.pt",
+        "format": "pytorch_state_dict",
+        "sha256": "fc6badf8e5720e83c84fe9f4c440e90f87b8e70ede4be4274e375a1a416bb9ef"
+      },
+      "training_device": "NVIDIA RTX 4050 Laptop GPU",
+      "held_out_test": {
+        "n": 48,
+        "accuracy": 0.708,
+        "auroc": 0.781,
+        "auprc": 0.783
+      },
+      "verification": "Strict state-dict load and CPU replay against the recorded test split in Phase 23",
+      "inference_enabled": false,
+      "clinical_ready": false,
+      "version": "phase22-v1",
+      "disease_category": "heart-disease",
+      "task_id": "ecg",
+      "modality": "ptbxl_12_lead_100hz_mv",
+      "feature_order": [
+        "I",
+        "II",
+        "III",
+        "AVR",
+        "AVL",
+        "AVF",
+        "V1",
+        "V2",
+        "V3",
+        "V4",
+        "V5",
+        "V6"
+      ],
+      "framework": "PyTorch",
+      "architecture": "compact 1D CNN",
+      "preprocessing": "Calibrated fixed-order mV; no padding, resampling or normalization",
+      "dataset_version": "PTB-XL v1.0.3 subset",
+      "output_classes": [
+        "benchmark_negative",
+        "benchmark_positive"
+      ],
+      "limitation": "Small patient-grouped subset; binary abnormal-record task only."
+    },
+    "phase22-ilpd-extratrees": {
+      "task": "Retrospective liver-disease classification benchmark",
+      "dataset": "UCI Indian Liver Patient Dataset",
+      "artifact": {
+        "filename": "phase22_liver_extra_trees_leaf3.joblib",
+        "format": "joblib",
+        "sha256": "a98361b63a409eb85efa7c9be42ec5db66d99c2c2cf67360f054d8b362b7fcbe"
+      },
+      "training_device": "CPU",
+      "held_out_test": {
+        "n": 143,
+        "accuracy": 0.762,
+        "auroc": 0.781,
+        "auprc": 0.898
+      },
+      "verification": "Loaded and replayed against the recorded test split in Phase 23",
+      "inference_enabled": false,
+      "clinical_ready": false,
+      "version": "phase22-v1",
+      "disease_category": "liver-disease",
+      "task_id": "liver",
+      "modality": "ilpd_tabular",
+      "feature_order": [
+        "age",
+        "gender",
+        "total_bilirubin",
+        "direct_bilirubin",
+        "alkaline_phosphotase",
+        "sgpt",
+        "sgot",
+        "total_proteins",
+        "albumin",
+        "ag_ratio"
+      ],
+      "framework": "scikit-learn",
+      "architecture": "ExtraTrees with fitted column transformer",
+      "preprocessing": "Frozen fitted preprocessing in checkpoint",
+      "dataset_version": "Phase 22 UCI snapshot",
+      "output_classes": [
+        "benchmark_negative",
+        "benchmark_positive"
+      ],
+      "limitation": "Single retrospective cohort with substantial false negatives and unknown patient linkage."
+    },
+    "phase22-pneumoniamnist-cxr": {
+      "task": "Pediatric 28x28 chest X-ray pneumonia benchmark",
+      "dataset": "PneumoniaMNIST",
+      "artifact": {
+        "filename": "phase22_cxr.pt",
+        "format": "pytorch_state_dict",
+        "sha256": "6621f59fcb3c8719ad990bf1d3652e26cb203a78e6897a65f76da658ed82690d"
+      },
+      "training_device": "NVIDIA RTX 4050 Laptop GPU",
+      "held_out_test": {
+        "n": 449,
+        "accuracy": 0.835,
+        "auroc": 0.915,
+        "auprc": 0.904
+      },
+      "verification": "Strict state-dict load and CPU replay against the recorded filtered test split in Phase 23",
+      "inference_enabled": false,
+      "clinical_ready": false,
+      "version": "phase22-v1",
+      "disease_category": "pneumonia",
+      "task_id": "cxr",
+      "modality": "pediatric_grayscale_28x28",
+      "feature_order": [
+        "row_major_pixels"
+      ],
+      "framework": "PyTorch",
+      "architecture": "compact 2D CNN",
+      "preprocessing": "28x28 grayscale uint8 divided by 255",
+      "dataset_version": "PneumoniaMNIST 28x28 release 10519652",
+      "output_classes": [
+        "benchmark_negative",
+        "benchmark_positive"
+      ],
+      "limitation": "Low-resolution pediatric benchmark. Patient overlap remains unverified."
+    },
+    "sepsis_research_v1": {
+      "task": "SepsisLabel hourly classification through ICU hour 48",
+      "dataset": "PhysioNet/CinC Challenge 2019 1.0.0 (2,400-record public subset)",
+      "artifact": {
+        "filename": "sepsis_research_v1.joblib",
+        "format": "joblib",
+        "sha256": "f2864d6444255b7196709e445881b2f2a3893e39e4bdb65b0030c20bfacf151f"
+      },
+      "training_device": "CPU",
+      "held_out_test": {
+        "n": 12615,
+        "accuracy": 0.8482758620689655,
+        "auroc": 0.6379410249069568,
+        "auprc": 0.04584185949191925
+      },
+      "verification": "Checksum-verified fresh-process replay on recorded holdout in Phase 25",
+      "limitation": "Hourly internal patient-file holdout including post-onset positive hours; no clinical validation",
+      "inference_enabled": false,
+      "clinical_ready": false,
+      "version": "sepsis_research_v1",
+      "disease_category": "sepsis",
+      "task_id": "hourly_sepsis_label_classification",
+      "modality": "physionet_hourly_icu",
+      "feature_order": [
+        "Age",
+        "HR_current",
+        "HR_last_within_6h",
+        "HR_mean_6h",
+        "HR_current_missing",
+        "HR_hours_since",
+        "O2Sat_current",
+        "O2Sat_last_within_6h",
+        "O2Sat_mean_6h",
+        "O2Sat_current_missing",
+        "O2Sat_hours_since",
+        "Temp_current",
+        "Temp_last_within_6h",
+        "Temp_mean_6h",
+        "Temp_current_missing",
+        "Temp_hours_since",
+        "SBP_current",
+        "SBP_last_within_6h",
+        "SBP_mean_6h",
+        "SBP_current_missing",
+        "SBP_hours_since",
+        "MAP_current",
+        "MAP_last_within_6h",
+        "MAP_mean_6h",
+        "MAP_current_missing",
+        "MAP_hours_since",
+        "Resp_current",
+        "Resp_last_within_6h",
+        "Resp_mean_6h",
+        "Resp_current_missing",
+        "Resp_hours_since",
+        "WBC_current",
+        "WBC_last_within_6h",
+        "WBC_mean_6h",
+        "WBC_current_missing",
+        "WBC_hours_since",
+        "Lactate_current",
+        "Lactate_last_within_6h",
+        "Lactate_mean_6h",
+        "Lactate_current_missing",
+        "Lactate_hours_since"
+      ],
+      "framework": "scikit-learn",
+      "architecture": "balanced logistic regression",
+      "preprocessing": "Causal current and six-hour features plus fitted imputation/scaling",
+      "dataset_version": "PhysioNet v1.0.0",
+      "output_classes": [
+        "benchmark_negative",
+        "benchmark_positive"
+      ]
+    },
+    "stroke_status_research_v1": {
+      "task": "Cross-sectional self-reported prior stroke classification",
+      "dataset": "CDC/NCHS NHANES 2017-2018 public-use data",
+      "artifact": {
+        "filename": "stroke_status_research_v1.joblib",
+        "format": "joblib",
+        "sha256": "16c02cb8eabf376e45b0a5e941818dc2cb8ce57273c742ebe30b1125668234cd"
+      },
+      "training_device": "CPU",
+      "held_out_test": {
+        "n": 785,
+        "accuracy": 0.8484076433121019,
+        "auroc": 0.8156578947368421,
+        "auprc": 0.10401419707054314
+      },
+      "verification": "Checksum-verified fresh-process replay on recorded holdout in Phase 25",
+      "limitation": "Internal respondent holdout; no incident endpoint, follow-up, or clinical validation",
+      "inference_enabled": false,
+      "clinical_ready": false,
+      "version": "stroke_status_research_v1",
+      "disease_category": "stroke",
+      "task_id": "prior_stroke_status_classification",
+      "modality": "nhanes_cross_sectional",
+      "feature_order": [
+        "RIDAGEYR",
+        "BMXBMI",
+        "RIAGENDR",
+        "BPQ020"
+      ],
+      "framework": "scikit-learn",
+      "architecture": "balanced logistic regression",
+      "preprocessing": "Frozen fitted preprocessing in checkpoint",
+      "dataset_version": "2017-2018",
+      "output_classes": [
+        "benchmark_negative",
+        "benchmark_positive"
+      ]
+    }
+  },
+  "unavailable_tasks": {
+    "future_stroke_risk_research_v1": "LONGITUDINAL_STROKE_DATA_ACCESS_BLOCKED"
+  }
+}

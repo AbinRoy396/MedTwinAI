@@ -10,18 +10,25 @@ from hashlib import sha256
 from typing import Annotated, Any, Dict, List, Literal, Optional
 from uuid import UUID, uuid4
 
-from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.openapi.utils import get_openapi
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
 
 from ai.model_artifacts import MODEL_ROOT, load_verified_joblib
 from app.config import get_settings
 from app.document_routes import mount_document_api
+from app.local_document_workflow import configured_workflow
+from app.research_routes import mount_research
 from app import workspace
+from app import patient_access
 from app import postgres_store
+from app.manual_clinical_entry import (ManualEntryInput, ManualEntryOutput, Text as ManualText,
+                                       append_entry, manual_entries)
+from sqlalchemy import text
 from backend.request_limits import RequestSizeLimit
 from app.state_store import (
     get_patient_predictions,
@@ -95,7 +102,48 @@ app = FastAPI(
     dependencies=[Depends(workspace.authorize)],
 )
 app.include_router(workspace.router)
+app.include_router(patient_access.router)
 mount_document_api(app)
+
+configured_workflow(app)
+mount_research(app)
+
+
+def custom_openapi():
+    if app.openapi_schema:
+        return app.openapi_schema
+    schema = get_openapi(
+        title=app.title,
+        version=app.version,
+        description=app.description,
+        routes=app.routes,
+    )
+    if workspace.AUTH_ENABLED:
+        scheme_name = "WorkspaceSessionCookie"
+        schema.setdefault("components", {}).setdefault("securitySchemes", {})[scheme_name] = {
+            "type": "apiKey",
+            "in": "cookie",
+            "name": workspace.COOKIE,
+            "description": "Workspace session cookie set by POST /auth/login.",
+        }
+        public_paths = {
+            "/health",
+            "/auth/login",
+            "/auth/session",
+            "/auth/register/patient",
+            "/auth/register/doctor",
+        }
+        for path, path_item in schema["paths"].items():
+            if path in public_paths:
+                continue
+            for operation in path_item.values():
+                if isinstance(operation, dict) and "responses" in operation:
+                    operation["security"] = [{scheme_name: []}]
+    app.openapi_schema = schema
+    return app.openapi_schema
+
+
+app.openapi = custom_openapi
 if workspace.AUTH_ENABLED:
     app.middleware("http")(workspace.audit_request)
 app.add_middleware(RequestSizeLimit, path_limits={"/auth/login": 8192})
@@ -269,6 +317,7 @@ class PatientProfileInput(BaseModel):
 
 
 class PatientProfile(PatientProfileInput):
+    age: Age | None = None
     patient_id: str
     created_at: datetime
 
@@ -514,6 +563,7 @@ class ClinicalSummaryOutput(BaseModel):
     monitoring_recommendations: List[str]
     follow_up_actions: List[str]
     model_version: str
+    current_manual_entries: list[ManualEntryOutput] = Field(default_factory=list)
     confidence: float
 
 
@@ -1055,11 +1105,26 @@ def _append_imported_encounter(
 
 @app.get("/patients", response_model=List[PatientProfile], tags=["digital twin"])
 @_read_workspace
-def list_patients(request: Request):
+def list_patients(request: Request, q: Annotated[str | None, Query(min_length=1, max_length=100)] = None,
+                  limit: Annotated[int | None, Query(ge=1, le=100)] = None):
     """List all known demo and imported patient profiles."""
     user = getattr(request.state, "user", None)
     allowed = sorted(workspace.assigned_patients(user)) if user and user["role"] != "administrator" else None
     patients = [PatientProfile.model_validate(profile) for profile in get_patient_profiles(allowed)]
+    if user and user["role"] == "administrator":
+        with postgres_store.state_connection() as connection:
+            owned_ids = set(connection.execute(text(
+                "SELECT patient_id FROM medtwin_patient_owners"
+            )).scalars())
+        patients = [patient for patient in patients if patient.patient_id not in owned_ids]
+    if q is not None:
+        search = q.strip().casefold()
+        if not search or not search.isprintable():
+            raise HTTPException(422, "Invalid patient search.")
+        patients = [patient for patient in patients if search in patient.display_name.casefold()
+                    or search in patient.patient_id.casefold()]
+    if limit is not None:
+        patients = patients[:limit]
     request.state.audit_patient_ids = [patient.patient_id for patient in patients]
     return patients
 
@@ -1076,6 +1141,82 @@ def create_patient(payload: PatientProfileInput, request: Request):
     save_patient_record(patient.model_dump(mode="json"))
     request.state.audit_patient_ids = [patient.patient_id]
     return patient
+
+
+class DemographicsPatch(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    display_name: Annotated[ManualText, Field(max_length=100)] | None = None
+    age: Annotated[int, Field(strict=True, ge=0, le=120)] | None = None
+    sex: Literal["female", "male", "intersex", "not_recorded"] | None = None
+    notes: Annotated[str, Field(max_length=500)] | None = None
+
+
+def _phase11_actor(request: Request, patient_id: str,
+                   role: str | tuple[str, ...] | None = None) -> str:
+    """Revalidate the session inside the patient transaction, before reads or writes."""
+    if not workspace.AUTH_ENABLED:
+        raise HTTPException(401, "An authenticated workspace is required.")
+    token = request.cookies.get(workspace.COOKIE)
+    if not token:
+        raise HTTPException(401, "Sign in to the workspace.")
+    with postgres_store.state_connection() as conn:
+        actor = conn.execute(text("SELECT * FROM medtwin_lock_session(:digest)"),
+                             {"digest": workspace.session_digest(token)}).one_or_none()
+        user = getattr(request.state, "user", None)
+        if actor is None or user is None or user["username"] != actor.username or user["role"] != actor.role:
+            raise HTTPException(401, "Sign in to the workspace.")
+        allowed_roles = (role,) if isinstance(role, str) else role
+        if allowed_roles is not None and actor.role not in allowed_roles:
+            raise HTTPException(403, "This action requires the appropriate workspace role.")
+        if actor.role == "clinician_reviewer" and not conn.execute(
+                text("SELECT medtwin_lock_assignment(:actor, :patient)"),
+                {"actor": actor.username, "patient": patient_id},
+        ).scalar_one():
+            raise HTTPException(403, "Patient assignment is no longer active.")
+        if actor.role == "doctor":
+            access = getattr(request.state, "patient_access_event", {})
+            if access.get("scope") is None:
+                raise HTTPException(403, "Patient-approved clinical scope is required.")
+            allowed, _ = patient_access.access_allowed(
+                actor.username, actor.role, patient_id, access["scope"],
+            )
+            if not allowed:
+                raise HTTPException(403, "Patient access is no longer active.")
+        if actor.role == "patient":
+            allowed, _ = patient_access.access_allowed(actor.username, actor.role, patient_id, None)
+            if not allowed:
+                raise HTTPException(403, "Patient ownership is no longer active.")
+    return actor.username
+
+
+def _validate_manual_patient_id(patient_id: str) -> None:
+    if (not patient_id or len(patient_id) > 128 or patient_id != patient_id.strip()
+            or not patient_id.isprintable() or "/" in patient_id or chr(92) in patient_id):
+        raise HTTPException(422, "Invalid patient identifier.")
+
+
+@app.patch("/patients/{patient_id}", response_model=PatientProfile, tags=["digital twin"])
+@_serialize_demo_write
+def update_patient_demographics(patient_id: str, payload: DemographicsPatch, request: Request):
+    _phase11_actor(request, patient_id, "administrator")
+    _validate_manual_patient_id(patient_id)
+    changes = payload.model_dump(exclude_unset=True)
+    if not changes or any(value is None and key != "notes" for key, value in changes.items()):
+        raise HTTPException(422, "Provide permitted demographic fields with non-null values.")
+    patient = _hydrate_patient(patient_id)
+    if patient is None:
+        raise HTTPException(404, "Patient not found.")
+    updated = PatientProfile.model_validate({**patient.model_dump(), **changes})
+    record = get_twin_record(patient_id)
+    if record is not None:
+        record = deepcopy(record)
+        for key in ("display_name", "age", "sex"):
+            if key in changes:
+                record["patient"][key] = changes[key]
+        record["patient"]["updated_at"] = datetime.now(timezone.utc).isoformat()
+    save_patient_record(updated.model_dump(mode="json"), record)
+    return updated
+
 
 
 @app.get("/patients/{patient_id}", response_model=PatientTimeline, tags=["digital twin"])
@@ -1432,7 +1573,7 @@ def add_clinical_event(patient_id: str, payload: ClinicalEventInput):
     except ValueError:
         raise HTTPException(status_code=400, detail=f"Unknown event type: {payload.event_type}")
     
-    if event_type in {EventType.CONSULTATION, EventType.PATIENT_REPORT}:
+    if event_type in {EventType.CONSULTATION, EventType.PATIENT_REPORT, EventType.MANUAL_ENTRY}:
         raise HTTPException(422, "Use the dedicated medical history submission route.")
 
     event = ClinicalEvent(
@@ -1641,6 +1782,7 @@ def generate_clinical_summary(patient_id: str, days_back: int = 90):
         monitoring_recommendations=summary.monitoring_recommendations,
         follow_up_actions=summary.follow_up_actions,
         model_version=summary.model_version,
+        current_manual_entries=[row for row in manual_entries(timeline) if row.superseded_by is None],
         confidence=summary.confidence
     )
 
@@ -1749,7 +1891,9 @@ def _submit_history_event(patient_id: str, payload: HistorySubmission, event_typ
     if payload.occurred_at.tzinfo is None or utc(payload.occurred_at) > datetime.now(timezone.utc):
         raise HTTPException(422, "Event timestamp must include a timezone and cannot be in the future.")
     user = getattr(request.state, "user", None)
-    if event_type == EventType.CONSULTATION and user and user["role"] != "clinician_reviewer":
+    if event_type == EventType.CONSULTATION and user and user["role"] not in {
+        "clinician_reviewer", "doctor",
+    }:
         raise HTTPException(403, "Consultation submission requires the clinician reviewer role.")
     timeline = _convert_to_digital_twin(patient_id)
     metadata = {
@@ -1783,6 +1927,45 @@ def _submit_history_event(patient_id: str, payload: HistorySubmission, event_typ
         ))
         _save_twin(timeline)
     return next(event for event in normalized_history(timeline) if event["event_id"] == event_id)
+
+
+def _manual_timeline(patient_id: str) -> DigitalTwinTimeline:
+    _validate_manual_patient_id(patient_id)
+    record = get_twin_record(patient_id)
+    if record is None:
+        return _convert_to_digital_twin(patient_id)
+    timeline = _twin_adapter.validate_python(record)
+    if timeline.patient.patient_id != patient_id:
+        raise HTTPException(404, "Patient not found.")
+    return timeline
+
+
+@app.post("/patients/{patient_id}/medical-history/entries", response_model=ManualEntryOutput, tags=["medical history"])
+@_serialize_demo_write
+def create_manual_entry(patient_id: str, payload: ManualEntryInput, request: Request):
+    author = _phase11_actor(request, patient_id, ("clinician_reviewer", "doctor"))
+    timeline = _manual_timeline(patient_id)
+    size = len(timeline.clinical_events)
+    try:
+        entry = append_entry(timeline, payload, author)
+    except ValueError as error:
+        if str(error) in {"entry_conflict", "stale_predecessor"}:
+            raise HTTPException(409, "Entry identifier or correction predecessor conflicts.") from None
+        if str(error) == "invalid_predecessor":
+            raise HTTPException(422, "Correction must reference matching evidence in this patient history.") from None
+        raise
+    if len(timeline.clinical_events) != size:
+        _save_twin(timeline)
+    return entry
+
+
+@app.get("/patients/{patient_id}/medical-history/entries", response_model=list[ManualEntryOutput], tags=["medical history"])
+@_read_workspace
+def list_manual_entries(patient_id: str, request: Request, current_only: bool = False):
+    _phase11_actor(request, patient_id)
+    rows = manual_entries(_manual_timeline(patient_id))
+    return [row for row in rows if row.superseded_by is None] if current_only else rows
+
 
 
 @app.get("/patients/{patient_id}/medical-history", response_model=list[MedicalHistoryEvent], tags=["medical history"])

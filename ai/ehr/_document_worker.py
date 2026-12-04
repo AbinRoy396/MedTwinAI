@@ -3,6 +3,7 @@
 from io import BytesIO
 import json
 import logging
+from pathlib import Path
 import sys
 import warnings
 
@@ -62,29 +63,73 @@ def inspect_objects(reader):
     raise Rejected("pdf_resource_limit")
 
 
-def ocr_page(page):
-    """Optional local adapter for a simple, single-image scanned PDF page."""
+def ocr_image(image, engine):
+    from PIL import ImageOps
+
+    if image is None or image.width * image.height > MAX_PIXELS:
+        return "", "unsupported_scan"
+    image = ImageOps.exif_transpose(image)
+    if getattr(image, "n_frames", 1) != 1:
+        return "", "unsupported_scan"
+    engine.SetImage(image.convert("RGB"))
+    text = engine.GetUTF8Text() or ""
+    return text, None if text.strip() else "unsupported_scan"
+
+
+def open_ocr():
     try:
-        from PIL import Image
         from tesserocr import PyTessBaseAPI
-    except (ImportError, OSError):
-        return "", "ocr_unavailable"
+        # Distribution packages and standalone wheels use different data paths.
+        for installed_data in (
+            Path("/usr/share/tesseract-ocr/5/tessdata"),
+            Path("/usr/share/tesseract-ocr/4.00/tessdata"),
+            Path("/usr/share/tessdata"),
+        ):
+            if (installed_data / "eng.traineddata").is_file():
+                return PyTessBaseAPI(path=str(installed_data), lang="eng")
+        return PyTessBaseAPI(lang="eng")
+    except (ImportError, OSError, RuntimeError):
+        return None
+
+
+def ocr_page(page):
+    """Local OCR for a simple single-image scanned PDF page."""
+    from PIL import Image
     Image.MAX_IMAGE_PIXELS = MAX_PIXELS
     warnings.simplefilter("error", Image.DecompressionBombWarning)
-    images = page.images
-    if len(images) != 1:
-        return "", "unsupported_scan"
-    try:
-        engine = PyTessBaseAPI()
-    except RuntimeError:
+    engine = open_ocr()
+    if engine is None:
         return "", "ocr_unavailable"
     with engine:
-        image = images[0].image
-        if image is None or image.width * image.height > MAX_PIXELS:
+        images = page.images
+        if len(images) != 1:
             return "", "unsupported_scan"
-        engine.SetImage(image)
-        text = engine.GetUTF8Text()
-    return text, None if text.strip() else "unsupported_scan"
+        return ocr_image(images[0].image, engine)
+
+
+def extract_photo(content, format_name):
+    from PIL import Image
+
+    Image.MAX_IMAGE_PIXELS = MAX_PIXELS
+    warnings.simplefilter("error", Image.DecompressionBombWarning)
+    try:
+        with Image.open(BytesIO(content), formats=[format_name]) as image:
+            if image.width * image.height > MAX_PIXELS:
+                raise Rejected("pdf_resource_limit")
+            image.verify()
+        engine = open_ocr()
+        if engine is None:
+            text, issue = "", "ocr_unavailable"
+        else:
+            with engine, Image.open(BytesIO(content), formats=[format_name]) as image:
+                text, issue = ocr_image(image, engine)
+    except (Image.DecompressionBombError, Image.DecompressionBombWarning):
+        raise Rejected("pdf_resource_limit") from None
+    except (OSError, SyntaxError, ValueError):
+        raise Rejected("format_mismatch") from None
+    if len(text) > MAX_TEXT:
+        raise Rejected("pdf_resource_limit")
+    return {"pages": [{"number": 1, "text": text, "method": "ocr", "issue": issue}]}
 
 
 def extract(content, enable_ocr):
@@ -152,7 +197,11 @@ def main():
         content = sys.stdin.buffer.read(MAX_BYTES + 1)
         if len(content) > MAX_BYTES:
             raise Rejected("payload_too_large")
-        result = extract(content, sys.argv[1] == "ocr")
+        mode = sys.argv[1]
+        if mode in {"JPEG", "PNG"}:
+            result = extract_photo(content, mode)
+        else:
+            result = extract(content, mode == "ocr")
     except Rejected as exc:
         result = {"error": str(exc)}
     except MemoryError:

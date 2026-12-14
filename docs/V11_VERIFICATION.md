@@ -10,6 +10,10 @@
 
 The seven expanded products are amlodipine, atorvastatin, spironolactone, empagliflozin, dapagliflozin, furosemide, and glimepiride. Their presence in source code is **not** independent verification of each source's label version or clinical correctness.
 
+## Source-level CI fix applied
+
+The v1.1 test module imports `scripts.evaluate_renal_review`, but the existing backend Docker image copied only `backend`, `ai`, and `digital_twin`. The CI backend pytest job therefore could not import the synthetic evaluator in that image. This branch now copies `scripts` into both Docker build targets and explicitly invokes the synthetic evaluator in the Compose CI workflow. **These changes are committed but have not been verified by an executed CI run.**
+
 ## Required verification before merging into main
 
 1. Run the complete backend test suite on the current branch, recording pass/fail/skip counts and environment. The previously reported 531 passes predate the v1.1 edits.

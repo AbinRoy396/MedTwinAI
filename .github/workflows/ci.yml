@@ -23,6 +23,9 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
         working-directory: frontend
+      - name: Verify Next.js production build
+        run: npm run build
+        working-directory: frontend
       - run: npx playwright install --with-deps --only-shell chromium
         working-directory: frontend
       - run: docker compose up -d --wait db

@@ -31,7 +31,7 @@ jobs:
       - run: docker compose exec -T backend python - < scripts/check_container_isolation.py
       - run: docker compose exec -T -e MEDTWIN_STORAGE=json -e MEDTWIN_STATE_FILE=/tmp/unit-demo.json backend python -m pytest tests -q -p no:cacheprovider
       - name: Verify v1.1 synthetic scenario expectations (not clinical validation)
-        run: docker compose exec -T backend python /app/scripts/evaluate_renal_review.py
+        run: docker compose exec -T backend python -m scripts.evaluate_renal_review
       - run: npm run test:e2e --prefix frontend
         env:
           MEDTWIN_RESTART_COMPOSE: "1"

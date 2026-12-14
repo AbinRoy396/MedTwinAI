@@ -362,6 +362,7 @@ def test_unvalidated_public_model_cannot_drive_medication_recommendations():
     assert response.status_code == 200
     data = response.json()
     assert data["disease_prediction"]["model_status"] == "candidate_unvalidated"
+    assert data["drug_safety"]["dosing_adjustments"] == []
     assert data["disease_specific_recommendations"]["recommended_additions"] == []
     assert "disabled" in data["disease_specific_recommendations"]["notes"][0]
 
@@ -383,3 +384,13 @@ def test_new_public_model_routes(condition):
             "pixel_sha256": sha256(bytes([128] * 784)).hexdigest(),
         }
         assert client.post(entry["endpoint"], json={"pixels": [128] * 783}).status_code == 422
+
+@pytest.mark.parametrize("task", ["stroke-risk", "sepsis"])
+def test_status_scope(task):
+    model = next(item for item in client.get("/conditions").json() if item["id"] == task)
+    response = client.post(model["endpoint"], json=model["example"])
+    assert response.status_code == 200
+    row = response.json()
+    assert row["task_scope"] == "synthetic status demonstration only"
+    assert row["model_version"] and row["generated_at"]
+    assert row["trust"]["score"] == 0

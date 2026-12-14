@@ -1,0 +1,51 @@
+[
+  {
+    "model": "CKD",
+    "validation_verified": false,
+    "test_recalculated_from_saved_confusion_matrix": true,
+    "source": "public_disease_metrics.json / confusion_matrix",
+    "legacy_metrics_present": true
+  },
+  {
+    "model": "Diabetes",
+    "validation_verified": false,
+    "test_recalculated_from_saved_confusion_matrix": true,
+    "source": "public_disease_metrics.json / confusion_matrix",
+    "legacy_metrics_present": true
+  },
+  {
+    "model": "Heart Disease",
+    "validation_verified": false,
+    "test_recalculated_from_saved_confusion_matrix": false,
+    "source": "No compatible prediction-level evidence found",
+    "legacy_metrics_present": true
+  },
+  {
+    "model": "Liver Disease",
+    "validation_verified": false,
+    "test_recalculated_from_saved_confusion_matrix": true,
+    "source": "public_disease_metrics.json / confusion_matrix",
+    "legacy_metrics_present": true
+  },
+  {
+    "model": "Pneumonia",
+    "validation_verified": false,
+    "test_recalculated_from_saved_confusion_matrix": true,
+    "source": "public_disease_metrics.json / confusion_matrix",
+    "legacy_metrics_present": true
+  },
+  {
+    "model": "Sepsis",
+    "validation_verified": false,
+    "test_recalculated_from_saved_confusion_matrix": false,
+    "source": "No compatible prediction-level evidence found",
+    "legacy_metrics_present": true
+  },
+  {
+    "model": "Stroke",
+    "validation_verified": false,
+    "test_recalculated_from_saved_confusion_matrix": false,
+    "source": "No compatible prediction-level evidence found",
+    "legacy_metrics_present": true
+  }
+]

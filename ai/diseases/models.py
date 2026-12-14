@@ -56,6 +56,8 @@ class BaseDiseaseModel:
             raise ValueError(f"Missing required features for {self.model_name}: {missing}")
         
         features = np.array([[payload[name] for name in self.feature_names]], dtype=float)
+        if not np.isfinite(features).all():
+            raise ValueError("Model inputs must be finite.")
         
         if self.imputer:
             features = self.imputer.transform(features)
@@ -77,22 +79,11 @@ class BaseDiseaseModel:
             prediction = self.negative_label
             recommendation = self.negative_rec
         
-        contributors = []
-        for index, name in enumerate(self.feature_names):
-            value = float(features[0][index])
-            if value != 0:
-                contributors.append({"feature": name, "value": value})
-        
-        explanation = (
-            f"The model emphasized {', '.join([item['feature'] for item in contributors[:4]])} "
-            f"when forming this prediction."
-        )
-        
         return DiseasePredictionResult(
             prediction=prediction,
             confidence=confidence,
-            explanation=explanation,
-            top_contributors=contributors[:4],
+            explanation="Feature attribution is unavailable for this demonstration model.",
+            top_contributors=[],
             recommendation=recommendation,
         )
 
@@ -128,6 +119,8 @@ class PublicTabularModel(BaseDiseaseModel):
     def predict(self, payload: Dict[str, float]) -> DiseasePredictionResult:
         if any(payload.get(name) is None for name in self.feature_names):
             raise ValueError("Required benchmark inputs are missing.")
+        if not np.isfinite([float(payload[name]) for name in self.feature_names]).all():
+            raise ValueError("Model inputs must be finite.")
         probability = float(self.model.predict_proba(self._frame([payload]))[0, 1])
         positive = probability >= self.threshold
         return DiseasePredictionResult(

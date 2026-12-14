@@ -1,0 +1,25 @@
+{
+  "source": "https://zenodo.org/records/10519652/files/pneumoniamnist.npz?download=1",
+  "sha256": "e1792d3f03751cb101e99f19a63b3c1941436c988665f47853417b05be250cd8",
+  "evaluated_rows": 624,
+  "exact_training_image_matches_removed": 0,
+  "remaining_test_images_with_hash_distance_at_most_two": 172,
+  "accuracy": 0.8733974358974359,
+  "precision": 0.8463251670378619,
+  "specificity": 0.7051282051282052,
+  "sensitivity": 0.9743589743589743,
+  "f1": 0.9058402860548271,
+  "auroc": 0.9240521586675433,
+  "auprc_average_precision": 0.9227920086882219,
+  "brier": 0.12316697559296848,
+  "confusion_matrix": [
+    [
+      165,
+      69
+    ],
+    [
+      10,
+      380
+    ]
+  ]
+}

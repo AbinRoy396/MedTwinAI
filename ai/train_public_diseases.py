@@ -41,8 +41,8 @@ def download(url):
             return data, {"url": url, "sha256": hashlib.sha256(data).hexdigest()}
 
 
-def diabetes():
-    raw, source = download(PIMA_URL)
+def diabetes(*, local=None):
+    raw, source = _benchmark_bytes(PIMA_URL, local)
     records, _ = arff.loadarff(io.StringIO(raw.decode()))
     frame = pd.DataFrame(records)
     frame.columns = [*DiabetesFeatures.model_fields, "target"]

@@ -1,0 +1,23 @@
+{
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.10",
+  "artifact_sha256": "afe78eea95333794b9b278a63020839b1ab09478838fffe0b190cb645aaa5006",
+  "loads": {
+    "n": 20,
+    "median_ms": 51.51869999826886,
+    "p95_ms": 164.59409500457826
+  },
+  "serial": {
+    "n": 100,
+    "median_ms": 8.7511000019731,
+    "p95_ms": 15.031165000254987
+  },
+  "four_workers": {
+    "n": 100,
+    "median_ms": 41.38760000205366,
+    "p95_ms": 66.3329749899276
+  },
+  "four_worker_wall_seconds": 1.0795262000028742,
+  "four_worker_cpu_seconds": 1.078125,
+  "warm_single_request_python_peak_bytes": 63685
+}

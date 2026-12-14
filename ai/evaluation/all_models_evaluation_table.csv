@@ -1,0 +1,36 @@
+﻿Model,Metric,Validation,Test,Test Cohort,Source
+CKD,Samples,N/A,100,UCI CKD,D:\MedTwinAI-phase19\data\ckd.csv
+CKD,Accuracy,N/A,99.00%,UCI CKD,D:\MedTwinAI-phase19\data\ckd.csv
+CKD,Macro Precision,N/A,98.72%,UCI CKD,D:\MedTwinAI-phase19\data\ckd.csv
+CKD,Macro Recall,N/A,99.19%,UCI CKD,D:\MedTwinAI-phase19\data\ckd.csv
+CKD,Macro F1 Score,N/A,98.94%,UCI CKD,D:\MedTwinAI-phase19\data\ckd.csv
+Diabetes,Samples,N/A,192,OpenML Pima Indians Diabetes,C:\Users\abinr\AppData\Local\Temp\medtwin-eval-sources\diabetes.arff
+Diabetes,Accuracy,N/A,71.88%,OpenML Pima Indians Diabetes,C:\Users\abinr\AppData\Local\Temp\medtwin-eval-sources\diabetes.arff
+Diabetes,Macro Precision,N/A,71.15%,OpenML Pima Indians Diabetes,C:\Users\abinr\AppData\Local\Temp\medtwin-eval-sources\diabetes.arff
+Diabetes,Macro Recall,N/A,73.21%,OpenML Pima Indians Diabetes,C:\Users\abinr\AppData\Local\Temp\medtwin-eval-sources\diabetes.arff
+Diabetes,Macro F1 Score,N/A,70.96%,OpenML Pima Indians Diabetes,C:\Users\abinr\AppData\Local\Temp\medtwin-eval-sources\diabetes.arff
+Heart Disease,Samples,N/A,293,UCI Heart Disease (hungarian),C:\Users\abinr\AppData\Local\Temp\medtwin-eval-sources\processed.hungarian.data
+Heart Disease,Accuracy,N/A,80.20%,UCI Heart Disease (hungarian),C:\Users\abinr\AppData\Local\Temp\medtwin-eval-sources\processed.hungarian.data
+Heart Disease,Macro Precision,N/A,78.45%,UCI Heart Disease (hungarian),C:\Users\abinr\AppData\Local\Temp\medtwin-eval-sources\processed.hungarian.data
+Heart Disease,Macro Recall,N/A,79.32%,UCI Heart Disease (hungarian),C:\Users\abinr\AppData\Local\Temp\medtwin-eval-sources\processed.hungarian.data
+Heart Disease,Macro F1 Score,N/A,78.82%,UCI Heart Disease (hungarian),C:\Users\abinr\AppData\Local\Temp\medtwin-eval-sources\processed.hungarian.data
+Liver Disease,Samples,N/A,143,UCI ILPD,D:\MedTwinAI-phase19\data\ilpd.csv
+Liver Disease,Accuracy,N/A,67.13%,UCI ILPD,D:\MedTwinAI-phase19\data\ilpd.csv
+Liver Disease,Macro Precision,N/A,69.95%,UCI ILPD,D:\MedTwinAI-phase19\data\ilpd.csv
+Liver Disease,Macro Recall,N/A,74.04%,UCI ILPD,D:\MedTwinAI-phase19\data\ilpd.csv
+Liver Disease,Macro F1 Score,N/A,66.34%,UCI ILPD,D:\MedTwinAI-phase19\data\ilpd.csv
+Pneumonia,Samples,516,624,PneumoniaMNIST pediatric chest X-rays,D:\MedTwinAI-phase19\data\pneumoniamnist.npz
+Pneumonia,Accuracy,94.19%,87.34%,PneumoniaMNIST pediatric chest X-rays,D:\MedTwinAI-phase19\data\pneumoniamnist.npz
+Pneumonia,Macro Precision,91.43%,89.46%,PneumoniaMNIST pediatric chest X-rays,D:\MedTwinAI-phase19\data\pneumoniamnist.npz
+Pneumonia,Macro Recall,94.39%,83.97%,PneumoniaMNIST pediatric chest X-rays,D:\MedTwinAI-phase19\data\pneumoniamnist.npz
+Pneumonia,Macro F1 Score,92.74%,85.63%,PneumoniaMNIST pediatric chest X-rays,D:\MedTwinAI-phase19\data\pneumoniamnist.npz
+Sepsis,Samples,N/A,100,Seeded synthetic demo rows,D:\New folder\MedTwinAI\ai\models\all_metrics.json
+Sepsis,Accuracy,N/A,65.00%,Seeded synthetic demo rows,D:\New folder\MedTwinAI\ai\models\all_metrics.json
+Sepsis,Macro Precision,N/A,32.50%,Seeded synthetic demo rows,D:\New folder\MedTwinAI\ai\models\all_metrics.json
+Sepsis,Macro Recall,N/A,50.00%,Seeded synthetic demo rows,D:\New folder\MedTwinAI\ai\models\all_metrics.json
+Sepsis,Macro F1 Score,N/A,39.39%,Seeded synthetic demo rows,D:\New folder\MedTwinAI\ai\models\all_metrics.json
+Stroke,Samples,N/A,100,Seeded synthetic demo rows,D:\New folder\MedTwinAI\ai\models\all_metrics.json
+Stroke,Accuracy,N/A,88.00%,Seeded synthetic demo rows,D:\New folder\MedTwinAI\ai\models\all_metrics.json
+Stroke,Macro Precision,N/A,44.00%,Seeded synthetic demo rows,D:\New folder\MedTwinAI\ai\models\all_metrics.json
+Stroke,Macro Recall,N/A,50.00%,Seeded synthetic demo rows,D:\New folder\MedTwinAI\ai\models\all_metrics.json
+Stroke,Macro F1 Score,N/A,46.81%,Seeded synthetic demo rows,D:\New folder\MedTwinAI\ai\models\all_metrics.json

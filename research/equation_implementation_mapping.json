@@ -1,0 +1,9 @@
+{
+  "classification_discrimination_calibration_loss": "scripts/publication_tabular.py:measurements",
+  "coverage_selective_risk": "scripts/publication_tabular.py:selective_summary",
+  "paired_selective_risk_difference": "scripts/publication_tabular.py:paired_delta",
+  "sigmoid_calibration_cutoff": "scripts/publication_tabular.py:study",
+  "confidence_gate": "scripts/publication_tabular.py:evaluate_selective",
+  "simulation_error": "scripts/evaluate_medication_rules_and_simulation.py:evaluate_simulation",
+  "numeric_fixtures": "backend/tests/test_publication_metrics.py"
+}

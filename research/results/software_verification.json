@@ -1,0 +1,9 @@
+{
+  "isolated_windows_cpu_suite": {"passed": 375, "failed": 0, "skipped": 108, "warnings": 40, "seconds": 64.58},
+  "publication_metric_fixtures": {"passed": 2, "failed": 0, "warnings": 2, "seconds": 3.41},
+  "system_windows_cpu_suite": {"passed": 375, "failed": 0, "skipped": 108, "warnings": 2524},
+  "focused_system_regression": {"passed": 74, "failed": 0, "warnings": 340},
+  "frontend_typecheck": "passed",
+  "python_310_baseline": {"collection_errors": 42},
+  "npm_production_audit": {"moderate": 1, "high": 2}
+}

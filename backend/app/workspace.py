@@ -66,6 +66,7 @@ DOCUMENT_ROUTES = {
 }
 
 PATIENT_READS = {
+    "/patients/{patient_id}/safety",
     "/patients/{patient_id}/medical-history",
     "/patients/{patient_id}/medical-history/entries",
     "/patients/{patient_id}/medication-history",
@@ -74,6 +75,8 @@ PATIENT_READS = {
     "/digital-twin/{patient_id}/summary", "/digital-twin/{patient_id}/risk-trajectory/{condition}",
 }
 CLINICIAN_ROUTES = {
+    ("POST", "/patients/{patient_id}/safety/entries"),
+    ("POST", "/patients/{patient_id}/safety/reviews"),
     ("POST", "/patients/{patient_id}/medical-history/consultations"),
     ("POST", "/patients/{patient_id}/medical-history/entries"),
     ("POST", "/patients/{patient_id}/medical-history/patient-reports"),
@@ -184,6 +187,11 @@ def prediction_patient(prediction_id: str) -> str | None:
         """), {"id": prediction_id}).scalar_one_or_none()
 
 
+REFERENCE_READS = frozenset({
+    "/medications/scope", "/medications/search", "/medications/{drug_id}/references",
+})
+
+
 async def authorize(request: Request) -> None:
     path = request.scope["route"].path
     method = request.method
@@ -206,7 +214,7 @@ async def authorize(request: Request) -> None:
         request.state.user = user
         return
     if not AUTH_ENABLED:
-        if document_route:
+        if document_route or path in REFERENCE_READS or path.startswith("/patients/{patient_id}/safety"):
             raise HTTPException(401, "Sign in to the workspace.")
         if request.url.hostname not in {"localhost", "127.0.0.1", "::1"}:
             raise HTTPException(403, "Local development requires a loopback hostname.")
@@ -238,6 +246,14 @@ async def authorize(request: Request) -> None:
         raise HTTPException(401, "Sign in to the workspace.")
     request.state.user = user
     role = user["role"]
+    if method == "GET" and path in REFERENCE_READS:
+        if role == "doctor":
+            from app import patient_access
+            if not await run_in_threadpool(patient_access.verified_doctor, user["username"]):
+                raise HTTPException(403, "Verified doctor required.")
+        if role not in {"doctor", "clinician_reviewer"}:
+            raise HTTPException(403, "Clinician access required.")
+        return
     phase20_routes = {
         "/v2/me/profile", "/v2/me/access-requests", "/v2/me/access-requests/{request_id}/decision",
         "/v2/me/grants", "/v2/me/grants/{grant_id}/revoke", "/v2/me/notification-preferences",

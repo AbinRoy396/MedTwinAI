@@ -215,6 +215,11 @@ def _write_reports(medication, simulation):
 
 
 def main():
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--json-output", type=Path, help="Write a combined JSON report at this path.")
+    args = parser.parse_args()
     scenarios = json.loads(SCENARIO_FILE.read_text(encoding="utf-8"))["scenarios"]
     with TemporaryDirectory(prefix="medtwin-rule-eval-") as directory:
         os.environ["MEDTWIN_AUTH"] = "0"
@@ -231,7 +236,14 @@ def main():
 
         with TestClient(loopback, base_url="http://localhost") as client:
             medication = evaluate_medication_rules(client, scenarios)
-    _write_reports(medication, evaluate_simulation())
+    simulation = evaluate_simulation()
+    if args.json_output:
+        args.json_output.write_text(
+            json.dumps({"medication": medication, "simulation": simulation}, indent=2) + "\n",
+            encoding="utf-8",
+        )
+    else:
+        _write_reports(medication, simulation)
 
 
 if __name__ == "__main__":

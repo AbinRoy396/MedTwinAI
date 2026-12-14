@@ -108,6 +108,11 @@ def _verified_doctor(connection, username: str) -> bool:
     """), {"username": username}).scalar_one()
 
 
+def verified_doctor(username: str) -> bool:
+    with state_connection() as connection:
+        return _verified_doctor(connection, username)
+
+
 def is_patient_owned(patient_id: str) -> bool:
     with state_connection() as connection:
         return connection.execute(text("""
@@ -244,7 +249,7 @@ def record_request_event(request: Request, status_code: int) -> bool:
         actor = access["username"]
         if outcome == "allowed" and access.get("grant_required") and access["role"] == "doctor":
             active_grant = _grant(connection, actor, patient_id, access["scope"])
-            if active_grant is None:
+            if active_grant is None or (access.get("grant_id") and str(active_grant) != access["grant_id"]):
                 outcome = "denied"
                 status_code = 403
         _access_event(connection, actor=actor, patient_id=patient_id,

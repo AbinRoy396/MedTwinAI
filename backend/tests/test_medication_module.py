@@ -242,90 +242,12 @@ def test_drug_contraindication_precaution():
     assert furosemide_contras[0]["type"] == "relative"
 
 
-def test_drug_renal_dose_adjustment_metformin():
-    """Test metformin renal dose adjustment at various eGFR levels."""
-    # eGFR 45-59: max 1000mg BID
-    r = client.post("/drugs/dosage/adjust", json={
-        "drug": "metformin",
-        "egfr": 50,
-        "age": 65
-    })
-    assert r.status_code == 200
-    data = r.json()
-    assert "renal_adjustment" in data
-    assert "monitor" in str(data["monitoring_recommendations"]).lower() or "eGFR" in str(data["renal_adjustment"])
-
-    # eGFR 30-44: max 500mg BID
-    r = client.post("/drugs/dosage/adjust", json={"drug": "metformin", "egfr": 35})
-    assert r.status_code == 200
-    data = r.json()
-    assert "renal_adjustment" in data
-
-    # eGFR <30: significant dose reduction required (not contraindicated in this DB)
-    r = client.post("/drugs/dosage/adjust", json={"drug": "metformin", "egfr": 20})
-    assert r.status_code == 200
-    data = r.json()
-    renal_adj = data.get("renal_adjustment", "").lower()
-    assert "significant dose reduction" in renal_adj or "reduce" in renal_adj or "contraindicated" in renal_adj or "avoid" in renal_adj
-
-
-def test_drug_renal_dose_adjustment_gabapentin():
-    """Test gabapentin renal dose adjustment."""
-    r = client.post("/drugs/dosage/adjust", json={
-        "drug": "gabapentin",
-        "egfr": 25,
-    })
-    assert r.status_code == 200
-    data = r.json()
-    assert "renal_adjustment" in data
-    renal_adj = data.get("renal_adjustment", "").lower()
-    assert "200" in renal_adj or "300" in renal_adj or "reduce" in renal_adj
-
-
-def test_drug_hepatic_dose_adjustment_atorvastatin():
-    """Test atorvastatin hepatic dose adjustment (Child-Pugh)."""
-    r = client.post("/drugs/dosage/adjust", json={
-        "drug": "atorvastatin",
-        "hepatic_impairment": "Child-Pugh C"
-    })
-    assert r.status_code == 200
-    data = r.json()
-    hepatic_adj = data.get("hepatic_adjustment", "").lower()
-    assert "avoid" in hepatic_adj or "contraindicated" in hepatic_adj
-
-    # Child-Pugh B: use with caution, max 20mg
-    r = client.post("/drugs/dosage/adjust", json={
-        "drug": "atorvastatin",
-        "hepatic_impairment": "Child-Pugh B"
-    })
-    assert r.status_code == 200
-    data = r.json()
-    hepatic_adj = data.get("hepatic_adjustment", "").lower()
-    assert "caution" in hepatic_adj or "20mg" in hepatic_adj
-
-
-def test_drug_hepatic_dose_adjustment_warfarin():
-    """Test warfarin hepatic dose adjustment."""
-    r = client.post("/drugs/dosage/adjust", json={
-        "drug": "warfarin",
-        "hepatic_impairment": "severe"
-    })
-    assert r.status_code == 200
-    data = r.json()
-    hepatic_adj = data.get("hepatic_adjustment", "").lower()
-    assert "avoid" in hepatic_adj or "extreme caution" in hepatic_adj or "reduce" in hepatic_adj
-
-
-def test_drug_elderly_adjustment():
-    """Test elderly dose adjustment flag."""
-    r = client.post("/drugs/dosage/adjust", json={
-        "drug": "metoprolol",
-        "age": 75
-    })
-    assert r.status_code == 200
-    data = r.json()
-    assert data.get("elderly_adjustment") is not None
-    assert "elderly" in str(data["monitoring_recommendations"]).lower() or "age" in str(data["monitoring_recommendations"]).lower()
+def test_legacy_prescribing_disabled():
+    for drug in ("metformin", "gabapentin", "atorvastatin", "warfarin"):
+        assert client.post("/drugs/dosage/adjust", json={"drug": drug, "egfr": 20}).status_code == 410
+    assert client.get("/drugs/conditions/diabetes/recommendations").status_code == 410
+    assert client.get("/drugs/metformin").json()["dosing"] == []
+    assert client.post("/drugs/lookup", json={"drug_name": "metformin"}).json()["dosing"] == []
 
 
 def test_drug_interaction_warfarin_amoxicillin():
@@ -400,7 +322,7 @@ def test_comprehensive_safety_check_polypharmacy():
     assert "metformin" in str(data["contraindications"])
     # Check that warfarin contraindication is found (active major bleeding)
     assert "warfarin" in str(data["contraindications"])
-    assert "metformin" in str(data["dosing_adjustments"])
+    assert data["dosing_adjustments"] == []
 
 
 def test_unknown_drug_returns_404():
@@ -409,7 +331,7 @@ def test_unknown_drug_returns_404():
     assert r.status_code == 404
 
     r = client.post("/drugs/dosage/adjust", json={"drug": "nonexistentdrugxyz"})
-    assert r.status_code == 404
+    assert r.status_code == 410
 
     r = client.post("/drugs/contraindications/check", json={
         "drug": "nonexistentdrugxyz",

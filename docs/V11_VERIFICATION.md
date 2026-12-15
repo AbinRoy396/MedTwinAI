@@ -1,46 +1,55 @@
-# MedTwinAI v1.1 — verification and release gate
+# MedTwinAI v1.1 academic verification
 
-**Status: verification pending.** This document records a source inspection, not an executed test run or clinical approval.
+15 December 2026 · Synthetic records only · [Baseline](V11_BASELINE_AUDIT.md) · [Security](V11_SECURITY_AUDIT.md) · [Evidence](V11_MEDICATION_COVERAGE.md) · [Reviewer worksheet](V11_CLINICAL_REVIEW_PACKAGE.md)
 
-## Scope inspected
+## Architecture and release scope
 
-- `backend/app/medication_expansion.py` contains seven additional US-label product summaries and selected interaction partners.
-- `backend/tests/test_v11.py` includes parameterized synthetic-fixture, label/normalization, interaction-order, exposure-boundary, and CKD-context checks.
-- `docs/MEDICATION_V1.md` documents the earlier v1.0 baseline and its limitations.
+Next.js 15 and React 19 present patient and clinician views. FastAPI routes authenticate the session and authorize patient access. PostgreSQL 16 stores clinical history, model outputs, grants and review events. GET /digital-twin/{patient_id} presents longitudinal information. The safety projection is a dated synthetic chart with its own medications, conditions, allergies, symptoms and observations. It is separate from raw clinical ingestion. GET /patients/{patient_id}/safety joins the report with prediction history. POST entries and reviews under that path record new evidence and decisions. Only reviewed findings reach patients. GET /medications/search and /medications/{drug_id}/references serve selected US labels to authorized clinicians.
 
-The seven expanded products are amlodipine, atorvastatin, spironolactone, empagliflozin, dapagliflozin, furosemide, and glimepiride. Their presence in source code is **not** independent verification of each source's label version or clinical correctness.
+The medication-safety-1.1.0 bundle extends three products to ten. Migrations 013 and 014 retain earlier evidence and review history. An existing synthetic database needs a reference refresh after migration. The release checks add no schema changes or new routes. Evidence integrity checks compare the stored reference, rule, partner and adverse-effect projections. Unsupported pairs remain unknown. No automated dose adjustment, treatment selection or attribution of kidney changes to medication.
 
-## Source-level CI fix applied
+## Executed checks
 
-The v1.1 test module imports `scripts.evaluate_renal_review`, but the existing backend Docker image copied only `backend`, `ai`, and `digital_twin`. The CI backend pytest job therefore could not import the synthetic evaluator in that image. This branch now copies `scripts` into both Docker build targets and explicitly invokes the synthetic evaluator in the Compose CI workflow. **These changes are committed but have not been verified by an executed CI run.**
+Windows, Python 3.12 with NumPy 1.26.4, Node 26.13.0, Next.js 15.5.29, PostgreSQL 16.13 and Playwright Chromium. All rows below had zero failures. Runs overlap and must not be added together.
 
-## Required verification before merging into main
+| Run | Passed | Skipped | Scope |
+|---|---:|---:|---|
+| Local backend before ten additional pin tests | 590 | 27 | Auth off, disposable PostgreSQL fixtures, 617 collected |
+| Authenticated selection | 146 | 1 | Grants, isolation, concurrent review, rollback, safety and workspace |
+| Explicit v1.1 and opt-in browser | 51 | 0 | 50 v1.1 tests and production bundle browser |
+| Catalog pins | 10 | 0 | Every declared oral strength, route and form, version, identifier, aliases |
+| Disease and API subset | 32 | 0 | test_disease_models.py and test_api.py |
+| [GitHub PR run 49460537470](https://github.com/AbinRoy396/MedTwinAI/actions/runs/49460537470) at 01ac0c5 | 505 | 112 | Linux Compose demo regression |
+| Same run, restored database | 28 | 1 | Authenticated medication and workspace checks |
 
-1. Run the complete backend test suite on the current branch, recording pass/fail/skip counts and environment. The previously reported 531 passes predate the v1.1 edits.
-2. Run `backend/tests/test_v11.py` with PostgreSQL-backed integration tests and confirm all migrations on a disposable database.
-3. Run `npm run build` in `frontend`, then exercise authenticated patient and clinician workflows in a real browser.
-4. Verify grant revocation, expiry, cross-patient denial, medication reference authorization, clinician approval, and release boundaries under concurrent requests.
-5. Independently check every added DailyMed set ID, label revision, jurisdiction, section number, interaction claim, and selected adverse effect against the actual source. Flag any unsupported or outdated claim.
-6. Check medication normalization, strengths, formulations, and routes. Never treat a shared ingredient as proof of equivalent formulations or doses.
-7. Run the synthetic scenario evaluator and report confusion counts as **agreement with project-authored expectations**, not clinical sensitivity or specificity.
-8. Check the Git history and ignored artifacts for credentials. Verify that temporary credentials are revoked; do not print secret values.
-9. Verify the legacy personalized-dose and automated-prescribing routes remain disabled.
-10. Reproduce the PostgreSQL/FastAPI/Next.js live workflow and persistence after restart. If Docker is unavailable, mark Docker verification as blocked.
+Local npm ci and npm run build succeeded. GitHub also executed production build, container isolation, migrations, one browser test, pg_dump and restore with prediction and twin assertions. Local PostgreSQL binaries lacked dump tools. Auth-dependent tests were rerun separately. Remaining skips include Linux isolation, OCR, research and optional model artifacts. Check the latest PR run for changes since the recorded commit.
 
-## Clinical and deployment boundaries
+The seven disease smoke tests exercise heart, diabetes, kidney, liver, pneumonia, stroke and sepsis output contracts. API tests cover named inputs, invalid ranges, explanations, review and prediction history. The live workflow exercised diabetes. Public-data benchmarks, synthetic demonstrations and candidate model versions have different provenance. Per-model retraining reproducibility, missing-data behavior across every model and clinical performance remain unverified. No model was retrained.
 
-MedTwinAI is an academic decision-support prototype. No independent clinician or pharmacist review, clinical validation, Indian prescribing-jurisdiction clearance, or production deployment authorization is implied by these changes. Medication alerts are for clinician review; unsupported combinations must remain explicitly uncertain. Temporal associations must not be described as proven adverse-effect causality.
+The synthetic evaluator compares 29 cases against 19 selected finding families. Across 551 case-family combinations it reported 31 true positives, 520 true negatives, zero false positives and zero false negatives. These are author-defined software expectations. They cannot estimate clinical accuracy or overall drug coverage.
 
-## Verification record
+## Reproduction and live evidence
 
-| Check | Result | Evidence / log |
-| --- | --- | --- |
-| Full backend regression | Not run in this review | Pending |
-| v1.1 targeted tests | Not run in this review | Pending |
-| PostgreSQL migration and authorization | Not run in this review | Pending |
-| Next.js production build | Not run in this review | Pending |
-| Browser workflow and persistence | Not run in this review | Pending |
-| Source-by-source clinical evidence audit | Not independently reviewed | Pending |
-| Independent qualified clinical review | Not completed | Pending |
+Follow [setup](RENAL_DEMO.md) for Python dependencies, an empty disposable PostgreSQL database, DATABASE_URL and PYTHONPATH. Use MEDTWIN_STORAGE=postgres and MEDTWIN_AUTH=1 for live testing. Keep credentials private. Run from the repository root in PowerShell with Playwright installed.
 
-Update this table only with actual executed results and traceable artifacts.
+```powershell
+python -m app.migrate
+python -m app.refresh_safety --synthetic-only
+python -m playwright install chromium
+$env:NEXT_PUBLIC_API_URL="http://localhost:8373"
+npm.cmd ci --prefix frontend
+npm.cmd run build --prefix frontend
+python -m pytest backend/tests/test_v11.py backend/tests/test_catalog_release.py -v
+python scripts/evaluate_renal_review.py
+python scripts/verify_live_safety.py --disposable
+```
+
+For the broader regression use a separate shell with MEDTWIN_AUTH=0 and MEDTWIN_DOCUMENT_TEST_DATABASE_URL pointing to the disposable database. Run python -m pytest backend/tests -q -rs. For authenticated checks restore MEDTWIN_AUTH=1, enable SAFETY_BROWSER=1 and run the safety, v11, medication reference, workspace and phase 20 patient access tests.
+
+The verifier starts FastAPI on localhost port 8373 and Next.js on 3373. It checks HTTP, database and browser results, restarts both application processes and checks log hygiene. The first expanded run failed opening a second tab. Explicit Playwright context creation fixed that harness issue and the complete rerun passed. Grant approval, revocation and expiry checks use browser-context HTTP requests and controlled database fixtures. Registration and all grant controls were not exercised through visual forms.
+
+[A · Kidney decline](safety-v11/declining.png) · [B · Interaction](safety-v11/dual.png) · [C · Allergy](safety-v11/allergy.png) · [D · Symptom](safety-v11/symptom.png) · [E · Missing evidence](safety-v11/missing.png) · [F · Patient release](safety-v11/released.png) · [G · Denied API response](safety-v11/denied.png) · [H · Restored history](safety-v11/restart.png)
+
+## Remaining scope
+
+The ten selected product records are partial. Review updated labels, expand jurisdiction coverage and obtain independent adjudication before clinical claims. Independent review is separate from academic completion. Production security testing, deployment certification and regulatory approval remain outside this demonstration.

@@ -82,7 +82,7 @@ def verify():
         owners[case] = (owner, token_urlsafe(24))
         workspace.create_account(owner, "patient", owners[case][1])
         patients[case] = seed(reviewer, owner, case)
-    output = ROOT / "docs" / "safety-v1"
+    output = ROOT / "docs" / "safety-v11"
     output.mkdir(exist_ok=True)
 
     def login(page, username, secret):
@@ -100,6 +100,12 @@ def verify():
                 login(page, reviewer, password)
                 page.get_by_text("Medication safety review", exact=True).wait_for()
                 assert any(c["secure"] and c["httpOnly"] for c in page.context.cookies())
+                assert page.request.post(API+"/predict/diabetes", data={
+                    "patient_id": patients["declining"], "pregnancies": 0, "glucose": 148,
+                    "blood_pressure": 72, "skin_thickness": 35, "insulin": 0, "bmi": 33.6,
+                    "diabetes_pedigree": 0.627, "age": 56}).status == 200
+                page.reload()
+                page.get_by_text("Medication safety review", exact=True).wait_for()
                 for case, expected in SCENARIOS.items():
                     url = API + "/patients/" + patients[case] + "/safety"
                     assert httpx.get(url, trust_env=False).status_code == 401
@@ -158,7 +164,7 @@ def verify():
                     print(case, "verified", flush=True)
                 page.close()
             with services(log):
-                page = browser.new_page(viewport={"width":390, "height":844})
+                page = browser.new_context(viewport={"width":390, "height":844}).new_page()
                 login(page, *owners["declining"])
                 page.get_by_text("My safety report").wait_for()
                 page.get_by_text("benefit-risk", exact=False).wait_for()
@@ -177,7 +183,47 @@ def verify():
                     assert conn.execute(text("""SELECT count(*) FROM medtwin_access_audit WHERE
                         username=:u AND patient_id=:p AND action='POST /patients/{patient_id}/safety/reviews'
                         AND status=200"""), dict(u=reviewer, p=patients["declining"])).scalar_one() == 1
-                print("Restart, release and patient isolation verified", flush=True)
+                page.get_by_text("Prediction history (1)", exact=True).first.click()
+                assert released["predictions"][0]["model_version"]
+                denied = page.context.new_page()
+                assert denied.goto(API+"/patients/"+patients["dual"]+"/safety").status == 403
+                assert "alerts" not in denied.locator("body").inner_text()
+                denied.screenshot(path=output/"denied.png")
+                admin_name, doctor_name = "admin-" + suffix, "doctor-" + suffix
+                workspace.create_account(admin_name, "administrator", password)
+                admin = browser.new_context().request
+                doctor = browser.new_context().request
+                assert admin.post(API+"/auth/login", data=dict(username=admin_name, password=password)).ok
+                assert doctor.post(API+"/auth/register/doctor", data=dict(username=doctor_name,
+                    display_name="Synthetic Doctor", jurisdiction="Demo Region", password=password)).ok
+                assert admin.put(API+f"/v2/admin/doctors/{doctor_name}/verification", data=dict(
+                    status="verified", verification_reference="synthetic-review")).ok
+                assert doctor.get(url).status == 403
+                challenge = page.request.post(API+"/v2/me/sharing-challenges").json()["challenge"]
+                scopes = ["records:read"]
+                rid = doctor.post(API+"/v2/doctors/access-requests", data=dict(
+                    sharing_challenge=challenge, scopes=scopes)).json()["request_id"]
+                gid = page.request.post(API+f"/v2/me/access-requests/{rid}/decision", data=dict(
+                    approved=True, scopes=scopes)).json()["grant_id"]
+                assert doctor.get(url).status == 200
+                assert page.request.post(API+f"/v2/me/grants/{gid}/revoke").ok
+                assert doctor.get(url).status == 403
+                with engine.begin() as conn:
+                    assert conn.execute(text("""SELECT count(*) FROM medtwin_access_audit
+                        WHERE username=:u AND patient_id=:p AND status=403"""),
+                        dict(u=owners["declining"][0], p=patients["dual"])).scalar_one()
+                    conn.execute(text("""UPDATE medtwin_sessions SET expires_at=now()-interval '1 minute'
+                        WHERE username=:u"""), dict(u=owners["declining"][0]))
+                assert page.request.get(url).status == 401
+                review = browser.new_page()
+                login(review, reviewer, password)
+                review.get_by_role("button", name="Synthetic · declining").click()
+                review.get_by_text("Recent review history (1)", exact=True).click()
+                restored = review.request.get(url).json()
+                assert restored["review_log"][0]["decision"] == "reviewed"
+                review.locator("section").filter(has_text="Medication safety review").last.screenshot(
+                    path=output/"restart.png")
+                print("Restart, release, expiry and patient isolation verified", flush=True)
             browser.close()
             log.seek(0)
             recorded = log.read().decode(errors="replace")

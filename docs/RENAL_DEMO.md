@@ -1,5 +1,7 @@
 # Synthetic renal review demonstration
 
+See the [v1.1 academic release report](V11_VERIFICATION.md) for the ten-product catalog, verified workflows, screenshots and remaining limits. Earlier counts describe historical versions.
+
 [Current live examples, catalog, API changes and installation checks](MEDICATION_V1.md) supersede the earlier screenshots. Existing synthetic installations must run `python -m app.refresh_safety --synthetic-only` after migrating through 014. Old reviews remain historical and require fresh review for the new evidence bundle.
 
 For academic evaluation only. Use fictional data and dedicated accounts. No diagnosis, prescription, treatment approval, causal inference or clinical validation. The report represents a dated record. It cannot simulate a person's physiology.

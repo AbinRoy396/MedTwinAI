@@ -1,5 +1,7 @@
 # Medication Safety v1.0 verification
 
+See the [v1.1 academic release report](V11_VERIFICATION.md) for the ten-product catalog, verified workflows, screenshots and remaining limits. Earlier counts describe historical versions.
+
 ## Starting point
 
 14 December 2026 · research/publication-upgrade at be86efc. Local research edits, Phase 1–16 source, tests and documents existed outside HEAD. Preserved all prior work. Existing charts, label lookup, reviews, migration 013 and the two retired prescribing routes were confirmed. Single-product matching, missing interaction coverage, limited organ logic and a server-free browser bridge remained.

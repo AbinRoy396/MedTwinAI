@@ -44,3 +44,19 @@ For **each** product and alert rule, record:
 **Decision:** Pending.
 
 **Limitations:** Software tests and project-authored synthetic scenarios cannot substitute for independent clinical adjudication or regulatory review.
+
+## Case review
+
+Use the [product register](V11_MEDICATION_COVERAGE.md) and the [29 expected case outputs](../scripts/evaluate_renal_review.py). Reproduce the [input records](../backend/app/safety_fixtures.py) before comparing findings.
+
+| Case | Expected review |
+|---|---|
+| declining | Renal review, missing UACR, possible symptom association, no causal conclusion |
+| potassium_pair | Interaction review against section 7.1 |
+| class_overlap | Possible therapeutic duplication and unknown pair evidence |
+| allergy and anuria | Ingredient allergy and condition contraindication respectively |
+| unknown_start and postcourse | Uncertain exposure and an alternative symptom explanation respectively |
+| liver_change and stenosis | Hepatic and cardiovascular context respectively |
+| albuminuria | Verify CKD history and repeat UACR context |
+
+Record disagreements, false reassurance, excessive alerts, suggested evidence changes and a retest decision per case. This future review is separate from academic software acceptance.

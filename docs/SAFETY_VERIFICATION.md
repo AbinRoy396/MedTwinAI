@@ -1,5 +1,7 @@
 # Safety workstream implementation report
 
+See the [v1.1 academic release report](V11_VERIFICATION.md) for the ten-product catalog, verified workflows, screenshots and remaining limits. Earlier counts describe historical versions.
+
 **Current results** · [Medication Safety v1.0](MEDICATION_V1.md) includes live PostgreSQL, FastAPI and Next.js verification and the expanded catalog. The report below is the historical Phase 16 baseline, including the earlier in-process browser method.
 
 14 December 2026 · local branch research/publication-upgrade · starting commit be86efc. Existing research changes were present and were preserved. Results below cover the working tree. Baseline reproduction on Python 3.12 yielded 132 passes, four skips and zero failures. All counts refer to individual runs and overlap.

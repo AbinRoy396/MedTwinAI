@@ -1,5 +1,7 @@
 # Clinician walkthrough
 
+For a fresh demonstration database, follow [setup](V12_VERIFICATION.md) through migration and build, then run `python scripts/verify_live_twin.py --disposable --provision-only` in the activated demo environment. Choose a temporary password at the private prompt. Save the generated reviewer username and start both servers. Visit http://localhost:3373 and use that account. Its assigned synthetic profile has five eGFR observations and no ALT series. This is a convenient way to demonstrate both sufficient and insufficient data. The automatic browser test uses separate random accounts.
+
 1. Sign in as a clinician reviewer and select an assigned patient, or as a verified doctor with an active records read grant.
 2. Expand **Digital twin · Experimental trends**. Pick a measurement and check its unit. This reads dated digital twin vital signs. Medication safety fixture observations are separate.
 3. Choose 30, 60, 90, 180 or 365 days. Specify a step of 1–90 days and sensitivity of 0.5–1.5. Use 1 for identical scenarios.

@@ -5,18 +5,27 @@ Windows PowerShell, Python 3.12, NumPy 1.26.4, PostgreSQL 16.13 disposable loopb
 | Check | Passed | Skipped |
 |---|---:|---:|
 | Original forecast tests, verbose | 26 | 0 |
-| Full backend, local demo mode with database fixtures | 628 | 28 |
-| Paired service, API and grant regression | 4 | 0 |
-| Authenticated workspace, clinical grant roles and regression selection | 15 | 0 |
-| [Initial PR integration run](https://github.com/AbinRoy396/MedTwinAI/actions/runs/49468594608) at ec13aa7, Linux Compose demo | 543 | 113 |
-| Same run, authenticated restored database | 31 | 1 |
+| Full backend, local demo mode with database fixtures and updated pins | 630 | 28 |
+| Authenticated forecast, paired service, workspace, grants, clinical role and regression selection | 43 | 0 |
+| Isolated PostgreSQL migration suite | 5 | 0 |
+| v1.1 opt-in browser compatibility | 1 | 0 |
+| [PR integration run](https://github.com/AbinRoy396/MedTwinAI/actions/runs/49477060363) at 966ef74, Linux Compose demo | 545 | 113 |
+| Same run, authenticated restored database | 33 | 1 |
 | Same run, existing Playwright E2E | 1 | 0 |
 
-Skips cover separate authenticated configurations, opt-in browser, Linux deployment, OCR and research, runtime and model artifact tests. The full local run began before the last restricted-role grant update. The dedicated authenticated selection includes test_phase9_roles.py after that update. Check [PR #3](https://github.com/AbinRoy396/MedTwinAI/pull/3) for the final commit workflow.
+Of 28 local skips, 10 authenticated cases and one browser case ran separately. The other 17 require Linux isolation, POSIX FIFO, OCR, Torch or offline model artifacts. The Compose demo excludes additional PostgreSQL fixtures in its JSON-mode regression. Check [PR #3](https://github.com/AbinRoy396/MedTwinAI/pull/3) for the final commit workflow.
 
 The production build and standalone TypeScript check passed after correcting an optional date. A scoped ESLint 8 run using @typescript-eslint/parser 8 and eslint-plugin-react-hooks 5 in an isolated installation checked dashboard and simulator hook rules, dependency lists, duplicate keys, debugger statements and unreachable code. Both files passed after stabilizing dashboard callbacks. No project-wide ESLint configuration was installed.
 
 The first live attempt stopped at indicator selection. After adding an explicit accessible name, the complete live run passed. It signs in, saves an eGFR comparison, selects a date, checks the ALT empty state, restarts both servers and retrieves the original run by ID on mobile. It also checks panel width and service logs. [Desktop](twin-1280.png) · [Mobile](twin-390.png). Browser coverage is sampled. No separate physical tablet or every-indicator browser matrix was tested.
+
+## Final audit additions
+
+The audit identified four npm findings and two affected packages in the resolved Python demo environment. Updated CSS tooling, FastAPI, Starlette and pytest pins passed npm audit and pip-audit against backend/requirements-demo.txt. The optional research stack and historical environment snapshots are outside that result. Fresh installs should use the demo requirements. The scoped lint check covers page.tsx and twin-simulator.tsx.
+
+The standalone forecast endpoints now reject coerced inputs and cap pairwise work. The authenticated selection including both original forecast suites, simulation tests, grants, workspace, safety and restricted role tests passed 43 with zero skips. The live browser run passed at both widths and after application restart. A separate provisioning check exercised the prompt with synthetic input, signed in, read five measurements, saved a comparison and retrieved it.
+
+An early local regression run timed out on the PostgreSQL advisory lock in test_fresh_concurrent_migration_and_replay while other database checks overlapped (629 passed, 1 failed, 28 skipped). The updated full suite and the isolated migration rerun both passed with the original five-second test timeout. Avoid competing migration jobs on the test database.
 
 ## Local commands
 
@@ -36,6 +45,8 @@ $env:MEDTWIN_STORAGE = "postgres"
 $env:MEDTWIN_DOCUMENT_TEST_DATABASE_URL = $env:DATABASE_URL
 $env:NEXT_PUBLIC_API_URL = "http://localhost:8373"
 & $python -m app.migrate
+# Optional for manual review before starting the two servers
+& $python scripts/verify_live_twin.py --disposable --provision-only
 npm.cmd ci --prefix frontend
 npm.cmd run build --prefix frontend
 Push-Location frontend

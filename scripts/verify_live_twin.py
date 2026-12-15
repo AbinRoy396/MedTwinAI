@@ -1,5 +1,6 @@
 """Verify the production dashboard and persisted run across fresh HTTP processes."""
 import argparse
+from getpass import getpass
 from datetime import datetime, timedelta, timezone
 import os
 from secrets import token_hex, token_urlsafe
@@ -14,12 +15,14 @@ from app.seed_safety import seed
 from scripts.verify_live_safety import API, WEB, ROOT, services
 
 
-def verify() -> None:
+def verify(*, provision_only: bool = False) -> None:
     if (engine.url.host not in ("localhost", "127.0.0.1") or engine.url.query
             or not workspace.AUTH_ENABLED or os.getenv("MEDTWIN_STORAGE") != "postgres"):
         raise RuntimeError("Use an isolated authenticated loopback database.")
     postgres_store.migrate()
-    password = token_urlsafe(24)
+    password = getpass("Choose a disposable reviewer password (16–128 characters): ") if provision_only else token_urlsafe(24)
+    if not 16 <= len(password.strip()) <= 128 or len(password) > 128:
+        raise ValueError("Use 16–128 characters for this demo account.")
     user, owner = "review-"+token_hex(6), "patient-"+token_hex(6)
     workspace.create_account(user, "clinician_reviewer", password)
     workspace.create_account(owner, "patient", token_urlsafe(24))
@@ -30,6 +33,9 @@ def verify() -> None:
             t = datetime(2025, 1, 1, tzinfo=timezone.utc) + timedelta(days=30*i)
             timeline.vital_signs.append(VitalSign(VitalType.eGFR, value, "mL/min/1.73m2", t, recorded_at=t))
         main._save_twin(timeline)
+    if provision_only:
+        print("Synthetic reviewer username", user)
+        return
     endpoint = API+"/digital-twin/"+pid+"/experimental-simulation"
     with TemporaryFile() as log, sync_playwright() as pw:
         browser = pw.chromium.launch()
@@ -68,5 +74,6 @@ def verify() -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--disposable", required=True, action="store_true")
-    parser.parse_args()
-    verify()
+    parser.add_argument("--provision-only", action="store_true",
+                        help="Create a reviewer and populated synthetic twin for manual sign-in, then exit.")
+    verify(provision_only=parser.parse_args().provision_only)

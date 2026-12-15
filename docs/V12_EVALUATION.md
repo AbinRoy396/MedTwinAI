@@ -1,5 +1,7 @@
 # Experimental trend backtest
 
+The release audit recomputed all 20 indicator-horizon rows from the fictional series using NumPy pair indices, a separate median fit and independent error aggregation. The sample counts, signed biases, absolute errors, root mean square errors and displayed coverage percentages agreed to report precision. The generator sets measurement time and recording time equal. This test does not establish performance with delayed or corrected real records.
+
 Run `python scripts/evaluate_twin.py` from the repository root with the root and backend on PYTHONPATH. No database or real patient data is needed.
 
 Twelve deterministic fictional profiles have 16 scheduled dates each, 30 days apart from 1 January 2024 to 26 March 2025. All ten indicators reuse the same artificial shapes with different scales. The generator adds periodic variation and a slope change. A fixed modular rule removes some observations. Values are arbitrary, with no intended physiological realism.

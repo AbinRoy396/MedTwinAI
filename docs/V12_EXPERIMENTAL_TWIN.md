@@ -30,6 +30,8 @@ All paths are under /digital-twin/{patient_id}/ and require an authenticated ass
 
 Migration 015_twin_simulations.sql uses the project forward migration ledger. Two indexes support general and indicator-specific history. Each row references the patient and requester. Patient deletion cascades. No independent expiry task is introduced. A write and its audit share a transaction. Session and assignment or grant are rechecked when accessing saved records. Never log request bodies, browser sessions or connection URLs. Use a disposable database for tests. Roll back via a verified pre-upgrade database backup since the migration runner has no down command.
 
+All three POST endpoints require JSON numbers for numeric settings. Boolean values, strings and unexpected fields return 422. More than 1,000 qualifying readings return insufficient_data on standalone forecasts and 422 on paired runs. This bounds the pairwise slope calculation. Closing the dashboard panel clears the visible comparison and summary list. Reopening requests current history.
+
 ## Interpretation
 
 A is the median of pairwise rates with a median intercept relative to the latest timestamp. B scales that slope by 0.5–1.5 and recomputes the intercept and median absolute residual. The projection grid always ends at the requested horizon. Estimates are bounded by the engine's configured range. The half-width is the larger of a measurement-specific floor and twice the median absolute residual plus one quarter of absolute slope times days. Bounds are clipped to the same range. These are heuristic display rules. No calibrated uncertainty, disease diagnosis, causal inference or treatment advice follows. Day differences compare rounded values at the endpoint. Stroke and sepsis are excluded.

@@ -3,6 +3,7 @@
 import { ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
 import PatientPredictionDemo from "./heart-risk-demo";
 import MedicationCheck from "./medication-check";
+import SafetyReport from "./safety-report";
 import PatientActivity from "./patient-activity";
 import MeasurementHistory, { type TwinMeasurement } from "./measurement-history";
 import WorkspaceSession, { apiFetch, apiUrl, WorkspaceUser } from "./workspace-session";
@@ -110,7 +111,32 @@ pt-1001,"A. Smith",68,female,"heart-disease;diabetes","metformin;lisinopril","eg
 pt-1002,"R. Lee",57,male,"heart-disease;ckd","warfarin;atorvastatin","egfr:44;inr:3.2;bilirubin:1.8","systolic_bp:142;heart_rate:81","none","2026-09-02T09:00:00Z"`;
 
 export default function Home() {
-  return <WorkspaceSession>{(user, signOut) => <Dashboard user={user} signOut={signOut} />}</WorkspaceSession>;
+  return <WorkspaceSession>{(user, signOut) => user?.role === "patient" || user?.role === "doctor"
+    ? <OwnedDashboard doctor={user.role === "doctor"} signOut={signOut}/>
+    : <Dashboard user={user} signOut={signOut} />}</WorkspaceSession>;
+}
+
+function OwnedDashboard({doctor,signOut}:{doctor:boolean;signOut:()=>Promise<void>}) {
+  const [patients,setPatients]=useState<{patient_id:string;patient_name:string}[]>([]);
+  const [id,setId]=useState("");
+  const [message,setMessage]=useState("Loading records…");
+  useEffect(()=>{
+    const controller=new AbortController();
+    apiFetch(apiUrl+(doctor?"/v2/doctors/grants":"/v2/me/profile"),{signal:controller.signal}).then(async response=>{
+      if(!response.ok)throw Error();
+      const data=await response.json();
+      const rows=doctor ? data.filter((g:{status:string;scopes:string[]})=>g.status==="active"&&g.scopes.includes("records:read"))
+        : [{patient_id:data.patient_id,patient_name:data.profile.display_name+" · "+(data.profile.age??"Age unavailable")}];
+      setPatients(rows);setId(rows[0]?.patient_id||"");setMessage("No active records available.");
+    }).catch(()=>setMessage("Records unavailable. Check your session and access."));
+    return ()=>controller.abort();
+  },[doctor]);
+  return <main className="min-h-screen bg-slate-950 p-4 text-white"><div className="mx-auto max-w-5xl space-y-4">
+    <header className="flex flex-wrap justify-between gap-2"><h1>MedTwinAI · {doctor?"Clinician":"Patient"}</h1>
+      <button className="underline" onClick={signOut}>Sign out</button></header>
+    {patients.map(p=><button key={p.patient_id} className="mr-2 rounded-lg border border-cyan-600 p-2" onClick={()=>setId(p.patient_id)}>{p.patient_name}</button>)}
+    {id?<SafetyReport key={id} patientId={id} clinician={doctor}/>:<p>{message}</p>}
+  </div></main>;
 }
 
 function Dashboard({ user, signOut }: { user: WorkspaceUser | null; signOut: () => Promise<void> }) {
@@ -302,7 +328,7 @@ function Dashboard({ user, signOut }: { user: WorkspaceUser | null; signOut: () 
         </header>
 
         <section className="grid gap-6 xl:grid-cols-[320px_1fr]">
-          <aside className="rounded-2xl border border-slate-700 bg-slate-900 p-5">
+          <aside className="rounded-2xl border border-slate-700 bg-slate-900 p-5 print:hidden">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-semibold">Patients</h2>
               <button onClick={fetchPatients} className="rounded-md border border-slate-600 px-2 py-1 text-xs text-slate-200">Refresh</button>
@@ -338,6 +364,11 @@ function Dashboard({ user, signOut }: { user: WorkspaceUser | null; signOut: () 
           </aside>
 
           <section className="space-y-6">
+            {user?.role==="clinician_reviewer" && selectedPatientId?.startsWith("safety-") ? <>
+              <SafetyReport key={selectedPatientId+"-"+activityRevision} patientId={selectedPatientId} clinician/>
+              <div className="print:hidden"><PatientPredictionDemo key={selectedPatientId} patientId={selectedPatientId}
+                canReview={canReview} onSaved={refreshActivity}/></div>
+            </> : <>
             {selectedPatientId && <PatientActivity key={`activity-${selectedPatientId}`} patientId={selectedPatientId} revision={activityRevision} />}
             {canReview && timeline && timeline.patient.patient_id === selectedPatientId && (
               <MedicationCheck key={`medication-${timeline.patient.patient_id}`}
@@ -623,10 +654,11 @@ function Dashboard({ user, signOut }: { user: WorkspaceUser | null; signOut: () 
                 </div>
               </>
             )}
+            </>}
           </section>
         </section>
 
-        <div className="rounded-2xl border border-slate-700 bg-slate-900 px-4 py-3 text-sm text-slate-300">{status}</div>
+        <div className="rounded-2xl border border-slate-700 bg-slate-900 px-4 py-3 text-sm text-slate-300 print:hidden">{status}</div>
       </div>
     </main>
   );

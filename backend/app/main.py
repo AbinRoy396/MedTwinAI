@@ -20,6 +20,8 @@ from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
 
 from ai.model_artifacts import MODEL_ROOT, load_verified_joblib
 from app.config import get_settings
+from app.medication_reference import router as medication_reference_router
+from app.safety_review import mount_safety
 from app.document_routes import mount_document_api
 from app.local_document_workflow import configured_workflow
 from app.research_routes import mount_research
@@ -73,7 +75,6 @@ except Exception:
 
 from ai.drugs.drug_database import (
     DRUG_DATABASE, DRUG_INTERACTIONS, DRUG_DISEASE_CONTRAINDICATIONS,
-    RENAL_DOSING_GUIDELINES, HEPATIC_DOSING_GUIDELINES,
     COMBINATION_PRODUCTS, DRUG_CATALOG_VERSION, DISABLED_CONTRAINDICATION_NOTICES,
     Drug, DrugInteraction, DrugContraindication, AdverseDrugReaction, DrugDosing,
     InteractionSeverity, ContraindicationType
@@ -102,6 +103,7 @@ app = FastAPI(
     dependencies=[Depends(workspace.authorize)],
 )
 app.include_router(workspace.router)
+app.include_router(medication_reference_router)
 app.include_router(patient_access.router)
 mount_document_api(app)
 
@@ -602,6 +604,8 @@ class SyntheticDemoResponse(BaseModel):
     patient_id: str | None = None
     condition: Condition
     model_status: str = "synthetic_demo"
+    model_version: str | None = None
+    task_scope: Literal["synthetic status demonstration only"] = "synthetic status demonstration only"
     warning: str
     prediction: PredictionDetails
     trust: TrustSummary
@@ -1187,6 +1191,9 @@ def _phase11_actor(request: Request, patient_id: str,
             if not allowed:
                 raise HTTPException(403, "Patient ownership is no longer active.")
     return actor.username
+
+
+mount_safety(app, _phase11_actor)
 
 
 def _validate_manual_patient_id(patient_id: str) -> None:
@@ -2170,6 +2177,7 @@ def create_synthetic_demo_response(condition_id: str, result: Any, patient_id: s
         patient_id=patient_id,
         condition=condition,
         model_status=get_model_metadata(condition_id)["status"],
+        model_version=get_model_metadata(condition_id).get("version"),
         warning=get_model_metadata(condition_id)["warning"],
         prediction=PredictionDetails(label="Demo Result", confidence_percent=confidence),
         trust=TrustSummary(
@@ -3195,7 +3203,7 @@ def _drug_to_detail_output(drug: Drug) -> DrugDetailOutput:
                 severity=i.severity.value,
                 mechanism=i.mechanism,
                 clinical_effect=i.clinical_effect,
-                management=i.management,
+                management="Verify the combination against a current source with a clinician.",
                 evidence_level=i.evidence_level
             ) for i in drug.interactions
         ],
@@ -3209,20 +3217,7 @@ def _drug_to_detail_output(drug: Drug) -> DrugDetailOutput:
                 onset_time=a.onset_time
             ) for a in drug.adverse_reactions
         ],
-        dosing=[
-            DosingOutput(
-                drug=d.drug,
-                indication=d.indication,
-                adult_dose=d.adult_dose,
-                pediatric_dose=d.pediatric_dose,
-                renal_adjustment=d.renal_adjustment,
-                hepatic_adjustment=d.hepatic_adjustment,
-                elderly_adjustment=d.elderly_adjustment,
-                max_daily_dose=d.max_daily_dose,
-                route=d.route,
-                frequency=d.frequency
-            ) for d in drug.dosing
-        ],
+        dosing=[],
         pregnancy_category=drug.pregnancy_category,
         breastfeeding_safety=drug.breastfeeding_safety,
         controlled_substance=drug.controlled_substance,
@@ -3277,7 +3272,7 @@ def check_drug_interactions(payload: DrugInteractionCheckInput):
                 severity=interaction.severity.value,
                 mechanism=interaction.mechanism,
                 clinical_effect=interaction.clinical_effect,
-                management=interaction.management,
+                management="Verify the combination against a current source with a clinician.",
                 evidence_level=interaction.evidence_level
             ))
     
@@ -3298,11 +3293,11 @@ def check_drug_interactions(payload: DrugInteractionCheckInput):
     
     warnings = []
     if highest_severity == "contraindicated":
-        warnings.append("CONTRAINDICATED combination detected - avoid concurrent use")
+        warnings.append("CONTRAINDICATED catalog match requires clinician verification.")
     elif highest_severity == "major":
-        warnings.append("MAJOR interaction detected - close monitoring or alternative therapy recommended")
+        warnings.append("MAJOR catalog match requires clinician verification.")
     elif highest_severity == "moderate":
-        warnings.append("MODERATE interaction detected - monitor patient and consider dose adjustment")
+        warnings.append("MODERATE catalog match requires clinician verification.")
     
     return InteractionCheckResult(
         interactions_found=found_interactions,
@@ -3394,114 +3389,10 @@ def predict_adverse_reactions(payload: DrugLookupInput):
     ]
 
 
-@app.post("/drugs/dosage/adjust", response_model=DosageAdjustmentResult, tags=["drug safety"])
-def calculate_dosage_adjustment(payload: DosageAdjustmentInput):
-    """Calculate dosage adjustments for renal/hepatic impairment and elderly."""
-    drug = _find_drug(payload.drug)
-    if drug is None:
-        raise HTTPException(status_code=404, detail=f"Drug '{payload.drug}' not found in database")
-    
-    # Find standard dosing for the indication
-    standard_dose = None
-    dosing_info = None
-    for d in drug.dosing:
-        if payload.indication is None or d.indication.lower() == payload.indication.lower():
-            standard_dose = d.adult_dose
-            dosing_info = d
-            break
-    
-    if standard_dose is None and drug.dosing:
-        standard_dose = drug.dosing[0].adult_dose
-        dosing_info = drug.dosing[0]
-    
-    warnings = []
-    monitoring = []
-    renal_adj = None
-    hepatic_adj = None
-    elderly_adj = None
-    adjusted_dose = standard_dose
-    
-    # Renal adjustment
-    if payload.egfr is not None or payload.creatinine_clearance is not None:
-        egfr = payload.egfr if payload.egfr is not None else payload.creatinine_clearance
-        renal_guidelines = RENAL_DOSING_GUIDELINES.get(drug.generic_name, {})
-        
-        if egfr >= 60:
-            renal_adj = "No adjustment needed (eGFR >= 60)"
-        elif egfr >= 45:
-            renal_adj = renal_guidelines.get("eGFR_45_59", renal_guidelines.get("CrCl_30_59", "Use with caution, monitor renal function"))
-        elif egfr >= 30:
-            renal_adj = renal_guidelines.get("eGFR_30_44", renal_guidelines.get("CrCl_15_29", "Reduce dose, monitor closely"))
-        elif egfr >= 15:
-            renal_adj = renal_guidelines.get("eGFR_15_29", renal_guidelines.get("CrCl_15_29", "Significant dose reduction required"))
-        else:
-            renal_adj = renal_guidelines.get("eGFR_<15", renal_guidelines.get("CrCl_<15", "Contraindicated or avoid"))
-        
-        if "contraindicated" in renal_adj.lower() or "avoid" in renal_adj.lower():
-            warnings.append(f"RENAL: {renal_adj}")
-        else:
-            monitoring.append(f"Monitor renal function (eGFR: {egfr})")
-    
-    # Hepatic adjustment
-    if payload.hepatic_impairment:
-        hepatic_guidelines = HEPATIC_DOSING_GUIDELINES.get(drug.generic_name, {})
-        hep_key = payload.hepatic_impairment.lower()
-        
-        if "child-pugh" in hep_key or "child" in hep_key:
-            if "a" in hep_key:
-                hepatic_adj = hepatic_guidelines.get("Child-Pugh_A", hepatic_guidelines.get("mild", "No adjustment needed"))
-            elif "b" in hep_key:
-                hepatic_adj = hepatic_guidelines.get("Child-Pugh_B", hepatic_guidelines.get("moderate", "Use with caution"))
-            elif "c" in hep_key:
-                hepatic_adj = hepatic_guidelines.get("Child-Pugh_C", hepatic_guidelines.get("severe", "Avoid"))
-        else:
-            if "mild" in hep_key:
-                hepatic_adj = hepatic_guidelines.get("mild", "No adjustment needed")
-            elif "moderate" in hep_key:
-                hepatic_adj = hepatic_guidelines.get("moderate", "Use with caution")
-            elif "severe" in hep_key:
-                hepatic_adj = hepatic_guidelines.get("severe", "Avoid")
-        
-        if "avoid" in hepatic_adj.lower() or "contraindicated" in hepatic_adj.lower():
-            warnings.append(f"HEPATIC: {hepatic_adj}")
-        else:
-            monitoring.append(f"Monitor hepatic function ({payload.hepatic_impairment})")
-    
-    # Elderly adjustment
-    if payload.age is not None and payload.age >= 65:
-        if dosing_info and dosing_info.elderly_adjustment:
-            elderly_adj = dosing_info.elderly_adjustment
-        else:
-            elderly_adj = "Start at lower dose, titrate slowly, monitor for adverse effects"
-        monitoring.append(f"Elderly patient (age {payload.age}) - increased sensitivity, monitor closely")
-    
-    # Weight-based dosing
-    if payload.weight is not None and drug.generic_name in ["gabapentin", "levothyroxine", "insulin_glargine"]:
-        monitoring.append(f"Weight-based dosing may apply (weight: {payload.weight} kg)")
-    
-    # Drug-specific monitoring
-    if drug.generic_name == "warfarin":
-        monitoring.append("Monitor INR regularly (target typically 2-3)")
-    elif drug.generic_name == "metformin":
-        monitoring.append("Monitor renal function and vitamin B12 levels")
-    elif drug.generic_name == "lisinopril":
-        monitoring.append("Monitor renal function, potassium, and blood pressure")
-    elif drug.generic_name == "atorvastatin":
-        monitoring.append("Monitor LFTs and CK if myopathy symptoms")
-    elif drug.generic_name in ["furosemide", "metoprolol"]:
-        monitoring.append("Monitor electrolytes, renal function, and vital signs")
-    
-    return DosageAdjustmentResult(
-        drug=drug.generic_name,
-        indication=payload.indication or (dosing_info.indication if dosing_info else None),
-        standard_dose=standard_dose,
-        adjusted_dose=adjusted_dose,
-        renal_adjustment=renal_adj,
-        hepatic_adjustment=hepatic_adj,
-        elderly_adjustment=elderly_adj,
-        warnings=warnings,
-        monitoring_recommendations=monitoring
-    )
+@app.post("/drugs/dosage/adjust", deprecated=True)
+@app.get("/drugs/conditions/{condition}/recommendations", deprecated=True)
+def retired_prescribing_route():
+    raise HTTPException(410, "Prescribing output retired. Use clinician reference lookup.")
 
 
 class ComprehensiveSafetyCheckInput(BaseModel):
@@ -3515,7 +3406,7 @@ class ComprehensiveSafetyCheckInput(BaseModel):
 
 @app.post("/drugs/safety/comprehensive", tags=["drug safety"])
 def comprehensive_drug_safety_check(payload: ComprehensiveSafetyCheckInput):
-    """Comprehensive drug safety check combining interactions, contraindications, and dosing."""
+    """Comprehensive drug safety check combining interactions and contraindications only."""
     
     # Check interactions
     interaction_result = check_drug_interactions(DrugInteractionCheckInput(
@@ -3534,24 +3425,10 @@ def comprehensive_drug_safety_check(payload: ComprehensiveSafetyCheckInput):
                 "result": result
             })
     
-    # Check dosing adjustments for each drug
-    dosing_results = []
-    for drug_name in payload.drugs:
-        result = calculate_dosage_adjustment(DosageAdjustmentInput(
-            drug=drug_name,
-            egfr=payload.egfr,
-            hepatic_impairment=payload.hepatic_impairment,
-            age=payload.age
-        ))
-        dosing_results.append(result)
-    
     # Overall safety assessment
     all_warnings = interaction_result.warnings.copy()
     for cr in contraindication_results:
         all_warnings.extend(cr["result"].warnings)
-    for dr in dosing_results:
-        all_warnings.extend(dr.warnings)
-    
     safety_level = "Undetermined"
     if interaction_result.highest_severity == "contraindicated":
         safety_level = "Contraindicated"
@@ -3568,7 +3445,7 @@ def comprehensive_drug_safety_check(payload: ComprehensiveSafetyCheckInput):
         "conditions_considered": payload.conditions,
         "interactions": interaction_result,
         "contraindications": contraindication_results,
-        "dosing_adjustments": dosing_results,
+        "dosing_adjustments": [],
         "overall_warnings": all_warnings,
         "disclaimer": "A missing catalog finding does not establish medication safety. Prototype results require clinician review."
     }
@@ -3631,22 +3508,12 @@ def predict_disease_with_drug_safety(payload: DiseaseDrugSafetyInput):
     safety_result = comprehensive_drug_safety_check(safety_input)
     
     metadata = get_model_metadata(payload.condition)
-    if metadata["status"] != "validated":
-        disease_drug_recommendations = {
-            "recommended_additions": [],
-            "consider_discontinuing": [],
-            "monitor_closely": [],
-            "notes": ["Disease-specific medication suggestions are disabled until the model is validated."],
-        }
-        risk_category = "Demo Result" if metadata["status"] == "synthetic_demo" else disease_result.prediction
-        disease_recommendation = "DEMO ONLY: this model output cannot support medication recommendations."
-    else:
-        disease_drug_recommendations = _get_disease_drug_recommendations(
-            payload.condition, disease_result.prediction, payload.current_medications
-        )
-        risk_category = disease_result.prediction
-        disease_recommendation = disease_result.recommendation
-    
+    disease_drug_recommendations = {
+        "recommended_additions": [], "consider_discontinuing": [], "monitor_closely": [],
+        "notes": ["Disease-specific medication suggestions are disabled."],
+    }
+    risk_category = "Demo Result" if metadata["status"] == "synthetic_demo" else disease_result.prediction
+    disease_recommendation = "DEMO ONLY: this model output cannot support medication recommendations."
     return {
         "disease_prediction": {
             "condition": payload.condition,
@@ -3662,116 +3529,6 @@ def predict_disease_with_drug_safety(payload: DiseaseDrugSafetyInput):
         "disease_specific_recommendations": disease_drug_recommendations,
         "disclaimer": "This is a prototype decision support tool. Results require clinician review and are not a substitute for clinical judgment."
     }
-
-
-def _get_disease_drug_recommendations(condition: str, risk_category: str, current_meds: List[str]) -> Dict[str, Any]:
-    """Get disease-specific drug therapy recommendations."""
-    recommendations = {
-        "recommended_additions": [],
-        "consider_discontinuing": [],
-        "monitor_closely": [],
-        "notes": []
-    }
-    
-    current_meds_lower = [m.lower() for m in current_meds]
-    
-    if condition == "heart-disease":
-        if "atorvastatin" not in current_meds_lower and "simvastatin" not in current_meds_lower:
-            recommendations["recommended_additions"].append({
-                "drug": "atorvastatin",
-                "reason": "Guideline-recommended for CVD risk reduction",
-                "strength": "Strong"
-            })
-        if "lisinopril" not in current_meds_lower and "ramipril" not in current_meds_lower:
-            recommendations["recommended_additions"].append({
-                "drug": "lisinopril (or other ACEi/ARB)",
-                "reason": "Guideline-recommended for HFrEF, post-MI, hypertension with CVD",
-                "strength": "Strong"
-            })
-        if "metoprolol" not in current_meds_lower and "carvedilol" not in current_meds_lower and "bisoprolol" not in current_meds_lower:
-            recommendations["recommended_additions"].append({
-                "drug": "metoprolol succinate (or carvedilol/bisoprolol)",
-                "reason": "Guideline-recommended for HFrEF, post-MI",
-                "strength": "Strong"
-            })
-        
-    elif condition == "diabetes":
-        if "metformin" not in current_meds_lower:
-            recommendations["recommended_additions"].append({
-                "drug": "metformin",
-                "reason": "First-line therapy for type 2 diabetes",
-                "strength": "Strong"
-            })
-        if risk_category in ["High Risk", "Very High Risk"]:
-            recommendations["recommended_additions"].append({
-                "drug": "SGLT2 inhibitor (empagliflozin/dapagliflozin) or GLP-1 RA",
-                "reason": "Cardiovascular and renal benefit in high-risk diabetes",
-                "strength": "Strong"
-            })
-    
-    elif condition == "chronic-kidney-disease":
-        if "lisinopril" not in current_meds_lower and "losartan" not in current_meds_lower:
-            recommendations["recommended_additions"].append({
-                "drug": "ACE inhibitor or ARB",
-                "reason": "Renoprotective, slows CKD progression",
-                "strength": "Strong"
-            })
-        if "metformin" in current_meds_lower:
-            recommendations["monitor_closely"].append({
-                "drug": "metformin",
-                "reason": "Adjust dose based on eGFR; contraindicated if eGFR <30",
-                "action": "Check eGFR and adjust per renal dosing guidelines"
-            })
-        if "furosemide" in current_meds_lower:
-            recommendations["monitor_closely"].append({
-                "drug": "furosemide",
-                "reason": "Monitor electrolytes, renal function, volume status",
-                "action": "Regular BMP monitoring"
-            })
-    
-    elif condition == "stroke-risk":
-        if risk_category in ["High Risk", "Moderate Risk"]:
-            if not any(m in current_meds_lower for m in ["warfarin", "apixaban", "rivaroxaban", "dabigatran", "edoxaban"]):
-                if "atrial fibrillation" in " ".join(current_meds_lower):  # placeholder - would need condition data
-                    recommendations["recommended_additions"].append({
-                        "drug": "Direct oral anticoagulant (DOAC) preferred over warfarin",
-                        "reason": "Stroke prevention in AFib",
-                        "strength": "Strong"
-                    })
-            if "atorvastatin" not in current_meds_lower:
-                recommendations["recommended_additions"].append({
-                    "drug": "atorvastatin 40-80mg",
-                    "reason": "Secondary stroke prevention",
-                    "strength": "Strong"
-                })
-    
-    elif condition == "liver-disease":
-        if "atorvastatin" in current_meds_lower:
-            recommendations["monitor_closely"].append({
-                "drug": "atorvastatin",
-                "reason": "Hepatotoxicity risk; monitor LFTs",
-                "action": "Check LFTs at baseline, 12 weeks, then periodically"
-            })
-        if "metformin" in current_meds_lower:
-            recommendations["monitor_closely"].append({
-                "drug": "metformin",
-                "reason": "Lactic acidosis risk in advanced liver disease",
-                "action": "Use with caution, monitor lactate if decompensated"
-            })
-    
-    return recommendations
-
-
-@app.get("/drugs/conditions/{condition}/recommendations", tags=["integrated"])
-def get_disease_drug_recommendations(
-    condition: str,
-    risk_level: Optional[str] = None,
-    current_medications: Optional[List[str]] = None
-):
-    """Get drug therapy recommendations for a specific disease condition."""
-    meds = current_medications or []
-    risk = risk_level or "Moderate Risk"
-    return _get_disease_drug_recommendations(condition, risk, meds)
 
 
 @app.post("/medications/assess", response_model=MedicationAssessmentOutput, tags=["medication module"])

@@ -5,6 +5,7 @@ torchaudio
 numpy
 pandas
 scikit-learn
+openpyxl
 matplotlib
 seaborn
 jupyter

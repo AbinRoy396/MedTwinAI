@@ -37,10 +37,13 @@ BOOTSTRAP_SEED = 42
 MIN_CASES_PER_CLASS_FOR_INTERVAL = 5
 
 
-def load_site(site, features=FEATURES):
+def load_site(site, features=FEATURES, *, local=None):
     url = f"https://archive.ics.uci.edu/ml/machine-learning-databases/heart-disease/processed.{site}.data"
-    with urlopen(url, timeout=30) as response:
-        raw = response.read()
+    if local is None:
+        with urlopen(url, timeout=30) as response:
+            raw = response.read()
+    else:
+        raw = local.read_bytes()
     frame = pd.read_csv(io.BytesIO(raw), names=COLUMNS, na_values="?")
     frame = frame.dropna(subset=["target"])[[*features, "target"]].copy()
     frame["target"] = (frame["target"] > 0).astype(int)

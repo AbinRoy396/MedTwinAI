@@ -1,0 +1,689 @@
+{
+  "source": {
+    "url": "https://archive.ics.uci.edu/static/public/336/data.csv",
+    "sha256": "0eeea8d17f5ad8792d854999d6ddf1602ec4e116616f6ccdfdaef0ba8109e694"
+  },
+  "audit": {
+    "conflicting_feature_groups": 0,
+    "duplicate_rows": 0,
+    "total_excluded": 0
+  },
+  "training_rows": 300,
+  "fit_ms": {
+    "prevalence": 0.7148000004235655,
+    "logistic": 22.599199990509078,
+    "balanced_random_forest": 257.9085000033956,
+    "extra_trees": 180.04359999031294,
+    "hist_gradient_boosting": 68.21209999907296
+  },
+  "evaluations": {
+    "holdout": {
+      "models": {
+        "prevalence": {
+          "n": 100,
+          "prevalence": 0.62,
+          "accuracy": 0.62,
+          "balanced_accuracy": 0.5,
+          "auroc": 0.5,
+          "auroc_ci": [
+            0.5,
+            0.5
+          ],
+          "average_precision": 0.62,
+          "brier": 0.23564444444444446,
+          "sensitivity": 1.0,
+          "specificity": 0.0,
+          "f1": 0.7654320987654321,
+          "precision": 0.62,
+          "confusion": [
+            [
+              0,
+              38
+            ],
+            [
+              0,
+              62
+            ]
+          ]
+        },
+        "logistic": {
+          "n": 100,
+          "prevalence": 0.62,
+          "accuracy": 0.98,
+          "balanced_accuracy": 0.9838709677419355,
+          "auroc": 1.0,
+          "auroc_ci": [
+            0.9999999999999999,
+            1.0
+          ],
+          "average_precision": 1.0,
+          "brier": 0.008921385621995825,
+          "sensitivity": 0.967741935483871,
+          "specificity": 1.0,
+          "f1": 0.9836065573770492,
+          "precision": 1.0,
+          "confusion": [
+            [
+              38,
+              0
+            ],
+            [
+              2,
+              60
+            ]
+          ]
+        },
+        "balanced_random_forest": {
+          "n": 100,
+          "prevalence": 0.62,
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "auroc": 1.0,
+          "auroc_ci": [
+            0.9999999999999999,
+            1.0
+          ],
+          "average_precision": 0.9999999999999999,
+          "brier": 0.014255893344901493,
+          "sensitivity": 1.0,
+          "specificity": 1.0,
+          "f1": 1.0,
+          "precision": 1.0,
+          "confusion": [
+            [
+              38,
+              0
+            ],
+            [
+              0,
+              62
+            ]
+          ]
+        },
+        "extra_trees": {
+          "n": 100,
+          "prevalence": 0.62,
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "auroc": 1.0,
+          "auroc_ci": [
+            0.9999999999999999,
+            1.0
+          ],
+          "average_precision": 0.9999999999999999,
+          "brier": 0.01605154128019345,
+          "sensitivity": 1.0,
+          "specificity": 1.0,
+          "f1": 1.0,
+          "precision": 1.0,
+          "confusion": [
+            [
+              38,
+              0
+            ],
+            [
+              0,
+              62
+            ]
+          ]
+        },
+        "hist_gradient_boosting": {
+          "n": 100,
+          "prevalence": 0.62,
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "auroc": 1.0,
+          "auroc_ci": [
+            0.9999999999999999,
+            1.0
+          ],
+          "average_precision": 1.0,
+          "brier": 8.643404773259784e-05,
+          "sensitivity": 1.0,
+          "specificity": 1.0,
+          "f1": 1.0,
+          "precision": 1.0,
+          "confusion": [
+            [
+              38,
+              0
+            ],
+            [
+              0,
+              62
+            ]
+          ]
+        },
+        "minimal": {
+          "n": 100,
+          "prevalence": 0.62,
+          "accuracy": 0.69,
+          "balanced_accuracy": 0.6481324278438031,
+          "auroc": 0.7504244482173174,
+          "auroc_ci": [
+            0.6557724957555178,
+            0.8420469015280136
+          ],
+          "average_precision": 0.8583443213451956,
+          "brier": 0.1994555143290682,
+          "sensitivity": 0.8225806451612904,
+          "specificity": 0.47368421052631576,
+          "f1": 0.7669172932330827,
+          "precision": 0.7183098591549296,
+          "confusion": [
+            [
+              18,
+              20
+            ],
+            [
+              11,
+              51
+            ]
+          ]
+        },
+        "without_diagnostic_labs": {
+          "n": 100,
+          "prevalence": 0.62,
+          "accuracy": 0.89,
+          "balanced_accuracy": 0.9112903225806452,
+          "auroc": 0.9299660441426145,
+          "auroc_ci": [
+            0.8737160441426146,
+            0.9792232597623091
+          ],
+          "average_precision": 0.9676278544485493,
+          "brier": 0.08682289746342133,
+          "sensitivity": 0.8225806451612904,
+          "specificity": 1.0,
+          "f1": 0.9026548672566371,
+          "precision": 1.0,
+          "confusion": [
+            [
+              38,
+              0
+            ],
+            [
+              11,
+              51
+            ]
+          ]
+        },
+        "missingness_only": {
+          "n": 100,
+          "prevalence": 0.62,
+          "accuracy": 0.79,
+          "balanced_accuracy": 0.8051782682512734,
+          "auroc": 0.8563242784380305,
+          "auroc_ci": [
+            0.7847729202037351,
+            0.9119376061120543
+          ],
+          "average_precision": 0.8978334983265179,
+          "brier": 0.1461015410022096,
+          "sensitivity": 0.7419354838709677,
+          "specificity": 0.868421052631579,
+          "f1": 0.8141592920353983,
+          "precision": 0.9019607843137255,
+          "confusion": [
+            [
+              33,
+              5
+            ],
+            [
+              16,
+              46
+            ]
+          ]
+        }
+      },
+      "selective": {
+        "clean_prediction_only": {
+          "accepted": 100,
+          "coverage": 1.0,
+          "risk": 0.02
+        },
+        "clean_calibration_only": {
+          "accepted": 100,
+          "coverage": 1.0,
+          "risk": 0.01
+        },
+        "clean_selective": {
+          "accepted": 54,
+          "coverage": 0.54,
+          "risk": 0.0
+        },
+        "raw_brier": 0.008921385621995825,
+        "calibrated_brier": 0.0045358405601784385,
+        "cutoff": 0.9999999789761652,
+        "risk_difference_ci": [
+          -0.05,
+          0.0
+        ],
+        "natural_incomplete_rows": 55,
+        "subgroup_coverage": {},
+        "risk_coverage": [
+          [
+            0.01,
+            0.0
+          ],
+          [
+            0.04,
+            0.0
+          ],
+          [
+            0.05,
+            0.0
+          ],
+          [
+            0.07,
+            0.0
+          ],
+          [
+            0.08,
+            0.0
+          ],
+          [
+            0.09,
+            0.0
+          ],
+          [
+            0.1,
+            0.0
+          ],
+          [
+            0.11,
+            0.0
+          ],
+          [
+            0.12,
+            0.0
+          ],
+          [
+            0.13,
+            0.0
+          ],
+          [
+            0.14,
+            0.0
+          ],
+          [
+            0.15,
+            0.0
+          ],
+          [
+            0.16,
+            0.0
+          ],
+          [
+            0.17,
+            0.0
+          ],
+          [
+            0.18,
+            0.0
+          ],
+          [
+            0.19,
+            0.0
+          ],
+          [
+            0.2,
+            0.0
+          ],
+          [
+            0.21,
+            0.0
+          ],
+          [
+            0.22,
+            0.0
+          ],
+          [
+            0.23,
+            0.0
+          ],
+          [
+            0.24,
+            0.0
+          ],
+          [
+            0.25,
+            0.0
+          ],
+          [
+            0.26,
+            0.0
+          ],
+          [
+            0.27,
+            0.0
+          ],
+          [
+            0.28,
+            0.0
+          ],
+          [
+            0.29,
+            0.0
+          ],
+          [
+            0.3,
+            0.0
+          ],
+          [
+            0.31,
+            0.0
+          ],
+          [
+            0.32,
+            0.0
+          ],
+          [
+            0.33,
+            0.0
+          ],
+          [
+            0.34,
+            0.0
+          ],
+          [
+            0.35,
+            0.0
+          ],
+          [
+            0.36,
+            0.0
+          ],
+          [
+            0.37,
+            0.0
+          ],
+          [
+            0.38,
+            0.0
+          ],
+          [
+            0.39,
+            0.0
+          ],
+          [
+            0.4,
+            0.0
+          ],
+          [
+            0.41,
+            0.0
+          ],
+          [
+            0.42,
+            0.0
+          ],
+          [
+            0.43,
+            0.0
+          ],
+          [
+            0.44,
+            0.0
+          ],
+          [
+            0.45,
+            0.0
+          ],
+          [
+            0.46,
+            0.0
+          ],
+          [
+            0.47,
+            0.0
+          ],
+          [
+            0.48,
+            0.0
+          ],
+          [
+            0.49,
+            0.0
+          ],
+          [
+            0.5,
+            0.0
+          ],
+          [
+            0.51,
+            0.0
+          ],
+          [
+            0.52,
+            0.0
+          ],
+          [
+            0.53,
+            0.0
+          ],
+          [
+            0.54,
+            0.0
+          ],
+          [
+            0.55,
+            0.0
+          ],
+          [
+            0.56,
+            0.0
+          ],
+          [
+            0.57,
+            0.0
+          ],
+          [
+            0.58,
+            0.0
+          ],
+          [
+            0.59,
+            0.0
+          ],
+          [
+            0.6,
+            0.0
+          ],
+          [
+            0.61,
+            0.0
+          ],
+          [
+            0.62,
+            0.0
+          ],
+          [
+            0.63,
+            0.0
+          ],
+          [
+            0.64,
+            0.0
+          ],
+          [
+            0.65,
+            0.0
+          ],
+          [
+            0.66,
+            0.0
+          ],
+          [
+            0.67,
+            0.0
+          ],
+          [
+            0.68,
+            0.0
+          ],
+          [
+            0.69,
+            0.0
+          ],
+          [
+            0.7,
+            0.0
+          ],
+          [
+            0.71,
+            0.0
+          ],
+          [
+            0.72,
+            0.0
+          ],
+          [
+            0.73,
+            0.0
+          ],
+          [
+            0.74,
+            0.0
+          ],
+          [
+            0.75,
+            0.0
+          ],
+          [
+            0.76,
+            0.0
+          ],
+          [
+            0.77,
+            0.0
+          ],
+          [
+            0.78,
+            0.0
+          ],
+          [
+            0.79,
+            0.0
+          ],
+          [
+            0.8,
+            0.0
+          ],
+          [
+            0.81,
+            0.0
+          ],
+          [
+            0.82,
+            0.0
+          ],
+          [
+            0.83,
+            0.0
+          ],
+          [
+            0.84,
+            0.0
+          ],
+          [
+            0.85,
+            0.0
+          ],
+          [
+            0.86,
+            0.0
+          ],
+          [
+            0.87,
+            0.0
+          ],
+          [
+            0.88,
+            0.0
+          ],
+          [
+            0.89,
+            0.0
+          ],
+          [
+            0.9,
+            0.0
+          ],
+          [
+            0.91,
+            0.0
+          ],
+          [
+            0.92,
+            0.0
+          ],
+          [
+            0.93,
+            0.0
+          ],
+          [
+            0.94,
+            0.0
+          ],
+          [
+            0.95,
+            0.0
+          ],
+          [
+            0.96,
+            0.0
+          ],
+          [
+            0.97,
+            0.0
+          ],
+          [
+            0.98,
+            0.0
+          ],
+          [
+            0.99,
+            0.0
+          ],
+          [
+            1.0,
+            0.01
+          ]
+        ],
+        "corruption": {
+          "affected": 100,
+          "policies": {
+            "prediction_only": {
+              "accepted": 100,
+              "coverage": 1.0,
+              "risk": 0.05,
+              "accepted_affected": 100,
+              "rejected_unaffected": 0
+            },
+            "completeness": {
+              "accepted": 0,
+              "coverage": 0.0,
+              "risk": null,
+              "accepted_affected": 0,
+              "rejected_unaffected": 0
+            },
+            "combined": {
+              "accepted": 0,
+              "coverage": 0.0,
+              "risk": null,
+              "accepted_affected": 0,
+              "rejected_unaffected": 0
+            }
+          }
+        }
+      }
+    }
+  },
+  "environment": {
+    "python": "3.12.10",
+    "sklearn": "1.7.2",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "seed": 42
+  }
+}

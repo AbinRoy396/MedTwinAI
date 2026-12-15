@@ -1,5 +1,10 @@
 # MedTwinAI
 
+See the [v1.1 academic release report](docs/V11_VERIFICATION.md) for the ten-product catalog, verified workflows, screenshots and remaining limits. Earlier counts describe historical versions.
+
+**Synthetic medication review demo** — [Installation, evidence register, API, database and walkthrough](docs/RENAL_DEMO.md) · [Phase verification report](docs/SAFETY_VERIFICATION.md).
+**Medication Safety v1.0** · [Supported labels, live HTTP demo, verification and limitations](docs/MEDICATION_V1.md). Apply migrations through 014. For an existing synthetic installation, run `python -m app.refresh_safety --synthetic-only` after migration. Direct dose adjustment and condition-based drug suggestions have been retired. This research prototype requires clinician review.
+
 [Academic release 0.2.0-academic.1](docs/releases/0.2.0-academic.1.md) covers installation, the synthetic demonstration, verification, and the release checklist.
 
 An explainable and trustworthy multimodal digital twin prototype for personalized healthcare decision support.
@@ -27,7 +32,7 @@ The repository includes five public-data research benchmarks and two synthetic w
 
 ## Model governance
 
-The model registry at `ai/models/registry.json` records each artifact's status, documentation, provenance, and warning. Heart disease, diabetes, chronic kidney disease, liver disease, and pneumonia use public-data research models and remain `candidate_unvalidated`. Stroke and sepsis use synthetic demo models. Disease-specific medication suggestions require a validated model. See the [heart evaluation report](docs/evaluation_reports/heart_disease.md) and [model governance](docs/model-governance.md).
+The model registry at `ai/models/registry.json` records each artifact's status, documentation, provenance, and warning. Heart disease, diabetes, chronic kidney disease, liver disease, and pneumonia use public-data research models and remain `candidate_unvalidated`. Stroke and sepsis use synthetic demo models. Disease-specific medication suggestions are disabled regardless of model status. See the [heart evaluation report](docs/evaluation_reports/heart_disease.md) and [model governance](docs/model-governance.md).
 
 ### Public disease benchmarks
 

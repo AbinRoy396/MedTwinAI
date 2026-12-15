@@ -1,13 +1,13 @@
-"""Replay fixed UCI CKD and ILPD releases without fitting or changing artifacts."""
+"""Replay fixed public tabular releases without fitting or changing artifacts."""
 import json
 
 from sklearn.metrics import (accuracy_score, average_precision_score, brier_score_loss,
                              confusion_matrix, f1_score, precision_score, roc_auc_score)
 from sklearn.model_selection import train_test_split
 
-from ai.diseases.models import CKDModel, LiverDiseaseModel
+from ai.diseases.models import CKDModel, DiabetesModel, LiverDiseaseModel
 from ai.model_artifacts import MODEL_ROOT
-from ai.train_public_diseases import exclusion_counts, kidney, liver
+from ai.train_public_diseases import diabetes, exclusion_counts, kidney, liver
 
 
 def benchmark(name, loader, model, expected):
@@ -46,7 +46,8 @@ def benchmark(name, loader, model, expected):
 def main():
     metrics = json.loads((MODEL_ROOT / "public_disease_metrics.json").read_text(encoding="utf-8"))
     print(json.dumps([benchmark(name, loader, model(), metrics[name]) for name, loader, model in (
-        ("ckd", kidney, CKDModel), ("liver_disease", liver, LiverDiseaseModel),
+        ("diabetes", diabetes, DiabetesModel), ("ckd", kidney, CKDModel),
+        ("liver_disease", liver, LiverDiseaseModel),
     )], indent=2))
 
 

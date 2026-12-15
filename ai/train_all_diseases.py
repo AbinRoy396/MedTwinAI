@@ -419,10 +419,7 @@ def train_pneumonia():
     return metrics
 
 
-def train_stroke():
-    """Train Stroke Risk model."""
-    print("Training Stroke Risk...")
-    
+def synthetic_stroke_data():
     np.random.seed(42)
     n = 500
     
@@ -452,6 +449,13 @@ def train_stroke():
     feature_names = ['age', 'bmi', 'systolic_bp', 'smoking', 'diabetes',
                      'heart_disease', 'exercise', 'family_history', 
                      'atrial_fib', 'cholesterol']
+    return X, y, feature_names
+
+
+def train_stroke():
+    """Train Stroke Risk model."""
+    print("Training Stroke Risk...")
+    X, y, feature_names = synthetic_stroke_data()
     
     X_train, X_test, y_train, y_test = train_test_split(
         X, y, test_size=0.2, random_state=42, stratify=y
@@ -496,10 +500,7 @@ def train_stroke():
     return metrics
 
 
-def train_sepsis():
-    """Train Sepsis model."""
-    print("Training Sepsis...")
-    
+def synthetic_sepsis_data():
     np.random.seed(42)
     n = 500
     
@@ -529,6 +530,13 @@ def train_sepsis():
     feature_names = ['age', 'temperature', 'heart_rate', 'respiratory_rate',
                      'wbc_count', 'oxygen_saturation', 'map', 'lactate',
                      'sepsis_history', 'immunocompromised']
+    return X, y, feature_names
+
+
+def train_sepsis():
+    """Train Sepsis model."""
+    print("Training Sepsis...")
+    X, y, feature_names = synthetic_sepsis_data()
     
     X_train, X_test, y_train, y_test = train_test_split(
         X, y, test_size=0.2, random_state=42, stratify=y

@@ -4,7 +4,7 @@ import { FormEvent, ReactNode, useEffect, useState } from "react";
 
 export type WorkspaceUser = {
   username: string;
-  role: "administrator" | "clinician_reviewer" | "researcher";
+  role: "administrator" | "clinician_reviewer" | "researcher" | "doctor" | "patient";
 };
 
 const localApiHost = typeof window !== "undefined" && window.location.hostname === "127.0.0.1"

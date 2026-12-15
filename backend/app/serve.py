@@ -26,7 +26,7 @@ def main():
     if args.check:
         return 0
     host = "0.0.0.0" if os.getenv("MEDTWIN_CONTAINER_BIND") == "1" else "127.0.0.1"
-    uvicorn.run("app.main:app", host=host, port=8000, proxy_headers=False)
+    uvicorn.run("app.main:app", host=host, port=8000, proxy_headers=False, access_log=False)
     return 0
 
 

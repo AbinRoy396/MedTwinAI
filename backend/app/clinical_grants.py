@@ -27,7 +27,16 @@ GRANTS = {
         ("SELECT, INSERT, UPDATE", "medtwin_research_consent"),
         ("SELECT, INSERT, UPDATE", "medtwin_login_sources"), ("SELECT, INSERT, UPDATE", "medtwin_login_accounts"),
         ("SELECT, INSERT, UPDATE", "medtwin_patients"), ("SELECT, INSERT, UPDATE", "medtwin_predictions"),
-        ("SELECT (patient_id)", "medtwin_patient_owners"),
+        ("SELECT (patient_id, username)", "medtwin_patient_owners"),
+        *(("SELECT", table) for table in (
+            "medtwin_safety_charts", "medtwin_patient_observations", "medtwin_patient_allergies",
+            "medtwin_patient_conditions", "medtwin_medication_references", "medtwin_clinical_rule_versions",
+            "medtwin_safety_sources",
+        )),
+        *(("SELECT, INSERT", table) for table in (
+            "medtwin_patient_symptoms", "medtwin_patient_medications", "medtwin_clinician_reviews",
+            "medtwin_medication_safety_alerts",
+        )),
         ("SELECT, INSERT", "medtwin_clinical_idempotency"), ("INSERT", "medtwin_review_revisions"), AUDIT,
         ("INSERT", "medtwin_access_events"),
         ("INSERT, UPDATE (state, revision)", "medtwin_documents"),

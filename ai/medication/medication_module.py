@@ -356,7 +356,7 @@ def _interaction_findings(drugs: Sequence[str]) -> List[InteractionFinding]:
                         severity=interaction.severity.value,
                         mechanism=interaction.mechanism,
                         clinical_effect=interaction.clinical_effect,
-                        management=interaction.management,
+                        management="Verify the combination against a current source with a clinician.",
                         evidence_level=interaction.evidence_level,
                     )
                 )

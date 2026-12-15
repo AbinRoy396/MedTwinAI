@@ -53,6 +53,12 @@ def test_sepsis_limits(hours,status):
 
 
 def test_untrusted_schema():
+    with pytest.raises(ValidationError):
+        api.ICU(**dict(SEPSIS,horizon=8))
+    with pytest.raises(ValidationError):
+        api.Survey(**dict(STROKE,synthetic=1))
+    assert api.evaluate(api.ICU(**dict(SEPSIS,hours=HOURS[:5]+[HOURS[4]])))["status"]=="unsupported_input"
+    assert api.evaluate(api.ICU(**dict(SEPSIS,landmark="2999-01-02T00:00:00Z")))["status"]=="unsupported_input"
     for bad in (dict(HOURS[-1],SepsisLabel=1),dict(HOURS[-1],HR="100")):
         with pytest.raises(ValidationError):
             api.ICU(**dict(SEPSIS,hours=HOURS[:-1]+[bad]))
@@ -63,6 +69,9 @@ def test_untrusted_schema():
 
 
 def test_unavailable(monkeypatch,tmp_path):
+    with monkeypatch.context() as patch:
+        patch.setitem(api.RESEARCH_BENCHMARKS["stroke"],"version","unexpected")
+        assert api.evaluate(api.Survey(**STROKE))["status"]=="model_unavailable"
     monkeypatch.setattr(api,"ROOT",tmp_path)
     for schema,data in ((api.Survey,STROKE),(api.ICU,SEPSIS)):
         assert api.evaluate(schema(**data))["status"]=="model_unavailable"
@@ -91,6 +100,22 @@ def test_rank_ties_and_threshold():
     r=score(np.array([0,1,0,1]),np.array([.1,.5,.5,.9]),.5)
     assert r["matrix"]==[[1,1],[0,2]]
     assert r["roc_auc"]==.875
+
+
+def test_frozen_preprocessing(tmp_path):
+    from scripts.v15_data import cohort
+    from scripts.v15_train import fit
+    (tmp_path/"inputs.json").write_text("{}")
+    with pytest.raises(ValueError,match="manifest"):
+        cohort(tmp_path,"stroke")
+    with pytest.raises(ValueError,match="header"):
+        landmark(np.zeros((18,2)),["Age","Age"],Counter())
+    rows=[(str(i),[20+i,1+i%2,20+i,i%2],int(i>=5),None,None) for i in range(10)]
+    future=[(str(i+10),[70+i,2,90,0],int(i>=5),None,None) for i in range(10)]
+    m=fit("stroke",dict(train=rows,validation=future),"fixture")
+    assert m["median"]==[24.5,1.5,24.5,.5]
+    assert m["center"][:4]==[24.5,1.5,24.5,.5]
+    assert {group("survey/example") for _ in range(3)}=={group("survey/example")}
 
 
 @pytest.mark.skipif(not workspace.AUTH_ENABLED,reason="Authenticated PostgreSQL required")

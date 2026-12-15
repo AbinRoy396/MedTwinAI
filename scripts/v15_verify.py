@@ -2,6 +2,7 @@
 from hashlib import sha256
 from math import exp, isclose
 import json
+from pathlib import Path
 import sys
 import numpy as np
 from scipy.stats import rankdata
@@ -46,7 +47,17 @@ def verify(root,task):
     rows,counts,source=cohort(root,task)
     assert counts==report["exclusions"] and source==report["source_hash"]==model["source_hash"]
     assert model["features"]==NAMES[task]
+    published=Path(__file__).resolve().parents[1]/"ai"
+    registry=json.loads((published/"models/registry.json").read_text())["research_v15"][task]
+    assert registry["sha256"]==report["model_sha256"]
+    assert registry["test"]==report["test"]
+    assert registry["report_sha256"]==sha256((base/"report.json").read_bytes()).hexdigest()
+    assert (published/"v15"/(task+".json")).read_bytes().replace(b"\r\n",b"\n")==raw
+    assert json.loads((published/"v15"/(task+"_report.json")).read_text())==report
     parts={s:[r for r in rows if group(r[0])==s] for s in report["splits"]}
+    if task=="sepsis":
+        for name,part in parts.items():
+            assert all(row[0].startswith("B/" if name=="test" else "A/") for row in part)
     assert sum(len(v) for v in parts.values())==len({r[0] for r in rows})==len(rows)
     for s,part in parts.items():
         expected=report["splits"][s]
@@ -86,6 +97,14 @@ def verify(root,task):
     compare(y,np.full(len(y),model["prevalence"]),report["majority"])
     for r in report["operating_points"]:
         compare(y,p,r)
+    x_test=np.array([r[1] for r in parts["test"]],float)
+    masks={"age_under_60":x_test[:,0]<60,"age_60_plus":x_test[:,0]>=60}
+    if task=="stroke":
+        masks.update(sex_1=x_test[:,1]==1,sex_2=x_test[:,1]==2,
+                     hypertension=x_test[:,3]==1,no_hypertension=x_test[:,3]==0)
+    for name,mask in masks.items():
+        if min(sum(y[mask]),sum(1-y[mask]))>=10:
+            compare(y[mask],p[mask],report["groups"][name])
     bins=np.digitize(p,[.01,.025,.05,.1,.2])
     check([[k,(bins==k).sum(),p[bins==k].mean(),y[bins==k].mean()] for k in np.unique(bins)],
           [[int(np.digitize(r[0],[.01,.025,.05,.1,.2])),*r[1:]] for r in report["calibration"]])

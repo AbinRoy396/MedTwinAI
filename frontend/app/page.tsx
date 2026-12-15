@@ -5,6 +5,7 @@ import PatientPredictionDemo from "./heart-risk-demo";
 import MedicationCheck from "./medication-check";
 import SafetyReport from "./safety-report";
 import TwinSimulator from "./twin-simulator";
+import EcgPanel from "./ecg-panel";
 import PatientActivity from "./patient-activity";
 import MeasurementHistory, { type TwinMeasurement } from "./measurement-history";
 import WorkspaceSession, { apiFetch, apiUrl, WorkspaceUser } from "./workspace-session";
@@ -137,6 +138,7 @@ function OwnedDashboard({doctor,signOut}:{doctor:boolean;signOut:()=>Promise<voi
       <button className="underline" onClick={signOut}>Sign out</button></header>
     {patients.map(p=><button key={p.patient_id} className="mr-2 rounded-lg border border-cyan-600 p-2" onClick={()=>setId(p.patient_id)}>{p.patient_name}</button>)}
     {id && doctor && <TwinSimulator key={"sim-"+id} patientId={id} name={patients.find(p=>p.patient_id===id)?.patient_name}/>}
+    {id && doctor && <EcgPanel key={"ecg-"+id} patientId={id} name={patients.find(p=>p.patient_id===id)?.patient_name}/>}
     {id?<SafetyReport key={id} patientId={id} clinician={doctor}/>:<p>{message}</p>}
   </div></main>;
 }
@@ -366,6 +368,8 @@ function Dashboard({ user, signOut }: { user: WorkspaceUser | null; signOut: () 
           </aside>
 
           <section className="space-y-6">
+            {user?.role==="clinician_reviewer" && selectedPatientId &&
+              <EcgPanel key={"ecg-"+selectedPatientId} patientId={selectedPatientId} name={patients.find(p=>p.patient_id===selectedPatientId)?.display_name}/>}
             {user?.role==="clinician_reviewer" && selectedPatientId &&
               <TwinSimulator key={"sim-"+selectedPatientId} patientId={selectedPatientId} name={patients.find(p=>p.patient_id===selectedPatientId)?.display_name}/>}
             {user?.role==="clinician_reviewer" && selectedPatientId?.startsWith("safety-") ? <>

@@ -161,6 +161,8 @@ app.add_middleware(
 
 @app.exception_handler(RequestValidationError)
 async def safe_validation_error(_: Request, exception: RequestValidationError):
+    if _.scope.get("route") and _.scope["route"].path.startswith("/digital-twin/{patient_id}/experimental-medication-screen"):
+        return JSONResponse({"detail": "Invalid medication screen request."}, status_code=422)
     errors = [{key: error[key] for key in ("type", "loc", "msg")} for error in exception.errors()[:30]]
     return JSONResponse({"detail": errors}, status_code=422)
 
@@ -1197,7 +1199,9 @@ mount_safety(app, _phase11_actor)
 
 from .twin_simulation import mount_simulations
 from .ecg_api import mount_ecg
+from .medication_screen_api import mount_medication_screen
 mount_ecg(app, _phase11_actor)
+mount_medication_screen(app, _phase11_actor)
 mount_simulations(app, _phase11_actor, lambda patient: _convert_to_digital_twin(patient))
 
 

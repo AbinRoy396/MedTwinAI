@@ -1,0 +1,1283 @@
+{
+  "version": "1.0",
+  "sources": {
+    "amlodipine": {
+      "set_id": "9dca041c-d2d3-436d-8d2d-78eb57377a1b",
+      "version": 1,
+      "sha256": "3338c3219b1d4da234ec198e007337aa8996525ff90d77f2cf87b22bb6bb8439"
+    },
+    "losartan": {
+      "set_id": "266e3e99-9c35-cb88-e063-6394a90a402d",
+      "version": 2,
+      "sha256": "dddfe7e6941d96ae110902e24ab5b9912af071b532e57ddd9ba345e495c4727c"
+    },
+    "atorvastatin": {
+      "set_id": "694a6a7f-9d46-46b0-9329-ad8c2bd5e403",
+      "version": 106,
+      "sha256": "cfabe277e6d125b877bb96e40d4267169088b524909f33f1996e475601f56c3a"
+    },
+    "metformin": {
+      "set_id": "6d6ee6f8-9650-ff4f-e053-2991aa0acf19",
+      "version": 21,
+      "sha256": "1d0f5b081648e3daa0f5952983b0eb8f27936e5e3a0b98f8d1f43247de02e72f"
+    },
+    "spironolactone": {
+      "set_id": "0347c155-4164-46bb-a554-2d5b96489b6f",
+      "version": 1,
+      "sha256": "a02e29198984f62b7dae20e83ab4af65b3f3a6bd296a39c52b4f89b027fdcd68"
+    },
+    "clarithromycin": {
+      "set_id": "dea5bd78-7f93-4bc4-a2e4-1b021f5fe098",
+      "version": 3,
+      "sha256": "4bc14c3fa66addd38fd544ece48bd4df1faa87cbe9b14b16d286d50afb8484bb"
+    }
+  },
+  "cases": [
+    {
+      "case_id": "DDI-001",
+      "task": "ddi",
+      "split": "development",
+      "medications": [
+        {
+          "ingredient": "amlodipine",
+          "identifier": "17767"
+        },
+        {
+          "ingredient": "simvastatin",
+          "identifier": "36567"
+        }
+      ],
+      "reference_label": "positive",
+      "reference_severity": null,
+      "evidence_source": "DailyMed",
+      "evidence_version": 1,
+      "evidence_reference": "9dca041c-d2d3-436d-8d2d-78eb57377a1b",
+      "section": "7.2",
+      "review_status": "reference-derived, no clinician adjudication",
+      "category": "exposure"
+    },
+    {
+      "case_id": "DDI-002",
+      "task": "ddi",
+      "split": "development",
+      "medications": [
+        {
+          "ingredient": "amlodipine",
+          "identifier": "17767"
+        },
+        {
+          "ingredient": "tacrolimus",
+          "identifier": "42316"
+        }
+      ],
+      "reference_label": "positive",
+      "reference_severity": null,
+      "evidence_source": "DailyMed",
+      "evidence_version": 1,
+      "evidence_reference": "9dca041c-d2d3-436d-8d2d-78eb57377a1b",
+      "section": "7.2",
+      "review_status": "reference-derived, no clinician adjudication",
+      "category": "exposure"
+    },
+    {
+      "case_id": "DDI-003",
+      "task": "ddi",
+      "split": "development",
+      "medications": [
+        {
+          "ingredient": "amlodipine",
+          "identifier": "17767"
+        },
+        {
+          "ingredient": "cyclosporine",
+          "identifier": "3008"
+        }
+      ],
+      "reference_label": "positive",
+      "reference_severity": null,
+      "evidence_source": "DailyMed",
+      "evidence_version": 1,
+      "evidence_reference": "9dca041c-d2d3-436d-8d2d-78eb57377a1b",
+      "section": "7.2",
+      "review_status": "reference-derived, no clinician adjudication",
+      "category": "exposure"
+    },
+    {
+      "case_id": "DDI-004",
+      "task": "ddi",
+      "split": "development",
+      "medications": [
+        {
+          "ingredient": "amlodipine",
+          "identifier": "17767"
+        },
+        {
+          "ingredient": "diltiazem",
+          "identifier": "3443"
+        }
+      ],
+      "reference_label": "positive",
+      "reference_severity": null,
+      "evidence_source": "DailyMed",
+      "evidence_version": 1,
+      "evidence_reference": "9dca041c-d2d3-436d-8d2d-78eb57377a1b",
+      "section": "12.3",
+      "review_status": "reference-derived, no clinician adjudication",
+      "category": "exposure"
+    },
+    {
+      "case_id": "DDI-005",
+      "task": "ddi",
+      "split": "development",
+      "medications": [
+        {
+          "ingredient": "amlodipine",
+          "identifier": "17767"
+        },
+        {
+          "ingredient": "digoxin",
+          "identifier": "3407"
+        }
+      ],
+      "reference_label": "negative",
+      "reference_severity": null,
+      "evidence_source": "DailyMed",
+      "evidence_version": 1,
+      "evidence_reference": "9dca041c-d2d3-436d-8d2d-78eb57377a1b",
+      "section": "12.3",
+      "review_status": "reference-derived, no clinician adjudication",
+      "category": "negative"
+    },
+    {
+      "case_id": "DDI-006",
+      "task": "ddi",
+      "split": "development",
+      "medications": [
+        {
+          "ingredient": "amlodipine",
+          "identifier": "17767"
+        },
+        {
+          "ingredient": "warfarin",
+          "identifier": "11289"
+        }
+      ],
+      "reference_label": "negative",
+      "reference_severity": null,
+      "evidence_source": "DailyMed",
+      "evidence_version": 1,
+      "evidence_reference": "9dca041c-d2d3-436d-8d2d-78eb57377a1b",
+      "section": "12.3",
+      "review_status": "reference-derived, no clinician adjudication",
+      "category": "negative"
+    },
+    {
+      "case_id": "DDI-007",
+      "task": "ddi",
+      "split": "development",
+      "medications": [
+        {
+          "ingredient": "amlodipine",
+          "identifier": "17767"
+        },
+        {
+          "ingredient": "cimetidine",
+          "identifier": "2541"
+        }
+      ],
+      "reference_label": "negative",
+      "reference_severity": null,
+      "evidence_source": "DailyMed",
+      "evidence_version": 1,
+      "evidence_reference": "9dca041c-d2d3-436d-8d2d-78eb57377a1b",
+      "section": "12.3",
+      "review_status": "reference-derived, no clinician adjudication",
+      "category": "negative"
+    },
+    {
+      "case_id": "DDI-008",
+      "task": "ddi",
+      "split": "development",
+      "medications": [
+        {
+          "ingredient": "amlodipine",
+          "identifier": "17767"
+        },
+        {
+          "ingredient": "atorvastatin",
+          "identifier": "83367"
+        }
+      ],
+      "reference_label": "negative",
+      "reference_severity": null,
+      "evidence_source": "DailyMed",
+      "evidence_version": 1,
+      "evidence_reference": "9dca041c-d2d3-436d-8d2d-78eb57377a1b",
+      "section": "12.3",
+      "review_status": "reference-derived, no clinician adjudication",
+      "category": "negative"
+    },
+    {
+      "case_id": "DDI-009",
+      "task": "ddi",
+      "split": "development",
+      "medications": [
+        {
+          "ingredient": "metformin",
+          "identifier": "6809"
+        },
+        {
+          "ingredient": "topiramate",
+          "identifier": "38404"
+        }
+      ],
+      "reference_label": "positive",
+      "reference_severity": null,
+      "evidence_source": "DailyMed",
+      "evidence_version": 21,
+      "evidence_reference": "6d6ee6f8-9650-ff4f-e053-2991aa0acf19",
+      "section": "7",
+      "review_status": "reference-derived, no clinician adjudication",
+      "category": "metabolic"
+    },
+    {
+      "case_id": "DDI-010",
+      "task": "ddi",
+      "split": "development",
+      "medications": [
+        {
+          "ingredient": "metformin",
+          "identifier": "6809"
+        },
+        {
+          "ingredient": "cimetidine",
+          "identifier": "2541"
+        }
+      ],
+      "reference_label": "positive",
+      "reference_severity": null,
+      "evidence_source": "DailyMed",
+      "evidence_version": 21,
+      "evidence_reference": "6d6ee6f8-9650-ff4f-e053-2991aa0acf19",
+      "section": "7",
+      "review_status": "reference-derived, no clinician adjudication",
+      "category": "exposure"
+    },
+    {
+      "case_id": "DDI-011",
+      "task": "ddi",
+      "split": "held_out",
+      "medications": [
+        {
+          "ingredient": "losartan",
+          "identifier": "52175"
+        },
+        {
+          "ingredient": "lisinopril",
+          "identifier": "29046"
+        }
+      ],
+      "reference_label": "positive",
+      "reference_severity": null,
+      "evidence_source": "DailyMed",
+      "evidence_version": 2,
+      "evidence_reference": "266e3e99-9c35-cb88-e063-6394a90a402d",
+      "section": "7.4",
+      "review_status": "reference-derived, no clinician adjudication",
+      "category": "dual_blockade"
+    },
+    {
+      "case_id": "DDI-012",
+      "task": "ddi",
+      "split": "held_out",
+      "medications": [
+        {
+          "ingredient": "losartan",
+          "identifier": "52175"
+        },
+        {
+          "ingredient": "aliskiren",
+          "identifier": "325646"
+        }
+      ],
+      "reference_label": "positive",
+      "reference_severity": null,
+      "evidence_source": "DailyMed",
+      "evidence_version": 2,
+      "evidence_reference": "266e3e99-9c35-cb88-e063-6394a90a402d",
+      "section": "7.4",
+      "review_status": "reference-derived, no clinician adjudication",
+      "category": "dual_blockade"
+    },
+    {
+      "case_id": "DDI-013",
+      "task": "ddi",
+      "split": "held_out",
+      "medications": [
+        {
+          "ingredient": "losartan",
+          "identifier": "52175"
+        },
+        {
+          "ingredient": "lithium",
+          "identifier": "6448"
+        }
+      ],
+      "reference_label": "positive",
+      "reference_severity": null,
+      "evidence_source": "DailyMed",
+      "evidence_version": 2,
+      "evidence_reference": "266e3e99-9c35-cb88-e063-6394a90a402d",
+      "section": "7.2",
+      "review_status": "reference-derived, no clinician adjudication",
+      "category": "toxicity"
+    },
+    {
+      "case_id": "DDI-014",
+      "task": "ddi",
+      "split": "held_out",
+      "medications": [
+        {
+          "ingredient": "losartan",
+          "identifier": "52175"
+        },
+        {
+          "ingredient": "rifampin",
+          "identifier": "9384"
+        }
+      ],
+      "reference_label": "positive",
+      "reference_severity": null,
+      "evidence_source": "DailyMed",
+      "evidence_version": 2,
+      "evidence_reference": "266e3e99-9c35-cb88-e063-6394a90a402d",
+      "section": "12.3",
+      "review_status": "reference-derived, no clinician adjudication",
+      "category": "exposure"
+    },
+    {
+      "case_id": "DDI-015",
+      "task": "ddi",
+      "split": "held_out",
+      "medications": [
+        {
+          "ingredient": "losartan",
+          "identifier": "52175"
+        },
+        {
+          "ingredient": "fluconazole",
+          "identifier": "4450"
+        }
+      ],
+      "reference_label": "positive",
+      "reference_severity": null,
+      "evidence_source": "DailyMed",
+      "evidence_version": 2,
+      "evidence_reference": "266e3e99-9c35-cb88-e063-6394a90a402d",
+      "section": "12.3",
+      "review_status": "reference-derived, no clinician adjudication",
+      "category": "exposure"
+    },
+    {
+      "case_id": "DDI-016",
+      "task": "ddi",
+      "split": "held_out",
+      "medications": [
+        {
+          "ingredient": "losartan",
+          "identifier": "52175"
+        },
+        {
+          "ingredient": "erythromycin",
+          "identifier": "4053"
+        }
+      ],
+      "reference_label": "positive",
+      "reference_severity": null,
+      "evidence_source": "DailyMed",
+      "evidence_version": 2,
+      "evidence_reference": "266e3e99-9c35-cb88-e063-6394a90a402d",
+      "section": "12.3",
+      "review_status": "reference-derived, no clinician adjudication",
+      "category": "exposure"
+    },
+    {
+      "case_id": "DDI-017",
+      "task": "ddi",
+      "split": "held_out",
+      "medications": [
+        {
+          "ingredient": "losartan",
+          "identifier": "52175"
+        },
+        {
+          "ingredient": "digoxin",
+          "identifier": "3407"
+        }
+      ],
+      "reference_label": "negative",
+      "reference_severity": null,
+      "evidence_source": "DailyMed",
+      "evidence_version": 2,
+      "evidence_reference": "266e3e99-9c35-cb88-e063-6394a90a402d",
+      "section": "12.3",
+      "review_status": "reference-derived, no clinician adjudication",
+      "category": "negative"
+    },
+    {
+      "case_id": "DDI-018",
+      "task": "ddi",
+      "split": "held_out",
+      "medications": [
+        {
+          "ingredient": "losartan",
+          "identifier": "52175"
+        },
+        {
+          "ingredient": "warfarin",
+          "identifier": "11289"
+        }
+      ],
+      "reference_label": "negative",
+      "reference_severity": null,
+      "evidence_source": "DailyMed",
+      "evidence_version": 2,
+      "evidence_reference": "266e3e99-9c35-cb88-e063-6394a90a402d",
+      "section": "12.3",
+      "review_status": "reference-derived, no clinician adjudication",
+      "category": "negative"
+    },
+    {
+      "case_id": "DDI-019",
+      "task": "ddi",
+      "split": "held_out",
+      "medications": [
+        {
+          "ingredient": "losartan",
+          "identifier": "52175"
+        },
+        {
+          "ingredient": "cimetidine",
+          "identifier": "2541"
+        }
+      ],
+      "reference_label": "negative",
+      "reference_severity": null,
+      "evidence_source": "DailyMed",
+      "evidence_version": 2,
+      "evidence_reference": "266e3e99-9c35-cb88-e063-6394a90a402d",
+      "section": "12.3",
+      "review_status": "reference-derived, no clinician adjudication",
+      "category": "negative"
+    },
+    {
+      "case_id": "DDI-020",
+      "task": "ddi",
+      "split": "held_out",
+      "medications": [
+        {
+          "ingredient": "losartan",
+          "identifier": "52175"
+        },
+        {
+          "ingredient": "phenobarbital",
+          "identifier": "8134"
+        }
+      ],
+      "reference_label": "negative",
+      "reference_severity": null,
+      "evidence_source": "DailyMed",
+      "evidence_version": 2,
+      "evidence_reference": "266e3e99-9c35-cb88-e063-6394a90a402d",
+      "section": "12.3",
+      "review_status": "reference-derived, no clinician adjudication",
+      "category": "negative"
+    },
+    {
+      "case_id": "DDI-021",
+      "task": "ddi",
+      "split": "held_out",
+      "medications": [
+        {
+          "ingredient": "losartan",
+          "identifier": "52175"
+        },
+        {
+          "ingredient": "hydrochlorothiazide",
+          "identifier": "5487"
+        }
+      ],
+      "reference_label": "negative",
+      "reference_severity": null,
+      "evidence_source": "DailyMed",
+      "evidence_version": 2,
+      "evidence_reference": "266e3e99-9c35-cb88-e063-6394a90a402d",
+      "section": "12.3",
+      "review_status": "reference-derived, no clinician adjudication",
+      "category": "negative"
+    },
+    {
+      "case_id": "DDI-022",
+      "task": "ddi",
+      "split": "held_out",
+      "medications": [
+        {
+          "ingredient": "atorvastatin",
+          "identifier": "83367"
+        },
+        {
+          "ingredient": "clarithromycin",
+          "identifier": "21212"
+        }
+      ],
+      "reference_label": "positive",
+      "reference_severity": null,
+      "evidence_source": "DailyMed",
+      "evidence_version": 106,
+      "evidence_reference": "694a6a7f-9d46-46b0-9329-ad8c2bd5e403",
+      "section": "7.1",
+      "review_status": "reference-derived, no clinician adjudication",
+      "category": "muscle"
+    },
+    {
+      "case_id": "DDI-023",
+      "task": "ddi",
+      "split": "held_out",
+      "medications": [
+        {
+          "ingredient": "atorvastatin",
+          "identifier": "83367"
+        },
+        {
+          "ingredient": "cyclosporine",
+          "identifier": "3008"
+        }
+      ],
+      "reference_label": "positive",
+      "reference_severity": null,
+      "evidence_source": "DailyMed",
+      "evidence_version": 106,
+      "evidence_reference": "694a6a7f-9d46-46b0-9329-ad8c2bd5e403",
+      "section": "7.1",
+      "review_status": "reference-derived, no clinician adjudication",
+      "category": "muscle"
+    },
+    {
+      "case_id": "DDI-024",
+      "task": "ddi",
+      "split": "held_out",
+      "medications": [
+        {
+          "ingredient": "atorvastatin",
+          "identifier": "83367"
+        },
+        {
+          "ingredient": "gemfibrozil",
+          "identifier": "4719"
+        }
+      ],
+      "reference_label": "positive",
+      "reference_severity": null,
+      "evidence_source": "DailyMed",
+      "evidence_version": 106,
+      "evidence_reference": "694a6a7f-9d46-46b0-9329-ad8c2bd5e403",
+      "section": "7.1",
+      "review_status": "reference-derived, no clinician adjudication",
+      "category": "muscle"
+    },
+    {
+      "case_id": "DDI-025",
+      "task": "ddi",
+      "split": "held_out",
+      "medications": [
+        {
+          "ingredient": "atorvastatin",
+          "identifier": "83367"
+        },
+        {
+          "ingredient": "erythromycin",
+          "identifier": "4053"
+        }
+      ],
+      "reference_label": "positive",
+      "reference_severity": null,
+      "evidence_source": "DailyMed",
+      "evidence_version": 106,
+      "evidence_reference": "694a6a7f-9d46-46b0-9329-ad8c2bd5e403",
+      "section": "7.1",
+      "review_status": "reference-derived, no clinician adjudication",
+      "category": "muscle"
+    },
+    {
+      "case_id": "DDI-026",
+      "task": "ddi",
+      "split": "held_out",
+      "medications": [
+        {
+          "ingredient": "atorvastatin",
+          "identifier": "83367"
+        },
+        {
+          "ingredient": "rifampin",
+          "identifier": "9384"
+        }
+      ],
+      "reference_label": "positive",
+      "reference_severity": null,
+      "evidence_source": "DailyMed",
+      "evidence_version": 106,
+      "evidence_reference": "694a6a7f-9d46-46b0-9329-ad8c2bd5e403",
+      "section": "7.2",
+      "review_status": "reference-derived, no clinician adjudication",
+      "category": "exposure"
+    },
+    {
+      "case_id": "DDI-027",
+      "task": "ddi",
+      "split": "held_out",
+      "medications": [
+        {
+          "ingredient": "atorvastatin",
+          "identifier": "83367"
+        },
+        {
+          "ingredient": "digoxin",
+          "identifier": "3407"
+        }
+      ],
+      "reference_label": "positive",
+      "reference_severity": null,
+      "evidence_source": "DailyMed",
+      "evidence_version": 106,
+      "evidence_reference": "694a6a7f-9d46-46b0-9329-ad8c2bd5e403",
+      "section": "7.3",
+      "review_status": "reference-derived, no clinician adjudication",
+      "category": "exposure"
+    },
+    {
+      "case_id": "DDI-028",
+      "task": "ddi",
+      "split": "held_out",
+      "medications": [
+        {
+          "ingredient": "atorvastatin",
+          "identifier": "83367"
+        },
+        {
+          "ingredient": "warfarin",
+          "identifier": "11289"
+        }
+      ],
+      "reference_label": "negative",
+      "reference_severity": null,
+      "evidence_source": "DailyMed",
+      "evidence_version": 106,
+      "evidence_reference": "694a6a7f-9d46-46b0-9329-ad8c2bd5e403",
+      "section": "12.3",
+      "review_status": "reference-derived, no clinician adjudication",
+      "category": "negative"
+    },
+    {
+      "case_id": "DDI-029",
+      "task": "ddi",
+      "split": "held_out",
+      "medications": [
+        {
+          "ingredient": "spironolactone",
+          "identifier": "9997"
+        },
+        {
+          "ingredient": "eplerenone",
+          "identifier": "298869"
+        }
+      ],
+      "reference_label": "positive",
+      "reference_severity": null,
+      "evidence_source": "DailyMed",
+      "evidence_version": 1,
+      "evidence_reference": "0347c155-4164-46bb-a554-2d5b96489b6f",
+      "section": "4",
+      "review_status": "reference-derived, no clinician adjudication",
+      "category": "contraindication"
+    },
+    {
+      "case_id": "DDI-030",
+      "task": "ddi",
+      "split": "held_out",
+      "medications": [
+        {
+          "ingredient": "spironolactone",
+          "identifier": "9997"
+        },
+        {
+          "ingredient": "trimethoprim",
+          "identifier": "10829"
+        }
+      ],
+      "reference_label": "positive",
+      "reference_severity": null,
+      "evidence_source": "DailyMed",
+      "evidence_version": 1,
+      "evidence_reference": "0347c155-4164-46bb-a554-2d5b96489b6f",
+      "section": "7.1",
+      "review_status": "reference-derived, no clinician adjudication",
+      "category": "potassium"
+    },
+    {
+      "case_id": "DDI-031",
+      "task": "ddi",
+      "split": "held_out",
+      "medications": [
+        {
+          "ingredient": "spironolactone",
+          "identifier": "9997"
+        },
+        {
+          "ingredient": "lithium",
+          "identifier": "6448"
+        }
+      ],
+      "reference_label": "positive",
+      "reference_severity": null,
+      "evidence_source": "DailyMed",
+      "evidence_version": 1,
+      "evidence_reference": "0347c155-4164-46bb-a554-2d5b96489b6f",
+      "section": "7.2",
+      "review_status": "reference-derived, no clinician adjudication",
+      "category": "toxicity"
+    },
+    {
+      "case_id": "DDI-032",
+      "task": "ddi",
+      "split": "held_out",
+      "medications": [
+        {
+          "ingredient": "spironolactone",
+          "identifier": "9997"
+        },
+        {
+          "ingredient": "digoxin",
+          "identifier": "3407"
+        }
+      ],
+      "reference_label": "positive",
+      "reference_severity": null,
+      "evidence_source": "DailyMed",
+      "evidence_version": 1,
+      "evidence_reference": "0347c155-4164-46bb-a554-2d5b96489b6f",
+      "section": "7.4",
+      "review_status": "reference-derived, no clinician adjudication",
+      "category": "assay"
+    },
+    {
+      "case_id": "DDI-033",
+      "task": "ddi",
+      "split": "held_out",
+      "medications": [
+        {
+          "ingredient": "spironolactone",
+          "identifier": "9997"
+        },
+        {
+          "ingredient": "cholestyramine",
+          "identifier": "2447"
+        }
+      ],
+      "reference_label": "positive",
+      "reference_severity": null,
+      "evidence_source": "DailyMed",
+      "evidence_version": 1,
+      "evidence_reference": "0347c155-4164-46bb-a554-2d5b96489b6f",
+      "section": "7.5",
+      "review_status": "reference-derived, no clinician adjudication",
+      "category": "metabolic"
+    },
+    {
+      "case_id": "DDI-034",
+      "task": "ddi",
+      "split": "held_out",
+      "medications": [
+        {
+          "ingredient": "spironolactone",
+          "identifier": "9997"
+        },
+        {
+          "ingredient": "abiraterone",
+          "identifier": "1100072"
+        }
+      ],
+      "reference_label": "positive",
+      "reference_severity": null,
+      "evidence_source": "DailyMed",
+      "evidence_version": 1,
+      "evidence_reference": "0347c155-4164-46bb-a554-2d5b96489b6f",
+      "section": "7.7",
+      "review_status": "reference-derived, no clinician adjudication",
+      "category": "marker"
+    },
+    {
+      "case_id": "DDI-035",
+      "task": "ddi",
+      "split": "held_out",
+      "medications": [
+        {
+          "ingredient": "clarithromycin",
+          "identifier": "21212"
+        },
+        {
+          "ingredient": "simvastatin",
+          "identifier": "36567"
+        }
+      ],
+      "reference_label": "positive",
+      "reference_severity": null,
+      "evidence_source": "DailyMed",
+      "evidence_version": 3,
+      "evidence_reference": "dea5bd78-7f93-4bc4-a2e4-1b021f5fe098",
+      "section": "4.5",
+      "review_status": "reference-derived, no clinician adjudication",
+      "category": "contraindication"
+    },
+    {
+      "case_id": "DDI-036",
+      "task": "ddi",
+      "split": "held_out",
+      "medications": [
+        {
+          "ingredient": "clarithromycin",
+          "identifier": "21212"
+        },
+        {
+          "ingredient": "digoxin",
+          "identifier": "3407"
+        }
+      ],
+      "reference_label": "positive",
+      "reference_severity": null,
+      "evidence_source": "DailyMed",
+      "evidence_version": 3,
+      "evidence_reference": "dea5bd78-7f93-4bc4-a2e4-1b021f5fe098",
+      "section": "7",
+      "review_status": "reference-derived, no clinician adjudication",
+      "category": "exposure"
+    },
+    {
+      "case_id": "DDI-037",
+      "task": "ddi",
+      "split": "held_out",
+      "medications": [
+        {
+          "ingredient": "clarithromycin",
+          "identifier": "21212"
+        },
+        {
+          "ingredient": "tacrolimus",
+          "identifier": "42316"
+        }
+      ],
+      "reference_label": "positive",
+      "reference_severity": null,
+      "evidence_source": "DailyMed",
+      "evidence_version": 3,
+      "evidence_reference": "dea5bd78-7f93-4bc4-a2e4-1b021f5fe098",
+      "section": "7",
+      "review_status": "reference-derived, no clinician adjudication",
+      "category": "exposure"
+    },
+    {
+      "case_id": "DDI-038",
+      "task": "ddi",
+      "split": "held_out",
+      "medications": [
+        {
+          "ingredient": "clarithromycin",
+          "identifier": "21212"
+        },
+        {
+          "ingredient": "cyclosporine",
+          "identifier": "3008"
+        }
+      ],
+      "reference_label": "positive",
+      "reference_severity": null,
+      "evidence_source": "DailyMed",
+      "evidence_version": 3,
+      "evidence_reference": "dea5bd78-7f93-4bc4-a2e4-1b021f5fe098",
+      "section": "7",
+      "review_status": "reference-derived, no clinician adjudication",
+      "category": "exposure"
+    },
+    {
+      "case_id": "DDI-039",
+      "task": "ddi",
+      "split": "held_out",
+      "medications": [
+        {
+          "ingredient": "clarithromycin",
+          "identifier": "21212"
+        },
+        {
+          "ingredient": "warfarin",
+          "identifier": "11289"
+        }
+      ],
+      "reference_label": "positive",
+      "reference_severity": null,
+      "evidence_source": "DailyMed",
+      "evidence_version": 3,
+      "evidence_reference": "dea5bd78-7f93-4bc4-a2e4-1b021f5fe098",
+      "section": "7",
+      "review_status": "reference-derived, no clinician adjudication",
+      "category": "anticoagulation"
+    },
+    {
+      "case_id": "DDI-040",
+      "task": "ddi",
+      "split": "held_out",
+      "medications": [
+        {
+          "ingredient": "clarithromycin",
+          "identifier": "21212"
+        },
+        {
+          "ingredient": "fluconazole",
+          "identifier": "4450"
+        }
+      ],
+      "reference_label": "positive",
+      "reference_severity": null,
+      "evidence_source": "DailyMed",
+      "evidence_version": 3,
+      "evidence_reference": "dea5bd78-7f93-4bc4-a2e4-1b021f5fe098",
+      "section": "12.3",
+      "review_status": "reference-derived, no clinician adjudication",
+      "category": "exposure"
+    },
+    {
+      "case_id": "CONTEXT-041",
+      "task": "context",
+      "split": "development",
+      "medications": [
+        {
+          "ingredient": "amlodipine",
+          "identifier": "17767"
+        }
+      ],
+      "reference_label": "precaution",
+      "reference_severity": null,
+      "evidence_source": "DailyMed",
+      "evidence_version": 1,
+      "evidence_reference": "9dca041c-d2d3-436d-8d2d-78eb57377a1b",
+      "section": "5.1",
+      "review_status": "reference-derived, no clinician adjudication",
+      "category": "condition",
+      "condition": "severe aortic stenosis"
+    },
+    {
+      "case_id": "CONTEXT-042",
+      "task": "context",
+      "split": "held_out",
+      "medications": [
+        {
+          "ingredient": "losartan",
+          "identifier": "52175"
+        },
+        {
+          "ingredient": "aliskiren",
+          "identifier": "325646"
+        }
+      ],
+      "reference_label": "contraindication",
+      "reference_severity": null,
+      "evidence_source": "DailyMed",
+      "evidence_version": 2,
+      "evidence_reference": "266e3e99-9c35-cb88-e063-6394a90a402d",
+      "section": "4",
+      "review_status": "reference-derived, no clinician adjudication",
+      "category": "condition",
+      "condition": "type 2 diabetes"
+    },
+    {
+      "case_id": "CONTEXT-043",
+      "task": "context",
+      "split": "held_out",
+      "medications": [
+        {
+          "ingredient": "atorvastatin",
+          "identifier": "83367"
+        }
+      ],
+      "reference_label": "contraindication",
+      "reference_severity": null,
+      "evidence_source": "DailyMed",
+      "evidence_version": 106,
+      "evidence_reference": "694a6a7f-9d46-46b0-9329-ad8c2bd5e403",
+      "section": "4",
+      "review_status": "reference-derived, no clinician adjudication",
+      "category": "condition",
+      "condition": "acute liver failure"
+    },
+    {
+      "case_id": "CONTEXT-044",
+      "task": "context",
+      "split": "held_out",
+      "medications": [
+        {
+          "ingredient": "spironolactone",
+          "identifier": "9997"
+        }
+      ],
+      "reference_label": "contraindication",
+      "reference_severity": null,
+      "evidence_source": "DailyMed",
+      "evidence_version": 1,
+      "evidence_reference": "0347c155-4164-46bb-a554-2d5b96489b6f",
+      "section": "4",
+      "review_status": "reference-derived, no clinician adjudication",
+      "category": "condition",
+      "condition": "hyperkalemia"
+    },
+    {
+      "case_id": "NORMALIZE-045",
+      "task": "normalize",
+      "split": "development",
+      "medications": [
+        {
+          "ingredient": "amlodipine",
+          "identifier": "17767"
+        }
+      ],
+      "reference_label": "amlodipine",
+      "reference_severity": null,
+      "evidence_source": "RxNorm",
+      "evidence_version": "07-Dec-2026",
+      "evidence_reference": "17767",
+      "section": "identity",
+      "review_status": "reference-derived, no clinician adjudication",
+      "category": "term",
+      "term": "Norvasc"
+    },
+    {
+      "case_id": "NORMALIZE-046",
+      "task": "normalize",
+      "split": "held_out",
+      "medications": [
+        {
+          "ingredient": "losartan",
+          "identifier": "52175"
+        }
+      ],
+      "reference_label": "losartan",
+      "reference_severity": null,
+      "evidence_source": "RxNorm",
+      "evidence_version": "07-Dec-2026",
+      "evidence_reference": "52175",
+      "section": "identity",
+      "review_status": "reference-derived, no clinician adjudication",
+      "category": "term",
+      "term": "Cozaar"
+    },
+    {
+      "case_id": "NORMALIZE-047",
+      "task": "normalize",
+      "split": "held_out",
+      "medications": [
+        {
+          "ingredient": "atorvastatin",
+          "identifier": "83367"
+        }
+      ],
+      "reference_label": "atorvastatin",
+      "reference_severity": null,
+      "evidence_source": "RxNorm",
+      "evidence_version": "07-Dec-2026",
+      "evidence_reference": "83367",
+      "section": "identity",
+      "review_status": "reference-derived, no clinician adjudication",
+      "category": "term",
+      "term": "Lipitor"
+    },
+    {
+      "case_id": "NORMALIZE-048",
+      "task": "normalize",
+      "split": "held_out",
+      "medications": [
+        {
+          "ingredient": "spironolactone",
+          "identifier": "9997"
+        }
+      ],
+      "reference_label": "spironolactone",
+      "reference_severity": null,
+      "evidence_source": "RxNorm",
+      "evidence_version": "07-Dec-2026",
+      "evidence_reference": "9997",
+      "section": "identity",
+      "review_status": "reference-derived, no clinician adjudication",
+      "category": "term",
+      "term": "Aldactone"
+    },
+    {
+      "case_id": "NORMALIZE-049",
+      "task": "normalize",
+      "split": "held_out",
+      "medications": [
+        {
+          "ingredient": "losartan",
+          "identifier": "52175"
+        }
+      ],
+      "reference_label": "losartan",
+      "reference_severity": null,
+      "evidence_source": "RxNorm",
+      "evidence_version": "07-Dec-2026",
+      "evidence_reference": "52175",
+      "section": "identity",
+      "review_status": "reference-derived, no clinician adjudication",
+      "category": "term",
+      "term": "losartan"
+    },
+    {
+      "case_id": "NORMALIZE-050",
+      "task": "normalize",
+      "split": "held_out",
+      "medications": [
+        {
+          "ingredient": "atorvastatin",
+          "identifier": "83367"
+        }
+      ],
+      "reference_label": "atorvastatin",
+      "reference_severity": null,
+      "evidence_source": "RxNorm",
+      "evidence_version": "07-Dec-2026",
+      "evidence_reference": "83367",
+      "section": "identity",
+      "review_status": "reference-derived, no clinician adjudication",
+      "category": "term",
+      "term": "83367"
+    },
+    {
+      "case_id": "NORMALIZE-051",
+      "task": "normalize",
+      "split": "held_out",
+      "medications": [
+        {
+          "ingredient": "spironolactone",
+          "identifier": "9997"
+        }
+      ],
+      "reference_label": "spironolactone",
+      "reference_severity": null,
+      "evidence_source": "RxNorm",
+      "evidence_version": "07-Dec-2026",
+      "evidence_reference": "9997",
+      "section": "identity",
+      "review_status": "reference-derived, no clinician adjudication",
+      "category": "term",
+      "term": "spironolactone"
+    },
+    {
+      "case_id": "NORMALIZE-052",
+      "task": "normalize",
+      "split": "held_out",
+      "medications": [],
+      "reference_label": "unrecognized",
+      "reference_severity": null,
+      "evidence_source": "synthetic challenge",
+      "evidence_version": "07-Dec-2026",
+      "evidence_reference": "exact-match protocol",
+      "section": "identity",
+      "review_status": "reference-derived, no clinician adjudication",
+      "category": "term",
+      "term": "unlistedxyz"
+    },
+    {
+      "case_id": "NORMALIZE-053",
+      "task": "normalize",
+      "split": "held_out",
+      "medications": [],
+      "reference_label": "ambiguous",
+      "reference_severity": null,
+      "evidence_source": "synthetic challenge",
+      "evidence_version": "07-Dec-2026",
+      "evidence_reference": "exact-match protocol",
+      "section": "identity",
+      "review_status": "reference-derived, no clinician adjudication",
+      "category": "term",
+      "term": "statin"
+    },
+    {
+      "case_id": "DUPLICATE-054",
+      "task": "duplicate",
+      "split": "development",
+      "medications": [
+        {
+          "ingredient": "amlodipine",
+          "identifier": "17767"
+        },
+        {
+          "ingredient": "amlodipine",
+          "identifier": "17767"
+        }
+      ],
+      "reference_label": "duplicate_ingredient",
+      "reference_severity": null,
+      "evidence_source": "RxNorm",
+      "evidence_version": "07-Dec-2026",
+      "evidence_reference": "17767",
+      "section": "identity",
+      "review_status": "reference-derived, no clinician adjudication",
+      "category": "duplicate",
+      "term": "Norvasc"
+    },
+    {
+      "case_id": "DUPLICATE-055",
+      "task": "duplicate",
+      "split": "held_out",
+      "medications": [
+        {
+          "ingredient": "losartan",
+          "identifier": "52175"
+        },
+        {
+          "ingredient": "losartan",
+          "identifier": "52175"
+        }
+      ],
+      "reference_label": "duplicate_ingredient",
+      "reference_severity": null,
+      "evidence_source": "RxNorm",
+      "evidence_version": "07-Dec-2026",
+      "evidence_reference": "52175",
+      "section": "identity",
+      "review_status": "reference-derived, no clinician adjudication",
+      "category": "duplicate",
+      "term": "Cozaar"
+    },
+    {
+      "case_id": "DUPLICATE-056",
+      "task": "duplicate",
+      "split": "held_out",
+      "medications": [
+        {
+          "ingredient": "atorvastatin",
+          "identifier": "83367"
+        },
+        {
+          "ingredient": "atorvastatin",
+          "identifier": "83367"
+        }
+      ],
+      "reference_label": "duplicate_ingredient",
+      "reference_severity": null,
+      "evidence_source": "RxNorm",
+      "evidence_version": "07-Dec-2026",
+      "evidence_reference": "83367",
+      "section": "identity",
+      "review_status": "reference-derived, no clinician adjudication",
+      "category": "duplicate",
+      "term": "Lipitor"
+    }
+  ]
+}

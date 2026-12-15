@@ -1,0 +1,28 @@
+# v1.6.2 Model Provenance
+
+PASS 14; FAIL 5; BLOCKED 9 of 28. PASS coverage 50.0%; 19/28 were evaluated. 4 new external evaluations include 4 performance FAILs.
+
+## Scope and methods
+
+The committed release manifest pins artifact SHA-256 values. Original source inspection located `ai/train_all_diseases.py`, `ai/train.py`, `ai/train_multimodal.py`, `ai/imaging/ecg/ecg_model.py`, `ai/imaging/chest_xray/chest_xray_model.py`, and `ai/medication/medication_ml.py`. The seven synthetic disease generators use seeded generated labels; medication models use a seeded synthetic cohort. Six disease generator/split replays reproduced embedded training metrics, but original test rows, subject IDs, and split manifests were not saved. This is provenance corroboration, not historical held-out replay. Heart replay recovered both local source CSV checksums and reproduced embedded metrics exactly, but found duplicate Cleveland rows across split sides, pre-split preprocessing leakage and a feature-order contract mismatch; this is a reproduced but invalid historical evaluation, not independent evidence.
+
+## Required 14 release artifacts
+
+| Model | Artifact SHA-256 | Dataset / route | N / positive | Accuracy | Sens. | Prec. | F1 | AUROC | Status |
+|---|---|---|---:|---:|---:|---:|---:|---:|---|
+| release:ckd_model.joblib | `191f54e1b754282035c3286d3453ebf9f4139ac6a3790f5584941a6f676e3a64` | https://archive.ics.uci.edu/static/public/336/data.csv / NEW INDEPENDENT EVALUATION | 400 / 250 | 0.62 | 0.992 | 0.6231155778894473 | 0.7654320987654321 | 0.32697333333333334 | FAIL |
+| release:cxr_model_chexpert.pt | `55e4e4bb6c8a63e30301f2a6fe175e97ce37cca0d813f8cf2a231f6c0ebcf1ef` | CheXpert official validation subset with radiologist majority labels; Stanford AIMI / Stanford ML Group / NEW INDEPENDENT EVALUATION | 234 / Atelectasis:80; Cardiomegaly:68; Consolidation:33; Edema:45; Pleural Effusion:67; Pneumonia:8; Pneumothorax:8 | 0.572039072039072 | 0.42857142857142855 | 0.09462759462759462 | 0.14583608097988843 | 0.47595809229468705 | FAIL |
+| release:diabetes_model.joblib | `1559a7497248cac58785938cc6aeee7985158187c64c04b3daf501c6cc64a9ac` | https://openml.org/data/v1/download/37/diabetes.arff / NEW INDEPENDENT EVALUATION | 768 / 268 | 0.3489583333333333 | 1.0 | 0.3489583333333333 | 0.5173745173745173 | 0.5355522388059701 | FAIL |
+| release:ecg_model_ptbxl.pt | `3ecaca395849c4467f098fcec2c8d85785175068f4d05197474b94f8b7a9517e` | NOT VERIFIED / NO VALID EVALUATION AVAILABLE | NOT VERIFIED / NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | BLOCKED |
+| release:fusion_model_gbdt.joblib | `ceec7cc29317c1eb7a39780f9b8428c7aafafe1426f6a0ad85af553c8616143d` | NOT VERIFIED / NO VALID EVALUATION AVAILABLE | NOT VERIFIED / NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | BLOCKED |
+| release:heart_disease_model.joblib | `0662f93dc3a4eba1e2fceab5269ecad6ac1abadb90d6a10d94f9cf3bffd1af8a` | Concatenated local Cleveland heart files (606 rows; duplicated source records) / HISTORICAL HOLDOUT REPRODUCED | 122 / 56 | 0.9344262295081968 | 0.9285714285714286 | 0.9285714285714286 | 0.9285714285714286 | 0.9924242424242424 | FAIL |
+| release:liver_disease_model.joblib | `03e8315d7bcf9e2813286ea67128f291fad9dafb3389260de451fc5b70d71972` | https://archive.ics.uci.edu/static/public/225/data.csv / NEW INDEPENDENT EVALUATION | 583 / 416 | 0.2864493996569468 | 0.0 | 0.0 | 0.0 | 0.6121315062183326 | FAIL |
+| release:medication_adr_model.joblib | `c389a7418e6d87ebc9d100684db0471837c28db9eac9c88c05830fae44b00576` | NOT VERIFIED / NO VALID EVALUATION AVAILABLE | NOT VERIFIED / NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | BLOCKED |
+| release:medication_ddi_model.joblib | `ec2b685f4a1288cf24d1cf0b2f4478b5e7fde438c0f0e53b87c187df66806331` | NOT VERIFIED / NO VALID EVALUATION AVAILABLE | NOT VERIFIED / NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | BLOCKED |
+| release:medication_outcome_model.joblib | `c0d9123b63ec40a40535a546bdc0ae5a4f512e9d1b916ec40e1cac470f4eb615` | NOT VERIFIED / NO VALID EVALUATION AVAILABLE | NOT VERIFIED / NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | BLOCKED |
+| release:pneumonia_model.joblib | `a6548f06043b4b2d3be36d6e868657f690d8ee537f2195ab7a0ad562d17e9fa7` | NOT VERIFIED / NO VALID EVALUATION AVAILABLE | NOT VERIFIED / NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | BLOCKED |
+| release:sepsis_model.joblib | `fdf4648051ee0f44dc318ca422bbc96a659d6f5f423489e7d56ac6b2782cec2a` | NOT VERIFIED / NO VALID EVALUATION AVAILABLE | NOT VERIFIED / NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | BLOCKED |
+| release:stroke_model.joblib | `23f1bd1ec4a8073c1adc89968a5523c74b43058cbe8947a48e49e814d4c7cd3a` | NOT VERIFIED / NO VALID EVALUATION AVAILABLE | NOT VERIFIED / NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | BLOCKED |
+| release:tabular_model_hgb.joblib | `9440d41ae089514b249126e72dd501c73d97604aa2962b97bfa23d7ec1888b53` | NOT VERIFIED / NO VALID EVALUATION AVAILABLE | NOT VERIFIED / NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | BLOCKED |
+
+Each of these rows also contains a `provenance` record in `ai/evaluation/v162_all_model_results.json` with source script hashes, dataset version/checksum status, target definition, feature order, preprocessing, split/seed, subject-ID evidence, embedded metrics where available, and model-selection evidence. Missing data are called out explicitly. No clinical validation is established.

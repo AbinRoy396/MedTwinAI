@@ -1,0 +1,3770 @@
+{
+  "schema_version": 1,
+  "generated_by": "scripts.v162_export_audit.py",
+  "baseline_commit": "410bf0322965fc76305099c4193972c58ea8a126",
+  "branch_head_at_audit": "5bafa44a47a60f34cfee523abfab2b92b3f51e14",
+  "counts": {
+    "PASS": 14,
+    "FAIL": 5,
+    "BLOCKED": 9
+  },
+  "denominator": 28,
+  "pass_coverage_percent": 50.0,
+  "models_evaluated": 19,
+  "new_external_evaluations": 4,
+  "new_historical_holdouts_reproduced": 1,
+  "synthetic_training_holdout_reconstruction": {
+    "models": [
+      "release:ckd_model.joblib",
+      "release:diabetes_model.joblib",
+      "release:liver_disease_model.joblib",
+      "release:pneumonia_model.joblib",
+      "release:stroke_model.joblib",
+      "release:sepsis_model.joblib"
+    ],
+    "result": "reconstructed source/split yields saved embedded metrics; supplemental provenance only, not one of the accepted held-out evidence routes because source cohort/test rows and saved split manifest were not persisted",
+    "independent_clinical_evidence": false
+  },
+  "models_with_unresolved_training_overlap": [
+    "release:heart_disease_model.joblib",
+    "release:tabular_model_hgb.joblib",
+    "release:fusion_model_gbdt.joblib",
+    "release:ecg_model_ptbxl.pt"
+  ],
+  "clinical_evidence_insufficient": 28,
+  "models": [
+    {
+      "model_id": "release:ckd_model.joblib",
+      "model": "ckd_model.joblib",
+      "task": "ckd",
+      "algorithm": "release disease model",
+      "version": "release artifact; see ai/models/registry.json",
+      "artifact": "ai/models/ckd_model.joblib",
+      "artifact_sha256": "191f54e1b754282035c3286d3453ebf9f4139ac6a3790f5584941a6f676e3a64",
+      "dataset": "https://archive.ics.uci.edu/static/public/336/data.csv",
+      "dataset_sha256": "0eeea8d17f5ad8792d854999d6ddf1602ec4e116616f6ccdfdaef0ba8109e694",
+      "train_samples": null,
+      "validation_samples": null,
+      "test_samples": 400,
+      "loading_status": "LOAD_OK",
+      "replay_status": "NOT_RUN",
+      "accuracy": 0.62,
+      "sensitivity": 0.992,
+      "precision": 0.6231155778894473,
+      "f1": 0.7654320987654321,
+      "roc_auc": 0.32697333333333334,
+      "pr_auc": 0.5105034173735828,
+      "validation": "FAIL",
+      "reason": "External benchmark of the exact persisted synthetic-trained artifact; not historical holdout reproduction or clinical validation. Cohort-specific labels and populations limit generalization. No threshold tuning was performed.",
+      "required_action": "Do not deploy this release classifier. Replace/retrain as a new version using governed representative data and a locked independent cohort; preserve this artifact and report.",
+      "independent_validation": false,
+      "original_dataset": "Synthetic-demo CKD feature generator; independent holdout unavailable",
+      "missing_evidence": "Synthetic-demo HGB checkpoint; embedded metrics only. No original held-out rows, labels, split manifest, or independent prediction vector. Releasing the synthetic training cohort would still not establish an independent holdout.",
+      "locally_resolvable": false,
+      "requires_external_data_or_authorization": true,
+      "evidence_route": "NEW INDEPENDENT EVALUATION",
+      "artifact_integrity": "VERIFIED",
+      "artifact_loading": "LOAD_OK",
+      "predictive_evaluation": "EVALUATED",
+      "predictive_performance": "FAIL: below majority baseline or clinically unusable discrimination at the fixed threshold",
+      "clinical_validation": "NOT ESTABLISHED",
+      "provenance": {
+        "source_scripts": [
+          {
+            "path": "ai\\train_all_diseases.py",
+            "sha256": "77351251b4b48c9f3172dc194a0c27c5da702c46ab7990364fc42c90e2867432"
+          }
+        ],
+        "dataset_source_version": "seeded synthetic CKD-like cohort, 400 generated rows; UCI schema inspired, not UCI observations",
+        "dataset_sha256": null,
+        "target_definition": "synthetic thresholded clinical-marker formula with forced class balance; 1=CKD",
+        "features_and_order": [
+          "age",
+          "bp",
+          "sg",
+          "al",
+          "su",
+          "rbc",
+          "pc",
+          "pcc",
+          "ba",
+          "bgr",
+          "bu",
+          "sc",
+          "sod",
+          "pot",
+          "hemo",
+          "pcv",
+          "wc",
+          "rc",
+          "htn",
+          "dm",
+          "cad",
+          "appet",
+          "pe",
+          "ane"
+        ],
+        "output_labels": null,
+        "artifact_metadata": null,
+        "preprocessing": "median imputer and StandardScaler fitted on training partition; boolean features encoded 0/1",
+        "split": "stratified 80/20 row split, random_state=42; no persisted IDs",
+        "random_seed": 42,
+        "subject_identifiers": "Not saved/recovered with this release artifact.",
+        "historical_embedded_metrics": {
+          "accuracy": 0.7375,
+          "f1": 0.8489208633093526,
+          "auc": 0.41083333333333333
+        },
+        "model_selection": "HistGradientBoostingClassifier(max_depth=6, learning_rate=.05, max_iter=300, early_stopping=True, random_state=42)",
+        "provenance_completeness": "PARTIAL; see per-field missingness and blocker notes"
+      },
+      "reproduction_command": "python -m scripts.v162_external_disease_eval",
+      "positive_cases": 250,
+      "balanced_accuracy": 0.496,
+      "specificity": 0.0,
+      "brier": 0.2867312931212647,
+      "confusion_matrix": [
+        [
+          0,
+          150
+        ],
+        [
+          2,
+          248
+        ]
+      ],
+      "confidence_intervals": {
+        "accuracy": [
+          0.6125,
+          0.625
+        ],
+        "sensitivity": [
+          0.98,
+          1.0
+        ],
+        "specificity": [
+          0.0,
+          0.0
+        ],
+        "roc_auc": [
+          0.272413,
+          0.3808016666666667
+        ],
+        "pr_auc": [
+          0.4881017945668683,
+          0.5427615720413377
+        ],
+        "brier": [
+          0.2795495273163539,
+          0.29339888322122104
+        ]
+      },
+      "external_evaluation": {
+        "model_id": "release:ckd_model.joblib",
+        "artifact": "ai/models/ckd_model.joblib",
+        "artifact_sha256": "191f54e1b754282035c3286d3453ebf9f4139ac6a3790f5584941a6f676e3a64",
+        "dataset": "https://archive.ics.uci.edu/static/public/336/data.csv",
+        "dataset_sha256": "0eeea8d17f5ad8792d854999d6ddf1602ec4e116616f6ccdfdaef0ba8109e694",
+        "target_definition": "UCI CKD class=ckd",
+        "feature_names": [
+          "age",
+          "bp",
+          "sg",
+          "al",
+          "su",
+          "rbc",
+          "pc",
+          "pcc",
+          "ba",
+          "bgr",
+          "bu",
+          "sc",
+          "sod",
+          "pot",
+          "hemo",
+          "pcv",
+          "wc",
+          "rc",
+          "htn",
+          "dm",
+          "cad",
+          "appet",
+          "pe",
+          "ane"
+        ],
+        "test_samples": 400,
+        "positive_cases": 250,
+        "threshold": 0.5,
+        "accuracy": 0.62,
+        "balanced_accuracy": 0.496,
+        "sensitivity": 0.992,
+        "specificity": 0.0,
+        "precision": 0.6231155778894473,
+        "f1": 0.7654320987654321,
+        "roc_auc": 0.32697333333333334,
+        "pr_auc": 0.5105034173735828,
+        "brier": 0.2867312931212647,
+        "confusion_matrix": [
+          [
+            0,
+            150
+          ],
+          [
+            2,
+            248
+          ]
+        ],
+        "majority_baseline_accuracy": 0.625,
+        "ci95_percentile_class_stratified_bootstrap_2000": {
+          "accuracy": [
+            0.6125,
+            0.625
+          ],
+          "sensitivity": [
+            0.98,
+            1.0
+          ],
+          "specificity": [
+            0.0,
+            0.0
+          ],
+          "roc_auc": [
+            0.272413,
+            0.3808016666666667
+          ],
+          "pr_auc": [
+            0.4881017945668683,
+            0.5427615720413377
+          ],
+          "brier": [
+            0.2795495273163539,
+            0.29339888322122104
+          ]
+        },
+        "evidence_route": "NEW INDEPENDENT EVALUATION",
+        "predictive_evaluation": "EVALUATED",
+        "performance_status": "FAIL",
+        "validation": "FAIL",
+        "limitations": "External benchmark of the exact persisted synthetic-trained artifact; not historical holdout reproduction or clinical validation. Cohort-specific labels and populations limit generalization. No threshold tuning was performed."
+      }
+    },
+    {
+      "model_id": "release:ckd_public.joblib",
+      "model": "ckd_public.joblib",
+      "task": "ckd",
+      "algorithm": "public UCI classifier",
+      "version": "release artifact; see ai/models/registry.json",
+      "artifact": "ai/models/ckd_public.joblib",
+      "artifact_sha256": "52a10f1174ae71be55fcc886a99b23976a14fc7f19de62a9c49aad57cda47b1d",
+      "dataset": "https://archive.ics.uci.edu/static/public/336/data.csv",
+      "dataset_sha256": "0eeea8d17f5ad8792d854999d6ddf1602ec4e116616f6ccdfdaef0ba8109e694",
+      "train_samples": null,
+      "validation_samples": null,
+      "test_samples": 100,
+      "loading_status": "LOAD_OK",
+      "replay_status": "REPRODUCED",
+      "accuracy": 0.99,
+      "sensitivity": 0.9838709677419355,
+      "precision": 1.0,
+      "f1": 0.991869918699187,
+      "roc_auc": 1.0,
+      "pr_auc": 1.0,
+      "validation": "PASS",
+      "reason": "Fresh inference replay on checksum-verified held-out public data.",
+      "independent_validation": true,
+      "evidence_route": "HISTORICAL HOLDOUT REPRODUCED",
+      "artifact_integrity": "VERIFIED",
+      "artifact_loading": "LOAD_OK",
+      "predictive_evaluation": "EVALUATED",
+      "predictive_performance": "METRICS REPRODUCED; quality assessed separately",
+      "clinical_validation": "NOT ESTABLISHED",
+      "reproduction_command": "python -m scripts.v16_validate_models --all",
+      "confidence_intervals": "NOT VERIFIED"
+    },
+    {
+      "model_id": "release:cxr_model_chexpert.pt",
+      "model": "cxr_model_chexpert.pt",
+      "task": "chest X-ray",
+      "algorithm": "DenseNet121, 7 labels",
+      "version": "release artifact; see ai/models/registry.json",
+      "artifact": "ai/models/cxr_model_chexpert.pt",
+      "artifact_sha256": "55e4e4bb6c8a63e30301f2a6fe175e97ce37cca0d813f8cf2a231f6c0ebcf1ef",
+      "dataset": "CheXpert official validation subset with radiologist majority labels; Stanford AIMI / Stanford ML Group",
+      "dataset_sha256": "f56893bde2141ef2958a8a676179268738a41c69bbb189135c645e7ae882d20b",
+      "train_samples": null,
+      "validation_samples": null,
+      "test_samples": 234,
+      "loading_status": "STRICT_STATE_LOAD_OK",
+      "replay_status": "NOT_RUN",
+      "accuracy": 0.572039072039072,
+      "sensitivity": 0.42857142857142855,
+      "precision": 0.09462759462759462,
+      "f1": 0.14583608097988843,
+      "roc_auc": 0.47595809229468705,
+      "pr_auc": 0.20307380776651307,
+      "validation": "FAIL",
+      "reason": "Only the locally staged official validation subset (234 images/200 patients) was used. The exact checkpoint metadata identifies it as a development stub; the official training/validation patient ID overlap check against local train.csv was zero. This benchmark does not establish clinical validity or generalization.",
+      "required_action": "Do not deploy this release classifier. Replace/retrain as a new version using governed representative data and a locked independent cohort; preserve this artifact and report.",
+      "independent_validation": false,
+      "original_dataset": "CheXpert; authorized images and patient holdout unavailable",
+      "missing_evidence": "Strict checkpoint load succeeds, but CheXpert image files and patient-level held-out manifest are not present locally. The available PneumoniaMNIST research checkpoint is a different artifact and cannot substitute.",
+      "locally_resolvable": false,
+      "requires_external_data_or_authorization": true,
+      "evidence_route": "NEW INDEPENDENT EVALUATION",
+      "artifact_integrity": "VERIFIED",
+      "artifact_loading": "STRICT_LOAD_OK_AFTER_NAMESPACE_COMPATIBILITY_ADAPTER",
+      "predictive_evaluation": "EVALUATED",
+      "predictive_performance": "FAIL: below majority baseline or clinically unusable discrimination at the fixed threshold",
+      "clinical_validation": "NOT ESTABLISHED",
+      "provenance": {
+        "source_scripts": [
+          {
+            "path": "ai\\train.py",
+            "sha256": "094b0ff88733e59b564fbcd368547398d6ed33d32cf949a282ba86a0f47483d1"
+          },
+          {
+            "path": "ai\\imaging\\chest_xray\\chest_xray_model.py",
+            "sha256": "d792ebf0a3e6c0737fd50068791594f30db8d42a553100050026ad6eaa019fb7"
+          }
+        ],
+        "dataset_source_version": "CheXpert claimed; source files, download checksum and exact run manifest unavailable",
+        "dataset_sha256": null,
+        "target_definition": "seven multi-label CheXpert findings; uncertainty policy ones in trainer",
+        "features_and_order": {
+          "image_size": [
+            224,
+            224
+          ],
+          "classes": [
+            "Atelectasis",
+            "Cardiomegaly",
+            "Consolidation",
+            "Edema",
+            "Pleural Effusion",
+            "Pneumonia",
+            "Pneumothorax"
+          ]
+        },
+        "output_labels": null,
+        "artifact_metadata": {
+          "version": "1.0-chexpert-dev-stub",
+          "threshold": 0.5,
+          "note": "Development stub - replace with trained weights from GPU training on real CheXpert data"
+        },
+        "preprocessing": "224x224 resize, ToTensor, ImageNet mean/std normalization; DenseNet121 sigmoid outputs",
+        "split": "row-level random 80/20 split random_state=42 in trainer; patient separation not established; original IDs absent",
+        "random_seed": 42,
+        "subject_identifiers": "Not saved/recovered with this release artifact.",
+        "historical_embedded_metrics": null,
+        "model_selection": "trainer defaults 30 epochs, batch 16, AdamW lr=1e-4; exact release invocation/model selection unavailable",
+        "provenance_completeness": "PARTIAL; see per-field missingness and blocker notes"
+      },
+      "reproduction_command": "python -m scripts.v162_external_cxr_eval",
+      "positive_cases": {
+        "Atelectasis": 80,
+        "Cardiomegaly": 68,
+        "Consolidation": 33,
+        "Edema": 45,
+        "Pleural Effusion": 67,
+        "Pneumonia": 8,
+        "Pneumothorax": 8
+      },
+      "specificity": 0.5714285714285714,
+      "brier": 0.269697242042824,
+      "confusion_matrix": {
+        "Atelectasis": [
+          [
+            0,
+            154
+          ],
+          [
+            0,
+            80
+          ]
+        ],
+        "Cardiomegaly": [
+          [
+            166,
+            0
+          ],
+          [
+            68,
+            0
+          ]
+        ],
+        "Consolidation": [
+          [
+            201,
+            0
+          ],
+          [
+            33,
+            0
+          ]
+        ],
+        "Edema": [
+          [
+            189,
+            0
+          ],
+          [
+            45,
+            0
+          ]
+        ],
+        "Pleural Effusion": [
+          [
+            0,
+            167
+          ],
+          [
+            0,
+            67
+          ]
+        ],
+        "Pneumonia": [
+          [
+            0,
+            226
+          ],
+          [
+            0,
+            8
+          ]
+        ],
+        "Pneumothorax": [
+          [
+            226,
+            0
+          ],
+          [
+            8,
+            0
+          ]
+        ]
+      },
+      "confidence_intervals": {
+        "Atelectasis": {
+          "accuracy": [
+            0.2782487922705314,
+            0.40697063805759454
+          ],
+          "sensitivity": [
+            1.0,
+            1.0
+          ],
+          "specificity": [
+            0.0,
+            0.0
+          ],
+          "precision": [
+            0.2782487922705314,
+            0.40697063805759454
+          ],
+          "f1": [
+            0.4353593611357586,
+            0.5785061728395061
+          ],
+          "roc_auc": [
+            0.32307921630280506,
+            0.4822880702170817
+          ],
+          "pr_auc": [
+            0.22027545438416082,
+            0.35532310689942187
+          ],
+          "brier": [
+            0.32843609743012253,
+            0.38144406832447303
+          ]
+        },
+        "Cardiomegaly": {
+          "accuracy": [
+            0.6447053775743707,
+            0.7689235570771519
+          ],
+          "sensitivity": [
+            0.0,
+            0.0
+          ],
+          "specificity": [
+            1.0,
+            1.0
+          ],
+          "precision": [
+            0.0,
+            0.0
+          ],
+          "f1": [
+            0.0,
+            0.0
+          ],
+          "roc_auc": [
+            0.5015464426877471,
+            0.6735902838672363
+          ],
+          "pr_auc": [
+            0.277110740382449,
+            0.4957840547160577
+          ],
+          "brier": [
+            0.23584328783658284,
+            0.24263879136232488
+          ]
+        },
+        "Consolidation": {
+          "accuracy": [
+            0.8095031055900621,
+            0.90284025040575
+          ],
+          "sensitivity": [
+            0.0,
+            0.0
+          ],
+          "specificity": [
+            1.0,
+            1.0
+          ],
+          "precision": [
+            0.0,
+            0.0
+          ],
+          "f1": [
+            0.0,
+            0.0
+          ],
+          "roc_auc": [
+            0.49628663669179657,
+            0.7148952440391652
+          ],
+          "pr_auc": [
+            0.13067230981363,
+            0.37456705311114097
+          ],
+          "brier": [
+            0.2171044526309371,
+            0.22494579823099844
+          ]
+        },
+        "Edema": {
+          "accuracy": [
+            0.7510284810126583,
+            0.8577729885057471
+          ],
+          "sensitivity": [
+            0.0,
+            0.0
+          ],
+          "specificity": [
+            1.0,
+            1.0
+          ],
+          "precision": [
+            0.0,
+            0.0
+          ],
+          "f1": [
+            0.0,
+            0.0
+          ],
+          "roc_auc": [
+            0.5210373350732201,
+            0.7036119316790831
+          ],
+          "pr_auc": [
+            0.17808661359841493,
+            0.3896072500192781
+          ],
+          "brier": [
+            0.22035518607032828,
+            0.2295813234735139
+          ]
+        },
+        "Pleural Effusion": {
+          "accuracy": [
+            0.22745797177502483,
+            0.3480405848720592
+          ],
+          "sensitivity": [
+            1.0,
+            1.0
+          ],
+          "specificity": [
+            0.0,
+            0.0
+          ],
+          "precision": [
+            0.22745797177502483,
+            0.3480405848720592
+          ],
+          "f1": [
+            0.3706163054027823,
+            0.5163651264922373
+          ],
+          "roc_auc": [
+            0.2692386896117567,
+            0.43081779586834734
+          ],
+          "pr_auc": [
+            0.17270216304464067,
+            0.30508912141286987
+          ],
+          "brier": [
+            0.2589366668179053,
+            0.2650972547962272
+          ]
+        },
+        "Pneumonia": {
+          "accuracy": [
+            0.012819148936170213,
+            0.05752212389380531
+          ],
+          "sensitivity": [
+            1.0,
+            1.0
+          ],
+          "specificity": [
+            0.0,
+            0.0
+          ],
+          "precision": [
+            0.012819148936170213,
+            0.05752212389380531
+          ],
+          "f1": [
+            0.025313796404637805,
+            0.1087866108786611
+          ],
+          "roc_auc": [
+            0.3177229186898561,
+            0.6776690967470259
+          ],
+          "pr_auc": [
+            0.018434923719118798,
+            0.09521610941603426
+          ],
+          "brier": [
+            0.36478938928203053,
+            0.375344388955679
+          ]
+        },
+        "Pneumothorax": {
+          "accuracy": [
+            0.9294541548856168,
+            0.9917029523760736
+          ],
+          "sensitivity": [
+            0.0,
+            0.0
+          ],
+          "specificity": [
+            1.0,
+            1.0
+          ],
+          "precision": [
+            0.0,
+            0.0
+          ],
+          "f1": [
+            0.0,
+            0.0
+          ],
+          "roc_auc": [
+            0.16273382403897108,
+            0.40812661005629236
+          ],
+          "pr_auc": [
+            0.008309293671908725,
+            0.052797076306774327
+          ],
+          "brier": [
+            0.21282422485476454,
+            0.21805461744867077
+          ]
+        }
+      },
+      "class_metrics": {
+        "Atelectasis": {
+          "n_images": 234,
+          "n_patients": 200,
+          "positive_cases": 80,
+          "accuracy": 0.3418803418803419,
+          "sensitivity": 1.0,
+          "specificity": 0.0,
+          "precision": 0.3418803418803419,
+          "f1": 0.5095541401273885,
+          "roc_auc": 0.4017857142857143,
+          "pr_auc": 0.2784192030429834,
+          "brier": 0.355731927301946,
+          "confusion_matrix": [
+            [
+              0,
+              154
+            ],
+            [
+              0,
+              80
+            ]
+          ],
+          "false_positives": 154,
+          "false_negatives": 0,
+          "majority_baseline_accuracy": 0.6581196581196581,
+          "ci95_patient_bootstrap": {
+            "accuracy": [
+              0.2782487922705314,
+              0.40697063805759454
+            ],
+            "sensitivity": [
+              1.0,
+              1.0
+            ],
+            "specificity": [
+              0.0,
+              0.0
+            ],
+            "precision": [
+              0.2782487922705314,
+              0.40697063805759454
+            ],
+            "f1": [
+              0.4353593611357586,
+              0.5785061728395061
+            ],
+            "roc_auc": [
+              0.32307921630280506,
+              0.4822880702170817
+            ],
+            "pr_auc": [
+              0.22027545438416082,
+              0.35532310689942187
+            ],
+            "brier": [
+              0.32843609743012253,
+              0.38144406832447303
+            ]
+          },
+          "bootstrap_valid_replicates": {
+            "accuracy": 1000,
+            "sensitivity": 1000,
+            "specificity": 1000,
+            "precision": 1000,
+            "f1": 1000,
+            "roc_auc": 1000,
+            "pr_auc": 1000,
+            "brier": 1000
+          }
+        },
+        "Cardiomegaly": {
+          "n_images": 234,
+          "n_patients": 200,
+          "positive_cases": 68,
+          "accuracy": 0.7094017094017094,
+          "sensitivity": 0.0,
+          "specificity": 1.0,
+          "precision": 0.0,
+          "f1": 0.0,
+          "roc_auc": 0.593905031892275,
+          "pr_auc": 0.37282457297202154,
+          "brier": 0.23908626518213238,
+          "confusion_matrix": [
+            [
+              166,
+              0
+            ],
+            [
+              68,
+              0
+            ]
+          ],
+          "false_positives": 0,
+          "false_negatives": 68,
+          "majority_baseline_accuracy": 0.7094017094017093,
+          "ci95_patient_bootstrap": {
+            "accuracy": [
+              0.6447053775743707,
+              0.7689235570771519
+            ],
+            "sensitivity": [
+              0.0,
+              0.0
+            ],
+            "specificity": [
+              1.0,
+              1.0
+            ],
+            "precision": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              0.0,
+              0.0
+            ],
+            "roc_auc": [
+              0.5015464426877471,
+              0.6735902838672363
+            ],
+            "pr_auc": [
+              0.277110740382449,
+              0.4957840547160577
+            ],
+            "brier": [
+              0.23584328783658284,
+              0.24263879136232488
+            ]
+          },
+          "bootstrap_valid_replicates": {
+            "accuracy": 1000,
+            "sensitivity": 1000,
+            "specificity": 1000,
+            "precision": 1000,
+            "f1": 1000,
+            "roc_auc": 1000,
+            "pr_auc": 1000,
+            "brier": 1000
+          }
+        },
+        "Consolidation": {
+          "n_images": 234,
+          "n_patients": 200,
+          "positive_cases": 33,
+          "accuracy": 0.8589743589743589,
+          "sensitivity": 0.0,
+          "specificity": 1.0,
+          "precision": 0.0,
+          "f1": 0.0,
+          "roc_auc": 0.6081712648876828,
+          "pr_auc": 0.22782368550395876,
+          "brier": 0.22082783627873154,
+          "confusion_matrix": [
+            [
+              201,
+              0
+            ],
+            [
+              33,
+              0
+            ]
+          ],
+          "false_positives": 0,
+          "false_negatives": 33,
+          "majority_baseline_accuracy": 0.858974358974359,
+          "ci95_patient_bootstrap": {
+            "accuracy": [
+              0.8095031055900621,
+              0.90284025040575
+            ],
+            "sensitivity": [
+              0.0,
+              0.0
+            ],
+            "specificity": [
+              1.0,
+              1.0
+            ],
+            "precision": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              0.0,
+              0.0
+            ],
+            "roc_auc": [
+              0.49628663669179657,
+              0.7148952440391652
+            ],
+            "pr_auc": [
+              0.13067230981363,
+              0.37456705311114097
+            ],
+            "brier": [
+              0.2171044526309371,
+              0.22494579823099844
+            ]
+          },
+          "bootstrap_valid_replicates": {
+            "accuracy": 1000,
+            "sensitivity": 1000,
+            "specificity": 1000,
+            "precision": 1000,
+            "f1": 1000,
+            "roc_auc": 1000,
+            "pr_auc": 1000,
+            "brier": 1000
+          }
+        },
+        "Edema": {
+          "n_images": 234,
+          "n_patients": 200,
+          "positive_cases": 45,
+          "accuracy": 0.8076923076923077,
+          "sensitivity": 0.0,
+          "specificity": 1.0,
+          "precision": 0.0,
+          "f1": 0.0,
+          "roc_auc": 0.618694885361552,
+          "pr_auc": 0.25890017156790607,
+          "brier": 0.22467297209053488,
+          "confusion_matrix": [
+            [
+              189,
+              0
+            ],
+            [
+              45,
+              0
+            ]
+          ],
+          "false_positives": 0,
+          "false_negatives": 45,
+          "majority_baseline_accuracy": 0.8076923076923077,
+          "ci95_patient_bootstrap": {
+            "accuracy": [
+              0.7510284810126583,
+              0.8577729885057471
+            ],
+            "sensitivity": [
+              0.0,
+              0.0
+            ],
+            "specificity": [
+              1.0,
+              1.0
+            ],
+            "precision": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              0.0,
+              0.0
+            ],
+            "roc_auc": [
+              0.5210373350732201,
+              0.7036119316790831
+            ],
+            "pr_auc": [
+              0.17808661359841493,
+              0.3896072500192781
+            ],
+            "brier": [
+              0.22035518607032828,
+              0.2295813234735139
+            ]
+          },
+          "bootstrap_valid_replicates": {
+            "accuracy": 1000,
+            "sensitivity": 1000,
+            "specificity": 1000,
+            "precision": 1000,
+            "f1": 1000,
+            "roc_auc": 1000,
+            "pr_auc": 1000,
+            "brier": 1000
+          }
+        },
+        "Pleural Effusion": {
+          "n_images": 234,
+          "n_patients": 200,
+          "positive_cases": 67,
+          "accuracy": 0.2863247863247863,
+          "sensitivity": 1.0,
+          "specificity": 0.0,
+          "precision": 0.2863247863247863,
+          "f1": 0.44518272425249167,
+          "roc_auc": 0.3458754133523997,
+          "pr_auc": 0.21964175495296717,
+          "brier": 0.2621171925498671,
+          "confusion_matrix": [
+            [
+              0,
+              167
+            ],
+            [
+              0,
+              67
+            ]
+          ],
+          "false_positives": 167,
+          "false_negatives": 0,
+          "majority_baseline_accuracy": 0.7136752136752137,
+          "ci95_patient_bootstrap": {
+            "accuracy": [
+              0.22745797177502483,
+              0.3480405848720592
+            ],
+            "sensitivity": [
+              1.0,
+              1.0
+            ],
+            "specificity": [
+              0.0,
+              0.0
+            ],
+            "precision": [
+              0.22745797177502483,
+              0.3480405848720592
+            ],
+            "f1": [
+              0.3706163054027823,
+              0.5163651264922373
+            ],
+            "roc_auc": [
+              0.2692386896117567,
+              0.43081779586834734
+            ],
+            "pr_auc": [
+              0.17270216304464067,
+              0.30508912141286987
+            ],
+            "brier": [
+              0.2589366668179053,
+              0.2650972547962272
+            ]
+          },
+          "bootstrap_valid_replicates": {
+            "accuracy": 1000,
+            "sensitivity": 1000,
+            "specificity": 1000,
+            "precision": 1000,
+            "f1": 1000,
+            "roc_auc": 1000,
+            "pr_auc": 1000,
+            "brier": 1000
+          }
+        },
+        "Pneumonia": {
+          "n_images": 234,
+          "n_patients": 200,
+          "positive_cases": 8,
+          "accuracy": 0.03418803418803419,
+          "sensitivity": 1.0,
+          "specificity": 0.0,
+          "precision": 0.03418803418803419,
+          "f1": 0.06611570247933884,
+          "roc_auc": 0.4922566371681416,
+          "pr_auc": 0.039065282024675865,
+          "brier": 0.3703719063976009,
+          "confusion_matrix": [
+            [
+              0,
+              226
+            ],
+            [
+              0,
+              8
+            ]
+          ],
+          "false_positives": 226,
+          "false_negatives": 0,
+          "majority_baseline_accuracy": 0.9658119658119658,
+          "ci95_patient_bootstrap": {
+            "accuracy": [
+              0.012819148936170213,
+              0.05752212389380531
+            ],
+            "sensitivity": [
+              1.0,
+              1.0
+            ],
+            "specificity": [
+              0.0,
+              0.0
+            ],
+            "precision": [
+              0.012819148936170213,
+              0.05752212389380531
+            ],
+            "f1": [
+              0.025313796404637805,
+              0.1087866108786611
+            ],
+            "roc_auc": [
+              0.3177229186898561,
+              0.6776690967470259
+            ],
+            "pr_auc": [
+              0.018434923719118798,
+              0.09521610941603426
+            ],
+            "brier": [
+              0.36478938928203053,
+              0.375344388955679
+            ]
+          },
+          "bootstrap_valid_replicates": {
+            "accuracy": 1000,
+            "sensitivity": 1000,
+            "specificity": 1000,
+            "precision": 1000,
+            "f1": 1000,
+            "roc_auc": 1000,
+            "pr_auc": 1000,
+            "brier": 1000
+          }
+        },
+        "Pneumothorax": {
+          "n_images": 234,
+          "n_patients": 200,
+          "positive_cases": 8,
+          "accuracy": 0.9658119658119658,
+          "sensitivity": 0.0,
+          "specificity": 1.0,
+          "precision": 0.0,
+          "f1": 0.0,
+          "roc_auc": 0.27101769911504425,
+          "pr_auc": 0.024841984301078524,
+          "brier": 0.21507259449895513,
+          "confusion_matrix": [
+            [
+              226,
+              0
+            ],
+            [
+              8,
+              0
+            ]
+          ],
+          "false_positives": 0,
+          "false_negatives": 8,
+          "majority_baseline_accuracy": 0.9658119658119658,
+          "ci95_patient_bootstrap": {
+            "accuracy": [
+              0.9294541548856168,
+              0.9917029523760736
+            ],
+            "sensitivity": [
+              0.0,
+              0.0
+            ],
+            "specificity": [
+              1.0,
+              1.0
+            ],
+            "precision": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              0.0,
+              0.0
+            ],
+            "roc_auc": [
+              0.16273382403897108,
+              0.40812661005629236
+            ],
+            "pr_auc": [
+              0.008309293671908725,
+              0.052797076306774327
+            ],
+            "brier": [
+              0.21282422485476454,
+              0.21805461744867077
+            ]
+          },
+          "bootstrap_valid_replicates": {
+            "accuracy": 1000,
+            "sensitivity": 1000,
+            "specificity": 1000,
+            "precision": 1000,
+            "f1": 1000,
+            "roc_auc": 996,
+            "pr_auc": 996,
+            "brier": 1000
+          }
+        }
+      },
+      "external_evaluation": {
+        "model_id": "release:cxr_model_chexpert.pt",
+        "artifact": "ai/models/cxr_model_chexpert.pt",
+        "artifact_sha256": "55e4e4bb6c8a63e30301f2a6fe175e97ce37cca0d813f8cf2a231f6c0ebcf1ef",
+        "checkpoint_metadata": {
+          "target_classes": [
+            "Atelectasis",
+            "Cardiomegaly",
+            "Consolidation",
+            "Edema",
+            "Pleural Effusion",
+            "Pneumonia",
+            "Pneumothorax"
+          ],
+          "version": "1.0-chexpert-dev-stub",
+          "threshold": 0.5,
+          "img_size": 224,
+          "note": "Development stub - replace with trained weights from GPU training on real CheXpert data"
+        },
+        "dataset": "CheXpert official validation subset with radiologist majority labels; Stanford AIMI / Stanford ML Group",
+        "dataset_reference": "https://stanfordmlgroup.github.io/competitions/chexpert/",
+        "dataset_manifest_sha256": "f56893bde2141ef2958a8a676179268738a41c69bbb189135c645e7ae882d20b",
+        "dataset_bytes_in_manifest": 508390900,
+        "label_csv_sha256": "7739f6850dc581938aebe13ccc1931e6d980cf7e981cbcd255068b3aac3ef442",
+        "images": 234,
+        "patients": 200,
+        "train_csv_patient_overlap": 0,
+        "test_samples": 234,
+        "positive_cases": {
+          "Atelectasis": 80,
+          "Cardiomegaly": 68,
+          "Consolidation": 33,
+          "Edema": 45,
+          "Pleural Effusion": 67,
+          "Pneumonia": 8,
+          "Pneumothorax": 8
+        },
+        "threshold": 0.5,
+        "class_metrics": {
+          "Atelectasis": {
+            "n_images": 234,
+            "n_patients": 200,
+            "positive_cases": 80,
+            "accuracy": 0.3418803418803419,
+            "sensitivity": 1.0,
+            "specificity": 0.0,
+            "precision": 0.3418803418803419,
+            "f1": 0.5095541401273885,
+            "roc_auc": 0.4017857142857143,
+            "pr_auc": 0.2784192030429834,
+            "brier": 0.355731927301946,
+            "confusion_matrix": [
+              [
+                0,
+                154
+              ],
+              [
+                0,
+                80
+              ]
+            ],
+            "false_positives": 154,
+            "false_negatives": 0,
+            "majority_baseline_accuracy": 0.6581196581196581,
+            "ci95_patient_bootstrap": {
+              "accuracy": [
+                0.2782487922705314,
+                0.40697063805759454
+              ],
+              "sensitivity": [
+                1.0,
+                1.0
+              ],
+              "specificity": [
+                0.0,
+                0.0
+              ],
+              "precision": [
+                0.2782487922705314,
+                0.40697063805759454
+              ],
+              "f1": [
+                0.4353593611357586,
+                0.5785061728395061
+              ],
+              "roc_auc": [
+                0.32307921630280506,
+                0.4822880702170817
+              ],
+              "pr_auc": [
+                0.22027545438416082,
+                0.35532310689942187
+              ],
+              "brier": [
+                0.32843609743012253,
+                0.38144406832447303
+              ]
+            },
+            "bootstrap_valid_replicates": {
+              "accuracy": 1000,
+              "sensitivity": 1000,
+              "specificity": 1000,
+              "precision": 1000,
+              "f1": 1000,
+              "roc_auc": 1000,
+              "pr_auc": 1000,
+              "brier": 1000
+            }
+          },
+          "Cardiomegaly": {
+            "n_images": 234,
+            "n_patients": 200,
+            "positive_cases": 68,
+            "accuracy": 0.7094017094017094,
+            "sensitivity": 0.0,
+            "specificity": 1.0,
+            "precision": 0.0,
+            "f1": 0.0,
+            "roc_auc": 0.593905031892275,
+            "pr_auc": 0.37282457297202154,
+            "brier": 0.23908626518213238,
+            "confusion_matrix": [
+              [
+                166,
+                0
+              ],
+              [
+                68,
+                0
+              ]
+            ],
+            "false_positives": 0,
+            "false_negatives": 68,
+            "majority_baseline_accuracy": 0.7094017094017093,
+            "ci95_patient_bootstrap": {
+              "accuracy": [
+                0.6447053775743707,
+                0.7689235570771519
+              ],
+              "sensitivity": [
+                0.0,
+                0.0
+              ],
+              "specificity": [
+                1.0,
+                1.0
+              ],
+              "precision": [
+                0.0,
+                0.0
+              ],
+              "f1": [
+                0.0,
+                0.0
+              ],
+              "roc_auc": [
+                0.5015464426877471,
+                0.6735902838672363
+              ],
+              "pr_auc": [
+                0.277110740382449,
+                0.4957840547160577
+              ],
+              "brier": [
+                0.23584328783658284,
+                0.24263879136232488
+              ]
+            },
+            "bootstrap_valid_replicates": {
+              "accuracy": 1000,
+              "sensitivity": 1000,
+              "specificity": 1000,
+              "precision": 1000,
+              "f1": 1000,
+              "roc_auc": 1000,
+              "pr_auc": 1000,
+              "brier": 1000
+            }
+          },
+          "Consolidation": {
+            "n_images": 234,
+            "n_patients": 200,
+            "positive_cases": 33,
+            "accuracy": 0.8589743589743589,
+            "sensitivity": 0.0,
+            "specificity": 1.0,
+            "precision": 0.0,
+            "f1": 0.0,
+            "roc_auc": 0.6081712648876828,
+            "pr_auc": 0.22782368550395876,
+            "brier": 0.22082783627873154,
+            "confusion_matrix": [
+              [
+                201,
+                0
+              ],
+              [
+                33,
+                0
+              ]
+            ],
+            "false_positives": 0,
+            "false_negatives": 33,
+            "majority_baseline_accuracy": 0.858974358974359,
+            "ci95_patient_bootstrap": {
+              "accuracy": [
+                0.8095031055900621,
+                0.90284025040575
+              ],
+              "sensitivity": [
+                0.0,
+                0.0
+              ],
+              "specificity": [
+                1.0,
+                1.0
+              ],
+              "precision": [
+                0.0,
+                0.0
+              ],
+              "f1": [
+                0.0,
+                0.0
+              ],
+              "roc_auc": [
+                0.49628663669179657,
+                0.7148952440391652
+              ],
+              "pr_auc": [
+                0.13067230981363,
+                0.37456705311114097
+              ],
+              "brier": [
+                0.2171044526309371,
+                0.22494579823099844
+              ]
+            },
+            "bootstrap_valid_replicates": {
+              "accuracy": 1000,
+              "sensitivity": 1000,
+              "specificity": 1000,
+              "precision": 1000,
+              "f1": 1000,
+              "roc_auc": 1000,
+              "pr_auc": 1000,
+              "brier": 1000
+            }
+          },
+          "Edema": {
+            "n_images": 234,
+            "n_patients": 200,
+            "positive_cases": 45,
+            "accuracy": 0.8076923076923077,
+            "sensitivity": 0.0,
+            "specificity": 1.0,
+            "precision": 0.0,
+            "f1": 0.0,
+            "roc_auc": 0.618694885361552,
+            "pr_auc": 0.25890017156790607,
+            "brier": 0.22467297209053488,
+            "confusion_matrix": [
+              [
+                189,
+                0
+              ],
+              [
+                45,
+                0
+              ]
+            ],
+            "false_positives": 0,
+            "false_negatives": 45,
+            "majority_baseline_accuracy": 0.8076923076923077,
+            "ci95_patient_bootstrap": {
+              "accuracy": [
+                0.7510284810126583,
+                0.8577729885057471
+              ],
+              "sensitivity": [
+                0.0,
+                0.0
+              ],
+              "specificity": [
+                1.0,
+                1.0
+              ],
+              "precision": [
+                0.0,
+                0.0
+              ],
+              "f1": [
+                0.0,
+                0.0
+              ],
+              "roc_auc": [
+                0.5210373350732201,
+                0.7036119316790831
+              ],
+              "pr_auc": [
+                0.17808661359841493,
+                0.3896072500192781
+              ],
+              "brier": [
+                0.22035518607032828,
+                0.2295813234735139
+              ]
+            },
+            "bootstrap_valid_replicates": {
+              "accuracy": 1000,
+              "sensitivity": 1000,
+              "specificity": 1000,
+              "precision": 1000,
+              "f1": 1000,
+              "roc_auc": 1000,
+              "pr_auc": 1000,
+              "brier": 1000
+            }
+          },
+          "Pleural Effusion": {
+            "n_images": 234,
+            "n_patients": 200,
+            "positive_cases": 67,
+            "accuracy": 0.2863247863247863,
+            "sensitivity": 1.0,
+            "specificity": 0.0,
+            "precision": 0.2863247863247863,
+            "f1": 0.44518272425249167,
+            "roc_auc": 0.3458754133523997,
+            "pr_auc": 0.21964175495296717,
+            "brier": 0.2621171925498671,
+            "confusion_matrix": [
+              [
+                0,
+                167
+              ],
+              [
+                0,
+                67
+              ]
+            ],
+            "false_positives": 167,
+            "false_negatives": 0,
+            "majority_baseline_accuracy": 0.7136752136752137,
+            "ci95_patient_bootstrap": {
+              "accuracy": [
+                0.22745797177502483,
+                0.3480405848720592
+              ],
+              "sensitivity": [
+                1.0,
+                1.0
+              ],
+              "specificity": [
+                0.0,
+                0.0
+              ],
+              "precision": [
+                0.22745797177502483,
+                0.3480405848720592
+              ],
+              "f1": [
+                0.3706163054027823,
+                0.5163651264922373
+              ],
+              "roc_auc": [
+                0.2692386896117567,
+                0.43081779586834734
+              ],
+              "pr_auc": [
+                0.17270216304464067,
+                0.30508912141286987
+              ],
+              "brier": [
+                0.2589366668179053,
+                0.2650972547962272
+              ]
+            },
+            "bootstrap_valid_replicates": {
+              "accuracy": 1000,
+              "sensitivity": 1000,
+              "specificity": 1000,
+              "precision": 1000,
+              "f1": 1000,
+              "roc_auc": 1000,
+              "pr_auc": 1000,
+              "brier": 1000
+            }
+          },
+          "Pneumonia": {
+            "n_images": 234,
+            "n_patients": 200,
+            "positive_cases": 8,
+            "accuracy": 0.03418803418803419,
+            "sensitivity": 1.0,
+            "specificity": 0.0,
+            "precision": 0.03418803418803419,
+            "f1": 0.06611570247933884,
+            "roc_auc": 0.4922566371681416,
+            "pr_auc": 0.039065282024675865,
+            "brier": 0.3703719063976009,
+            "confusion_matrix": [
+              [
+                0,
+                226
+              ],
+              [
+                0,
+                8
+              ]
+            ],
+            "false_positives": 226,
+            "false_negatives": 0,
+            "majority_baseline_accuracy": 0.9658119658119658,
+            "ci95_patient_bootstrap": {
+              "accuracy": [
+                0.012819148936170213,
+                0.05752212389380531
+              ],
+              "sensitivity": [
+                1.0,
+                1.0
+              ],
+              "specificity": [
+                0.0,
+                0.0
+              ],
+              "precision": [
+                0.012819148936170213,
+                0.05752212389380531
+              ],
+              "f1": [
+                0.025313796404637805,
+                0.1087866108786611
+              ],
+              "roc_auc": [
+                0.3177229186898561,
+                0.6776690967470259
+              ],
+              "pr_auc": [
+                0.018434923719118798,
+                0.09521610941603426
+              ],
+              "brier": [
+                0.36478938928203053,
+                0.375344388955679
+              ]
+            },
+            "bootstrap_valid_replicates": {
+              "accuracy": 1000,
+              "sensitivity": 1000,
+              "specificity": 1000,
+              "precision": 1000,
+              "f1": 1000,
+              "roc_auc": 1000,
+              "pr_auc": 1000,
+              "brier": 1000
+            }
+          },
+          "Pneumothorax": {
+            "n_images": 234,
+            "n_patients": 200,
+            "positive_cases": 8,
+            "accuracy": 0.9658119658119658,
+            "sensitivity": 0.0,
+            "specificity": 1.0,
+            "precision": 0.0,
+            "f1": 0.0,
+            "roc_auc": 0.27101769911504425,
+            "pr_auc": 0.024841984301078524,
+            "brier": 0.21507259449895513,
+            "confusion_matrix": [
+              [
+                226,
+                0
+              ],
+              [
+                8,
+                0
+              ]
+            ],
+            "false_positives": 0,
+            "false_negatives": 8,
+            "majority_baseline_accuracy": 0.9658119658119658,
+            "ci95_patient_bootstrap": {
+              "accuracy": [
+                0.9294541548856168,
+                0.9917029523760736
+              ],
+              "sensitivity": [
+                0.0,
+                0.0
+              ],
+              "specificity": [
+                1.0,
+                1.0
+              ],
+              "precision": [
+                0.0,
+                0.0
+              ],
+              "f1": [
+                0.0,
+                0.0
+              ],
+              "roc_auc": [
+                0.16273382403897108,
+                0.40812661005629236
+              ],
+              "pr_auc": [
+                0.008309293671908725,
+                0.052797076306774327
+              ],
+              "brier": [
+                0.21282422485476454,
+                0.21805461744867077
+              ]
+            },
+            "bootstrap_valid_replicates": {
+              "accuracy": 1000,
+              "sensitivity": 1000,
+              "specificity": 1000,
+              "precision": 1000,
+              "f1": 1000,
+              "roc_auc": 996,
+              "pr_auc": 996,
+              "brier": 1000
+            }
+          }
+        },
+        "metrics_summary": {
+          "accuracy": 0.572039072039072,
+          "sensitivity": 0.42857142857142855,
+          "specificity": 0.5714285714285714,
+          "precision": 0.09462759462759462,
+          "f1": 0.14583608097988843,
+          "roc_auc": 0.47595809229468705,
+          "pr_auc": 0.20307380776651307,
+          "brier": 0.269697242042824
+        },
+        "accuracy": 0.572039072039072,
+        "sensitivity": 0.42857142857142855,
+        "specificity": 0.5714285714285714,
+        "precision": 0.09462759462759462,
+        "f1": 0.14583608097988843,
+        "roc_auc": 0.47595809229468705,
+        "pr_auc": 0.20307380776651307,
+        "brier": 0.269697242042824,
+        "confusion_matrix": {
+          "Atelectasis": [
+            [
+              0,
+              154
+            ],
+            [
+              0,
+              80
+            ]
+          ],
+          "Cardiomegaly": [
+            [
+              166,
+              0
+            ],
+            [
+              68,
+              0
+            ]
+          ],
+          "Consolidation": [
+            [
+              201,
+              0
+            ],
+            [
+              33,
+              0
+            ]
+          ],
+          "Edema": [
+            [
+              189,
+              0
+            ],
+            [
+              45,
+              0
+            ]
+          ],
+          "Pleural Effusion": [
+            [
+              0,
+              167
+            ],
+            [
+              0,
+              67
+            ]
+          ],
+          "Pneumonia": [
+            [
+              0,
+              226
+            ],
+            [
+              0,
+              8
+            ]
+          ],
+          "Pneumothorax": [
+            [
+              226,
+              0
+            ],
+            [
+              8,
+              0
+            ]
+          ]
+        },
+        "macro_roc_auc": 0.47595809229468705,
+        "macro_majority_baseline_accuracy": 0.8113553113553114,
+        "evidence_route": "NEW INDEPENDENT EVALUATION",
+        "predictive_evaluation": "EVALUATED",
+        "performance_status": "FAIL",
+        "validation": "FAIL",
+        "limitations": "Only the locally staged official validation subset (234 images/200 patients) was used. The exact checkpoint metadata identifies it as a development stub; the official training/validation patient ID overlap check against local train.csv was zero. This benchmark does not establish clinical validity or generalization.",
+        "reproduction_command": "python -m scripts.v162_external_cxr_eval"
+      }
+    },
+    {
+      "model_id": "release:diabetes_model.joblib",
+      "model": "diabetes_model.joblib",
+      "task": "diabetes",
+      "algorithm": "release disease model",
+      "version": "release artifact; see ai/models/registry.json",
+      "artifact": "ai/models/diabetes_model.joblib",
+      "artifact_sha256": "1559a7497248cac58785938cc6aeee7985158187c64c04b3daf501c6cc64a9ac",
+      "dataset": "https://openml.org/data/v1/download/37/diabetes.arff",
+      "dataset_sha256": "4eddd5b2b64679e8888348e306520a393d6a28e1ddc9643cfb76fc5d912d6d40",
+      "train_samples": null,
+      "validation_samples": null,
+      "test_samples": 768,
+      "loading_status": "LOAD_OK",
+      "replay_status": "NOT_RUN",
+      "accuracy": 0.3489583333333333,
+      "sensitivity": 1.0,
+      "precision": 0.3489583333333333,
+      "f1": 0.5173745173745173,
+      "roc_auc": 0.5355522388059701,
+      "pr_auc": 0.33690791911531476,
+      "validation": "FAIL",
+      "reason": "External benchmark of the exact persisted synthetic-trained artifact; not historical holdout reproduction or clinical validation. Cohort-specific labels and populations limit generalization. No threshold tuning was performed.",
+      "required_action": "Do not deploy this release classifier. Replace/retrain as a new version using governed representative data and a locked independent cohort; preserve this artifact and report.",
+      "independent_validation": false,
+      "original_dataset": "Synthetic-demo diabetes feature generator; independent holdout unavailable",
+      "missing_evidence": "Synthetic-demo HGB checkpoint; no original held-out cohort, labels, or split manifest. Public Pima is a different population and does not match this saved feature schema/provenance.",
+      "locally_resolvable": false,
+      "requires_external_data_or_authorization": true,
+      "evidence_route": "NEW INDEPENDENT EVALUATION",
+      "artifact_integrity": "VERIFIED",
+      "artifact_loading": "LOAD_OK",
+      "predictive_evaluation": "EVALUATED",
+      "predictive_performance": "FAIL: below majority baseline or clinically unusable discrimination at the fixed threshold",
+      "clinical_validation": "NOT ESTABLISHED",
+      "provenance": {
+        "source_scripts": [
+          {
+            "path": "ai\\train_all_diseases.py",
+            "sha256": "77351251b4b48c9f3172dc194a0c27c5da702c46ab7990364fc42c90e2867432"
+          }
+        ],
+        "dataset_source_version": "seeded synthetic Pima-like cohort, 768 generated rows; not OpenML Pima patient records",
+        "dataset_sha256": null,
+        "target_definition": "synthetic probability plus forced 268 positives; 1=positive",
+        "features_and_order": [
+          "pregnancies",
+          "glucose",
+          "blood_pressure",
+          "skin_thickness",
+          "insulin",
+          "bmi",
+          "diabetes_pedigree",
+          "age"
+        ],
+        "output_labels": null,
+        "artifact_metadata": null,
+        "preprocessing": "median imputer and StandardScaler fitted on training partition",
+        "split": "stratified 80/20 row split, random_state=42; no persisted IDs",
+        "random_seed": 42,
+        "subject_identifiers": "Not saved/recovered with this release artifact.",
+        "historical_embedded_metrics": {
+          "accuracy": 0.922077922077922,
+          "f1": 0.9594594594594594,
+          "auc": 0.5501760563380282
+        },
+        "model_selection": "HistGradientBoostingClassifier(max_depth=5, learning_rate=.05, max_iter=200, early_stopping=True, random_state=42)",
+        "provenance_completeness": "PARTIAL; see per-field missingness and blocker notes"
+      },
+      "reproduction_command": "python -m scripts.v162_external_disease_eval",
+      "positive_cases": 268,
+      "balanced_accuracy": 0.5,
+      "specificity": 0.0,
+      "brier": 0.5494224531549003,
+      "confusion_matrix": [
+        [
+          0,
+          500
+        ],
+        [
+          0,
+          268
+        ]
+      ],
+      "confidence_intervals": {
+        "accuracy": [
+          0.3489583333333333,
+          0.3489583333333333
+        ],
+        "sensitivity": [
+          1.0,
+          1.0
+        ],
+        "specificity": [
+          0.0,
+          0.0
+        ],
+        "roc_auc": [
+          0.49614841417910444,
+          0.5727586753731343
+        ],
+        "pr_auc": [
+          0.31885774703090386,
+          0.3605535642870171
+        ],
+        "brier": [
+          0.546391010983286,
+          0.5523450933434869
+        ]
+      },
+      "external_evaluation": {
+        "model_id": "release:diabetes_model.joblib",
+        "artifact": "ai/models/diabetes_model.joblib",
+        "artifact_sha256": "1559a7497248cac58785938cc6aeee7985158187c64c04b3daf501c6cc64a9ac",
+        "dataset": "https://openml.org/data/v1/download/37/diabetes.arff",
+        "dataset_sha256": "4eddd5b2b64679e8888348e306520a393d6a28e1ddc9643cfb76fc5d912d6d40",
+        "target_definition": "OpenML Pima tested_positive",
+        "feature_names": [
+          "pregnancies",
+          "glucose",
+          "blood_pressure",
+          "skin_thickness",
+          "insulin",
+          "bmi",
+          "diabetes_pedigree",
+          "age"
+        ],
+        "test_samples": 768,
+        "positive_cases": 268,
+        "threshold": 0.5,
+        "accuracy": 0.3489583333333333,
+        "balanced_accuracy": 0.5,
+        "sensitivity": 1.0,
+        "specificity": 0.0,
+        "precision": 0.3489583333333333,
+        "f1": 0.5173745173745173,
+        "roc_auc": 0.5355522388059701,
+        "pr_auc": 0.33690791911531476,
+        "brier": 0.5494224531549003,
+        "confusion_matrix": [
+          [
+            0,
+            500
+          ],
+          [
+            0,
+            268
+          ]
+        ],
+        "majority_baseline_accuracy": 0.6510416666666667,
+        "ci95_percentile_class_stratified_bootstrap_2000": {
+          "accuracy": [
+            0.3489583333333333,
+            0.3489583333333333
+          ],
+          "sensitivity": [
+            1.0,
+            1.0
+          ],
+          "specificity": [
+            0.0,
+            0.0
+          ],
+          "roc_auc": [
+            0.49614841417910444,
+            0.5727586753731343
+          ],
+          "pr_auc": [
+            0.31885774703090386,
+            0.3605535642870171
+          ],
+          "brier": [
+            0.546391010983286,
+            0.5523450933434869
+          ]
+        },
+        "evidence_route": "NEW INDEPENDENT EVALUATION",
+        "predictive_evaluation": "EVALUATED",
+        "performance_status": "FAIL",
+        "validation": "FAIL",
+        "limitations": "External benchmark of the exact persisted synthetic-trained artifact; not historical holdout reproduction or clinical validation. Cohort-specific labels and populations limit generalization. No threshold tuning was performed."
+      }
+    },
+    {
+      "model_id": "release:diabetes_public.joblib",
+      "model": "diabetes_public.joblib",
+      "task": "diabetes",
+      "algorithm": "public UCI classifier",
+      "version": "release artifact; see ai/models/registry.json",
+      "artifact": "ai/models/diabetes_public.joblib",
+      "artifact_sha256": "b72caa8b0d95457018660d960ea22732eb941d090e6897ac194c9e85eb6d48c4",
+      "dataset": "https://openml.org/data/v1/download/37/diabetes.arff",
+      "dataset_sha256": "4eddd5b2b64679e8888348e306520a393d6a28e1ddc9643cfb76fc5d912d6d40",
+      "train_samples": null,
+      "validation_samples": null,
+      "test_samples": 192,
+      "loading_status": "LOAD_OK",
+      "replay_status": "REPRODUCED",
+      "accuracy": 0.71875,
+      "sensitivity": 0.7761194029850746,
+      "precision": 0.5714285714285714,
+      "f1": 0.6582278481012658,
+      "roc_auc": 0.8238805970149253,
+      "pr_auc": 0.6959681326963267,
+      "validation": "PASS",
+      "reason": "Fresh inference replay on checksum-verified held-out public data.",
+      "independent_validation": true,
+      "evidence_route": "HISTORICAL HOLDOUT REPRODUCED",
+      "artifact_integrity": "VERIFIED",
+      "artifact_loading": "LOAD_OK",
+      "predictive_evaluation": "EVALUATED",
+      "predictive_performance": "METRICS REPRODUCED; quality assessed separately",
+      "clinical_validation": "NOT ESTABLISHED",
+      "reproduction_command": "python -m scripts.v16_validate_models --all",
+      "confidence_intervals": "NOT VERIFIED"
+    },
+    {
+      "model_id": "release:ecg_model_ptbxl.pt",
+      "model": "ecg_model_ptbxl.pt",
+      "task": "ECG",
+      "algorithm": "PTB-XL classifier",
+      "version": "release artifact; see ai/models/registry.json",
+      "artifact": "ai/models/ecg_model_ptbxl.pt",
+      "artifact_sha256": "3ecaca395849c4467f098fcec2c8d85785175068f4d05197474b94f8b7a9517e",
+      "dataset": null,
+      "dataset_sha256": null,
+      "train_samples": null,
+      "validation_samples": null,
+      "test_samples": null,
+      "loading_status": "STRICT_STATE_LOAD_OK",
+      "replay_status": "NOT_RUN",
+      "accuracy": null,
+      "sensitivity": null,
+      "precision": null,
+      "f1": null,
+      "roc_auc": null,
+      "pr_auc": null,
+      "validation": "BLOCKED",
+      "reason": "Checkpoint loads strictly; the matching original PTB-XL held-out record IDs and split manifest for this release checkpoint are absent. Phase 22 ECG is a distinct checkpoint and split.",
+      "required_action": "Recover authorized PTB-XL record IDs, patient-level split manifest, and exact signal preprocessing used for this checkpoint; replay by patient, not record.",
+      "independent_validation": false,
+      "original_dataset": "PTB-XL; exact release split unavailable",
+      "missing_evidence": "Checkpoint loads strictly; the matching original PTB-XL held-out record IDs and split manifest for this release checkpoint are absent. Phase 22 ECG is a distinct checkpoint and split.",
+      "locally_resolvable": false,
+      "requires_external_data_or_authorization": true,
+      "evidence_route": "NO VALID EVALUATION AVAILABLE",
+      "artifact_integrity": "VERIFIED",
+      "artifact_loading": "STRICT_STATE_LOAD_OK",
+      "predictive_evaluation": "BLOCKED",
+      "predictive_performance": "NOT VERIFIED",
+      "clinical_validation": "NOT ESTABLISHED",
+      "provenance": {
+        "source_scripts": [
+          {
+            "path": "ai\\train.py",
+            "sha256": "094b0ff88733e59b564fbcd368547398d6ed33d32cf949a282ba86a0f47483d1"
+          },
+          {
+            "path": "ai\\imaging\\ecg\\ecg_model.py",
+            "sha256": "cc88d202cde102aa8fb4dafcbc21587b394f29e59a8e50e1d57b228be8067d17"
+          }
+        ],
+        "dataset_source_version": "PTB-XL claimed; exact training files and checksum not recorded with release checkpoint",
+        "dataset_sha256": null,
+        "target_definition": "five PTB-XL superclass multilabel labels",
+        "features_and_order": {
+          "leads": 12,
+          "samples": 1000,
+          "classes": [
+            "NORM",
+            "MI",
+            "STTC",
+            "CD",
+            "HYP"
+          ]
+        },
+        "output_labels": null,
+        "artifact_metadata": null,
+        "preprocessing": "12-lead waveform handling defined in ECG model; exact release preprocessing/version manifest unavailable",
+        "split": "stratified 80/20 row split random_state=42; patient-level separation not demonstrated; original IDs absent",
+        "random_seed": 42,
+        "subject_identifiers": "Not saved/recovered with this release artifact.",
+        "historical_embedded_metrics": null,
+        "model_selection": "trainer defaults 50 epochs, batch 32, AdamW lr=1e-3; exact run/model selection unavailable",
+        "provenance_completeness": "PARTIAL; see per-field missingness and blocker notes"
+      },
+      "reproduction_command": "python -m scripts.v16_validate_models --model release_ecg",
+      "confidence_intervals": "NOT VERIFIED"
+    },
+    {
+      "model_id": "release:fusion_model_gbdt.joblib",
+      "model": "fusion_model_gbdt.joblib",
+      "task": "multimodal fusion",
+      "algorithm": "Gradient boosting",
+      "version": "release artifact; see ai/models/registry.json",
+      "artifact": "ai/models/fusion_model_gbdt.joblib",
+      "artifact_sha256": "ceec7cc29317c1eb7a39780f9b8428c7aafafe1426f6a0ad85af553c8616143d",
+      "dataset": null,
+      "dataset_sha256": null,
+      "train_samples": null,
+      "validation_samples": null,
+      "test_samples": null,
+      "loading_status": "LOAD_OK",
+      "replay_status": "NOT_RUN",
+      "accuracy": null,
+      "sensitivity": null,
+      "precision": null,
+      "f1": null,
+      "roc_auc": null,
+      "pr_auc": null,
+      "validation": "BLOCKED",
+      "reason": "Artifact has tabular/ECG/CXR feature dimensions but no aligned original multimodal holdout, labels, or fusion preprocessing/split manifest.",
+      "required_action": "Recover aligned held-out multimodal feature vectors, labels, preprocessing version, subject-level split IDs, and output semantics.",
+      "independent_validation": false,
+      "original_dataset": "Multimodal fusion source not recorded with checkpoint",
+      "missing_evidence": "Artifact has tabular/ECG/CXR feature dimensions but no aligned original multimodal holdout, labels, or fusion preprocessing/split manifest.",
+      "locally_resolvable": false,
+      "requires_external_data_or_authorization": true,
+      "evidence_route": "NO VALID EVALUATION AVAILABLE",
+      "artifact_integrity": "VERIFIED",
+      "artifact_loading": "LOAD_OK",
+      "predictive_evaluation": "BLOCKED",
+      "predictive_performance": "NOT VERIFIED",
+      "clinical_validation": "NOT ESTABLISHED",
+      "provenance": {
+        "source_scripts": [
+          {
+            "path": "ai\\train_multimodal.py",
+            "sha256": "78b0d1cf2cccb675bef86cc6172145199e50fa88ee43119eb8817508006c3139"
+          }
+        ],
+        "dataset_source_version": "UCI heart tabular plus PTB-XL ECG plus CheXpert CXR feature sources; source instances and joined subject/time keys absent",
+        "dataset_sha256": null,
+        "target_definition": "binary heart disease labels inherited from tabular cohort",
+        "features_and_order": {
+          "tabular": [
+            "age",
+            "sex",
+            "cp",
+            "trestbps",
+            "chol",
+            "fbs",
+            "restecg",
+            "thalach",
+            "exang",
+            "oldpeak",
+            "slope",
+            "ca",
+            "thal"
+          ],
+          "ecg_dim": 256,
+          "cxr_dim": 1024,
+          "total_dim": 1293
+        },
+        "output_labels": null,
+        "artifact_metadata": null,
+        "preprocessing": "13 tabular + 256 ECG + 1024 CXR features; scaler/imputer embedded extraction pipelines not bound to saved estimator",
+        "split": "truncate each modality independently to minimum row count, concatenate by position; random 80/20 row split seed 42; subject alignment unverified",
+        "random_seed": 42,
+        "subject_identifiers": "Not saved/recovered with this release artifact.",
+        "historical_embedded_metrics": null,
+        "model_selection": "HistGradientBoostingClassifier(max_depth=6, learning_rate=.05, max_iter=300, early_stopping=True, random_state=42); validation fraction .1",
+        "provenance_completeness": "PARTIAL; see per-field missingness and blocker notes"
+      },
+      "reproduction_command": "python -m scripts.v16_validate_models --model release_fusion",
+      "confidence_intervals": "NOT VERIFIED"
+    },
+    {
+      "model_id": "release:heart_disease_benchmark.joblib",
+      "model": "heart_disease_benchmark.joblib",
+      "task": "heart disease",
+      "algorithm": "UCI benchmark classifier",
+      "version": "release artifact; see ai/models/registry.json",
+      "artifact": "ai/models/heart_disease_benchmark.joblib",
+      "artifact_sha256": "afe78eea95333794b9b278a63020839b1ab09478838fffe0b190cb645aaa5006",
+      "dataset": "https://archive.ics.uci.edu/ml/machine-learning-databases/heart-disease/processed.hungarian.data",
+      "dataset_sha256": "d1ad108f785768cd3d7e82dc522e6f5a61eea93cccfb3a46ee8076f73fc3d796",
+      "train_samples": null,
+      "validation_samples": null,
+      "test_samples": 293,
+      "loading_status": "LOAD_OK",
+      "replay_status": "REPRODUCED",
+      "accuracy": 0.8020477815699659,
+      "sensitivity": 0.7619047619047619,
+      "precision": 0.7079646017699115,
+      "f1": 0.7339449541284404,
+      "roc_auc": 0.8346504559270517,
+      "pr_auc": 0.7118455985728991,
+      "validation": "PASS",
+      "reason": "Fresh inference replay on checksum-verified held-out public data.",
+      "independent_validation": true,
+      "evidence_route": "HISTORICAL HOLDOUT REPRODUCED",
+      "artifact_integrity": "VERIFIED",
+      "artifact_loading": "LOAD_OK",
+      "predictive_evaluation": "EVALUATED",
+      "predictive_performance": "METRICS REPRODUCED; quality assessed separately",
+      "clinical_validation": "NOT ESTABLISHED",
+      "reproduction_command": "python -m scripts.v16_validate_models --all",
+      "confidence_intervals": "NOT VERIFIED"
+    },
+    {
+      "model_id": "release:heart_disease_model.joblib",
+      "model": "heart_disease_model.joblib",
+      "task": "heart disease",
+      "algorithm": "release disease model",
+      "version": "release artifact; see ai/models/registry.json",
+      "artifact": "ai/models/heart_disease_model.joblib",
+      "artifact_sha256": "0662f93dc3a4eba1e2fceab5269ecad6ac1abadb90d6a10d94f9cf3bffd1af8a",
+      "dataset": "Concatenated local Cleveland heart files (606 rows; duplicated source records)",
+      "dataset_sha256": "fed1f5149acda7ed7353d1bd0617787b0ae5700b5af39767900ac62f08630d51",
+      "train_samples": null,
+      "validation_samples": null,
+      "test_samples": 122,
+      "loading_status": "LOAD_OK",
+      "replay_status": "NOT_RUN",
+      "accuracy": 0.9344262295081968,
+      "sensitivity": 0.9285714285714286,
+      "precision": 0.9285714285714286,
+      "f1": 0.9285714285714286,
+      "roc_auc": 0.9924242424242424,
+      "pr_auc": 0.9911052497671908,
+      "validation": "FAIL",
+      "reason": "The two source CSVs contain duplicate Cleveland rows; a row-random split places matching feature rows on both sides. Preprocessing was also fit before the split, and IDs are absent.",
+      "required_action": "Retrain/version separately with deduplicated patient-level data, preprocessing fit inside training folds and a locked patient-disjoint holdout.",
+      "independent_validation": false,
+      "original_dataset": "Synthetic-demo heart feature generator; independent holdout unavailable",
+      "missing_evidence": "Synthetic-demo HGB checkpoint; no original held-out rows, labels, or split manifest. Public heart benchmark validates a different artifact only.",
+      "locally_resolvable": false,
+      "requires_external_data_or_authorization": true,
+      "evidence_route": "HISTORICAL HOLDOUT REPRODUCED",
+      "artifact_integrity": "VERIFIED",
+      "artifact_loading": "LOAD_OK",
+      "predictive_evaluation": "EVALUATED; historical replay only",
+      "predictive_performance": "FAIL: replayed split is contaminated by duplicate source rows and preprocessing leakage",
+      "clinical_validation": "NOT ESTABLISHED",
+      "provenance": {
+        "source_scripts": [
+          {
+            "path": "ai\\train_all_diseases.py",
+            "sha256": "77351251b4b48c9f3172dc194a0c27c5da702c46ab7990364fc42c90e2867432"
+          }
+        ],
+        "dataset_source_version": "UCI Cleveland plus optional untracked ai/data/raw/tabular/heart_disease.csv; optional source file and checksum absent",
+        "dataset_sha256": null,
+        "target_definition": "binary presence target>0",
+        "features_and_order": [
+          "age",
+          "cp",
+          "thal",
+          "restecg",
+          "trestbps",
+          "oldpeak",
+          "chol",
+          "thalach",
+          "fbs",
+          "slope",
+          "sex",
+          "ca",
+          "exang"
+        ],
+        "output_labels": null,
+        "artifact_metadata": null,
+        "preprocessing": "median imputation and standard scaling fit on full concatenated data; stored feature order differs from matrix source order",
+        "split": "stratified 80/20 row split, random_state=42; no persisted IDs; scaler/imputer fit before split (leakage)",
+        "random_seed": 42,
+        "subject_identifiers": "Not saved/recovered with this release artifact.",
+        "historical_embedded_metrics": {
+          "accuracy": 0.9344262295081968,
+          "f1": 0.9285714285714286,
+          "auc": 0.9924242424242424
+        },
+        "model_selection": "HistGradientBoostingClassifier(max_depth=6, learning_rate=.05, max_iter=300, early_stopping=True, random_state=42)",
+        "provenance_completeness": "PARTIAL; see per-field missingness and blocker notes"
+      },
+      "reproduction_command": "python -m scripts.v162_replay_heart_and_sites",
+      "positive_cases": 56,
+      "balanced_accuracy": 0.933982683982684,
+      "specificity": 0.9393939393939394,
+      "brier": 0.03635512926968395,
+      "confusion_matrix": [
+        [
+          62,
+          4
+        ],
+        [
+          4,
+          52
+        ]
+      ],
+      "historical_replay": {
+        "model_id": "release:heart_disease_model.joblib",
+        "artifact": "ai/models/heart_disease_model.joblib",
+        "artifact_sha256": "0662f93dc3a4eba1e2fceab5269ecad6ac1abadb90d6a10d94f9cf3bffd1af8a",
+        "historical_evidence_route": "HISTORICAL HOLDOUT REPRODUCED",
+        "validation": "FAIL",
+        "historical_replay": {
+          "dataset_sha256": "fed1f5149acda7ed7353d1bd0617787b0ae5700b5af39767900ac62f08630d51",
+          "dataset_sources": [
+            {
+              "path": "ai\\data\\raw\\tabular\\heart_disease.csv",
+              "sha256": "e185aa7d493f97bcc19c257587aad16c7ad5226b5ec61facf75c7acfc9b33c92",
+              "rows": 303
+            },
+            {
+              "path": "ai\\data\\raw\\uci_datasets\\heart_cleveland.csv",
+              "sha256": "a74b7efa387bc9d108d7d0115d831fe9b414b29ae7124f331b622b4efa0427c8",
+              "rows": 303
+            }
+          ],
+          "source_rows": 606,
+          "feature_rows_match_across_sources": true,
+          "train_rows": 484,
+          "test_rows": 122,
+          "positive_test_cases": 56,
+          "test_index_manifest_sha256": "c5d977c421918f232a48ffc2baec6ad00d183817b0e8d6d37beadeeb9a0df58f",
+          "exact_duplicate_test_feature_rows_also_in_train": 86,
+          "preprocessing_fit_before_split": true,
+          "feature_contract_matches_preprocessor": false,
+          "artifact_declared_feature_names": [
+            "age",
+            "cp",
+            "thal",
+            "restecg",
+            "trestbps",
+            "oldpeak",
+            "chol",
+            "thalach",
+            "fbs",
+            "slope",
+            "sex",
+            "ca",
+            "exang"
+          ],
+          "preprocessor_feature_names_in": [
+            "slope",
+            "sex",
+            "thalach",
+            "oldpeak",
+            "fbs",
+            "restecg",
+            "exang",
+            "thal",
+            "cp",
+            "age",
+            "chol",
+            "trestbps",
+            "ca"
+          ],
+          "artifact_embedded_metrics": {
+            "accuracy": 0.9344262295081968,
+            "f1": 0.9285714285714286,
+            "auc": 0.9924242424242424
+          },
+          "replayed_metrics": {
+            "accuracy": 0.9344262295081968,
+            "f1": 0.9285714285714286,
+            "roc_auc": 0.9924242424242424,
+            "confusion_matrix": [
+              [
+                62,
+                4
+              ],
+              [
+                4,
+                52
+              ]
+            ]
+          },
+          "embedded_metrics_exactly_reproduced": true,
+          "accuracy": 0.9344262295081968,
+          "balanced_accuracy": 0.933982683982684,
+          "sensitivity": 0.9285714285714286,
+          "specificity": 0.9393939393939394,
+          "precision": 0.9285714285714286,
+          "pr_auc": 0.9911052497671908,
+          "brier": 0.03635512926968395,
+          "valid_independent_holdout": false,
+          "failure_reason": "The two source CSVs contain duplicate Cleveland rows; a row-random split places matching feature rows on both sides. Preprocessing was also fit before the split, and IDs are absent."
+        },
+        "supplemental_external_site_attempt": {
+          "status": "NOT COUNTED AS INDEPENDENT PASS",
+          "reason": "Different UCI clinical sites and exact feature-row overlaps were screened, but patient identifiers are absent and site-only provenance cannot certify person-level non-overlap.",
+          "sites": [
+            {
+              "site": "hungarian",
+              "dataset_url": "https://archive.ics.uci.edu/ml/machine-learning-databases/heart-disease/processed.hungarian.data",
+              "dataset_sha256": "d1ad108f785768cd3d7e82dc522e6f5a61eea93cccfb3a46ee8076f73fc3d796",
+              "excluded_exact_training_feature_matches": 0,
+              "excluded_conflicting_duplicate_features": 0,
+              "patient_ids_available": false,
+              "metric_status": "EXPLORATORY; person-level overlap cannot be fully checked because source identifiers are absent",
+              "n": 293,
+              "positive_cases": 106,
+              "accuracy": 0.7713310580204779,
+              "balanced_accuracy": 0.7329986883261024,
+              "sensitivity": 0.5943396226415094,
+              "specificity": 0.8716577540106952,
+              "precision": 0.7241379310344828,
+              "f1": 0.6528497409326425,
+              "roc_auc": 0.8483503178286752,
+              "pr_auc": 0.7559456427947793,
+              "brier": 0.15655002083667752,
+              "confusion_matrix": [
+                [
+                  163,
+                  24
+                ],
+                [
+                  43,
+                  63
+                ]
+              ],
+              "false_positives": 24,
+              "false_negatives": 43,
+              "majority_baseline_accuracy": 0.6382252559726962,
+              "ci95_row_bootstrap_class_stratified_2000_seed162": {
+                "accuracy": [
+                  0.7235494880546075,
+                  0.8156996587030717
+                ],
+                "sensitivity": [
+                  0.5,
+                  0.6886792452830188
+                ],
+                "specificity": [
+                  0.8235294117647058,
+                  0.9197860962566845
+                ],
+                "precision": [
+                  0.6407685175084543,
+                  0.8090021401819154
+                ],
+                "f1": [
+                  0.5728794642857142,
+                  0.7272727272727273
+                ],
+                "roc_auc": [
+                  0.7998158611643629,
+                  0.8924440016143679
+                ],
+                "pr_auc": [
+                  0.6797175506021583,
+                  0.8340994997903753
+                ],
+                "brier": [
+                  0.12815427354035366,
+                  0.18649145990495083
+                ]
+              }
+            },
+            {
+              "site": "switzerland",
+              "dataset_url": "https://archive.ics.uci.edu/ml/machine-learning-databases/heart-disease/processed.switzerland.data",
+              "dataset_sha256": "834a405ccf5b66ab4056bb77794adc8df0b7125186454c0a1d002d33c6c3b314",
+              "excluded_exact_training_feature_matches": 0,
+              "excluded_conflicting_duplicate_features": 0,
+              "patient_ids_available": false,
+              "metric_status": "EXPLORATORY; person-level overlap cannot be fully checked because source identifiers are absent",
+              "n": 123,
+              "positive_cases": 115,
+              "accuracy": 0.4878048780487805,
+              "balanced_accuracy": 0.6679347826086957,
+              "sensitivity": 0.4608695652173913,
+              "specificity": 0.875,
+              "precision": 0.9814814814814815,
+              "f1": 0.6272189349112426,
+              "roc_auc": 0.7608695652173914,
+              "pr_auc": 0.9771466381291007,
+              "brier": 0.39978636118782285,
+              "confusion_matrix": [
+                [
+                  7,
+                  1
+                ],
+                [
+                  62,
+                  53
+                ]
+              ],
+              "false_positives": 1,
+              "false_negatives": 62,
+              "majority_baseline_accuracy": 0.9349593495934959,
+              "ci95_row_bootstrap_class_stratified_2000_seed162": {
+                "accuracy": [
+                  0.3983739837398374,
+                  0.5772357723577236
+                ],
+                "sensitivity": [
+                  0.3652173913043478,
+                  0.5565217391304348
+                ],
+                "specificity": [
+                  0.625,
+                  1.0
+                ],
+                "precision": [
+                  0.9433962264150944,
+                  1.0
+                ],
+                "f1": [
+                  0.535031847133758,
+                  0.7078651685393258
+                ],
+                "roc_auc": [
+                  0.586875,
+                  0.9130434782608695
+                ],
+                "pr_auc": [
+                  0.9571090140273991,
+                  0.9933677163347563
+                ],
+                "brier": [
+                  0.33417798001668997,
+                  0.4621394937641233
+                ]
+              }
+            },
+            {
+              "site": "va",
+              "dataset_url": "https://archive.ics.uci.edu/ml/machine-learning-databases/heart-disease/processed.va.data",
+              "dataset_sha256": "e7c93d8d0d2acdadfa4c5e8de768e2191e7f618b952e29623f1f0d5949ff6b8f",
+              "excluded_exact_training_feature_matches": 0,
+              "excluded_conflicting_duplicate_features": 0,
+              "patient_ids_available": false,
+              "metric_status": "EXPLORATORY; person-level overlap cannot be fully checked because source identifiers are absent",
+              "n": 199,
+              "positive_cases": 148,
+              "accuracy": 0.628140703517588,
+              "balanced_accuracy": 0.666467938526762,
+              "sensitivity": 0.5878378378378378,
+              "specificity": 0.7450980392156863,
+              "precision": 0.87,
+              "f1": 0.7016129032258065,
+              "roc_auc": 0.7314520402755696,
+              "pr_auc": 0.8549990100595671,
+              "brier": 0.25292135133198895,
+              "confusion_matrix": [
+                [
+                  38,
+                  13
+                ],
+                [
+                  61,
+                  87
+                ]
+              ],
+              "false_positives": 13,
+              "false_negatives": 61,
+              "majority_baseline_accuracy": 0.7437185929648241,
+              "ci95_row_bootstrap_class_stratified_2000_seed162": {
+                "accuracy": [
+                  0.5628140703517588,
+                  0.6934673366834171
+                ],
+                "sensitivity": [
+                  0.5135135135135135,
+                  0.6621621621621622
+                ],
+                "specificity": [
+                  0.6274509803921569,
+                  0.8627450980392157
+                ],
+                "precision": [
+                  0.8163265306122449,
+                  0.9255417651694247
+                ],
+                "f1": [
+                  0.6374323115700463,
+                  0.7626459143968871
+                ],
+                "roc_auc": [
+                  0.6471879968203498,
+                  0.8112148913619502
+                ],
+                "pr_auc": [
+                  0.7993416064891866,
+                  0.9188436102615168
+                ],
+                "brier": [
+                  0.21386708944258925,
+                  0.2949221894928686
+                ]
+              }
+            }
+          ]
+        },
+        "reproduction_command": "python -m scripts.v162_replay_heart_and_sites"
+      },
+      "confidence_intervals": "NOT COMPUTED: replayed historical split is contaminated"
+    },
+    {
+      "model_id": "release:liver_disease_model.joblib",
+      "model": "liver_disease_model.joblib",
+      "task": "liver disease",
+      "algorithm": "release disease model",
+      "version": "release artifact; see ai/models/registry.json",
+      "artifact": "ai/models/liver_disease_model.joblib",
+      "artifact_sha256": "03e8315d7bcf9e2813286ea67128f291fad9dafb3389260de451fc5b70d71972",
+      "dataset": "https://archive.ics.uci.edu/static/public/225/data.csv",
+      "dataset_sha256": "dbb065e6bf2b226b6d9c04f066ddc0b45173861dfb3a4df83f3710d3927ef5de",
+      "train_samples": null,
+      "validation_samples": null,
+      "test_samples": 583,
+      "loading_status": "LOAD_OK",
+      "replay_status": "NOT_RUN",
+      "accuracy": 0.2864493996569468,
+      "sensitivity": 0.0,
+      "precision": 0.0,
+      "f1": 0.0,
+      "roc_auc": 0.6121315062183326,
+      "pr_auc": 0.7723762449098783,
+      "validation": "FAIL",
+      "reason": "External benchmark of the exact persisted synthetic-trained artifact; not historical holdout reproduction or clinical validation. Cohort-specific labels and populations limit generalization. No threshold tuning was performed.",
+      "required_action": "Do not deploy this release classifier. Replace/retrain as a new version using governed representative data and a locked independent cohort; preserve this artifact and report.",
+      "independent_validation": false,
+      "original_dataset": "Synthetic-demo liver feature generator; independent holdout unavailable",
+      "missing_evidence": "Synthetic-demo HGB checkpoint; no original held-out rows, labels, or split manifest. Public ILPD replay validates the separate public classifier only.",
+      "locally_resolvable": false,
+      "requires_external_data_or_authorization": true,
+      "evidence_route": "NEW INDEPENDENT EVALUATION",
+      "artifact_integrity": "VERIFIED",
+      "artifact_loading": "LOAD_OK",
+      "predictive_evaluation": "EVALUATED",
+      "predictive_performance": "FAIL: below majority baseline or clinically unusable discrimination at the fixed threshold",
+      "clinical_validation": "NOT ESTABLISHED",
+      "provenance": {
+        "source_scripts": [
+          {
+            "path": "ai\\train_all_diseases.py",
+            "sha256": "77351251b4b48c9f3172dc194a0c27c5da702c46ab7990364fc42c90e2867432"
+          }
+        ],
+        "dataset_source_version": "seeded synthetic ILPD-like cohort, 583 generated rows; not UCI ILPD observations",
+        "dataset_sha256": null,
+        "target_definition": "synthetic formula plus forced 167 positives",
+        "features_and_order": [
+          "age",
+          "gender",
+          "total_bilirubin",
+          "direct_bilirubin",
+          "alkaline_phosphotase",
+          "sgpt",
+          "sgot",
+          "total_proteins",
+          "albumin",
+          "ag_ratio"
+        ],
+        "output_labels": null,
+        "artifact_metadata": null,
+        "preprocessing": "Male=1 and numeric inputs; median imputer and StandardScaler fitted on training partition",
+        "split": "stratified 80/20 row split, random_state=42; no persisted IDs",
+        "random_seed": 42,
+        "subject_identifiers": "Not saved/recovered with this release artifact.",
+        "historical_embedded_metrics": {
+          "accuracy": 0.7094017094017094,
+          "f1": 0.0,
+          "auc": 0.5035435861091424
+        },
+        "model_selection": "HistGradientBoostingClassifier(max_depth=6, learning_rate=.05, max_iter=300, early_stopping=True, random_state=42)",
+        "provenance_completeness": "PARTIAL; see per-field missingness and blocker notes"
+      },
+      "reproduction_command": "python -m scripts.v162_external_disease_eval",
+      "positive_cases": 416,
+      "balanced_accuracy": 0.5,
+      "specificity": 1.0,
+      "brier": 0.3673385405046508,
+      "confusion_matrix": [
+        [
+          167,
+          0
+        ],
+        [
+          416,
+          0
+        ]
+      ],
+      "confidence_intervals": {
+        "accuracy": [
+          0.2864493996569468,
+          0.2864493996569468
+        ],
+        "sensitivity": [
+          0.0,
+          0.0
+        ],
+        "specificity": [
+          1.0,
+          1.0
+        ],
+        "roc_auc": [
+          0.5600155458314141,
+          0.6641191775103639
+        ],
+        "pr_auc": [
+          0.7378235135666774,
+          0.8139922627172728
+        ],
+        "brier": [
+          0.36195517867622656,
+          0.37283521416796905
+        ]
+      },
+      "external_evaluation": {
+        "model_id": "release:liver_disease_model.joblib",
+        "artifact": "ai/models/liver_disease_model.joblib",
+        "artifact_sha256": "03e8315d7bcf9e2813286ea67128f291fad9dafb3389260de451fc5b70d71972",
+        "dataset": "https://archive.ics.uci.edu/static/public/225/data.csv",
+        "dataset_sha256": "dbb065e6bf2b226b6d9c04f066ddc0b45173861dfb3a4df83f3710d3927ef5de",
+        "target_definition": "UCI ILPD Selector=1",
+        "feature_names": [
+          "age",
+          "gender",
+          "total_bilirubin",
+          "direct_bilirubin",
+          "alkaline_phosphotase",
+          "sgpt",
+          "sgot",
+          "total_proteins",
+          "albumin",
+          "ag_ratio"
+        ],
+        "test_samples": 583,
+        "positive_cases": 416,
+        "threshold": 0.5,
+        "accuracy": 0.2864493996569468,
+        "balanced_accuracy": 0.5,
+        "sensitivity": 0.0,
+        "specificity": 1.0,
+        "precision": 0.0,
+        "f1": 0.0,
+        "roc_auc": 0.6121315062183326,
+        "pr_auc": 0.7723762449098783,
+        "brier": 0.3673385405046508,
+        "confusion_matrix": [
+          [
+            167,
+            0
+          ],
+          [
+            416,
+            0
+          ]
+        ],
+        "majority_baseline_accuracy": 0.7135506003430532,
+        "ci95_percentile_class_stratified_bootstrap_2000": {
+          "accuracy": [
+            0.2864493996569468,
+            0.2864493996569468
+          ],
+          "sensitivity": [
+            0.0,
+            0.0
+          ],
+          "specificity": [
+            1.0,
+            1.0
+          ],
+          "roc_auc": [
+            0.5600155458314141,
+            0.6641191775103639
+          ],
+          "pr_auc": [
+            0.7378235135666774,
+            0.8139922627172728
+          ],
+          "brier": [
+            0.36195517867622656,
+            0.37283521416796905
+          ]
+        },
+        "evidence_route": "NEW INDEPENDENT EVALUATION",
+        "predictive_evaluation": "EVALUATED",
+        "performance_status": "FAIL",
+        "validation": "FAIL",
+        "limitations": "External benchmark of the exact persisted synthetic-trained artifact; not historical holdout reproduction or clinical validation. Cohort-specific labels and populations limit generalization. No threshold tuning was performed."
+      }
+    },
+    {
+      "model_id": "release:liver_disease_public.joblib",
+      "model": "liver_disease_public.joblib",
+      "task": "liver disease",
+      "algorithm": "public UCI classifier",
+      "version": "release artifact; see ai/models/registry.json",
+      "artifact": "ai/models/liver_disease_public.joblib",
+      "artifact_sha256": "57dcad52713688f7fcd8eb811a4a14aeb43a70a5fad1a87b6854aa9346d7f801",
+      "dataset": "https://archive.ics.uci.edu/static/public/225/data.csv",
+      "dataset_sha256": "dbb065e6bf2b226b6d9c04f066ddc0b45173861dfb3a4df83f3710d3927ef5de",
+      "train_samples": null,
+      "validation_samples": null,
+      "test_samples": 143,
+      "loading_status": "LOAD_OK",
+      "replay_status": "REPRODUCED",
+      "accuracy": 0.6713286713286714,
+      "sensitivity": 0.5784313725490197,
+      "precision": 0.9365079365079365,
+      "f1": 0.7151515151515152,
+      "roc_auc": 0.7520325203252033,
+      "pr_auc": 0.9069389406428955,
+      "validation": "PASS",
+      "reason": "Fresh inference replay on checksum-verified held-out public data.",
+      "independent_validation": true,
+      "evidence_route": "HISTORICAL HOLDOUT REPRODUCED",
+      "artifact_integrity": "VERIFIED",
+      "artifact_loading": "LOAD_OK",
+      "predictive_evaluation": "EVALUATED",
+      "predictive_performance": "METRICS REPRODUCED; quality assessed separately",
+      "clinical_validation": "NOT ESTABLISHED",
+      "reproduction_command": "python -m scripts.v16_validate_models --all",
+      "confidence_intervals": "NOT VERIFIED"
+    },
+    {
+      "model_id": "release:medication_adr_model.joblib",
+      "model": "medication_adr_model.joblib",
+      "task": "medication ADR",
+      "algorithm": "tabular classifier",
+      "version": "release artifact; see ai/models/registry.json",
+      "artifact": "ai/models/medication_adr_model.joblib",
+      "artifact_sha256": "c389a7418e6d87ebc9d100684db0471837c28db9eac9c88c05830fae44b00576",
+      "dataset": null,
+      "dataset_sha256": null,
+      "train_samples": null,
+      "validation_samples": null,
+      "test_samples": null,
+      "loading_status": "LOAD_OK",
+      "replay_status": "NOT_RUN",
+      "accuracy": null,
+      "sensitivity": null,
+      "precision": null,
+      "f1": null,
+      "roc_auc": null,
+      "pr_auc": null,
+      "validation": "BLOCKED",
+      "reason": "Original training source is seeded synthetic cohort generation in ai/medication/medication_ml.py; no independent labeled ADR cases or held-out records. Requires governed, independently adjudicated medication cohort.",
+      "required_action": "Supply a governed independent cohort with adjudicated labels/reference standards, patient/group split IDs, provenance and feature mapping; assess false negatives and coverage.",
+      "independent_validation": false,
+      "original_dataset": "Seeded synthetic medication cohort generator",
+      "missing_evidence": "Original training source is seeded synthetic cohort generation in ai/medication/medication_ml.py; no independent labeled ADR cases or held-out records. Requires governed, independently adjudicated medication cohort.",
+      "locally_resolvable": false,
+      "requires_external_data_or_authorization": true,
+      "evidence_route": "NO VALID EVALUATION AVAILABLE",
+      "artifact_integrity": "VERIFIED",
+      "artifact_loading": "LOAD_OK",
+      "predictive_evaluation": "BLOCKED",
+      "predictive_performance": "NOT VERIFIED",
+      "clinical_validation": "NOT ESTABLISHED",
+      "provenance": {
+        "source_scripts": [
+          {
+            "path": "ai\\medication\\medication_ml.py",
+            "sha256": "d0d4300da05f74272077ed50575c8118321d52acdf13657beb24168157c72882"
+          }
+        ],
+        "dataset_source_version": "seeded synthetic medication cohort, 2400 generated rows, seed 42",
+        "dataset_sha256": null,
+        "target_definition": "synthetic ADR severity labels low/moderate/high",
+        "features_and_order": [
+          "age",
+          "male",
+          "female",
+          "condition_count",
+          "current_med_count",
+          "egfr",
+          "systolic_bp",
+          "diastolic_bp",
+          "heart_rate",
+          "glucose",
+          "potassium",
+          "inr",
+          "bilirubin",
+          "albumin",
+          "hemoglobin",
+          "weight_kg",
+          "systolic_bp_trend",
+          "egfr_change",
+          "bilirubin_trend",
+          "glucose_trend",
+          "drug_response_trend",
+          "previous_adverse_event_count",
+          "renal_impairment",
+          "hepatic_impairment",
+          "polypharmacy_signal",
+          "prior_good_response",
+          "prior_bad_response",
+          "time_since_med_change_days",
+          "metformin",
+          "lisinopril",
+          "atorvastatin",
+          "warfarin",
+          "furosemide",
+          "metoprolol",
+          "gabapentin",
+          "insulin_glargine",
+          "sertraline",
+          "omeprazole",
+          "prednisone",
+          "levothyroxine"
+        ],
+        "output_labels": [
+          "low",
+          "moderate",
+          "high"
+        ],
+        "artifact_metadata": null,
+        "preprocessing": "40 tabular/medication features; generated values; no clinical cohort preprocessing manifest",
+        "split": "stratified 80/20 row split, random_state=42; no patient IDs",
+        "random_seed": 42,
+        "subject_identifiers": "Not saved/recovered with this release artifact.",
+        "historical_embedded_metrics": {
+          "accuracy": 0.8979,
+          "f1_weighted": 0.8871,
+          "precision_weighted": 0.9051,
+          "recall_weighted": 0.8979,
+          "roc_auc_weighted": 0.0,
+          "average_precision_weighted": 0.3361,
+          "class_distribution": {
+            "low": 146,
+            "moderate": 294,
+            "high": 40
+          }
+        },
+        "model_selection": "RandomForestClassifier(n_estimators=400, random_state=42, class_weight=balanced_subsample, min_samples_leaf=2)",
+        "provenance_completeness": "PARTIAL; see per-field missingness and blocker notes"
+      },
+      "reproduction_command": "python -m scripts.v16_validate_models --model release_medication_adr",
+      "confidence_intervals": "NOT VERIFIED"
+    },
+    {
+      "model_id": "release:medication_ddi_model.joblib",
+      "model": "medication_ddi_model.joblib",
+      "task": "medication DDI",
+      "algorithm": "tabular classifier",
+      "version": "release artifact; see ai/models/registry.json",
+      "artifact": "ai/models/medication_ddi_model.joblib",
+      "artifact_sha256": "ec2b685f4a1288cf24d1cf0b2f4478b5e7fde438c0f0e53b87c187df66806331",
+      "dataset": null,
+      "dataset_sha256": null,
+      "train_samples": null,
+      "validation_samples": null,
+      "test_samples": null,
+      "loading_status": "LOAD_OK",
+      "replay_status": "NOT_RUN",
+      "accuracy": null,
+      "sensitivity": null,
+      "precision": null,
+      "f1": null,
+      "roc_auc": null,
+      "pr_auc": null,
+      "validation": "BLOCKED",
+      "reason": "Original training source is seeded synthetic cohort generation; no independent labeled DDI cases, serious-interaction standard, or held-out records. Requires independently adjudicated interaction cohort.",
+      "required_action": "Supply a governed independent cohort with adjudicated labels/reference standards, patient/group split IDs, provenance and feature mapping; assess false negatives and coverage.",
+      "independent_validation": false,
+      "original_dataset": "Seeded synthetic medication cohort generator",
+      "missing_evidence": "Original training source is seeded synthetic cohort generation; no independent labeled DDI cases, serious-interaction standard, or held-out records. Requires independently adjudicated interaction cohort.",
+      "locally_resolvable": false,
+      "requires_external_data_or_authorization": true,
+      "evidence_route": "NO VALID EVALUATION AVAILABLE",
+      "artifact_integrity": "VERIFIED",
+      "artifact_loading": "LOAD_OK",
+      "predictive_evaluation": "BLOCKED",
+      "predictive_performance": "NOT VERIFIED",
+      "clinical_validation": "NOT ESTABLISHED",
+      "provenance": {
+        "source_scripts": [
+          {
+            "path": "ai\\medication\\medication_ml.py",
+            "sha256": "d0d4300da05f74272077ed50575c8118321d52acdf13657beb24168157c72882"
+          }
+        ],
+        "dataset_source_version": "seeded synthetic medication cohort, 2400 generated rows, seed 42",
+        "dataset_sha256": null,
+        "target_definition": "synthetic interaction labels none/minor/moderate/major",
+        "features_and_order": [
+          "age",
+          "condition_count",
+          "current_med_count",
+          "egfr",
+          "systolic_bp",
+          "bilirubin",
+          "polypharmacy_signal",
+          "previous_adverse_event_count",
+          "renal_impairment",
+          "hepatic_impairment",
+          "co_prescribed_interaction_risk",
+          "time_since_med_change_days",
+          "target_med_class_risk",
+          "graph_degree",
+          "graph_neighbor_weight",
+          "graph_path_strength",
+          "graph_centrality"
+        ],
+        "output_labels": [
+          "none",
+          "minor",
+          "moderate",
+          "major"
+        ],
+        "artifact_metadata": null,
+        "preprocessing": "17 graph/clinical features computed from seeded synthetic cohort and app drug graph",
+        "split": "stratified 80/20 row split, random_state=42; no patient IDs",
+        "random_seed": 42,
+        "subject_identifiers": "Not saved/recovered with this release artifact.",
+        "historical_embedded_metrics": {
+          "accuracy": 1.0,
+          "f1_weighted": 1.0,
+          "precision_weighted": 1.0,
+          "recall_weighted": 1.0,
+          "roc_auc_weighted": 0.0,
+          "class_distribution": {
+            "none": 162,
+            "minor": 0,
+            "moderate": 41,
+            "major": 277
+          }
+        },
+        "model_selection": "RandomForestClassifier(n_estimators=350, random_state=42, class_weight=balanced_subsample, min_samples_leaf=2)",
+        "provenance_completeness": "PARTIAL; see per-field missingness and blocker notes"
+      },
+      "reproduction_command": "python -m scripts.v16_validate_models --model release_medication_ddi",
+      "confidence_intervals": "NOT VERIFIED"
+    },
+    {
+      "model_id": "release:medication_outcome_model.joblib",
+      "model": "medication_outcome_model.joblib",
+      "task": "medication outcome",
+      "algorithm": "tabular classifier",
+      "version": "release artifact; see ai/models/registry.json",
+      "artifact": "ai/models/medication_outcome_model.joblib",
+      "artifact_sha256": "c0d9123b63ec40a40535a546bdc0ae5a4f512e9d1b916ec40e1cac470f4eb615",
+      "dataset": null,
+      "dataset_sha256": null,
+      "train_samples": null,
+      "validation_samples": null,
+      "test_samples": null,
+      "loading_status": "LOAD_OK",
+      "replay_status": "NOT_RUN",
+      "accuracy": null,
+      "sensitivity": null,
+      "precision": null,
+      "f1": null,
+      "roc_auc": null,
+      "pr_auc": null,
+      "validation": "BLOCKED",
+      "reason": "Original training source is seeded synthetic cohort generation; no independent treatment outcome cohort or held-out records. Requires governed longitudinal treatment/outcome labels.",
+      "required_action": "Supply a governed independent cohort with adjudicated labels/reference standards, patient/group split IDs, provenance and feature mapping; assess false negatives and coverage.",
+      "independent_validation": false,
+      "original_dataset": "Seeded synthetic medication cohort generator",
+      "missing_evidence": "Original training source is seeded synthetic cohort generation; no independent treatment outcome cohort or held-out records. Requires governed longitudinal treatment/outcome labels.",
+      "locally_resolvable": false,
+      "requires_external_data_or_authorization": true,
+      "evidence_route": "NO VALID EVALUATION AVAILABLE",
+      "artifact_integrity": "VERIFIED",
+      "artifact_loading": "LOAD_OK",
+      "predictive_evaluation": "BLOCKED",
+      "predictive_performance": "NOT VERIFIED",
+      "clinical_validation": "NOT ESTABLISHED",
+      "provenance": {
+        "source_scripts": [
+          {
+            "path": "ai\\medication\\medication_ml.py",
+            "sha256": "d0d4300da05f74272077ed50575c8118321d52acdf13657beb24168157c72882"
+          }
+        ],
+        "dataset_source_version": "seeded synthetic medication cohort, 2400 generated rows, seed 42",
+        "dataset_sha256": null,
+        "target_definition": "synthetic treatment outcome labels respond_well/limited_or_no_response/worsening_or_intolerance",
+        "features_and_order": [
+          "age",
+          "male",
+          "female",
+          "condition_count",
+          "current_med_count",
+          "egfr",
+          "systolic_bp",
+          "diastolic_bp",
+          "heart_rate",
+          "glucose",
+          "potassium",
+          "inr",
+          "bilirubin",
+          "albumin",
+          "hemoglobin",
+          "weight_kg",
+          "systolic_bp_trend",
+          "egfr_change",
+          "bilirubin_trend",
+          "glucose_trend",
+          "drug_response_trend",
+          "previous_adverse_event_count",
+          "renal_impairment",
+          "hepatic_impairment",
+          "polypharmacy_signal",
+          "prior_good_response",
+          "prior_bad_response",
+          "time_since_med_change_days",
+          "metformin",
+          "lisinopril",
+          "atorvastatin",
+          "warfarin",
+          "furosemide",
+          "metoprolol",
+          "gabapentin",
+          "insulin_glargine",
+          "sertraline",
+          "omeprazole",
+          "prednisone",
+          "levothyroxine"
+        ],
+        "output_labels": [
+          "respond_well",
+          "limited_or_no_response",
+          "worsening_or_intolerance"
+        ],
+        "artifact_metadata": null,
+        "preprocessing": "40 tabular/medication features; generated values; no clinical cohort preprocessing manifest",
+        "split": "stratified 80/20 row split, random_state=42; no patient IDs",
+        "random_seed": 42,
+        "subject_identifiers": "Not saved/recovered with this release artifact.",
+        "historical_embedded_metrics": {
+          "accuracy": 0.8771,
+          "f1_weighted": 0.8747,
+          "precision_weighted": 0.8739,
+          "recall_weighted": 0.8771,
+          "roc_auc_weighted": 0.0,
+          "average_precision_weighted": 0.3143,
+          "class_distribution": {
+            "respond_well": 263,
+            "limited_or_no_response": 215,
+            "worsening_or_intolerance": 2
+          }
+        },
+        "model_selection": "RandomForestClassifier(n_estimators=400, random_state=42, class_weight=balanced_subsample, min_samples_leaf=2)",
+        "provenance_completeness": "PARTIAL; see per-field missingness and blocker notes"
+      },
+      "reproduction_command": "python -m scripts.v16_validate_models --model release_medication_outcome",
+      "confidence_intervals": "NOT VERIFIED"
+    },
+    {
+      "model_id": "release:pneumonia_model.joblib",
+      "model": "pneumonia_model.joblib",
+      "task": "pneumonia",
+      "algorithm": "release disease model",
+      "version": "release artifact; see ai/models/registry.json",
+      "artifact": "ai/models/pneumonia_model.joblib",
+      "artifact_sha256": "a6548f06043b4b2d3be36d6e868657f690d8ee537f2195ab7a0ad562d17e9fa7",
+      "dataset": null,
+      "dataset_sha256": null,
+      "train_samples": null,
+      "validation_samples": null,
+      "test_samples": null,
+      "loading_status": "LOAD_OK",
+      "replay_status": "NOT_RUN",
+      "accuracy": null,
+      "sensitivity": null,
+      "precision": null,
+      "f1": null,
+      "roc_auc": null,
+      "pr_auc": null,
+      "validation": "BLOCKED",
+      "reason": "Synthetic-demo tabular checkpoint; no original held-out rows/labels/split. PneumoniaMNIST is image data and a distinct public artifact, so cannot validate this model.",
+      "required_action": "Recover the exact original holdout and its provenance/split manifest, or obtain a new approved independent cohort and clearly treat evaluation as external validation of this exact artifact.",
+      "independent_validation": false,
+      "original_dataset": "Synthetic-demo tabular pneumonia generator; image benchmarks are not matching data",
+      "missing_evidence": "Synthetic-demo tabular checkpoint; no original held-out rows/labels/split. PneumoniaMNIST is image data and a distinct public artifact, so cannot validate this model.",
+      "locally_resolvable": false,
+      "requires_external_data_or_authorization": true,
+      "evidence_route": "NO VALID EVALUATION AVAILABLE",
+      "artifact_integrity": "VERIFIED",
+      "artifact_loading": "LOAD_OK",
+      "predictive_evaluation": "BLOCKED",
+      "predictive_performance": "NOT VERIFIED",
+      "clinical_validation": "NOT ESTABLISHED",
+      "provenance": {
+        "source_scripts": [
+          {
+            "path": "ai\\train_all_diseases.py",
+            "sha256": "77351251b4b48c9f3172dc194a0c27c5da702c46ab7990364fc42c90e2867432"
+          }
+        ],
+        "dataset_source_version": "seeded synthetic tabular cohort, 500 rows",
+        "dataset_sha256": null,
+        "target_definition": "synthetic probability formula plus forced 180 positives",
+        "features_and_order": [
+          "age",
+          "fever",
+          "cough",
+          "shortness_of_breath",
+          "oxygen_saturation",
+          "chest_pain",
+          "smoking",
+          "immunocompromised",
+          "wbc",
+          "crp"
+        ],
+        "output_labels": null,
+        "artifact_metadata": null,
+        "preprocessing": "median imputer and StandardScaler fitted on training partition",
+        "split": "stratified 80/20 row split, random_state=42; no persisted IDs",
+        "random_seed": 42,
+        "subject_identifiers": "Not saved/recovered with this release artifact.",
+        "historical_embedded_metrics": {
+          "accuracy": 0.62,
+          "f1": 0.0,
+          "auc": 0.5437181663837012
+        },
+        "model_selection": "HistGradientBoostingClassifier(max_depth=6, learning_rate=.05, max_iter=300, early_stopping=True, random_state=42)",
+        "provenance_completeness": "PARTIAL; see per-field missingness and blocker notes"
+      },
+      "reproduction_command": "python -m scripts.v16_validate_models --model release_pneumonia",
+      "confidence_intervals": "NOT VERIFIED"
+    },
+    {
+      "model_id": "release:pneumonia_public.joblib",
+      "model": "pneumonia_public.joblib",
+      "task": "pneumonia",
+      "algorithm": "public benchmark classifier",
+      "version": "release artifact; see ai/models/registry.json",
+      "artifact": "ai/models/pneumonia_public.joblib",
+      "artifact_sha256": "4236c5fc612e0e292e68a16a2daa66b7806a8dfec43cd1c42b08c043b6de3249",
+      "dataset": "https://zenodo.org/records/10519652/files/pneumoniamnist.npz?download=1",
+      "dataset_sha256": "e1792d3f03751cb101e99f19a63b3c1941436c988665f47853417b05be250cd8",
+      "train_samples": null,
+      "validation_samples": null,
+      "test_samples": 624,
+      "loading_status": "LOAD_OK",
+      "replay_status": "REPRODUCED",
+      "accuracy": 0.8733974358974359,
+      "sensitivity": 0.9743589743589743,
+      "precision": 0.8463251670378619,
+      "f1": 0.9058402860548271,
+      "roc_auc": 0.9240521586675433,
+      "pr_auc": 0.9227920086882219,
+      "validation": "PASS",
+      "reason": "Fresh inference replay on checksum-verified held-out public data.",
+      "independent_validation": true,
+      "evidence_route": "HISTORICAL HOLDOUT REPRODUCED",
+      "artifact_integrity": "VERIFIED",
+      "artifact_loading": "LOAD_OK",
+      "predictive_evaluation": "EVALUATED",
+      "predictive_performance": "METRICS REPRODUCED; quality assessed separately",
+      "clinical_validation": "NOT ESTABLISHED",
+      "reproduction_command": "python -m scripts.v16_validate_models --all",
+      "confidence_intervals": "NOT VERIFIED"
+    },
+    {
+      "model_id": "release:sepsis_model.joblib",
+      "model": "sepsis_model.joblib",
+      "task": "sepsis",
+      "algorithm": "release disease model",
+      "version": "release artifact; see ai/models/registry.json",
+      "artifact": "ai/models/sepsis_model.joblib",
+      "artifact_sha256": "fdf4648051ee0f44dc318ca422bbc96a659d6f5f423489e7d56ac6b2782cec2a",
+      "dataset": null,
+      "dataset_sha256": null,
+      "train_samples": null,
+      "validation_samples": null,
+      "test_samples": null,
+      "loading_status": "LOAD_OK",
+      "replay_status": "NOT_RUN",
+      "accuracy": null,
+      "sensitivity": null,
+      "precision": null,
+      "f1": null,
+      "roc_auc": null,
+      "pr_auc": null,
+      "validation": "BLOCKED",
+      "reason": "Synthetic-demo HGB checkpoint; no original held-out rows, labels, or split manifest. v1.5/Phase 25 sepsis models are distinct saved artifacts and tasks.",
+      "required_action": "Recover the exact original holdout and its provenance/split manifest, or obtain a new approved independent cohort and clearly treat evaluation as external validation of this exact artifact.",
+      "independent_validation": false,
+      "original_dataset": "Synthetic-demo sepsis feature generator; independent holdout unavailable",
+      "missing_evidence": "Synthetic-demo HGB checkpoint; no original held-out rows, labels, or split manifest. v1.5/Phase 25 sepsis models are distinct saved artifacts and tasks.",
+      "locally_resolvable": false,
+      "requires_external_data_or_authorization": true,
+      "evidence_route": "NO VALID EVALUATION AVAILABLE",
+      "artifact_integrity": "VERIFIED",
+      "artifact_loading": "LOAD_OK",
+      "predictive_evaluation": "BLOCKED",
+      "predictive_performance": "NOT VERIFIED",
+      "clinical_validation": "NOT ESTABLISHED",
+      "provenance": {
+        "source_scripts": [
+          {
+            "path": "ai\\train_all_diseases.py",
+            "sha256": "77351251b4b48c9f3172dc194a0c27c5da702c46ab7990364fc42c90e2867432"
+          }
+        ],
+        "dataset_source_version": "seeded synthetic sepsis-like cohort, 500 rows",
+        "dataset_sha256": null,
+        "target_definition": "synthetic feature formula; no temporal event labels/horizon",
+        "features_and_order": [
+          "age",
+          "temperature",
+          "heart_rate",
+          "respiratory_rate",
+          "wbc_count",
+          "oxygen_saturation",
+          "map",
+          "lactate",
+          "sepsis_history",
+          "immunocompromised"
+        ],
+        "output_labels": null,
+        "artifact_metadata": null,
+        "preprocessing": "median imputer and StandardScaler fitted on training partition",
+        "split": "stratified 80/20 row split, random_state=42; no persisted IDs",
+        "random_seed": 42,
+        "subject_identifiers": "Not saved/recovered with this release artifact.",
+        "historical_embedded_metrics": {
+          "accuracy": 0.65,
+          "f1": 0.0,
+          "auc": 0.4624175824175824
+        },
+        "model_selection": "HistGradientBoostingClassifier(max_depth=6, learning_rate=.05, max_iter=300, early_stopping=True, random_state=42)",
+        "provenance_completeness": "PARTIAL; see per-field missingness and blocker notes"
+      },
+      "reproduction_command": "python -m scripts.v16_validate_models --model release_sepsis",
+      "confidence_intervals": "NOT VERIFIED"
+    },
+    {
+      "model_id": "release:stroke_model.joblib",
+      "model": "stroke_model.joblib",
+      "task": "stroke",
+      "algorithm": "synthetic demo classifier",
+      "version": "release artifact; see ai/models/registry.json",
+      "artifact": "ai/models/stroke_model.joblib",
+      "artifact_sha256": "23f1bd1ec4a8073c1adc89968a5523c74b43058cbe8947a48e49e814d4c7cd3a",
+      "dataset": null,
+      "dataset_sha256": null,
+      "train_samples": null,
+      "validation_samples": null,
+      "test_samples": null,
+      "loading_status": "LOAD_OK",
+      "replay_status": "NOT_RUN",
+      "accuracy": null,
+      "sensitivity": null,
+      "precision": null,
+      "f1": null,
+      "roc_auc": null,
+      "pr_auc": null,
+      "validation": "BLOCKED",
+      "reason": "Synthetic-demo HGB checkpoint; no original held-out rows, labels, or split manifest. v1.5 NHANES model is a distinct artifact/task and cannot substitute.",
+      "required_action": "Recover the exact original holdout and its provenance/split manifest, or obtain a new approved independent cohort and clearly treat evaluation as external validation of this exact artifact.",
+      "independent_validation": false,
+      "original_dataset": "Synthetic-demo stroke feature generator; independent holdout unavailable",
+      "missing_evidence": "Synthetic-demo HGB checkpoint; no original held-out rows, labels, or split manifest. v1.5 NHANES model is a distinct artifact/task and cannot substitute.",
+      "locally_resolvable": false,
+      "requires_external_data_or_authorization": true,
+      "evidence_route": "NO VALID EVALUATION AVAILABLE",
+      "artifact_integrity": "VERIFIED",
+      "artifact_loading": "LOAD_OK",
+      "predictive_evaluation": "BLOCKED",
+      "predictive_performance": "NOT VERIFIED",
+      "clinical_validation": "NOT ESTABLISHED",
+      "provenance": {
+        "source_scripts": [
+          {
+            "path": "ai\\train_all_diseases.py",
+            "sha256": "77351251b4b48c9f3172dc194a0c27c5da702c46ab7990364fc42c90e2867432"
+          }
+        ],
+        "dataset_source_version": "seeded synthetic stroke-like cohort, 500 rows",
+        "dataset_sha256": null,
+        "target_definition": "CHADS2-VASc-inspired synthetic probability plus forced 95 positives; not future incident-stroke labels",
+        "features_and_order": [
+          "age",
+          "bmi",
+          "systolic_bp",
+          "smoking",
+          "diabetes",
+          "heart_disease",
+          "exercise",
+          "family_history",
+          "atrial_fib",
+          "cholesterol"
+        ],
+        "output_labels": null,
+        "artifact_metadata": null,
+        "preprocessing": "median imputer and StandardScaler fitted on training partition",
+        "split": "stratified 80/20 row split, random_state=42; no persisted IDs",
+        "random_seed": 42,
+        "subject_identifiers": "Not saved/recovered with this release artifact.",
+        "historical_embedded_metrics": {
+          "accuracy": 0.88,
+          "f1": 0.9361702127659575,
+          "auc": 0.5222537878787878
+        },
+        "model_selection": "HistGradientBoostingClassifier(max_depth=6, learning_rate=.05, max_iter=300, early_stopping=True, random_state=42)",
+        "provenance_completeness": "PARTIAL; see per-field missingness and blocker notes"
+      },
+      "reproduction_command": "python -m scripts.v16_validate_models --model release_stroke",
+      "confidence_intervals": "NOT VERIFIED"
+    },
+    {
+      "model_id": "release:tabular_model_hgb.joblib",
+      "model": "tabular_model_hgb.joblib",
+      "task": "tabular fusion",
+      "algorithm": "HistGradientBoosting",
+      "version": "release artifact; see ai/models/registry.json",
+      "artifact": "ai/models/tabular_model_hgb.joblib",
+      "artifact_sha256": "9440d41ae089514b249126e72dd501c73d97604aa2962b97bfa23d7ec1888b53",
+      "dataset": null,
+      "dataset_sha256": null,
+      "train_samples": null,
+      "validation_samples": null,
+      "test_samples": null,
+      "loading_status": "LOAD_OK",
+      "replay_status": "NOT_RUN",
+      "accuracy": null,
+      "sensitivity": null,
+      "precision": null,
+      "f1": null,
+      "roc_auc": null,
+      "pr_auc": null,
+      "validation": "BLOCKED",
+      "reason": "HGB artifact has a feature schema but no task identity, original labels, held-out inputs, split manifest, or associated prediction vector. Public heart/tabular benchmarks are distinct artifacts.",
+      "required_action": "Recover the exact original holdout and its provenance/split manifest, or obtain a new approved independent cohort and clearly treat evaluation as external validation of this exact artifact.",
+      "independent_validation": false,
+      "original_dataset": "Original task/dataset/split not identified in artifact metadata",
+      "missing_evidence": "HGB artifact has a feature schema but no task identity, original labels, held-out inputs, split manifest, or associated prediction vector. Public heart/tabular benchmarks are distinct artifacts.",
+      "locally_resolvable": false,
+      "requires_external_data_or_authorization": true,
+      "evidence_route": "NO VALID EVALUATION AVAILABLE",
+      "artifact_integrity": "VERIFIED",
+      "artifact_loading": "LOAD_OK",
+      "predictive_evaluation": "BLOCKED",
+      "predictive_performance": "NOT VERIFIED",
+      "clinical_validation": "NOT ESTABLISHED",
+      "provenance": {
+        "source_scripts": [
+          {
+            "path": "ai\\train_multimodal.py",
+            "sha256": "78b0d1cf2cccb675bef86cc6172145199e50fa88ee43119eb8817508006c3139"
+          }
+        ],
+        "dataset_source_version": "unknown; heart-like 13 feature schema is not provenance",
+        "dataset_sha256": null,
+        "target_definition": "unknown",
+        "features_and_order": [
+          "age",
+          "sex",
+          "cp",
+          "trestbps",
+          "chol",
+          "fbs",
+          "restecg",
+          "thalach",
+          "exang",
+          "oldpeak",
+          "slope",
+          "ca",
+          "thal"
+        ],
+        "output_labels": null,
+        "artifact_metadata": null,
+        "preprocessing": "embedded StandardScaler and SimpleImputer; feature order recorded in artifact",
+        "split": "unknown; split indices absent",
+        "random_seed": 42,
+        "subject_identifiers": "Not saved/recovered with this release artifact.",
+        "historical_embedded_metrics": null,
+        "model_selection": "Exact training script/lineage not identified; related ai/train_multimodal.py does not prove this exact artifact's origin; HistGradientBoostingClassifier parameters and model-selection record unavailable",
+        "provenance_completeness": "PARTIAL; see per-field missingness and blocker notes"
+      },
+      "reproduction_command": "python -m scripts.v16_validate_models --model release_tabular_hgb",
+      "confidence_intervals": "NOT VERIFIED"
+    },
+    {
+      "model_id": "research-v15:sepsis",
+      "model": "v1.5 sepsis",
+      "task": "sepsis next-12-hour event classification",
+      "algorithm": "L2 logistic regression",
+      "version": "v1.5.0-lr1",
+      "artifact": "ai/v15/sepsis.json",
+      "artifact_sha256": "269edbfdd5b34e9bcdd7ce8426192c8af31d3f5bf8eaec10f7b840b92604101d",
+      "dataset": "PhysioNet/CinC 2019 hospital B",
+      "dataset_sha256": "dbf7aa9397868bfd5c00ec435f7a791991068b84fd5a16cf379b0e3e3d0a207e",
+      "train_samples": 1714,
+      "validation_samples": 436,
+      "test_samples": 1313,
+      "loading_status": "PARAMETER_RECONSTRUCTION",
+      "replay_status": "REPRODUCED",
+      "accuracy": 0.8164508758568164,
+      "sensitivity": 0.42857142857142855,
+      "precision": 0.0125,
+      "f1": 0.024291497975708502,
+      "roc_auc": 0.7193174360096259,
+      "pr_auc": 0.014116952915385375,
+      "validation": "PASS",
+      "reason": "Fresh inference replay independently verified by scripts/v15_verify.py; predictive limitations remain.",
+      "independent_validation": true,
+      "evidence_route": "HISTORICAL HOLDOUT REPRODUCED",
+      "artifact_integrity": "VERIFIED",
+      "artifact_loading": "PARAMETER_RECONSTRUCTION",
+      "predictive_evaluation": "EVALUATED",
+      "predictive_performance": "METRICS REPRODUCED; quality assessed separately",
+      "clinical_validation": "NOT ESTABLISHED",
+      "reproduction_command": "python -m scripts.v16_validate_models --all",
+      "confidence_intervals": "NOT VERIFIED"
+    },
+    {
+      "model_id": "research-v15:stroke",
+      "model": "v1.5 stroke",
+      "task": "cross-sectional historical stroke status",
+      "algorithm": "L2 logistic regression",
+      "version": "v1.5.0-lr1",
+      "artifact": "ai/v15/stroke.json",
+      "artifact_sha256": "4d3cefc823ac72f48c0d480cb8ee97ada5edcc58bfbd8995b530e2dba0e60c68",
+      "dataset": "NHANES 2015-2016",
+      "dataset_sha256": "dbf7aa9397868bfd5c00ec435f7a791991068b84fd5a16cf379b0e3e3d0a207e",
+      "train_samples": 3283,
+      "validation_samples": 1078,
+      "test_samples": 1109,
+      "loading_status": "PARAMETER_RECONSTRUCTION",
+      "replay_status": "REPRODUCED",
+      "accuracy": 0.6239855725879171,
+      "sensitivity": 0.782608695652174,
+      "precision": 0.08126410835214447,
+      "f1": 0.147239263803681,
+      "roc_auc": 0.7513190723546976,
+      "pr_auc": 0.09832801635056737,
+      "validation": "PASS",
+      "reason": "Fresh inference replay independently verified by scripts/v15_verify.py; predictive limitations remain.",
+      "independent_validation": true,
+      "evidence_route": "HISTORICAL HOLDOUT REPRODUCED",
+      "artifact_integrity": "VERIFIED",
+      "artifact_loading": "PARAMETER_RECONSTRUCTION",
+      "predictive_evaluation": "EVALUATED",
+      "predictive_performance": "METRICS REPRODUCED; quality assessed separately",
+      "clinical_validation": "NOT ESTABLISHED",
+      "reproduction_command": "python -m scripts.v16_validate_models --all",
+      "confidence_intervals": "NOT VERIFIED"
+    },
+    {
+      "model_id": "research:phase22-ckd-extratrees",
+      "model": "phase22-ckd-extratrees",
+      "task": "ckd",
+      "algorithm": "ExtraTrees with fitted column transformer",
+      "version": "phase22-v1",
+      "artifact": "D:/MedTwinAI-phase22/artifacts/phase22_ckd_extra_trees_leaf3.joblib",
+      "artifact_sha256": "a05e4a646262e61a8c10aa28ca03d9ac6b86f44ceb2966fe5a1614351b67d7f5",
+      "dataset": "UCI Chronic Kidney Disease",
+      "dataset_sha256": "0eeea8d17f5ad8792d854999d6ddf1602ec4e116616f6ccdfdaef0ba8109e694",
+      "train_samples": 200,
+      "validation_samples": 100,
+      "test_samples": 100,
+      "loading_status": "LOADED",
+      "replay_status": "REPRODUCED",
+      "accuracy": 0.97,
+      "sensitivity": 0.9516129032258065,
+      "precision": 1.0,
+      "f1": 0.9752066115702479,
+      "roc_auc": null,
+      "pr_auc": null,
+      "validation": "PASS",
+      "reason": "Fresh inference replay matched the recorded held-out score vector and independent metrics.",
+      "independent_validation": true,
+      "evidence_route": "HISTORICAL HOLDOUT REPRODUCED",
+      "artifact_integrity": "VERIFIED",
+      "artifact_loading": "LOADED",
+      "predictive_evaluation": "EVALUATED",
+      "predictive_performance": "METRICS REPRODUCED; quality assessed separately",
+      "clinical_validation": "NOT ESTABLISHED",
+      "reproduction_command": "python -m scripts.v16_validate_models --all",
+      "confidence_intervals": "NOT VERIFIED"
+    },
+    {
+      "model_id": "research:phase22-diabetes-529-extratrees",
+      "model": "phase22-diabetes-529-extratrees",
+      "task": "diabetes_529",
+      "algorithm": "ExtraTrees with fitted column transformer",
+      "version": "phase22-v1",
+      "artifact": "D:/MedTwinAI-phase22/artifacts/phase22_diabetes_529_extra_trees_leaf3.joblib",
+      "artifact_sha256": "53cf4f1582f9e21161267f0aa0d661d51bd324497af04135427f10939c26d87b",
+      "dataset": "UCI Early Stage Diabetes Risk Prediction",
+      "dataset_sha256": "f6bf14c5d2e939feccd78750da2542f131b78d80355ccf35f29554b1f03fcb97",
+      "train_samples": 298,
+      "validation_samples": 117,
+      "test_samples": 105,
+      "loading_status": "LOADED",
+      "replay_status": "REPRODUCED",
+      "accuracy": 0.8285714285714286,
+      "sensitivity": 0.9552238805970149,
+      "precision": 0.810126582278481,
+      "f1": 0.8767123287671232,
+      "roc_auc": null,
+      "pr_auc": null,
+      "validation": "PASS",
+      "reason": "Fresh inference replay matched the recorded held-out score vector and independent metrics.",
+      "independent_validation": true,
+      "evidence_route": "HISTORICAL HOLDOUT REPRODUCED",
+      "artifact_integrity": "VERIFIED",
+      "artifact_loading": "LOADED",
+      "predictive_evaluation": "EVALUATED",
+      "predictive_performance": "METRICS REPRODUCED; quality assessed separately",
+      "clinical_validation": "NOT ESTABLISHED",
+      "reproduction_command": "python -m scripts.v16_validate_models --all",
+      "confidence_intervals": "NOT VERIFIED"
+    },
+    {
+      "model_id": "research:phase22-ilpd-extratrees",
+      "model": "phase22-ilpd-extratrees",
+      "task": "liver",
+      "algorithm": "ExtraTrees with fitted column transformer",
+      "version": "phase22-v1",
+      "artifact": "D:/MedTwinAI-phase22/artifacts/phase22_liver_extra_trees_leaf3.joblib",
+      "artifact_sha256": "a98361b63a409eb85efa7c9be42ec5db66d99c2c2cf67360f054d8b362b7fcbe",
+      "dataset": "UCI Indian Liver Patient Dataset",
+      "dataset_sha256": "dbb065e6bf2b226b6d9c04f066ddc0b45173861dfb3a4df83f3710d3927ef5de",
+      "train_samples": 284,
+      "validation_samples": 143,
+      "test_samples": 143,
+      "loading_status": "LOADED",
+      "replay_status": "REPRODUCED",
+      "accuracy": 0.7622377622377622,
+      "sensitivity": 0.803921568627451,
+      "precision": 0.8541666666666666,
+      "f1": 0.8282828282828283,
+      "roc_auc": null,
+      "pr_auc": null,
+      "validation": "PASS",
+      "reason": "Fresh inference replay matched the recorded held-out score vector and independent metrics.",
+      "independent_validation": true,
+      "evidence_route": "HISTORICAL HOLDOUT REPRODUCED",
+      "artifact_integrity": "VERIFIED",
+      "artifact_loading": "LOADED",
+      "predictive_evaluation": "EVALUATED",
+      "predictive_performance": "METRICS REPRODUCED; quality assessed separately",
+      "clinical_validation": "NOT ESTABLISHED",
+      "reproduction_command": "python -m scripts.v16_validate_models --all",
+      "confidence_intervals": "NOT VERIFIED"
+    },
+    {
+      "model_id": "research:phase22-pneumoniamnist-cxr",
+      "model": "phase22-pneumoniamnist-cxr",
+      "task": "cxr",
+      "algorithm": "compact 2D CNN",
+      "version": "phase22-v1",
+      "artifact": "D:/MedTwinAI-phase22/artifacts/phase22_cxr.pt",
+      "artifact_sha256": "6621f59fcb3c8719ad990bf1d3652e26cb203a78e6897a65f76da658ed82690d",
+      "dataset": null,
+      "dataset_sha256": "e1792d3f03751cb101e99f19a63b3c1941436c988665f47853417b05be250cd8",
+      "train_samples": 8202,
+      "validation_samples": 562,
+      "test_samples": 449,
+      "loading_status": "LOADED",
+      "replay_status": "REPRODUCED",
+      "accuracy": 0.8351893095768375,
+      "sensitivity": 0.9661654135338346,
+      "precision": 0.7981366459627329,
+      "f1": 0.8741496598639455,
+      "roc_auc": null,
+      "pr_auc": null,
+      "validation": "PASS",
+      "reason": "Fresh inference replay matched the recorded held-out score vector and independent metrics.",
+      "independent_validation": true,
+      "evidence_route": "HISTORICAL HOLDOUT REPRODUCED",
+      "artifact_integrity": "VERIFIED",
+      "artifact_loading": "LOADED",
+      "predictive_evaluation": "EVALUATED",
+      "predictive_performance": "METRICS REPRODUCED; quality assessed separately",
+      "clinical_validation": "NOT ESTABLISHED",
+      "reproduction_command": "python -m scripts.v16_validate_models --all",
+      "confidence_intervals": "NOT VERIFIED"
+    },
+    {
+      "model_id": "research:phase22-ptbxl-ecg",
+      "model": "phase22-ptbxl-ecg",
+      "task": "ecg",
+      "algorithm": "compact 1D CNN",
+      "version": "phase22-v1",
+      "artifact": "D:/MedTwinAI-phase22/artifacts/phase22_ecg.pt",
+      "artifact_sha256": "fc6badf8e5720e83c84fe9f4c440e90f87b8e70ede4be4274e375a1a416bb9ef",
+      "dataset": null,
+      "dataset_sha256": "93807d9db86faa9b4f41339f02913f57f951bf69570e966522b9276cd65ed610",
+      "train_samples": 192,
+      "validation_samples": 60,
+      "test_samples": 48,
+      "loading_status": "LOADED",
+      "replay_status": "REPRODUCED",
+      "accuracy": 0.7083333333333334,
+      "sensitivity": 0.5833333333333334,
+      "precision": 0.7777777777777778,
+      "f1": 0.6666666666666666,
+      "roc_auc": null,
+      "pr_auc": null,
+      "validation": "PASS",
+      "reason": "Fresh inference replay matched the recorded held-out score vector and independent metrics.",
+      "independent_validation": true,
+      "evidence_route": "HISTORICAL HOLDOUT REPRODUCED",
+      "artifact_integrity": "VERIFIED",
+      "artifact_loading": "LOADED",
+      "predictive_evaluation": "EVALUATED",
+      "predictive_performance": "METRICS REPRODUCED; quality assessed separately",
+      "clinical_validation": "NOT ESTABLISHED",
+      "reproduction_command": "python -m scripts.v16_validate_models --all",
+      "confidence_intervals": "NOT VERIFIED"
+    },
+    {
+      "model_id": "research:sepsis_research_v1",
+      "model": "sepsis_research_v1",
+      "task": "hourly_sepsis_label_classification",
+      "algorithm": "balanced logistic regression",
+      "version": "sepsis_research_v1",
+      "artifact": "D:/MedTwinAI-phase25/artifacts/sepsis/sepsis_research_v1.joblib",
+      "artifact_sha256": "f2864d6444255b7196709e445881b2f2a3893e39e4bdb65b0030c20bfacf151f",
+      "dataset": "PhysioNet/CinC Challenge 2019; public subset; patient-level test split",
+      "dataset_sha256": "fa58af96230e1e01c32a565efe40ca99dc77dba53666b072742350da494399ec",
+      "train_samples": 58440,
+      "validation_samples": 12757,
+      "test_samples": 12615,
+      "loading_status": "LOADED",
+      "replay_status": "REPRODUCED",
+      "accuracy": 0.8482758620689655,
+      "sensitivity": 0.36428571428571427,
+      "precision": 0.027185501066098083,
+      "f1": 0.050595238095238096,
+      "roc_auc": 0.6379410249069568,
+      "pr_auc": 0.04584185949191925,
+      "validation": "PASS",
+      "reason": "Fresh inference replay matched the recorded held-out score vector and independent metrics.",
+      "independent_validation": true,
+      "evidence_route": "HISTORICAL HOLDOUT REPRODUCED",
+      "artifact_integrity": "VERIFIED",
+      "artifact_loading": "LOADED",
+      "predictive_evaluation": "EVALUATED",
+      "predictive_performance": "METRICS REPRODUCED; quality assessed separately",
+      "clinical_validation": "NOT ESTABLISHED",
+      "reproduction_command": "python -m scripts.v16_validate_models --all",
+      "confidence_intervals": "NOT VERIFIED"
+    },
+    {
+      "model_id": "research:stroke_status_research_v1",
+      "model": "stroke_status_research_v1",
+      "task": "prior_stroke_status_classification",
+      "algorithm": "balanced logistic regression",
+      "version": "stroke_status_research_v1",
+      "artifact": "D:/MedTwinAI-phase25/artifacts/stroke_status/stroke_status_research_v1.joblib",
+      "artifact_sha256": "16c02cb8eabf376e45b0a5e941818dc2cb8ce57273c742ebe30b1125668234cd",
+      "dataset": "NHANES 2017-2018; self-reported prior stroke status",
+      "dataset_sha256": "0f18b4c8ac3ed4ef1f784ef31dd89a31aece8914762fc4d71503dccd4e1b3da7",
+      "train_samples": 4006,
+      "validation_samples": 768,
+      "test_samples": 785,
+      "loading_status": "LOADED",
+      "replay_status": "REPRODUCED",
+      "accuracy": 0.8484076433121019,
+      "sensitivity": 0.36,
+      "precision": 0.08035714285714286,
+      "f1": 0.13138686131386862,
+      "roc_auc": 0.8156578947368421,
+      "pr_auc": 0.10401419707054314,
+      "validation": "PASS",
+      "reason": "Fresh inference replay matched the recorded held-out score vector and independent metrics.",
+      "independent_validation": true,
+      "evidence_route": "HISTORICAL HOLDOUT REPRODUCED",
+      "artifact_integrity": "VERIFIED",
+      "artifact_loading": "LOADED",
+      "predictive_evaluation": "EVALUATED",
+      "predictive_performance": "METRICS REPRODUCED; quality assessed separately",
+      "clinical_validation": "NOT ESTABLISHED",
+      "reproduction_command": "python -m scripts.v16_validate_models --all",
+      "confidence_intervals": "NOT VERIFIED"
+    }
+  ]
+}

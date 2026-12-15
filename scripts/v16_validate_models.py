@@ -21,6 +21,22 @@ import traceback
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+RELEASE_ALIASES = {
+    "release_ckd": "release:ckd_model.joblib",
+    "release_cxr": "release:cxr_model_chexpert.pt",
+    "release_diabetes": "release:diabetes_model.joblib",
+    "release_ecg": "release:ecg_model_ptbxl.pt",
+    "release_fusion": "release:fusion_model_gbdt.joblib",
+    "release_heart": "release:heart_disease_model.joblib",
+    "release_liver": "release:liver_disease_model.joblib",
+    "release_medication_adr": "release:medication_adr_model.joblib",
+    "release_medication_ddi": "release:medication_ddi_model.joblib",
+    "release_medication_outcome": "release:medication_outcome_model.joblib",
+    "release_pneumonia": "release:pneumonia_model.joblib",
+    "release_sepsis": "release:sepsis_model.joblib",
+    "release_stroke": "release:stroke_model.joblib",
+    "release_tabular_hgb": "release:tabular_model_hgb.joblib",
+}
 
 
 def run(label: str, args: list[str], log: Path) -> bool:
@@ -46,7 +62,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     selection = parser.add_mutually_exclusive_group(required=True)
     selection.add_argument("--all", action="store_true")
-    selection.add_argument("--model", choices=("stroke", "sepsis", "heart", "diabetes", "ckd", "liver", "pneumonia", "ecg", "cxr", "fusion", "medication", "medication_adr", "medication_ddi", "medication_outcome"))
+    selection.add_argument("--model", choices=("stroke", "sepsis", "heart", "diabetes", "ckd", "liver", "pneumonia", "ecg", "cxr", "fusion", "medication", "medication_adr", "medication_ddi", "medication_outcome", *RELEASE_ALIASES))
     parser.add_argument("--v15-data", type=Path, default=Path("D:/MedTwinAI-v15"))
     parser.add_argument("--phase19-data", type=Path, default=Path("D:/MedTwinAI-phase19/data"))
     parser.add_argument("--phase21-data", type=Path, default=Path("D:/MedTwinAI-phase21/data"))
@@ -56,6 +72,7 @@ def main():
     parser.add_argument("--uci-cache", type=Path, default=Path("C:/Users/abinr/AppData/Local/Temp/medtwin-eval-sources"))
     args = parser.parse_args()
     requested = "all" if args.all else args.model
+    task_request = requested.removeprefix("release_") if requested != "all" else requested
     reports = ROOT / "ai/evaluation"
     logs = ROOT / "tmp"
     tasks: list[tuple[str, list[str]]] = []
@@ -63,27 +80,27 @@ def main():
     # Every mode starts with manifest hash and deserialization checks. This is
     # reported separately from the predictive gates in the exported inventory.
     tasks.append(("release artifact integrity/loading", ["-m", "scripts.v16_artifact_probe"]))
-    if requested == "all" or requested in ("ckd", "diabetes", "liver", "ecg", "cxr", "pneumonia"):
+    if task_request == "all" or task_request in ("ckd", "diabetes", "liver", "ecg", "cxr", "pneumonia"):
         tasks.append(("Phase 22 five-checkpoint replay", ["-m", "scripts.phase23_validate_artifacts",
             "--phase19-data", str(args.phase19_data), "--phase21-data", str(args.phase21_data),
             "--artifacts", str(args.phase22_artifacts), "--metrics", str(args.phase22_metrics),
             "--output", str(reports / "v16_phase22_replay.json")]))
-    if requested == "all" or requested in ("stroke", "sepsis"):
+    if task_request == "all" or task_request in ("stroke", "sepsis"):
         tasks.append(("v1.5 stroke/sepsis replay", ["-m", "scripts.v15_verify", str(args.v15_data)]))
-    if requested == "all" or requested in ("stroke", "sepsis"):
+    if task_request == "all" or task_request in ("stroke", "sepsis"):
         tasks.append(("Phase 25 original checkpoint replay", ["-m", "scripts.v16_replay_phase25",
             "--research-root", str(args.phase25_root), "--output", str(reports / "v16_phase25_replay.json")]))
-    if requested == "all" or requested == "stroke":
+    if task_request == "all" or task_request == "stroke":
         tasks.append(("stroke validation-only candidate comparison", ["-m", "scripts.v16_stroke_compare",
             "--data-root", str(args.v15_data), "--output", str(reports / "v16_stroke_comparison.json")]))
-    if requested == "all" or requested in ("diabetes", "ckd", "liver"):
+    if task_request == "all" or task_request in ("diabetes", "ckd", "liver"):
         tasks.append(("public disease release replay", ["-m", "scripts.replay_uci_tabular_benchmarks",
             "--diabetes", str(args.uci_cache / "diabetes.arff"), "--ckd", str(args.phase19_data / "ckd.csv"),
             "--liver", str(args.phase19_data / "ilpd.csv"), "--output", str(reports / "v16_release_public_tabular.json")]))
-    if requested == "all" or requested == "heart":
+    if task_request == "all" or task_request == "heart":
         tasks.append(("heart multi-site release replay", ["-m", "scripts.replay_heart_site_benchmark",
             "--source-dir", str(args.uci_cache), "--output", str(reports / "v16_release_heart.json")]))
-    if requested == "all" or requested == "pneumonia":
+    if task_request == "all" or task_request == "pneumonia":
         tasks.append(("public pneumonia release replay", ["-m", "scripts.replay_pneumonia_benchmark",
             "--local", str(args.phase19_data / "pneumoniamnist.npz"), "--output", str(reports / "v16_release_pneumonia.json")]))
 
@@ -99,6 +116,8 @@ def main():
     models = inventory["models"]
     if requested == "all":
         selected = models
+    elif requested in RELEASE_ALIASES:
+        selected = [row for row in models if row["model_id"] == RELEASE_ALIASES[requested]]
     else:
         key = requested.replace("_", " ").lower()
         selected = [row for row in models

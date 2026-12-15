@@ -12,6 +12,7 @@ from sqlalchemy.exc import IntegrityError
 from app import workspace
 from app.database import engine
 from app.ecg_signal import Upload, analyze, decode, preview, synthetic
+from app.ecg_api import ReviewInput
 from app.main import app
 from app.postgres_store import migrate
 from app.seed_safety import seed
@@ -162,3 +163,21 @@ def test_ecg_permissions_and_storage():
             assert conn.execute(text("""SELECT count(*) FROM medtwin_access_audit WHERE patient_id=:p
                 AND username=:u AND action LIKE 'POST %experimental-ecg' AND status=201"""),
                 dict(p=pid,u=reviewer)).scalar_one() == 3
+
+
+@pytest.mark.parametrize("payload", [
+    {"disposition":"approved","notes":"No AI validation"},
+    {"disposition":"reviewed","notes":"   "},
+    {"disposition":"reviewed","notes":"x"*2001},
+    {"disposition":"reviewed","notes":"okay","diagnosis":"normal"},
+])
+def test_ecg_review_input_rejects_unsupported_or_empty_annotations(payload):
+    with pytest.raises(ValidationError):
+        ReviewInput.model_validate(payload)
+
+
+def test_ecg_review_input_accepts_supported_disposition():
+    for disposition in ("reviewed","needs_follow_up","uninterpretable"):
+        assert ReviewInput.model_validate({
+            "disposition":disposition,"notes":"Measurement reviewed, no diagnosis."
+        }).disposition == disposition

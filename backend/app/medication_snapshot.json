@@ -1,0 +1,437 @@
+{
+  "version": "US-2026-12-15.1",
+  "checked": "2026-12-15",
+  "rxnorm": "07-Dec-2026",
+  "sources": {
+    "amlodipine": {
+      "set_id": "abd6a2ca-40c2-485c-bc53-db1c652505ed",
+      "version": 29,
+      "sha256": "6b1957a5f53814454dd31e580310d70b4d98cb4f62f435f8d47e4a46e82fd8f2"
+    },
+    "losartan": {
+      "set_id": "9949448f-c3b9-44ee-94ed-c1aca8c90f39",
+      "version": 9,
+      "sha256": "855caab1c9ba60a0a4b127d58f2f70ce4af4de37f13ef25f01bfb4dcc193178f"
+    },
+    "atorvastatin": {
+      "set_id": "a60cc18b-0631-4cf0-b021-9f52224ece65",
+      "version": 8,
+      "sha256": "c6748f079a3cf15a3d9fe19dde9012fb62746cd68ea8e21506daab8d6f2a32fd"
+    },
+    "metformin": {
+      "set_id": "ed6e6f87-ddd7-4c9d-a263-47154d3a9478",
+      "version": 103,
+      "sha256": "477b9e1385c801cb627b32fbfbf9f6559fb4924e34cbf4f922634654697b5bc5"
+    },
+    "spironolactone": {
+      "set_id": "0fed2822-3a03-4b64-9857-c682fcd462bc",
+      "version": 26,
+      "sha256": "e19e037c601d0009e7f05889493cf0dc2276342d31bdcebe33343e05bb36e72b"
+    }
+  },
+  "terms": {
+    "amlodipine": {
+      "rxcui": "17767",
+      "drug_class": "calcium channel blocker",
+      "brand": "Norvasc",
+      "route": "oral",
+      "form": "tablet",
+      "strengths": [
+        "2.5 mg",
+        "5 mg",
+        "10 mg"
+      ]
+    },
+    "losartan": {
+      "rxcui": "52175",
+      "drug_class": "ARB",
+      "brand": "Cozaar",
+      "route": "oral",
+      "form": "film-coated tablet",
+      "strengths": [
+        "25 mg",
+        "50 mg",
+        "100 mg"
+      ]
+    },
+    "atorvastatin": {
+      "rxcui": "83367",
+      "drug_class": "statin",
+      "brand": "Lipitor",
+      "route": "oral",
+      "form": "film-coated tablet",
+      "strengths": [
+        "10 mg",
+        "20 mg",
+        "40 mg",
+        "80 mg"
+      ]
+    },
+    "metformin": {
+      "rxcui": "6809",
+      "drug_class": "biguanide",
+      "brand": null,
+      "route": "oral",
+      "form": "immediate-release tablet",
+      "strengths": [
+        "500 mg",
+        "850 mg",
+        "1000 mg"
+      ]
+    },
+    "spironolactone": {
+      "rxcui": "9997",
+      "drug_class": "mineralocorticoid antagonist",
+      "brand": "Aldactone",
+      "route": "oral",
+      "form": "film-coated tablet",
+      "strengths": [
+        "25 mg",
+        "50 mg",
+        "100 mg"
+      ]
+    },
+    "simvastatin": {
+      "rxcui": "36567",
+      "drug_class": "statin"
+    },
+    "cyclosporine": {
+      "rxcui": "3008",
+      "drug_class": "calcineurin inhibitor"
+    },
+    "tacrolimus": {
+      "rxcui": "42316",
+      "drug_class": "calcineurin inhibitor"
+    },
+    "digoxin": {
+      "rxcui": "3407",
+      "drug_class": null
+    },
+    "warfarin": {
+      "rxcui": "11289",
+      "drug_class": null
+    },
+    "lithium": {
+      "rxcui": "6448",
+      "drug_class": null
+    },
+    "rifampin": {
+      "rxcui": "9384",
+      "drug_class": null
+    },
+    "fluconazole": {
+      "rxcui": "4450",
+      "drug_class": null
+    },
+    "cimetidine": {
+      "rxcui": "2541",
+      "drug_class": null
+    },
+    "phenobarbital": {
+      "rxcui": "8134",
+      "drug_class": null
+    },
+    "hydrochlorothiazide": {
+      "rxcui": "5487",
+      "drug_class": null
+    },
+    "topiramate": {
+      "rxcui": "38404",
+      "drug_class": null
+    },
+    "clarithromycin": {
+      "rxcui": "21212",
+      "drug_class": "macrolide"
+    },
+    "eplerenone": {
+      "rxcui": "298869",
+      "drug_class": "mineralocorticoid antagonist"
+    },
+    "lisinopril": {
+      "rxcui": "29046",
+      "drug_class": "ACE inhibitor"
+    },
+    "aliskiren": {
+      "rxcui": "325646",
+      "drug_class": null
+    },
+    "diltiazem": {
+      "rxcui": "3443",
+      "drug_class": "calcium channel blocker"
+    },
+    "gemfibrozil": {
+      "rxcui": "4719",
+      "drug_class": null
+    },
+    "erythromycin": {
+      "rxcui": "4053",
+      "drug_class": "macrolide"
+    },
+    "abiraterone": {
+      "rxcui": "1100072",
+      "drug_class": null
+    },
+    "cholestyramine": {
+      "rxcui": "2447",
+      "drug_class": null
+    },
+    "trimethoprim": {
+      "rxcui": "10829",
+      "drug_class": null
+    }
+  },
+  "pairs": [
+    {
+      "anchor": "amlodipine",
+      "partner": "simvastatin",
+      "section": "7.2",
+      "category": "exposure",
+      "explanation": "Simvastatin exposure increases."
+    },
+    {
+      "anchor": "amlodipine",
+      "partner": "cyclosporine",
+      "section": "7.2",
+      "category": "exposure",
+      "explanation": "Immunosuppressant concentrations may rise."
+    },
+    {
+      "anchor": "amlodipine",
+      "partner": "tacrolimus",
+      "section": "7.2",
+      "category": "exposure",
+      "explanation": "Immunosuppressant concentrations may rise."
+    },
+    {
+      "anchor": "amlodipine",
+      "partner": "diltiazem",
+      "section": "12.3",
+      "category": "exposure",
+      "explanation": "Higher amlodipine exposure was observed in older hypertensive participants."
+    },
+    {
+      "anchor": "amlodipine",
+      "partner": "digoxin",
+      "section": "12.3",
+      "category": "negative",
+      "explanation": "Study endpoint limited to digoxin exposure."
+    },
+    {
+      "anchor": "amlodipine",
+      "partner": "atorvastatin",
+      "section": "12.3",
+      "category": "negative",
+      "explanation": "Study endpoint limited to atorvastatin exposure."
+    },
+    {
+      "anchor": "amlodipine",
+      "partner": "warfarin",
+      "section": "12.3",
+      "category": "negative",
+      "explanation": "Study endpoint limited to warfarin prothrombin response."
+    },
+    {
+      "anchor": "amlodipine",
+      "partner": "cimetidine",
+      "section": "12.3",
+      "category": "negative",
+      "explanation": "Study endpoint limited to amlodipine exposure."
+    },
+    {
+      "anchor": "metformin",
+      "partner": "topiramate",
+      "section": "7",
+      "category": "metabolic",
+      "explanation": "The label identifies an increased lactic acidosis concern."
+    },
+    {
+      "anchor": "metformin",
+      "partner": "cimetidine",
+      "section": "7",
+      "category": "exposure",
+      "explanation": "Reduced metformin elimination can increase exposure."
+    },
+    {
+      "anchor": "losartan",
+      "partner": "lisinopril",
+      "section": "7.4",
+      "category": "dual_blockade",
+      "explanation": "Dual renin-angiotensin blockade can increase renal impairment, hypotension and high potassium risks."
+    },
+    {
+      "anchor": "losartan",
+      "partner": "aliskiren",
+      "section": "7.4",
+      "category": "dual_blockade",
+      "explanation": "Dual renin-angiotensin blockade can increase renal impairment, hypotension and high potassium risks."
+    },
+    {
+      "anchor": "losartan",
+      "partner": "lithium",
+      "section": "7.2",
+      "category": "toxicity",
+      "explanation": "Elevated lithium levels and toxicity have been reported."
+    },
+    {
+      "anchor": "losartan",
+      "partner": "rifampin",
+      "section": "12.3",
+      "category": "exposure",
+      "explanation": "Exposure to losartan and its active metabolite decreased in studies."
+    },
+    {
+      "anchor": "losartan",
+      "partner": "fluconazole",
+      "section": "12.3",
+      "category": "exposure",
+      "explanation": "Parent drug exposure rose while active metabolite exposure fell."
+    },
+    {
+      "anchor": "losartan",
+      "partner": "erythromycin",
+      "section": "12.3",
+      "category": "exposure",
+      "explanation": "Parent drug exposure increased despite unchanged active metabolite exposure."
+    },
+    {
+      "anchor": "losartan",
+      "partner": "digoxin",
+      "section": "12.3",
+      "category": "negative",
+      "explanation": "Scope limited to the interaction studies summarized for losartan."
+    },
+    {
+      "anchor": "losartan",
+      "partner": "warfarin",
+      "section": "12.3",
+      "category": "negative",
+      "explanation": "Scope limited to the interaction studies summarized for losartan."
+    },
+    {
+      "anchor": "losartan",
+      "partner": "cimetidine",
+      "section": "12.3",
+      "category": "negative",
+      "explanation": "Scope limited to the interaction studies summarized for losartan."
+    },
+    {
+      "anchor": "losartan",
+      "partner": "phenobarbital",
+      "section": "12.3",
+      "category": "negative",
+      "explanation": "Scope limited to the interaction studies summarized for losartan."
+    },
+    {
+      "anchor": "losartan",
+      "partner": "hydrochlorothiazide",
+      "section": "12.3",
+      "category": "negative",
+      "explanation": "Scope limited to the interaction studies summarized for losartan."
+    },
+    {
+      "anchor": "atorvastatin",
+      "partner": "clarithromycin",
+      "section": "7.1",
+      "category": "muscle",
+      "explanation": "The label describes increased muscle injury risk with this combination."
+    },
+    {
+      "anchor": "atorvastatin",
+      "partner": "erythromycin",
+      "section": "7.1",
+      "category": "muscle",
+      "explanation": "The label describes increased muscle injury risk with this combination."
+    },
+    {
+      "anchor": "atorvastatin",
+      "partner": "cyclosporine",
+      "section": "7.1",
+      "category": "muscle",
+      "explanation": "The label describes increased muscle injury risk with this combination."
+    },
+    {
+      "anchor": "atorvastatin",
+      "partner": "gemfibrozil",
+      "section": "7.1",
+      "category": "muscle",
+      "explanation": "The label describes increased muscle injury risk with this combination."
+    },
+    {
+      "anchor": "atorvastatin",
+      "partner": "digoxin",
+      "section": "7.3",
+      "category": "exposure",
+      "explanation": "Digoxin concentrations rose during repeated combined exposure."
+    },
+    {
+      "anchor": "atorvastatin",
+      "partner": "rifampin",
+      "section": "7.2",
+      "category": "exposure",
+      "explanation": "Atorvastatin exposure may decrease depending on timing."
+    },
+    {
+      "anchor": "atorvastatin",
+      "partner": "warfarin",
+      "section": "12.3",
+      "category": "negative",
+      "explanation": "Scope limited to prothrombin time during chronic warfarin therapy."
+    },
+    {
+      "anchor": "spironolactone",
+      "partner": "eplerenone",
+      "section": "4",
+      "category": "contraindication",
+      "explanation": "The label contraindicates concurrent eplerenone."
+    },
+    {
+      "anchor": "spironolactone",
+      "partner": "lithium",
+      "section": "7.2",
+      "category": "toxicity",
+      "explanation": "Reduced lithium clearance can increase toxicity risk."
+    },
+    {
+      "anchor": "spironolactone",
+      "partner": "losartan",
+      "section": "7.1",
+      "category": "potassium",
+      "explanation": "The combination may increase potassium levels."
+    },
+    {
+      "anchor": "spironolactone",
+      "partner": "lisinopril",
+      "section": "7.1",
+      "category": "potassium",
+      "explanation": "The combination may increase potassium levels."
+    },
+    {
+      "anchor": "spironolactone",
+      "partner": "trimethoprim",
+      "section": "7.1",
+      "category": "potassium",
+      "explanation": "The combination may increase potassium levels."
+    },
+    {
+      "anchor": "spironolactone",
+      "partner": "digoxin",
+      "section": "7.4",
+      "category": "assay",
+      "explanation": "Digoxin assay interference is possible. The actual exposure effect is uncertain."
+    },
+    {
+      "anchor": "spironolactone",
+      "partner": "cholestyramine",
+      "section": "7.5",
+      "category": "metabolic",
+      "explanation": "Hyperkalemic metabolic acidosis has been reported."
+    },
+    {
+      "anchor": "spironolactone",
+      "partner": "abiraterone",
+      "section": "7.7",
+      "category": "marker",
+      "explanation": "The label describes a possible PSA increase during abiraterone therapy."
+    }
+  ]
+}

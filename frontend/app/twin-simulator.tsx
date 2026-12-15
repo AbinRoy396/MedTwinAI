@@ -1,0 +1,136 @@
+"use client";
+
+import {useEffect, useState} from "react";
+import {apiFetch, apiUrl} from "./workspace-session";
+
+const indicators = [
+  ["egfr","Kidney · eGFR","mL/min/1.73 m²"], ["glucose","Diabetes · Glucose","mg/dL"],
+  ["hba1c","Diabetes · HbA1c","%"], ["blood_pressure_systolic","Heart · Systolic BP","mmHg"],
+  ["ldl_cholesterol","Heart · LDL","mg/dL"], ["alt","Liver · ALT","U/L"], ["ast","Liver · AST","U/L"],
+  ["bilirubin","Liver · Bilirubin","mg/dL"], ["oxygen_saturation","Respiratory · Oxygen saturation","%"],
+  ["respiratory_rate","Respiratory · Breathing rate","breaths/min"]
+];
+type Config = {indicator:string; horizon_days:number; step_days:number; slope_multiplier:number};
+type Point = {date:string; estimate:number; illustrative_lower:number; illustrative_upper:number};
+type Projection = {points:Point[]; slope_per_day:number|null};
+type Summary = {simulation_id:string; created_at:string; status:string; method_version:string; configuration:Config};
+type Run = Summary & {output:{
+  history:{measured_at:string; value:number}[]; unit:string; excluded:number; reason:string|null;
+  baseline:Projection; alternative:Projection; difference:number|null; direction:string|null; disclaimer:string
+}};
+const control="rounded-lg border border-slate-600 bg-slate-950 p-2 text-sm text-white disabled:opacity-50";
+const day=(s:string)=>s.slice(0,10);
+
+function Comparison({run}:{run:Run}){
+  const {output:o,configuration:c}=run;
+  const [index,setIndex]=useState(o.baseline.points.length-1);
+  const a=o.baseline.points,b=o.alternative.points;
+  const history=o.history;
+  const start=history[0]?.measured_at ?? "", last=history.at(-1)?.measured_at ?? "";
+  const end=a.at(-1)?.date||last;
+  const values=[...history.map(h=>h.value),...[...a,...b].flatMap(p=>[p.illustrative_lower,p.illustrative_upper])];
+  const low=Math.min(...values),high=Math.max(...values);
+  const x=(d:string)=>58+632*(Date.parse(day(d))-Date.parse(day(start)))/(Date.parse(day(end))-Date.parse(day(start))||1);
+  const y=(v:number)=>190-155*(v-low)/(high-low||1);
+  const line=(ps:Point[],field:"estimate"|"illustrative_upper"|"illustrative_lower")=>
+    ps.map(p=>x(p.date)+","+y(p[field])).join(" ");
+  return <div className="space-y-4" aria-live="polite">
+    <p className="text-xs text-slate-300">Saved {new Date(run.created_at).toLocaleString()} · {c.horizon_days} days · {c.step_days}-day step · {c.slope_multiplier}× sensitivity</p>
+    <p>{history.length} usable observations · {o.excluded} excluded · {o.unit} {last && "· Last reading "+day(last)}</p>
+    {o.reason && <p className="rounded-lg bg-amber-950 p-3 text-amber-100">Insufficient data · {o.reason}. Check dates and units in the twin timeline.</p>}
+    {history.length>0 && <div className="rounded-xl bg-slate-950 p-3">
+      <div className="flex flex-wrap gap-4 text-xs"><span>● Recorded</span><span className="text-cyan-300">A · Baseline</span>
+        <span className="text-violet-300">B · Hypothetical</span><span>Shading · illustrative bounds</span></div>
+      <svg viewBox="0 0 750 230" role="img" aria-label={"Recorded and projected measurements in "+o.unit+". Exact readings follow."} className="w-full">
+        {[low,(low+high)/2,high].map((v,i)=><g key={i}><path d={"M58 "+y(v)+"H690"} stroke="#334155"/>
+          <text x="52" y={y(v)+4} textAnchor="end" fill="#cbd5e1" fontSize="12">{+v.toFixed(2)}</text></g>)}
+        <path d={"M"+x(last)+" 25V195"} stroke="#94a3b8" strokeDasharray="4 5"/>
+        <polyline points={history.map(h=>x(h.measured_at)+","+y(h.value)).join(" ")} stroke="white" fill="none" strokeWidth="2"/>
+        {history.map((h,i)=><circle key={i} cx={x(h.measured_at)} cy={y(h.value)} r="3" fill="white"><title>{day(h.measured_at)} · {h.value}</title></circle>)}
+        {[a,b].map((ps,i)=>ps.length>0 && <g key={i} color={i?"#c4b5fd":"#22d3ee"}>
+          <polygon points={line(ps,"illustrative_upper")+" "+line([...ps].reverse(),"illustrative_lower")} fill="currentColor" opacity=".14"/>
+          <polyline points={line(ps,"estimate")} stroke="currentColor" strokeWidth="2.5" strokeDasharray={i?"6 4":undefined} fill="none"/>
+          {ps.map((p,j)=><circle key={j} onClick={()=>setIndex(j)} cx={x(p.date)} cy={y(p.estimate)} r={j===index?5:3} fill="currentColor"><title>{p.date} · {p.estimate}</title></circle>)}
+        </g>)}
+        <text x="58" y="218" fill="white" fontSize="13">{day(start)}</text>
+        <text x="690" y="218" fill="white" textAnchor="end" fontSize="13">{day(end)}</text>
+      </svg>
+      {a.length>0 && <><label className="flex items-center gap-3">Projection date
+        <select className={control} value={index} onChange={e=>setIndex(+e.target.value)}>{a.map((p,i)=><option key={p.date} value={i}>{p.date}</option>)}</select></label>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">{[a[index],b[index]].map((p,i)=><div key={i} className="rounded-lg border border-slate-700 p-3">
+          <p className={i?"text-violet-300":"text-cyan-300"}>{i?"B · Hypothetical":"A · Baseline"}</p>
+          <strong className="text-xl">{p.estimate} {o.unit}</strong><p>Illustrative range {p.illustrative_lower} – {p.illustrative_upper}</p>
+          <p>Trend {(i?o.alternative:o.baseline).slope_per_day} {o.unit} per day</p></div>)}</div>
+        <p className="mt-3">At day {c.horizon_days}, B is {o.direction} · B − A = {o.difference} {o.unit}</p></>}
+    </div>}
+    <details><summary className="cursor-pointer">Recorded observations and projection table</summary>
+      {history.map((h,i)=><p key={i}>{h.measured_at} · {h.value} {o.unit}</p>)}
+      {a.map((p,i)=><p key={p.date}>{p.date} · A {p.estimate} ({p.illustrative_lower}–{p.illustrative_upper}) · B {b[i].estimate} ({b[i].illustrative_lower}–{b[i].illustrative_upper}) {o.unit}</p>)}
+    </details>
+    <p>{run.method_version} · A uses the median rate between pairs of readings. B scales that rate and refits the center line. Gaps and outliers can distort both. Shaded ranges are illustrative and uncalibrated.</p>
+    <p className="text-amber-100">{o.disclaimer}</p>
+  </div>;
+}
+
+export default function TwinSimulator({patientId,name}:{patientId:string;name?:string}){
+  const url=apiUrl+"/digital-twin/"+encodeURIComponent(patientId)+"/experimental-simulation";
+  const [indicator,setIndicator]=useState("egfr");
+  const [run,setRun]=useState<Run>();
+  const [rows,setRows]=useState<Summary[]>([]);
+  const [offset,setOffset]=useState(0);
+  const [revision,refresh]=useState(0);
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState("");
+  const [loading,setLoading]=useState(true);
+  const [open,setOpen]=useState(false);
+  useEffect(()=>{
+    if(!open)return;
+    const controller=new AbortController();
+    setLoading(true);setRows([]);
+    apiFetch(url+"?indicator="+indicator+"&limit=6&offset="+offset,{signal:controller.signal})
+      .then(async res=>{
+        if(!res.ok)throw Error();
+        const data=await res.json();
+        if(!controller.signal.aborted)setRows(data);
+      }).catch(()=>{if(!controller.signal.aborted){setRun(undefined);setError("History unavailable. Check access and retry.");}})
+      .finally(()=>{if(!controller.signal.aborted)setLoading(false);});
+    return ()=>controller.abort();
+  },[url,indicator,offset,revision,open]);
+
+  async function load(id:string,config?:Config){
+    setBusy(true);setError("");setRun(undefined);
+    try{
+      const res=await apiFetch(url+id,config?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(config)}:{});
+      if(!res.ok)throw Error();
+      setRun(await res.json());
+      if(config){setOffset(0);refresh(n=>n+1);}
+    }catch{setRows([]);setError("Run unavailable. Verify access, connection and input limits.");}
+    finally{setBusy(false);}
+  }
+
+  return <details className="min-w-0 rounded-2xl border border-cyan-900 bg-slate-900 p-5 text-sm text-slate-100" onToggle={e=>setOpen(e.currentTarget.open)}>
+    <summary className="cursor-pointer text-lg font-semibold">Digital twin · Experimental trends</summary>
+    <div className="mt-4 space-y-4">
+      <p>Research only · {name || "Selected patient"} · Uses dated twin measurements. Each comparison saves a snapshot, including insufficient data.</p>
+      <form onSubmit={e=>{e.preventDefault();const data=new FormData(e.currentTarget);
+        void load("",{indicator,horizon_days:Number(data.get("days")),step_days:Number(data.get("step")),slope_multiplier:Number(data.get("factor"))});}}>
+        <fieldset disabled={busy} className="grid gap-3 sm:grid-cols-2">
+          <label className="grid gap-1">Indicator<select aria-label="Indicator" className={control+" min-w-0 w-full"} value={indicator} onChange={e=>{setIndicator(e.target.value);setRun(undefined);setOffset(0);setRows([]);setError("");}}>
+            {indicators.map(([key,label,unit])=><option key={key} value={key}>{label} ({unit})</option>)}</select></label>
+          <label className="grid gap-1">Horizon<select className={control} name="days" defaultValue="90">{[30,60,90,180,365].map(n=><option key={n} value={n}>{n} days</option>)}</select></label>
+          <label className="grid gap-1">Step in days<input className={control} name="step" type="number" min="1" max="90" required defaultValue="30"/></label>
+          <label className="grid gap-1">Trend multiplier<input className={control} name="factor" type="number" min=".5" max="1.5" step=".01" required defaultValue="1.2"/></label>
+          <button className="rounded-lg bg-cyan-300 p-2 font-semibold text-slate-950" disabled={loading}>{busy?"Loading…":"Compare and save"}</button>
+        </fieldset>
+      </form>
+      {error && <p role="alert">{error} <button className="underline" onClick={()=>{setError("");refresh(n=>n+1);}}>Retry history</button></p>}
+      {run && <Comparison key={run.simulation_id} run={run}/>}
+      <h3 className="font-semibold">Saved comparisons · newest first</h3>
+      {loading?<p>Loading history…</p>:!rows.length&&!error?<p>No comparisons on this page.</p>:rows.slice(0,5).map(r=>
+        <button key={r.simulation_id} disabled={busy} className="block w-full rounded-lg bg-slate-800 p-2 text-left" onClick={()=>load("/"+r.simulation_id)}>
+          {new Date(r.created_at).toLocaleString()} · {r.configuration.horizon_days} days · {r.configuration.slope_multiplier}× · {r.status.replaceAll("_"," ")}</button>)}
+      <div className="flex gap-2"><button className={control} disabled={loading||busy||!offset} onClick={()=>setOffset(offset-5)}>Newer</button>
+        <button className={control} disabled={loading||busy||rows.length<6} onClick={()=>setOffset(offset+5)}>Older</button></div>
+    </div>
+  </details>;
+}

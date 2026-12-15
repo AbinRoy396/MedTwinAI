@@ -29,6 +29,8 @@ def forecast_egfr(measurements, *, horizon_days=90, step_days=30, slope_multipli
     if not 0.5 <= slope_multiplier <= 1.5 or not isfinite(slope_multiplier):
         raise ValueError("Invalid sensitivity multiplier")
     series = egfr_series(measurements)
+    if len(series) > 1000:
+        return {"status": "insufficient_data", "reason": "Limit of 1000 observations exceeded", "points": []}
     # Repeated same-day values are ambiguous; do not silently select a winner.
     if len({t.date() for t, _ in series}) != len(series):
         return {"status": "insufficient_data", "reason": "Duplicate measurement dates", "points": []}

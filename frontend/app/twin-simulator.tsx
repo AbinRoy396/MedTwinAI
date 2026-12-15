@@ -108,7 +108,12 @@ export default function TwinSimulator({patientId,name}:{patientId:string;name?:s
     finally{setBusy(false);}
   }
 
-  return <details className="min-w-0 rounded-2xl border border-cyan-900 bg-slate-900 p-5 text-sm text-slate-100" onToggle={e=>setOpen(e.currentTarget.open)}>
+  return <details className="min-w-0 rounded-2xl border border-cyan-900 bg-slate-900 p-5 text-sm text-slate-100" onToggle={e=>{
+    setOpen(e.currentTarget.open);
+    if(!e.currentTarget.open){
+      setRun(undefined);setRows([]);setLoading(true);setError("");
+    }
+  }}>
     <summary className="cursor-pointer text-lg font-semibold">Digital twin · Experimental trends</summary>
     <div className="mt-4 space-y-4">
       <p>Research only · {name || "Selected patient"} · Uses dated twin measurements. Each comparison saves a snapshot, including insufficient data.</p>
@@ -124,7 +129,7 @@ export default function TwinSimulator({patientId,name}:{patientId:string;name?:s
         </fieldset>
       </form>
       {error && <p role="alert">{error} <button className="underline" onClick={()=>{setError("");refresh(n=>n+1);}}>Retry history</button></p>}
-      {run && <Comparison key={run.simulation_id} run={run}/>}
+      {open && !loading && run && <Comparison key={run.simulation_id} run={run}/>}
       <h3 className="font-semibold">Saved comparisons · newest first</h3>
       {loading?<p>Loading history…</p>:!rows.length&&!error?<p>No comparisons on this page.</p>:rows.slice(0,5).map(r=>
         <button key={r.simulation_id} disabled={busy} className="block w-full rounded-lg bg-slate-800 p-2 text-left" onClick={()=>load("/"+r.simulation_id)}>

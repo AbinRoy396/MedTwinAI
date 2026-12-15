@@ -52,6 +52,8 @@ def forecast_indicator(measurements, indicator, *, horizon_days=90, step_days=30
     spec = INDICATORS[indicator]
     low, high = spec["range"]
     series = indicator_series(measurements, indicator)
+    if len(series) > 1000:
+        return {"status": "insufficient_data", "reason": "Limit of 1000 observations exceeded", "points": []}
     if len({t.date() for t, _ in series}) != len(series):
         return {"status": "insufficient_data", "reason": "Duplicate observation dates", "points": []}
     if len(series) < 3 or (series[-1][0] - series[0][0]).total_seconds() < 60 * 86400:

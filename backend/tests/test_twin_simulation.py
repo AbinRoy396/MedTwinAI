@@ -35,6 +35,20 @@ def test_ambiguous_and_incompatible():
     assert result.excluded == 4 and not result.history and result.difference is None
 
 
+@pytest.mark.parametrize("indicator", ["egfr", "glucose"])
+def test_quadratic_work_limit(indicator):
+    from app.twin_forecast import forecast_egfr
+    from app.twin_multidisease import forecast_indicator
+    from fastapi import HTTPException
+    rows = [VitalSign(VitalType(indicator), 90, "mg/dL" if indicator == "glucose" else "mL/min/1.73m2",
+                      datetime(2020, 1, 1, tzinfo=timezone.utc)+timedelta(days=i)) for i in range(1001)]
+    result = forecast_egfr(rows) if indicator == "egfr" else forecast_indicator(rows, indicator)
+    assert not result["points"] and "1000" in result["reason"]
+    with pytest.raises(HTTPException) as error:
+        simulate(rows, Settings(indicator=indicator))
+    assert error.value.status_code == 422
+
+
 def populate(patient_id):
     with postgres_store.workspace_transaction(True, patient_id):
         timeline = main._convert_to_digital_twin(patient_id)
@@ -67,6 +81,11 @@ def test_runs():
                     {"slope_multiplier":1.6}, {"patient_id":second}, {"horizon_days":True}):
             assert clinician.post(url, json={"indicator":"egfr", **bad}).status_code == 422
         assert clinician.get(url+"?limit=51").status_code == 422
+        for suffix, body in (("forecast", {}), ("indicator-forecast", {"indicator":"alt"})):
+            for bad in ({"step_days":True}, {"horizon_days":"90"}, {"unexpected":1}):
+                assert clinician.post(path+suffix, json={**body, **bad}).status_code == 422
+            assert patient.post(path+suffix, json=body).status_code == 403
+            assert other.post(path+suffix, json=body).status_code == 403
         assert clinician.post(url, json={"indicator":"alt"}).json()["status"] == "insufficient_data"
         populate(pid)
         assert clinician.post(path+"forecast", json={}).json()["status"] == "experimental"

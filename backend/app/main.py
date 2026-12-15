@@ -1196,6 +1196,8 @@ def _phase11_actor(request: Request, patient_id: str,
 mount_safety(app, _phase11_actor)
 
 from .twin_simulation import mount_simulations
+from .ecg_api import mount_ecg
+mount_ecg(app, _phase11_actor)
 mount_simulations(app, _phase11_actor, lambda patient: _convert_to_digital_twin(patient))
 
 

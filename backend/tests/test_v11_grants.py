@@ -50,6 +50,11 @@ def test_doctor_grants(monkeypatch):
                 approved=True, scopes=scopes)).json()["grant_id"]
 
         grant = approve(["records:read"])
+        ecg = f"/digital-twin/{pid}/experimental-ecg"
+        demo = dict(format="synthetic", recorded_at="2025-01-01T00:00:00Z",
+                    sampling_hz=250, lead="II", unit="mV")
+        assert client.post(ecg, json=demo).status_code == 403
+        assert client.get(ecg).status_code == 200
         runs = f"/digital-twin/{pid}/experimental-simulation"
         saved = runs + "/" + client.post(runs, json={"indicator": "egfr"}).json()["simulation_id"]
         assert client.get(saved).status_code == 200
@@ -77,13 +82,17 @@ def test_doctor_grants(monkeypatch):
             assert read.result().status_code == 403
         assert client.get(saved).status_code == 403
         assert client.get(runs).status_code == 403
+        assert client.get(ecg).status_code == 403
         assert client.get(path).status_code == 403
         grant = approve(["records:read", "clinical_records:amend", "medications:manage"])
+        ecg_saved = ecg + "/" + client.post(ecg, json=demo).json()["analysis_id"]
+        assert client.get(ecg_saved).status_code == 200
         alert = client.get(path).json()["alerts"][0]
         assert client.post(path+"/reviews", json=dict(alert_id=alert["alert_id"], revision=0,
             decision="reviewed", reason="Check updated results")).status_code == 200
         with engine.begin() as conn:
             conn.execute(text("""UPDATE medtwin_access_grants SET granted_at=now()-interval '2 days',
                 expires_at=now()-interval '1 day' WHERE grant_id=:g"""), dict(g=grant))
+        assert client.get(ecg_saved).status_code == 403
         assert client.get(saved).status_code == 403
         assert client.get(path).status_code == 403

@@ -35,7 +35,7 @@ GRANTS = {
         )),
         *(("SELECT, INSERT", table) for table in (
             "medtwin_patient_symptoms", "medtwin_patient_medications", "medtwin_clinician_reviews",
-            "medtwin_medication_safety_alerts", "medtwin_twin_simulations",
+            "medtwin_medication_safety_alerts", "medtwin_twin_simulations", "medtwin_ecg_analyses",
         )),
         ("SELECT, INSERT", "medtwin_clinical_idempotency"), ("INSERT", "medtwin_review_revisions"), AUDIT,
         ("INSERT", "medtwin_access_events"),

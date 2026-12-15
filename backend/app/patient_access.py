@@ -174,6 +174,8 @@ def _grant(connection, username: str, patient_id: str, scope: str | None):
 
 
 def grant_scope_for_request(method: str, path: str) -> str | None:
+    if method == "POST" and path == "/digital-twin/{patient_id}/experimental-ecg":
+        return "clinical_records:amend"
     if path.startswith("/digital-twin/{patient_id}/experimental-"):
         return "records:read"
     if path == "/v2/patients/{patient_id}/research/heart-benchmark":

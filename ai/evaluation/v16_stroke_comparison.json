@@ -1,0 +1,207 @@
+{
+  "task": "cross-sectional self-reported historical stroke status (NHANES MCQ160F); not future stroke prediction",
+  "split_counts": {
+    "train": 3283,
+    "validation": 1078,
+    "test": 1109
+  },
+  "decision_rule": "select on validation only: highest precision among classifiers with sensitivity >= 0.70; tie break balanced accuracy, lower Brier, model id",
+  "candidates": [
+    {
+      "model": "logistic_l2_balanced",
+      "eligible": true,
+      "selection_rule": "maximize validation precision subject to sensitivity >= 0.70; ties by balanced accuracy, lower Brier, then higher threshold",
+      "validation": {
+        "n": 1078,
+        "threshold": 0.5,
+        "accuracy": 0.6892393320964749,
+        "balanced_accuracy": 0.722328548644338,
+        "precision": 0.07102272727272728,
+        "sensitivity": 0.7575757575757576,
+        "specificity": 0.6870813397129186,
+        "f1": 0.12987012987012986,
+        "roc_auc": 0.7745686530375525,
+        "pr_auc": 0.13152350644850128,
+        "brier": 0.1910291561784124,
+        "confusion_matrix": [
+          [
+            718,
+            327
+          ],
+          [
+            8,
+            25
+          ]
+        ],
+        "false_positives": 327,
+        "false_negatives": 8
+      }
+    },
+    {
+      "model": "random_forest_balanced",
+      "eligible": true,
+      "selection_rule": "maximize validation precision subject to sensitivity >= 0.70; ties by balanced accuracy, lower Brier, then higher threshold",
+      "validation": {
+        "n": 1078,
+        "threshold": 0.35164864864864864,
+        "accuracy": 0.7448979591836735,
+        "balanced_accuracy": 0.7363636363636363,
+        "precision": 0.08275862068965517,
+        "sensitivity": 0.7272727272727273,
+        "specificity": 0.7454545454545455,
+        "f1": 0.14860681114551083,
+        "roc_auc": 0.7446860954037988,
+        "pr_auc": 0.07696637487344782,
+        "brier": 0.09865328561020138,
+        "confusion_matrix": [
+          [
+            779,
+            266
+          ],
+          [
+            9,
+            24
+          ]
+        ],
+        "false_positives": 266,
+        "false_negatives": 9
+      }
+    },
+    {
+      "model": "extra_trees_balanced",
+      "eligible": true,
+      "selection_rule": "maximize validation precision subject to sensitivity >= 0.70; ties by balanced accuracy, lower Brier, then higher threshold",
+      "validation": {
+        "n": 1078,
+        "threshold": 0.5,
+        "accuracy": 0.7282003710575139,
+        "balanced_accuracy": 0.7277511961722488,
+        "precision": 0.07792207792207792,
+        "sensitivity": 0.7272727272727273,
+        "specificity": 0.7282296650717703,
+        "f1": 0.14076246334310852,
+        "roc_auc": 0.7483833550819197,
+        "pr_auc": 0.08947221243155745,
+        "brier": 0.16720067595931615,
+        "confusion_matrix": [
+          [
+            761,
+            284
+          ],
+          [
+            9,
+            24
+          ]
+        ],
+        "false_positives": 284,
+        "false_negatives": 9
+      }
+    },
+    {
+      "model": "hist_gradient_boosting",
+      "eligible": true,
+      "selection_rule": "maximize validation precision subject to sensitivity >= 0.70; ties by balanced accuracy, lower Brier, then higher threshold",
+      "validation": {
+        "n": 1078,
+        "threshold": 0.03446646646646647,
+        "accuracy": 0.6818181818181818,
+        "balanced_accuracy": 0.7038277511961722,
+        "precision": 0.0670391061452514,
+        "sensitivity": 0.7272727272727273,
+        "specificity": 0.6803827751196172,
+        "f1": 0.12276214833759591,
+        "roc_auc": 0.7432651877627954,
+        "pr_auc": 0.08461379687594116,
+        "brier": 0.029505951302915816,
+        "confusion_matrix": [
+          [
+            711,
+            334
+          ],
+          [
+            9,
+            24
+          ]
+        ],
+        "false_positives": 334,
+        "false_negatives": 9
+      }
+    }
+  ],
+  "selected_model": "random_forest_balanced",
+  "selected_validation_metrics": {
+    "n": 1078,
+    "threshold": 0.35164864864864864,
+    "accuracy": 0.7448979591836735,
+    "balanced_accuracy": 0.7363636363636363,
+    "precision": 0.08275862068965517,
+    "sensitivity": 0.7272727272727273,
+    "specificity": 0.7454545454545455,
+    "f1": 0.14860681114551083,
+    "roc_auc": 0.7446860954037988,
+    "pr_auc": 0.07696637487344782,
+    "brier": 0.09865328561020138,
+    "confusion_matrix": [
+      [
+        779,
+        266
+      ],
+      [
+        9,
+        24
+      ]
+    ],
+    "false_positives": 266,
+    "false_negatives": 9
+  },
+  "held_out_test_metrics": {
+    "n": 1109,
+    "threshold": 0.35164864864864864,
+    "accuracy": 0.7430117222723174,
+    "balanced_accuracy": 0.6995582641416827,
+    "precision": 0.10033444816053512,
+    "sensitivity": 0.6521739130434783,
+    "specificity": 0.7469426152398871,
+    "f1": 0.17391304347826086,
+    "roc_auc": 0.7319215509836805,
+    "pr_auc": 0.11430030873834593,
+    "brier": 0.10291340567454763,
+    "confusion_matrix": [
+      [
+        794,
+        269
+      ],
+      [
+        16,
+        30
+      ]
+    ],
+    "false_positives": 269,
+    "false_negatives": 16
+  },
+  "baseline_v15": {
+    "accuracy": 0.6239855725879171,
+    "balanced_accuracy": 0.6998650251544031,
+    "precision": 0.08126410835214447,
+    "sensitivity": 0.782608695652174,
+    "specificity": 0.6171213546566322,
+    "f1": 0.147239263803681,
+    "roc_auc": 0.7513190723546976,
+    "pr_auc": 0.09832801635056737,
+    "brier": 0.03885962861240877,
+    "confusion_matrix": [
+      [
+        656,
+        407
+      ],
+      [
+        10,
+        36
+      ]
+    ],
+    "false_positives": 407,
+    "false_negatives": 10,
+    "n": 1109
+  },
+  "test_use": "single final evaluation after validation-only candidate and threshold selection"
+}

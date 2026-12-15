@@ -20,7 +20,7 @@ def difference_hash(image):
     return int.from_bytes(np.packbits(pixels[:, 1:] > pixels[:, :-1]).tobytes(), "big")
 
 
-def main(local=None):
+def main(local=None, output=None):
     report = json.loads((MODEL_ROOT / "public_disease_metrics.json").read_text(encoding="utf-8"))["pneumonia"]
     stream = local.open("rb") if local else urlopen(PNEUMONIA_URL, timeout=30)
     with stream:
@@ -46,7 +46,7 @@ def main(local=None):
     scores = artifact["model"].predict_proba(test[keep].reshape(-1, 784) / 255)[:, 1]
     predicted = scores >= artifact["threshold"]
     tn, fp, fn, tp = confusion_matrix(truth, predicted, labels=[0, 1]).ravel().tolist()
-    print(json.dumps({
+    result = {
         "source": PNEUMONIA_URL, "sha256": digest, "evaluated_rows": int(keep.sum()),
         "exact_training_image_matches_removed": int((~keep).sum()),
         "remaining_test_images_with_hash_distance_at_most_two": possible_overlaps,
@@ -54,10 +54,16 @@ def main(local=None):
         "specificity": tn/(tn+fp), "sensitivity": tp/(tp+fn), "f1": f1_score(truth, predicted),
         "auroc": roc_auc_score(truth, scores), "auprc_average_precision": average_precision_score(truth, scores),
         "brier": brier_score_loss(truth, scores), "confusion_matrix": [[tn, fp], [fn, tp]],
-    }, indent=2))
+    }
+    text = json.dumps(result, indent=2)
+    if output:
+        Path(output).write_text(text + "\n", encoding="utf-8")
+    print(text)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--local", type=Path)
-    main(parser.parse_args().local)
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args()
+    main(args.local, args.output)

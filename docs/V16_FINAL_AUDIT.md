@@ -19,7 +19,7 @@
 
 Persisted model inventory: 28. Independently replayed: 14 PASS (50.00%). Predictive FAIL: 0. BLOCKED: 14. The stroke candidate is not treated as an artifact validation PASS or as a replacement.
 
-Existing v1.6 logs report backend `696 passed, 31 skipped, 0 failed`; a separate targeted run reports `117 passed`; frontend TypeScript check and production build completed; 3 browser end-to-end tests passed. The full backend run skipped authenticated PostgreSQL/workspace and opt-in isolation/security tests. No claim is made that PostgreSQL integration or every requested security/browser test completed.
+The saved local v1.6 run reports backend `696 passed, 31 skipped, 0 failed`; a separate targeted run reports `117 passed`; frontend TypeScript check and production build completed; 3 browser end-to-end tests passed. On PR CI, the backend suite reported `612 passed, 118 skipped`; authenticated workspace/security reported `100 passed, 3 skipped`; browser E2E reported `4 passed, 3 skipped`; PostgreSQL backup/restore passed. The backend and authenticated workspace runs are separate suites and their counts are not added together. CI skipped additional browser cases. The local full backend run also skipped PostgreSQL/workspace and opt-in deployment/security tests.
 
 ## Remaining limitations
 
@@ -31,4 +31,4 @@ Existing v1.6 logs report backend `696 passed, 31 skipped, 0 failed`; a separate
 
 ## Delivery
 
-The audit artifacts are prepared in the current working branch. No merge, release, or tag was made. Git push and pull request creation remain pending; final commit, PR, and CI identifiers must be recorded after delivery completes.
+The working branch is `feature/v16-independent-validation`. Commit `c6c41a61a2e159fcb7b803c895096add91ab1bdf` contains the primary implementation and evidence. Pull request [#8](https://github.com/AbinRoy396/MedTwinAI/pull/8) is open against `main`. Both push-triggered [Actions run 49628506160](https://github.com/AbinRoy396/MedTwinAI/actions/runs/49628506160) and PR-triggered [Actions run 49628666128](https://github.com/AbinRoy396/MedTwinAI/actions/runs/49628666128) passed. The final audit update is being committed on the same branch. No merge, release, or tag was made.

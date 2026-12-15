@@ -23,6 +23,9 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
         working-directory: frontend
+      - name: Verify Next.js production build
+        run: npm run build
+        working-directory: frontend
       - run: npx playwright install --with-deps --only-shell chromium
         working-directory: frontend
       - run: docker compose up -d --wait db
@@ -30,6 +33,8 @@ jobs:
       - run: docker compose up --build --wait
       - run: docker compose exec -T backend python - < scripts/check_container_isolation.py
       - run: docker compose exec -T -e MEDTWIN_STORAGE=json -e MEDTWIN_STATE_FILE=/tmp/unit-demo.json backend python -m pytest tests -q -p no:cacheprovider
+      - name: Verify v1.1 synthetic scenario expectations (not clinical validation)
+        run: docker compose exec -T backend python -m scripts.evaluate_renal_review
       - run: npm run test:e2e --prefix frontend
         env:
           MEDTWIN_RESTART_COMPOSE: "1"
@@ -44,7 +49,7 @@ jobs:
           test "$twin" -eq 1
       - name: Verify workspace access controls
         run: |
-          docker compose exec -T -e MEDTWIN_AUTH=1 -e DATABASE_URL=postgresql+psycopg://medtwinai:change-me-for-local-development@db:5432/medtwin_restore backend python -m pytest tests/test_workspace.py -q
+          docker compose exec -T -e MEDTWIN_AUTH=1 -e DATABASE_URL=postgresql+psycopg://medtwinai:change-me-for-local-development@db:5432/medtwin_restore backend python -m pytest tests/test_workspace.py tests/test_v11_grants.py tests/test_safety_workflow.py tests/test_medication_reference.py -q -p no:cacheprovider
       - if: failure()
         run: docker compose logs --no-color
       - if: failure()

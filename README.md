@@ -1,5 +1,7 @@
 # MedTwinAI
 
+See the [v1.1 academic release report](docs/V11_VERIFICATION.md) for the ten-product catalog, verified workflows, screenshots and remaining limits. Earlier counts describe historical versions.
+
 **Synthetic medication review demo** — [Installation, evidence register, API, database and walkthrough](docs/RENAL_DEMO.md) · [Phase verification report](docs/SAFETY_VERIFICATION.md).
 **Medication Safety v1.0** · [Supported labels, live HTTP demo, verification and limitations](docs/MEDICATION_V1.md). Apply migrations through 014. For an existing synthetic installation, run `python -m app.refresh_safety --synthetic-only` after migration. Direct dose adjustment and condition-based drug suggestions have been retired. This research prototype requires clinician review.
 

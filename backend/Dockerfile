@@ -14,6 +14,8 @@ COPY digital_twin /app/digital_twin
 FROM base AS demo
 COPY ai /app/ai
 COPY backend /app/backend
+# v1.1 regression tests import the synthetic scenario oracle from scripts.
+COPY scripts /app/scripts
 WORKDIR /app/backend
 USER 10001:10001
 EXPOSE 8000
@@ -26,6 +28,8 @@ RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu 
     && pip install --no-cache-dir -r /app/backend/requirements.txt
 COPY ai /app/ai
 COPY backend /app/backend
+# v1.1 regression tests import the synthetic scenario oracle from scripts.
+COPY scripts /app/scripts
 WORKDIR /app/backend
 USER 10001:10001
 EXPOSE 8000

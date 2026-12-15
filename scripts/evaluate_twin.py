@@ -4,6 +4,8 @@ from datetime import datetime, timedelta, timezone
 from math import sin, sqrt
 from statistics import mean
 
+import numpy as np
+
 from ai.digital_twin.models import VitalSign, VitalType
 from app.twin_multidisease import INDICATORS
 from app.twin_simulation import Settings, simulate
@@ -26,8 +28,8 @@ def records(key: str, profile: int) -> dict[int, VitalSign]:
 
 
 def evaluate() -> str:
-    lines = ["| Indicator | Days | N | MAE | RMSE | Bias | LOCF MAE | LOCF RMSE | LOCF bias | Band coverage |",
-             "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
+    lines = ["| Indicator | Days | N | Forecast MAE | Forecast RMSE | Forecast bias | LOCF MAE | LOCF RMSE | LOCF bias | Mean MAE | Mean RMSE | Mean bias | Trend MAE | Trend RMSE | Trend bias | Illustrative band coverage |",
+             "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
     total = missing = 0
     for key in ["egfr", *INDICATORS]:
         errors = defaultdict(list)
@@ -48,11 +50,17 @@ def evaluate() -> str:
                     point = result.baseline.points[j-1]
                     target = rows[i+j]
                     assert point.date == target.measured_at.date() and target.measured_at >= cutoff
+                    history = sorted((key, row.value) for key, row in rows.items()
+                                     if row.measured_at < cutoff and row.recorded_at < cutoff)
+                    trend_prediction = float(np.polyval(np.polyfit([k for k, _ in history],
+                                                                    [v for _, v in history], 1), i+j))
                     errors[j*30].append((point.estimate-target.value, past[-1].value-target.value,
+                                         mean(v for _, v in history)-target.value,
+                                         trend_prediction-target.value,
                                          point.illustrative_lower <= target.value <= point.illustrative_upper))
         for days, values in sorted(errors.items()):
-            estimate, naive, coverage = zip(*values)
-            stats = [v for sample in (estimate, naive) for v in (
+            forecast, locf, historical_mean, trend, coverage = zip(*values)
+            stats = [v for sample in (forecast, locf, historical_mean, trend) for v in (
                 mean(map(abs, sample)), sqrt(mean(e*e for e in sample)), mean(sample))]
             lines.append(f"| {key} | {days} | {len(values)} | " +
                          " | ".join(f"{v:.3f}" for v in stats) + f" | {mean(coverage):.1%} |")

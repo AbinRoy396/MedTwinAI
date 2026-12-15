@@ -5,6 +5,7 @@ Examples:
   python -m scripts.v16_validate_models --model stroke
   python -m scripts.v16_validate_models --model sepsis
   python -m scripts.v16_validate_models --model heart
+  python -m scripts.v16_validate_models --model medication_ddi
 
 External datasets/checkpoints stay outside the repository. Pass their roots when they
 are stored elsewhere. A successful process exit requires every selected inventory row
@@ -45,7 +46,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     selection = parser.add_mutually_exclusive_group(required=True)
     selection.add_argument("--all", action="store_true")
-    selection.add_argument("--model", choices=("stroke", "sepsis", "heart", "diabetes", "ckd", "liver", "pneumonia", "ecg", "cxr", "fusion", "medication"))
+    selection.add_argument("--model", choices=("stroke", "sepsis", "heart", "diabetes", "ckd", "liver", "pneumonia", "ecg", "cxr", "fusion", "medication", "medication_adr", "medication_ddi", "medication_outcome"))
     parser.add_argument("--v15-data", type=Path, default=Path("D:/MedTwinAI-v15"))
     parser.add_argument("--phase19-data", type=Path, default=Path("D:/MedTwinAI-phase19/data"))
     parser.add_argument("--phase21-data", type=Path, default=Path("D:/MedTwinAI-phase21/data"))
@@ -96,9 +97,12 @@ def main():
         return 1
     inventory = json.loads(result_path.read_text(encoding="utf-8"))
     models = inventory["models"]
-    selected = models if requested == "all" else [
-        row for row in models if requested in (row["task"] + " " + row["model"] + " " + row["model_id"]).lower()
-    ]
+    if requested == "all":
+        selected = models
+    else:
+        key = requested.replace("_", " ").lower()
+        selected = [row for row in models
+                    if key in (row["task"] + " " + row["model"] + " " + row["model_id"]).lower()]
     blocked = [row["model_id"] for row in selected if row["validation"] != "PASS"]
     print(f"Selected {len(selected)} models; independently PASS={len(selected)-len(blocked)}, blocked/failing={len(blocked)}")
     if blocked:

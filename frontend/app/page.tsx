@@ -7,6 +7,7 @@ import SafetyReport from "./safety-report";
 import TwinSimulator from "./twin-simulator";
 import EcgPanel from "./ecg-panel";
 import MedicationScreen from "./medication-screen";
+import ResearchBenchmarks from "./research-benchmarks";
 import PatientActivity from "./patient-activity";
 import MeasurementHistory, { type TwinMeasurement } from "./measurement-history";
 import WorkspaceSession, { apiFetch, apiUrl, WorkspaceUser } from "./workspace-session";
@@ -374,6 +375,8 @@ function Dashboard({ user, signOut }: { user: WorkspaceUser | null; signOut: () 
               <EcgPanel key={"ecg-"+selectedPatientId} patientId={selectedPatientId} name={patients.find(p=>p.patient_id===selectedPatientId)?.display_name}/>}
             {user?.role==="clinician_reviewer" && selectedPatientId &&
               <MedicationScreen key={"med14-"+selectedPatientId} patientId={selectedPatientId} name={patients.find(p=>p.patient_id===selectedPatientId)?.display_name}/>}
+            {user?.role==="clinician_reviewer" && selectedPatientId &&
+              <ResearchBenchmarks key={"research-"+selectedPatientId} patientId={selectedPatientId} name={patients.find(p=>p.patient_id===selectedPatientId)?.display_name}/>}
             {user?.role==="clinician_reviewer" && selectedPatientId &&
               <TwinSimulator key={"sim-"+selectedPatientId} patientId={selectedPatientId} name={patients.find(p=>p.patient_id===selectedPatientId)?.display_name}/>}
             {user?.role==="clinician_reviewer" && selectedPatientId?.startsWith("safety-") ? <>

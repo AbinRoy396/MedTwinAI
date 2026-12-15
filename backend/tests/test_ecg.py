@@ -9,7 +9,7 @@ from pydantic import ValidationError
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 
-from app import workspace
+from app import patient_access, workspace
 from app.database import engine
 from app.ecg_signal import Upload, analyze, decode, preview, synthetic
 from app.ecg_api import ReviewInput
@@ -18,6 +18,14 @@ from app.postgres_store import migrate
 from app.seed_safety import seed
 
 DEMO = dict(format="synthetic", recorded_at="2025-06-01T10:00:00Z", lead="II", sampling_hz=250, unit="mV")
+
+
+def test_ecg_review_routes_are_explicitly_authorized_and_scoped():
+    base = "/digital-twin/{patient_id}/experimental-ecg/{analysis_id}/reviews"
+    assert ("GET", base) in workspace.CLINICIAN_ROUTES
+    assert ("POST", base) in workspace.CLINICIAN_ROUTES
+    assert patient_access.grant_scope_for_request("GET", base) == "records:read"
+    assert patient_access.grant_scope_for_request("POST", base) == "clinical_records:amend"
 
 
 def csv_payload():

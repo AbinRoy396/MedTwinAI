@@ -85,6 +85,8 @@ CLINICIAN_ROUTES = {
     ("GET", "/digital-twin/{patient_id}/experimental-ecg"),
     ("GET", "/digital-twin/{patient_id}/experimental-ecg/{analysis_id}"),
     ("GET", "/digital-twin/{patient_id}/experimental-ecg/{analysis_id}/classification"),
+    ("GET", "/digital-twin/{patient_id}/experimental-ecg/{analysis_id}/reviews"),
+    ("POST", "/digital-twin/{patient_id}/experimental-ecg/{analysis_id}/reviews"),
     ("POST", "/digital-twin/{patient_id}/experimental-forecast"),
     ("POST", "/digital-twin/{patient_id}/experimental-indicator-forecast"),
     ("POST", "/digital-twin/{patient_id}/experimental-simulation"),

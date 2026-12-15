@@ -93,6 +93,8 @@ def sepsis(root,manifest,counts):
 
 def cohort(root,task):
     raw=(root/"inputs.json").read_bytes()
+    if sha256(raw).hexdigest()!="dbf7aa9397868bfd5c00ec435f7a791991068b84fd5a16cf379b0e3e3d0a207e":
+        raise ValueError("Unrecognized v1.5 data manifest")
     manifest=json.loads(raw)
     if len(manifest)!=4004 or len(set(manifest.values()))!=4004:
         raise ValueError("Incomplete or duplicate source files")

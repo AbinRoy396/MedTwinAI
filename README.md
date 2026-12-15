@@ -1,5 +1,7 @@
 # MedTwinAI
 
+**v1.3 experimental ECG** · [Walkthrough](docs/V13_ECG_USER_GUIDE.md) · [Architecture](docs/V13_ECG_ARCHITECTURE.md) · [Offline evaluation](docs/V13_ECG_EVALUATION.md) · [Security](docs/V13_ECG_SECURITY.md) · [Verification](docs/V13_ECG_VERIFICATION.md)
+
 **v1.2 experimental digital twin** · [Clinician guide](docs/V12_USER_GUIDE.md) · [Design](docs/V12_EXPERIMENTAL_TWIN.md) · [Synthetic backtest](docs/V12_EVALUATION.md) · [Setup and verification](docs/V12_VERIFICATION.md)
 
 See the [v1.1 academic release report](docs/V11_VERIFICATION.md) for the ten-product catalog, verified workflows, screenshots and remaining limits. Earlier counts describe historical versions.

@@ -4,7 +4,7 @@ from typing import Callable, Literal
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, FastAPI, HTTPException, Query, Request
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import text
 
 from . import patient_access, postgres_store, workspace
@@ -60,6 +60,20 @@ class Summary(Record):
     quality: str
     rate_bpm: float | None
     classification_status: str
+
+
+
+class ReviewInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    disposition: Literal["reviewed", "needs_follow_up", "uninterpretable"]
+    notes: str = Field(min_length=1, max_length=2000)
+
+
+class ReviewRecord(ReviewInput):
+    review_id: UUID
+    analysis_id: UUID
+    reviewed_by: str
+    created_at: datetime
 
 
 FIELDS = "analysis_id, recorded_at, analyzed_at, source_format, sampling_hz, sample_count, lead, input_unit, version"
@@ -129,5 +143,40 @@ def mount_ecg(app: FastAPI, actor: Callable) -> None:
     @router.get(BASE + "/{analysis_id}/classification")
     def classification_result(patient_id: str, analysis_id: UUID, request: Request) -> Classification:
         return detail(patient_id, analysis_id, request).result.classification
+
+
+    @router.get(BASE + "/{analysis_id}/reviews")
+    def list_reviews(patient_id: str, analysis_id: UUID, request: Request) -> list[ReviewRecord]:
+        with postgres_store.workspace_transaction(False, patient_id) as conn:
+            authorize(request, patient_id)
+            exists = conn.execute(text("""SELECT 1 FROM medtwin_ecg_analyses
+                WHERE patient_id=:p AND analysis_id=:id"""),
+                dict(p=patient_id, id=analysis_id)).first()
+            if not exists:
+                raise HTTPException(404, "Analysis unavailable.")
+            rows = conn.execute(text("""SELECT review_id,analysis_id,reviewed_by,disposition,notes,created_at
+                FROM medtwin_ecg_reviews WHERE patient_id=:p AND analysis_id=:id
+                ORDER BY created_at DESC,review_id DESC LIMIT 50"""),
+                dict(p=patient_id, id=analysis_id)).mappings()
+            return [ReviewRecord.model_validate(row) for row in rows]
+
+    @router.post(BASE + "/{analysis_id}/reviews", status_code=201)
+    def add_review(patient_id: str, analysis_id: UUID, request: Request, payload: ReviewInput) -> ReviewRecord:
+        with postgres_store.workspace_transaction(True, patient_id) as conn:
+            user = authorize(request, patient_id)
+            # Do not allow a review to be attached to another patient's recording.
+            exists = conn.execute(text("""SELECT 1 FROM medtwin_ecg_analyses
+                WHERE patient_id=:p AND analysis_id=:id"""),
+                dict(p=patient_id, id=analysis_id)).first()
+            if not exists:
+                raise HTTPException(404, "Analysis unavailable.")
+            row = conn.execute(text("""INSERT INTO medtwin_ecg_reviews
+                (review_id,patient_id,analysis_id,reviewed_by,disposition,notes)
+                VALUES (:review,:p,:id,:actor,:disposition,:notes)
+                RETURNING review_id,analysis_id,reviewed_by,disposition,notes,created_at"""),
+                dict(review=uuid4(),p=patient_id,id=analysis_id,actor=user,
+                     disposition=payload.disposition,notes=payload.notes)).mappings().one()
+            workspace.audit_mutation(request, conn)
+            return ReviewRecord.model_validate(row)
 
     app.include_router(router)

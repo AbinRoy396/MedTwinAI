@@ -1,5 +1,6 @@
 """Reference concordance. No fitting, network, patient data or outcome inference."""
 import argparse
+from datetime import date
 from collections import Counter, defaultdict
 import json
 from math import sqrt
@@ -77,7 +78,7 @@ def predict(row, engine):
         return ("contraindication" if "contraindication" in flags else
                 "precaution" if "cardiovascular_precaution" in flags else "abstain")
     from app.medication_screen import screen
-    result = screen(chart, [])
+    result = screen(chart, [], today=date(2026,12,15))
     if task == "normalize":
         med = result["medications"][0]
         return med["ingredient"] or med["status"]

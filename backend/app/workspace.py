@@ -75,6 +75,9 @@ PATIENT_READS = {
     "/digital-twin/{patient_id}/summary", "/digital-twin/{patient_id}/risk-trajectory/{condition}",
 }
 CLINICIAN_ROUTES = {
+    ("GET", "/digital-twin/{patient_id}/experimental-medication-screen"),
+    ("POST", "/digital-twin/{patient_id}/experimental-medication-screen"),
+    ("GET", "/digital-twin/{patient_id}/experimental-medication-screen/{analysis_id}"),
     ("POST", "/digital-twin/{patient_id}/experimental-ecg"),
     ("GET", "/digital-twin/{patient_id}/experimental-ecg"),
     ("GET", "/digital-twin/{patient_id}/experimental-ecg/{analysis_id}"),

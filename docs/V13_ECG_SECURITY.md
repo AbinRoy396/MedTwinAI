@@ -11,4 +11,6 @@ Use synthetic records on a dedicated authenticated PostgreSQL instance. Keep dem
 
 ## Regression checks
 
+The API accepts JSON with encoded samples. Browser file extensions and operating-system MIME labels are untrusted. There is no multipart MIME allowlist. The decoder enforces the selected byte structure and metadata. Raw binary WFDB has no reliable magic signature. The checksum catches some accidental corruption and supplies no authentication. A valid repeated upload creates a separate analysis. Check history after a connection failure before retrying. Reapply workspace grants after migrating a restricted deployment.
+
 Run the [verification suite](V13_ECG_VERIFICATION.md), especially test_ecg.py and test_v11_grants.py. Exercise malformed uploads, unassigned users, revoked access, another patient's analysis ID and denied browser history. A successful parsing or quality check cannot establish signal provenance or exclude deliberate manipulation.

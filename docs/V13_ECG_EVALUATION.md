@@ -27,6 +27,8 @@ Channel zero at 360 Hz yielded 2,880 complete nonoverlapping 30-second windows a
 
 ## Peak localization independent of rhythm labels
 
+Audit replay with qrs-energy-1.3.0-r2 reproduced all counts. Training records were 102 104 105 107 108 111 112 114 115 117 119 122 123 124 201 202 205 207 208 209 212 213 214 215 220 222 223 230 233. Use the last rhythm change (+ annotation) at or before each start and reject changes strictly inside. No qualifying test windows from 232 entered classification. There was no validation-driven model search in the replay. Historical use of these records during development cannot be ruled out.
+
 Of 660 test windows, 602 passed. Match reference beat symbols `NLRBAaJSVFrejnE/fQ` one-to-one within ±54 samples (150 ms). On accepted windows, 23,494 matches out of 23,499 detections and 23,704 reference beats give 99.98% precision and 99.11% sensitivity. Including rejected windows as misses gives 23,494 / 25,450 (92.31%) sensitivity. This tolerance does not establish precise fiducial timing or interval accuracy.
 
 ## Offline rhythm experiment
@@ -52,5 +54,18 @@ rr-svc-v1 uses RR coefficient of variation, median absolute successive change di
 | Test majority | AFIB | 0 | 0 | 100 | 0 |
 | Test SVC | N | 91.30 | 98.89 | 75.71 | 94.95 |
 | Test SVC | AFIB | 96.36 | 75.71 | 98.89 | 84.80 |
+
+## Independent error review
+
+Of 660 test windows, 154 failed rhythm eligibility. Five eligible N windows failed quality checks, leaving 501 predictions. Across splits quality removed 46/4/5 N and 0/1/0 AFIB windows in train/validation/test order. Counting the five test abstentions as unsuccessful yields 463/506 (91.50%) correct among rhythm-eligible windows. No accuracy is defined for the other 154. Accepted-window balanced accuracy was 87.30%, versus 50% for majority.
+
+| Test record | True N | False AFIB | Missed AFIB | True AFIB | AFIB recall |
+|---|---:|---:|---:|---:|---:|
+| 210 | 0 | 0 | 21 | 31 | 59.62% |
+| 219 | 1 | 4 | 12 | 28 | 70.00% |
+| 221 | 0 | 0 | 1 | 47 | 97.92% |
+| Remaining | 356 | 0 | 0 | 0 | Undefined |
+
+All four false positives occurred among five accepted N windows on 219. The high pooled specificity hides this concentration. RR irregularity alone does not establish rhythm etiology. Nominal 95% Wilson intervals treating windows as independent are 67.99–82.07% for AFIB recall, 97.19–99.57% for specificity and 89.76–94.42% for accuracy. Correlation makes these intervals optimistic. With three positive test subjects, patient-level precision is poorly determined. The subject-specific recall range is more informative here.
 
 Adjacent windows are correlated. Accuracy weights long episodes heavily. These estimates exclude difficult windows and other rhythms. Ectopy, missed beats and motion can alter all four features. Generalization across devices, populations, leads and sampling rates remains unknown. Require more independent positive subjects, external validation, calibration and qualified review before reconsidering deployment.

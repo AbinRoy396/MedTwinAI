@@ -6,8 +6,8 @@ Feature branch feature/v13-ecg-analysis, [PR 4](https://github.com/AbinRoy396/Me
 
 | Check | Result |
 |---|---|
-| Windows Python 3.12 backend, authentication off | 653 passed, 29 skipped, 42 warnings |
-| Authenticated PostgreSQL 16.13 focused suite including v1.2, workspace, grants and migrations | 72 passed, 26 warnings |
+| Windows Python 3.12 backend, authentication off | 658 passed, 29 skipped, 42 warnings |
+| Authenticated PostgreSQL 16.13 focused suite including v1.2, workspace, grants and migrations | 77 passed, 26 warnings |
 | Optional safety browser bridge | 1 passed |
 | TypeScript, production build, scoped React hooks lint | Passed |
 | Playwright patient change and denied history with mocked requests | 1 passed |
@@ -51,7 +51,7 @@ From another terminal run `npm.cmd run start --prefix frontend -- -H 127.0.0.1 -
 
 ## Regression commands
 
-Use disposable test databases. Install the repository's additional test dependencies for broader optional suites. Run the following in the configured PowerShell session.
+See the [independent release audit](V13_FINAL_RELEASE_AUDIT.md) for the revised code SHA, exact skips and backup evidence. Use disposable test databases. Install the repository's additional test dependencies for broader optional suites. Run the following in the configured PowerShell session. Use a separately migrated database for the optional browser bridge if prior logins have exhausted the shared source quota. Keep the rate limit enabled.
 
 ~~~powershell
 & $python -m pytest backend/tests/test_ecg.py backend/tests/test_v11_grants.py backend/tests/test_twin_simulation.py backend/tests/test_phase9_roles.py backend/tests/test_phase9_migrations.py backend/tests/test_twin_forecast.py backend/tests/test_twin_multidisease.py backend/tests/test_workspace.py backend/tests/test_phase20_patient_access.py backend/tests/test_phase11_workspace.py backend/tests/test_safety_workflow.py -q

@@ -27,6 +27,8 @@ for name, values in [("demo", x), ("flat", x*0)]:
 
 ## Import limits
 
+Photographs and PDFs require separately validated digitization and are unsupported. A possible clipping warning means repeated flat peaks or troughs reached the same limit. Inspect the original trace and acquisition settings. An accepted recording can still contain artifacts.
+
 Use a single supported ECG lead, 10–120 seconds at an integer 125–500 Hz. Enter the actual recording time and units (mV or uV). Values must be finite and within ±20 mV after conversion. These are software limits. Performance outside the evaluated 360 Hz recordings is uncertain.
 
 - CSV needs ASCII, the literal header `sample,value` and consecutive sample indices from zero. No timestamps, extra columns or missing rows.

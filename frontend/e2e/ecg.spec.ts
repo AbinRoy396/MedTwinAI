@@ -102,3 +102,46 @@ test("ECG poor-quality recording withholds measurements and diagnosis in clinici
   await expect(report.getByText(/WITHHELD/)).toBeVisible();
   await expect(report.getByText(/Mean heart rate/)).toHaveCount(0);
 });
+
+test("ECG clinician review saves an annotation without turning AI output into a diagnosis", async ({page})=>{
+  const web=process.env.MEDTWIN_WEB_URL ?? "http://localhost:3000";
+  expect(["localhost","127.0.0.1"]).toContain(new URL(web).hostname);
+  const timestamp="2026-01-01T00:00:00Z";
+  await page.route("**/*",async route=>{
+    const req=route.request(),path=new URL(req.url()).pathname;
+    if(!["fetch","xhr"].includes(req.resourceType()))return route.continue();
+    const headers={"access-control-allow-origin":new URL(web).origin,"access-control-allow-credentials":"true"};
+    if(path==="/auth/session")return route.fulfill({headers,json:{enabled:true,user:{username:"demo",role:"clinician_reviewer"}}});
+    if(path==="/patients")return route.fulfill({headers,json:[{patient_id:"safety-One",display_name:"Fixture One",age:50}]});
+    if(path==="/digital-twin/safety-One/experimental-ecg/demo/reviews"){
+      if(req.method()==="POST"){
+        const body=req.postDataJSON();
+        return route.fulfill({headers,status:201,json:{...body,review_id:"review-1",analysis_id:"demo",reviewed_by:"demo",created_at:timestamp}});
+      }
+      return route.fulfill({headers,json:[]});
+    }
+    if(path==="/digital-twin/safety-One/experimental-ecg/demo")return route.fulfill({headers,json:{
+      analysis_id:"demo",recorded_at:timestamp,analyzed_at:timestamp,lead:"II",source_format:"csv",
+      sampling_hz:250,sample_count:2500,input_unit:"mV",version:"test-fixture",
+      result:{quality:"usable",reason:null,preview:[[0,0],[250,0.3],[500,-0.1]],
+        peaks:[250,500],method:"Fixture signal measurement.",limitations:"Fixture only.",
+        classification:{status:"withheld",reason:"Not independently validated."},
+        measurements:{rate_bpm:72,mean_rr_ms:833,median_rr_ms:833,rr_ms:[833],sd_rr_ms:null,rmssd_ms:null}
+      }
+    }});
+    if(path==="/digital-twin/safety-One/experimental-ecg")return route.fulfill({headers,json:[{
+      analysis_id:"demo",recorded_at:timestamp,analyzed_at:timestamp,lead:"II",source_format:"csv",
+      sampling_hz:250,sample_count:2500,input_unit:"mV",version:"test-fixture",
+      quality:"usable",rate_bpm:72,classification_status:"withheld"
+    }]});
+    return route.fulfill({headers,status:403,json:{detail:"Unavailable"}});
+  });
+  await page.goto(web);
+  await page.getByText("ECG · Waveform analysis",{exact:true}).click();
+  await page.getByRole("button",{name:/72 bpm/}).click();
+  const panel=page.getByRole("region",{name:"Clinician ECG review"});
+  await panel.getByRole("textbox",{name:"Clinician notes"}).fill("Measurement review completed; no diagnostic inference.");
+  await panel.getByRole("button",{name:"Save clinician review"}).click();
+  await expect(panel.getByText("Measurement review completed; no diagnostic inference.")).toBeVisible();
+  await expect(page.getByRole("region",{name:"ECG clinician review report"}).getByText(/WITHHELD/)).toBeVisible();
+});

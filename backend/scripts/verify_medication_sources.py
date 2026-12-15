@@ -2,6 +2,8 @@
 from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
 import json
+from threading import Lock
+from time import sleep
 from urllib.parse import urlencode
 from urllib.request import urlopen
 from uuid import UUID
@@ -13,9 +15,12 @@ from backend.scripts.evaluate_medication_safety import BENCHMARK, cases
 
 RX = "https://rxnav.nlm.nih.gov/REST/"
 SPL = "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/"
+pace = Lock()
 
 
 def fetch(url):
+    with pace:
+        sleep(0.1)
     with urlopen(url, timeout=40) as response:
         return response.read()
 

@@ -140,6 +140,20 @@ def test_ecg_permissions_and_storage():
             saved = url+"/"+data["analysis_id"]
             assert client.get(saved).json() == data
             assert client.get(saved+"/classification").json()["status"] == "withheld"
+            assert client.get(saved+"/reviews").json() == []
+            assert other.get(saved+"/reviews").status_code == 403
+            assert patient.post(saved+"/reviews",json={"disposition":"reviewed","notes":"Not authorized"}).status_code == 403
+            assert client.post(saved+"/reviews",json={"disposition":"reviewed","notes":""}).status_code == 422
+            review = client.post(saved+"/reviews",json={
+                "disposition":"reviewed","notes":"Measurements inspected; diagnosis withheld."})
+            assert review.status_code == 201
+            assert review.json()["reviewed_by"] == reviewer
+            assert review.json()["disposition"] == "reviewed"
+            assert len(client.get(saved+"/reviews").json()) == 1
+            assert client.post(saved.replace(pid,pid2)+"/reviews",json={
+                "disposition":"reviewed","notes":"Wrong patient"}).status_code == 404
+            assert other.get(saved+"/reviews").status_code == 403
+
             assert client.get(saved.replace(pid,pid2)).status_code == 404
             assert other.get(saved).status_code == 403
         assert len(client.get(url+"?limit=2&offset=1").json()) == 2

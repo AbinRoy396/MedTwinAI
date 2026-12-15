@@ -50,6 +50,19 @@ def test_quality_abstention(x):
     assert result["measurements"] is None and not result["peaks"]
 
 
+@pytest.mark.parametrize("fs", [125, 250, 360, 500])
+def test_clipped_signal(fs):
+    x, _ = synthetic(fs)
+    for polarity in (1, -1):
+        result = analyze(polarity*x.clip(-.25, .25), fs)
+        assert "clipping" in result["reason"] and result["measurements"] is None
+
+
+def test_invalid_utc_conversion():
+    with pytest.raises(ValidationError):
+        Upload(**{**DEMO, "recorded_at": "0001-01-01T00:00:00+10:00"})
+
+
 def test_segment_loss():
     x, _ = synthetic(250)
     x[1000:1250] = 0

@@ -10,7 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from scipy.ndimage import uniform_filter1d
 from scipy.signal import butter, find_peaks, sosfiltfilt
 
-VERSION = "qrs-energy-1.3.0"
+VERSION = "qrs-energy-1.3.0-r2"
 METHOD = ("Zero-phase 0.5–40 Hz Butterworth filtering, 5–20 Hz derivative energy, "
           "100 ms moving average and local absolute-extremum alignment.")
 LIMITS = ("Research only. Peaks are candidate QRS locations. Motion, pacing, ectopy and lead polarity "
@@ -32,6 +32,11 @@ class Upload(BaseModel):
     @model_validator(mode="after")
     def metadata(self):
         t = datetime.fromisoformat(self.recorded_at.replace("Z", "+00:00"))
+        try:
+            if t.tzinfo is not None:
+                t.astimezone(timezone.utc)
+        except OverflowError:
+            raise ValueError("Recording time outside UTC range") from None
         if t.tzinfo is None or t > datetime.now(timezone.utc) or self.lead not in LEADS:
             raise ValueError("Invalid recording time or lead")
         if (self.format == "wfdb") != (self.header is not None):
@@ -123,6 +128,11 @@ def analyze(x: np.ndarray, fs: int) -> dict:
         return reject("Flat signal or sustained dropout")
     if np.max(abs(np.diff(x))) > 3:
         return reject("Abrupt discontinuity")
+    # Repeated plateaus at the same signal rail suggest amplifier saturation.
+    for rail in (x.min(), x.max()):
+        edges = np.flatnonzero(np.diff(np.r_[False, x == rail, False]))
+        if np.count_nonzero(edges[1::2] - edges[::2] >= np.ceil(.020*fs)) >= 3:
+            return reject("Possible clipping at repeated amplitude limits")
     y = sosfiltfilt(butter(3, [.5, 40], btype="bandpass", fs=fs, output="sos"), x)
     band = sosfiltfilt(butter(3, [5, 20], btype="bandpass", fs=fs, output="sos"), y)
     energy = uniform_filter1d(np.diff(band, prepend=band[0])**2, max(1, round(.1*fs)))

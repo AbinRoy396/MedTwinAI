@@ -81,6 +81,7 @@ def evaluate():
                 continue
             counts["eligible_"+label[1:]] += 1
             if not ok:
+                counts[group+"_rejected_"+label[1:]] += 1
                 continue
             rr = np.asarray(data["measurements"]["rr_ms"])
             diff = np.diff(rr)
@@ -103,6 +104,12 @@ def evaluate():
         x, y = samples[group]
         for name, pred in (("majority", np.full(len(y), majority)), ("rr-svc-v1", model.predict(x))):
             print(group, name, json.dumps(scores(y, pred)))
+            if group == "test" and name == "rr-svc-v1":
+                ids = np.array([r for g, r, _, _ in rows if g == group])
+                for record in np.unique(ids):
+                    mask = ids == record
+                    print(record, "TN FP FN TP", confusion_matrix(
+                        y[mask], pred[mask], labels=[0, 1]).ravel().tolist())
 
 
 if __name__ == "__main__":

@@ -75,6 +75,11 @@ PATIENT_READS = {
     "/digital-twin/{patient_id}/summary", "/digital-twin/{patient_id}/risk-trajectory/{condition}",
 }
 CLINICIAN_ROUTES = {
+    ("POST", "/digital-twin/{patient_id}/experimental-forecast"),
+    ("POST", "/digital-twin/{patient_id}/experimental-indicator-forecast"),
+    ("POST", "/digital-twin/{patient_id}/experimental-simulation"),
+    ("GET", "/digital-twin/{patient_id}/experimental-simulation"),
+    ("GET", "/digital-twin/{patient_id}/experimental-simulation/{simulation_id}"),
     ("POST", "/patients/{patient_id}/safety/entries"),
     ("POST", "/patients/{patient_id}/safety/reviews"),
     ("POST", "/patients/{patient_id}/medical-history/consultations"),
@@ -213,6 +218,9 @@ async def authorize(request: Request) -> None:
         request.state.patient_id = None
         request.state.user = user
         return
+    experimental = path.startswith("/digital-twin/{patient_id}/experimental-")
+    if experimental and not AUTH_ENABLED:
+        raise HTTPException(401, "Authenticated clinician required.")
     if not AUTH_ENABLED:
         if document_route or path in REFERENCE_READS or path.startswith("/patients/{patient_id}/safety"):
             raise HTTPException(401, "Sign in to the workspace.")
@@ -246,6 +254,8 @@ async def authorize(request: Request) -> None:
         raise HTTPException(401, "Sign in to the workspace.")
     request.state.user = user
     role = user["role"]
+    if experimental and role not in {"doctor", "clinician_reviewer"}:
+        raise HTTPException(403, "Clinician required.")
     if method == "GET" and path in REFERENCE_READS:
         if role == "doctor":
             from app import patient_access

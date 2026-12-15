@@ -31,11 +31,11 @@ GRANTS = {
         *(("SELECT", table) for table in (
             "medtwin_safety_charts", "medtwin_patient_observations", "medtwin_patient_allergies",
             "medtwin_patient_conditions", "medtwin_medication_references", "medtwin_clinical_rule_versions",
-            "medtwin_safety_sources",
+            "medtwin_safety_sources", "medtwin_drug_interaction_rules", "medtwin_adverse_effect_references",
         )),
         *(("SELECT, INSERT", table) for table in (
             "medtwin_patient_symptoms", "medtwin_patient_medications", "medtwin_clinician_reviews",
-            "medtwin_medication_safety_alerts",
+            "medtwin_medication_safety_alerts", "medtwin_twin_simulations",
         )),
         ("SELECT, INSERT", "medtwin_clinical_idempotency"), ("INSERT", "medtwin_review_revisions"), AUDIT,
         ("INSERT", "medtwin_access_events"),

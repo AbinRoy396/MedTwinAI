@@ -1195,6 +1195,9 @@ def _phase11_actor(request: Request, patient_id: str,
 
 mount_safety(app, _phase11_actor)
 
+from .twin_simulation import mount_simulations
+mount_simulations(app, _phase11_actor, lambda patient: _convert_to_digital_twin(patient))
+
 
 def _validate_manual_patient_id(patient_id: str) -> None:
     if (not patient_id or len(patient_id) > 128 or patient_id != patient_id.strip()
@@ -1341,6 +1344,49 @@ def create_digital_twin_endpoint(payload: DigitalTwinPatientInput, request: Requ
         timezone=patient.timezone,
         created_at=patient.created_at,
         updated_at=patient.updated_at,
+    )
+
+
+class TwinForecastRequest(BaseModel):
+    model_config = {"strict": True, "extra": "forbid", "allow_inf_nan": False}
+
+    horizon_days: int = Field(default=90, ge=1, le=365)
+    step_days: int = Field(default=30, ge=1, le=90)
+    slope_multiplier: float = Field(default=1.0, ge=0.5, le=1.5)
+
+
+@app.post("/digital-twin/{patient_id}/experimental-forecast", tags=["digital twin"])
+@_read_workspace
+def experimental_twin_forecast(patient_id: str, request: TwinForecastRequest):
+    """Non-clinical eGFR extrapolation; requires existing patient access."""
+    from app.twin_forecast import forecast_egfr
+    timeline = _convert_to_digital_twin(patient_id)
+    return forecast_egfr(
+        chart_measurements(timeline),
+        horizon_days=request.horizon_days,
+        step_days=request.step_days,
+        slope_multiplier=request.slope_multiplier,
+    )
+
+
+class TwinIndicatorForecastRequest(TwinForecastRequest):
+    indicator: Literal[
+        "glucose", "hba1c", "blood_pressure_systolic", "ldl_cholesterol",
+        "alt", "ast", "bilirubin", "oxygen_saturation", "respiratory_rate"
+    ]
+
+
+@app.post("/digital-twin/{patient_id}/experimental-indicator-forecast", tags=["digital twin"])
+@_read_workspace
+def experimental_indicator_forecast(patient_id: str, request: TwinIndicatorForecastRequest):
+    """Authorized non-clinical laboratory/vital-sign trend extrapolation."""
+    from app.twin_multidisease import forecast_indicator
+    timeline = _convert_to_digital_twin(patient_id)
+    return forecast_indicator(
+        chart_measurements(timeline), request.indicator,
+        horizon_days=request.horizon_days,
+        step_days=request.step_days,
+        slope_multiplier=request.slope_multiplier,
     )
 
 

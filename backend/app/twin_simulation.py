@@ -1,0 +1,150 @@
+"""Patient-scoped research runs. The input snapshot is the digital twin vital series."""
+from datetime import date, datetime
+from hashlib import sha256
+import json
+from typing import Callable, Literal
+from uuid import UUID, uuid4
+
+from fastapi import APIRouter, FastAPI, HTTPException, Query, Request
+from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy import text
+
+from ai.digital_twin.medical_history import chart_measurements
+from ai.digital_twin.models import VitalSign
+from . import postgres_store, workspace
+from .twin_forecast import egfr_series, forecast_egfr
+from .twin_multidisease import INDICATORS, forecast_indicator, indicator_series
+
+Indicator = Literal["egfr", "glucose", "hba1c", "blood_pressure_systolic", "ldl_cholesterol",
+                    "alt", "ast", "bilirubin", "oxygen_saturation", "respiratory_rate"]
+NOTICE = ("This scenario modifies mathematical trend assumptions only. It does not estimate "
+          "treatment effects or predict individual clinical outcomes.")
+VERSION = "median_pairwise_slope/1.2"
+BASE = "/digital-twin/{patient_id}/experimental-simulation"
+
+
+class Settings(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True, allow_inf_nan=False)
+    indicator: Indicator
+    horizon_days: int = Field(90, ge=1, le=365)
+    step_days: int = Field(30, ge=1, le=90)
+    slope_multiplier: float = Field(1., ge=.5, le=1.5)
+
+
+class Reading(BaseModel):
+    measured_at: datetime
+    value: float
+
+
+class Point(BaseModel):
+    date: date
+    estimate: float
+    illustrative_lower: float
+    illustrative_upper: float
+
+
+class Projection(BaseModel):
+    slope_per_day: float | None = None
+    points: list[Point]
+
+
+class Result(BaseModel):
+    status: Literal["experimental", "insufficient_data"]
+    unit: str
+    history: list[Reading]
+    excluded: int
+    baseline: Projection
+    alternative: Projection
+    difference: float | None = None
+    direction: Literal["higher", "lower", "unchanged"] | None = None
+    reason: str | None = None
+    disclaimer: str = NOTICE
+
+
+class Summary(BaseModel):
+    simulation_id: UUID
+    created_at: datetime
+    configuration: Settings
+    status: str
+    method_version: str
+
+
+class Run(Summary):
+    output: Result
+    fingerprint: str
+
+
+def simulate(measurements: list[VitalSign], settings: Settings) -> Result:
+    key = settings.indicator
+    relevant = [m for m in measurements if m.vital_type.value == key]
+    renal = key == "egfr"
+    series = egfr_series(relevant) if renal else indicator_series(relevant, key)
+    unit = "mL/min/1.73 m²" if renal else INDICATORS[key]["units"][0]
+    if len(series) > 1000:
+        raise HTTPException(422, "Projection supports at most 1000 matching observations.")
+
+    def project(multiplier: float) -> tuple[Projection, str | None]:
+        opts = dict(horizon_days=settings.horizon_days, step_days=settings.step_days,
+                    slope_multiplier=multiplier)
+        raw = forecast_egfr(relevant, **opts) if renal else forecast_indicator(relevant, key, **opts)
+        points = [Point.model_validate({**p, "estimate": p["estimated_egfr"] if renal else p["estimate"]})
+                  for p in raw["points"]]
+        return Projection(points=points, slope_per_day=raw.get("slope_per_day")), raw.get("reason")
+
+    baseline, reason = project(1.)
+    alternative = baseline if reason else project(settings.slope_multiplier)[0]
+    delta = None if reason else round(alternative.points[-1].estimate - baseline.points[-1].estimate, 2)
+    return Result(status="insufficient_data" if reason else "experimental", reason=reason, unit=unit,
+                  history=[Reading(measured_at=t, value=v) for t, v in series],
+                  excluded=len(relevant)-len(series), baseline=baseline, alternative=alternative,
+                  difference=delta, direction=None if reason else
+                  "higher" if delta > 0 else "lower" if delta < 0 else "unchanged")
+
+
+def mount_simulations(app: FastAPI, actor: Callable, timeline: Callable) -> None:
+    router = APIRouter(tags=["digital twin"])
+    roles = ("clinician_reviewer", "doctor")
+
+    @router.post(BASE)
+    def create(patient_id: str, request: Request, payload: Settings) -> Run:
+        with postgres_store.workspace_transaction(True, patient_id) as conn:
+            username = actor(request, patient_id, roles)
+            result = simulate(chart_measurements(timeline(patient_id)), payload)
+            fingerprint = sha256(json.dumps([payload.indicator, result.unit,
+                [r.model_dump(mode="json") for r in result.history]], sort_keys=True).encode()).hexdigest()
+            row = conn.execute(text("""INSERT INTO medtwin_twin_simulations
+                (simulation_id,patient_id,requested_by,indicator,status,fingerprint,method_version,configuration,output)
+                VALUES (:id,:p,:u,:key,:status,:hash,:version,CAST(:config AS jsonb),CAST(:output AS jsonb))
+                RETURNING simulation_id,created_at,configuration,status,method_version,fingerprint,output"""),
+                dict(id=uuid4(), p=patient_id, u=username, key=payload.indicator, status=result.status,
+                     hash=fingerprint, version=VERSION, config=payload.model_dump_json(),
+                     output=result.model_dump_json())).mappings().one()
+            workspace.audit_mutation(request, conn)
+            return Run.model_validate(row)
+
+    @router.get(BASE)
+    def history(patient_id: str, request: Request, indicator: Indicator | None = None,
+                limit: int = Query(10, ge=1, le=50), offset: int = Query(0, ge=0, le=100000),
+                order: Literal["asc", "desc"] = "desc") -> list[Summary]:
+        direction = "ASC" if order == "asc" else "DESC"
+        with postgres_store.workspace_transaction(False, patient_id) as conn:
+            actor(request, patient_id, roles)
+            rows = conn.execute(text(f"""SELECT simulation_id,created_at,configuration,status,method_version
+                FROM medtwin_twin_simulations WHERE patient_id=:p
+                AND (CAST(:key AS text) IS NULL OR indicator=:key)
+                ORDER BY created_at {direction},simulation_id {direction} LIMIT :n OFFSET :skip"""),
+                dict(p=patient_id, key=indicator, n=limit, skip=offset)).mappings()
+            return [Summary.model_validate(row) for row in rows]
+
+    @router.get(BASE + "/{simulation_id}")
+    def detail(patient_id: str, simulation_id: UUID, request: Request) -> Run:
+        with postgres_store.workspace_transaction(False, patient_id) as conn:
+            actor(request, patient_id, roles)
+            row = conn.execute(text("""SELECT simulation_id,created_at,configuration,status,method_version,
+                fingerprint,output FROM medtwin_twin_simulations WHERE patient_id=:p AND simulation_id=:id"""),
+                dict(p=patient_id, id=simulation_id)).mappings().first()
+            if not row:
+                raise HTTPException(404, "Simulation unavailable.")
+            return Run.model_validate(row)
+
+    app.include_router(router)

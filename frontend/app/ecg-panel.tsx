@@ -79,6 +79,32 @@ function Strip({data}:{data:Analysis}){
   </div>;
 }
 
+function ClinicianReport({data,patientName}:{data:Analysis;patientName?:string}) {
+  const m=data.result.measurements;
+  const reportId="ecg-report-"+data.analysis_id;
+  return <section id={reportId} aria-label="ECG clinician review report" className="rounded-xl border border-slate-600 bg-slate-950 p-4 space-y-3">
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <h4 className="font-semibold text-lg">ECG measurement report · clinician review</h4>
+      <button type="button" className={button+" print:hidden"} onClick={()=>window.print()}>Print / Save as PDF</button>
+    </div>
+    <p className="text-sm">Patient: {patientName||"Selected patient"} · Recorded: {dateLabel(data.recorded_at)} · Lead {data.lead} · {data.sampling_hz} Hz</p>
+    <p className="text-sm">Analysis ID: {data.analysis_id} · Version: {data.version} · Source: {data.source_format}</p>
+    <p>Signal quality: <strong>{data.result.quality}</strong>{data.result.reason?" · "+data.result.reason:""}</p>
+    {m?<dl className="grid grid-cols-2 gap-2 text-sm">
+      <div><dt>Mean heart rate</dt><dd>{m.rate_bpm} bpm</dd></div>
+      <div><dt>Mean RR</dt><dd>{m.mean_rr_ms} ms</dd></div>
+      <div><dt>Median RR</dt><dd>{m.median_rr_ms} ms</dd></div>
+      <div><dt>RR SD</dt><dd>{m.sd_rr_ms===null?"Not available":m.sd_rr_ms+" ms"}</dd></div>
+      <div><dt>RMSSD</dt><dd>{m.rmssd_ms===null?"Not available":m.rmssd_ms+" ms"}</dd></div>
+      <div><dt>Candidate R-peaks</dt><dd>{data.result.peaks.length}</dd></div>
+    </dl>:<p>Measurements withheld because signal quality is insufficient.</p>}
+    <p><strong>AI disease/rhythm classification:</strong> WITHHELD. {data.result.classification.reason}</p>
+    <p className="text-xs">Research measurement summary only. No validated diagnosis, ischemia detection, clinical triage, or treatment recommendation. A clinician must interpret the original ECG and clinical context. This report is not a signed medical report.</p>
+    <p className="text-xs">Method: {data.result.method}. Limitations: {data.result.limitations}</p>
+    <style>{`@media print { body * { visibility: hidden !important; } #${reportId}, #${reportId} * { visibility: visible !important; } #${reportId} { position: absolute; left: 0; top: 0; width: 100%; color: black !important; background: white !important; border: 0 !important; } #${reportId} button { display: none !important; } }`}</style>
+  </section>;
+}
+
 function History({rows,select,busy}:{rows:Summary[];select:(id:string)=>void;busy:boolean}){
   const trend=rows.filter(r=>r.rate_bpm!==null).reverse();
   return <div className="space-y-2">
@@ -174,7 +200,7 @@ export default function EcgPanel({patientId,name}:{patientId:string;name?:string
       </fieldset></form>
       {busy && <p role="status">Loading ECG…</p>}
       {error && <p role="alert">{error} <button className="underline" onClick={()=>request("list",0)}>Reload history</button></p>}
-      {analysis && <Strip data={analysis} key={analysis.analysis_id}/>}
+      {analysis && <><Strip data={analysis} key={analysis.analysis_id}/><ClinicianReport data={analysis} patientName={name}/></>}
       {!busy&&!error&&!rows.length && <p>No ECG recordings on this page.</p>}
       <History rows={rows.slice(0,5)} busy={busy} select={id=>request("view",offset,id)}/>
       <div className="flex gap-2"><button className={button} disabled={busy||offset===0} onClick={()=>request("list",offset-5)}>Newer</button>

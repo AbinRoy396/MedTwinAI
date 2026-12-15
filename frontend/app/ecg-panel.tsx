@@ -15,6 +15,8 @@ type Analysis = RecordInfo & {result:{
     sd_rr_ms:number|null; rmssd_ms:number|null}
 }};
 
+type ClinicianReview = {review_id:string;analysis_id:string;reviewed_by:string;disposition:string;notes:string;created_at:string};
+
 const field="min-w-0 w-full rounded-lg border border-slate-600 bg-slate-950 px-3 py-2 text-white";
 const button="rounded-lg border border-slate-600 px-3 py-2 hover:bg-slate-800 disabled:opacity-40";
 const dateLabel=(iso:string)=>new Date(iso).toLocaleString();
@@ -102,6 +104,67 @@ function ClinicianReport({data,patientName}:{data:Analysis;patientName?:string})
     <p className="text-xs">Research measurement summary only. No validated diagnosis, ischemia detection, clinical triage, or treatment recommendation. A clinician must interpret the original ECG and clinical context. This report is not a signed medical report.</p>
     <p className="text-xs">Method: {data.result.method}. Limitations: {data.result.limitations}</p>
     <style>{`@media print { body * { visibility: hidden !important; } #${reportId}, #${reportId} * { visibility: visible !important; } #${reportId} { position: absolute; left: 0; top: 0; width: 100%; color: black !important; background: white !important; border: 0 !important; } #${reportId} button { display: none !important; } }`}</style>
+  </section>;
+}
+
+
+function ReviewPanel({analysisId,endpoint}:{analysisId:string;endpoint:string}) {
+  const [reviews,setReviews]=useState<ClinicianReview[]>([]);
+  const [notes,setNotes]=useState("");
+  const [disposition,setDisposition]=useState("reviewed");
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState("");
+  const [loaded,setLoaded]=useState(false);
+  useEffect(()=>{
+    let active=true;
+    setReviews([]);setError("");setLoaded(false);
+    apiFetch(endpoint+"/"+analysisId+"/reviews").then(async res=>{
+      if(!res.ok)throw Error("Clinician review history unavailable.");
+      const rows:ClinicianReview[]=await res.json();
+      if(active){setReviews(rows);setLoaded(true);}
+    }).catch(()=>{if(active)setError("Clinician review history unavailable. Do not assume this report is approved.");});
+    return ()=>{active=false;};
+  },[endpoint,analysisId]);
+  async function submit(e:FormEvent<HTMLFormElement>) {
+    e.preventDefault();setBusy(true);setError("");
+    try {
+      const res=await apiFetch(endpoint+"/"+analysisId+"/reviews",{
+        method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({disposition,notes:notes.trim()})
+      });
+      if(!res.ok)throw Error(res.status===403?"You do not have permission to review this ECG.":"Review could not be saved.");
+      const row:ClinicianReview=await res.json();
+      setReviews(previous=>[row,...previous]);setNotes("");
+    }catch(e){setError(e instanceof Error?e.message:"Review could not be saved.");}
+    finally{setBusy(false);}
+  }
+  return <section className="space-y-3 rounded-xl border border-slate-600 p-4" aria-label="Clinician ECG review">
+    <h4 className="font-semibold">Clinician annotations</h4>
+    <p className="text-xs text-slate-300">A clinician's disposition records review of experimental measurements. It does not certify an AI diagnosis or create a signed medical report.</p>
+    {!loaded&&!error&&<p role="status">Loading review history…</p>}
+    {error&&<p role="alert" className="text-amber-200">{error}</p>}
+    {loaded&&<form onSubmit={submit} className="space-y-2">
+      <label className="block">Disposition
+        <select className={field} value={disposition} onChange={e=>setDisposition(e.target.value)}>
+          <option value="reviewed">Measurements reviewed</option>
+          <option value="needs_follow_up">Needs follow-up</option>
+          <option value="uninterpretable">Uninterpretable recording</option>
+        </select>
+      </label>
+      <label className="block">Clinician notes
+        <textarea className={field} maxLength={2000} minLength={1} required value={notes}
+          onChange={e=>setNotes(e.target.value)} placeholder="Document your assessment and limitations."/>
+      </label>
+      <button type="submit" disabled={busy||!notes.trim()} className={button}>
+        {busy?"Saving…":"Save clinician review"}
+      </button>
+    </form>}
+    <h5 className="font-medium">Review history</h5>
+    {loaded&&reviews.length===0&&<p>No clinician review recorded.</p>}
+    <ol className="space-y-2">{reviews.map(r=><li key={r.review_id} className="rounded-lg bg-slate-950 p-2">
+      <strong>{r.disposition.replaceAll("_"," ")}</strong> · {r.reviewed_by} · {dateLabel(r.created_at)}
+      <p className="whitespace-pre-wrap break-words">{r.notes}</p>
+    </li>)}</ol>
   </section>;
 }
 
@@ -200,7 +263,7 @@ export default function EcgPanel({patientId,name}:{patientId:string;name?:string
       </fieldset></form>
       {busy && <p role="status">Loading ECG…</p>}
       {error && <p role="alert">{error} <button className="underline" onClick={()=>request("list",0)}>Reload history</button></p>}
-      {analysis && <><Strip data={analysis} key={analysis.analysis_id}/><ClinicianReport data={analysis} patientName={name}/></>}
+      {analysis && <><Strip data={analysis} key={analysis.analysis_id}/><ClinicianReport data={analysis} patientName={name}/><ReviewPanel key={analysis.analysis_id} analysisId={analysis.analysis_id} endpoint={url}/></>}
       {!busy&&!error&&!rows.length && <p>No ECG recordings on this page.</p>}
       <History rows={rows.slice(0,5)} busy={busy} select={id=>request("view",offset,id)}/>
       <div className="flex gap-2"><button className={button} disabled={busy||offset===0} onClick={()=>request("list",offset-5)}>Newer</button>

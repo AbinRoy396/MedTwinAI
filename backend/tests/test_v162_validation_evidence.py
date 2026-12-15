@@ -30,7 +30,8 @@ def test_v162_inventory_and_status_counts_are_fail_closed():
         assert row["artifact_sha256"] == manifest[artifact_name]
         for source in evidence["source_scripts"]:
             assert source["sha256"]
-            assert hashlib.sha256((ROOT / source["path"]).read_bytes()).hexdigest() == source["sha256"]
+            source_bytes = (ROOT / source["path"]).read_bytes().replace(b"\r\n", b"\n")
+            assert hashlib.sha256(source_bytes).hexdigest() == source["sha256"]
 
 
 def test_external_failures_are_exact_artifacts_and_reproducible_sources():

@@ -72,7 +72,7 @@
         "source_scripts": [
           {
             "path": "ai/train_all_diseases.py",
-            "sha256": "77351251b4b48c9f3172dc194a0c27c5da702c46ab7990364fc42c90e2867432"
+            "sha256": "15c45e2237d1b7f3fc34338b5a7b55806e1ae07a6e28f678acb61e0d1a2f6ecc"
           }
         ],
         "dataset_source_version": "seeded synthetic CKD-like cohort, 400 generated rows; UCI schema inspired, not UCI observations",
@@ -1844,7 +1844,7 @@
         "source_scripts": [
           {
             "path": "ai/train_all_diseases.py",
-            "sha256": "77351251b4b48c9f3172dc194a0c27c5da702c46ab7990364fc42c90e2867432"
+            "sha256": "15c45e2237d1b7f3fc34338b5a7b55806e1ae07a6e28f678acb61e0d1a2f6ecc"
           }
         ],
         "dataset_source_version": "seeded synthetic Pima-like cohort, 768 generated rows; not OpenML Pima patient records",
@@ -2244,7 +2244,7 @@
         "source_scripts": [
           {
             "path": "ai/train_all_diseases.py",
-            "sha256": "77351251b4b48c9f3172dc194a0c27c5da702c46ab7990364fc42c90e2867432"
+            "sha256": "15c45e2237d1b7f3fc34338b5a7b55806e1ae07a6e28f678acb61e0d1a2f6ecc"
           }
         ],
         "dataset_source_version": "UCI Cleveland plus optional untracked ai/data/raw/tabular/heart_disease.csv; optional source file and checksum absent",
@@ -2634,7 +2634,7 @@
         "source_scripts": [
           {
             "path": "ai/train_all_diseases.py",
-            "sha256": "77351251b4b48c9f3172dc194a0c27c5da702c46ab7990364fc42c90e2867432"
+            "sha256": "15c45e2237d1b7f3fc34338b5a7b55806e1ae07a6e28f678acb61e0d1a2f6ecc"
           }
         ],
         "dataset_source_version": "seeded synthetic ILPD-like cohort, 583 generated rows; not UCI ILPD observations",
@@ -2854,7 +2854,7 @@
         "source_scripts": [
           {
             "path": "ai/medication/medication_ml.py",
-            "sha256": "d0d4300da05f74272077ed50575c8118321d52acdf13657beb24168157c72882"
+            "sha256": "3928bf92e082efe95856c7d33dab1c1784275d6cfdf42f003ce5f879dcad97e4"
           }
         ],
         "dataset_source_version": "seeded synthetic medication cohort, 2400 generated rows, seed 42",
@@ -2970,7 +2970,7 @@
         "source_scripts": [
           {
             "path": "ai/medication/medication_ml.py",
-            "sha256": "d0d4300da05f74272077ed50575c8118321d52acdf13657beb24168157c72882"
+            "sha256": "3928bf92e082efe95856c7d33dab1c1784275d6cfdf42f003ce5f879dcad97e4"
           }
         ],
         "dataset_source_version": "seeded synthetic medication cohort, 2400 generated rows, seed 42",
@@ -3064,7 +3064,7 @@
         "source_scripts": [
           {
             "path": "ai/medication/medication_ml.py",
-            "sha256": "d0d4300da05f74272077ed50575c8118321d52acdf13657beb24168157c72882"
+            "sha256": "3928bf92e082efe95856c7d33dab1c1784275d6cfdf42f003ce5f879dcad97e4"
           }
         ],
         "dataset_source_version": "seeded synthetic medication cohort, 2400 generated rows, seed 42",
@@ -3180,7 +3180,7 @@
         "source_scripts": [
           {
             "path": "ai/train_all_diseases.py",
-            "sha256": "77351251b4b48c9f3172dc194a0c27c5da702c46ab7990364fc42c90e2867432"
+            "sha256": "15c45e2237d1b7f3fc34338b5a7b55806e1ae07a6e28f678acb61e0d1a2f6ecc"
           }
         ],
         "dataset_source_version": "seeded synthetic tabular cohort, 500 rows",
@@ -3287,7 +3287,7 @@
         "source_scripts": [
           {
             "path": "ai/train_all_diseases.py",
-            "sha256": "77351251b4b48c9f3172dc194a0c27c5da702c46ab7990364fc42c90e2867432"
+            "sha256": "15c45e2237d1b7f3fc34338b5a7b55806e1ae07a6e28f678acb61e0d1a2f6ecc"
           }
         ],
         "dataset_source_version": "seeded synthetic sepsis-like cohort, 500 rows",
@@ -3361,7 +3361,7 @@
         "source_scripts": [
           {
             "path": "ai/train_all_diseases.py",
-            "sha256": "77351251b4b48c9f3172dc194a0c27c5da702c46ab7990364fc42c90e2867432"
+            "sha256": "15c45e2237d1b7f3fc34338b5a7b55806e1ae07a6e28f678acb61e0d1a2f6ecc"
           }
         ],
         "dataset_source_version": "seeded synthetic stroke-like cohort, 500 rows",

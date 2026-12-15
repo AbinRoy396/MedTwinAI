@@ -1364,6 +1364,27 @@ def experimental_twin_forecast(patient_id: str, request: TwinForecastRequest):
     )
 
 
+class TwinIndicatorForecastRequest(TwinForecastRequest):
+    indicator: Literal[
+        "glucose", "hba1c", "blood_pressure_systolic", "ldl_cholesterol",
+        "alt", "ast", "bilirubin", "oxygen_saturation", "respiratory_rate"
+    ]
+
+
+@app.post("/digital-twin/{patient_id}/experimental-indicator-forecast", tags=["digital twin"])
+@_read_workspace
+def experimental_indicator_forecast(patient_id: str, request: TwinIndicatorForecastRequest):
+    """Authorized non-clinical laboratory/vital-sign trend extrapolation."""
+    from app.twin_multidisease import forecast_indicator
+    timeline = _convert_to_digital_twin(patient_id)
+    return forecast_indicator(
+        chart_measurements(timeline), request.indicator,
+        horizon_days=request.horizon_days,
+        step_days=request.step_days,
+        slope_multiplier=request.slope_multiplier,
+    )
+
+
 @app.get("/digital-twin/{patient_id}", response_model=DigitalTwinTimelineOutput, tags=["digital twin"])
 @_read_workspace
 def get_digital_twin_timeline(patient_id: str):

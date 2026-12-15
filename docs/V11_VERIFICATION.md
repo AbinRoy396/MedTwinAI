@@ -14,12 +14,12 @@ Windows, Python 3.12 with NumPy 1.26.4, Node 26.13.0, Next.js 15.5.29, PostgreSQ
 
 | Run | Passed | Skipped | Scope |
 |---|---:|---:|---|
-| Local backend before ten additional pin tests | 590 | 27 | Auth off, disposable PostgreSQL fixtures, 617 collected |
+| Final local backend at 5078677 | 600 | 27 | Auth off, disposable PostgreSQL fixtures, 627 collected including all ten pin tests |
 | Authenticated selection | 146 | 1 | Grants, isolation, concurrent review, rollback, safety and workspace |
 | Explicit v1.1 and opt-in browser | 51 | 0 | 50 v1.1 tests and production bundle browser |
 | Catalog pins | 10 | 0 | Every declared oral strength, route and form, version, identifier, aliases |
 | Disease and API subset | 32 | 0 | test_disease_models.py and test_api.py |
-| [GitHub PR run 49460537470](https://github.com/AbinRoy396/MedTwinAI/actions/runs/49460537470) at 01ac0c5 | 505 | 112 | Linux Compose demo regression |
+| [GitHub PR run 49461228590](https://github.com/AbinRoy396/MedTwinAI/actions/runs/49461228590) at 5078677 | 515 | 112 | Linux Compose demo regression |
 | Same run, restored database | 28 | 1 | Authenticated medication and workspace checks |
 
 Local npm ci and npm run build succeeded. GitHub also executed production build, container isolation, migrations, one browser test, pg_dump and restore with prediction and twin assertions. Local PostgreSQL binaries lacked dump tools. Auth-dependent tests were rerun separately. Remaining skips include Linux isolation, OCR, research and optional model artifacts. Check the latest PR run for changes since the recorded commit.

@@ -22,13 +22,7 @@ INDICATORS = {
 # especially misleading for acute, multifactorial clinical events.
 
 
-def forecast_indicator(measurements, indicator, *, horizon_days=90, step_days=30, slope_multiplier=1.0):
-    if indicator not in INDICATORS:
-        raise ValueError("Unsupported indicator")
-    if not 1 <= horizon_days <= 365 or not 1 <= step_days <= 90:
-        raise ValueError("Invalid horizon or step")
-    if not isfinite(slope_multiplier) or not 0.5 <= slope_multiplier <= 1.5:
-        raise ValueError("Invalid sensitivity multiplier")
+def indicator_series(measurements, indicator):
     spec = INDICATORS[indicator]
     low, high = spec["range"]
     series = []
@@ -45,6 +39,19 @@ def forecast_indicator(measurements, indicator, *, horizon_days=90, step_days=30
             continue
         series.append((timestamp, float(value)))
     series.sort(key=lambda x: x[0])
+    return series
+
+
+def forecast_indicator(measurements, indicator, *, horizon_days=90, step_days=30, slope_multiplier=1.0):
+    if indicator not in INDICATORS:
+        raise ValueError("Unsupported indicator")
+    if not 1 <= horizon_days <= 365 or not 1 <= step_days <= 90:
+        raise ValueError("Invalid horizon or step")
+    if not isfinite(slope_multiplier) or not 0.5 <= slope_multiplier <= 1.5:
+        raise ValueError("Invalid sensitivity multiplier")
+    spec = INDICATORS[indicator]
+    low, high = spec["range"]
+    series = indicator_series(measurements, indicator)
     if len({t.date() for t, _ in series}) != len(series):
         return {"status": "insufficient_data", "reason": "Duplicate observation dates", "points": []}
     if len(series) < 3 or (series[-1][0] - series[0][0]).total_seconds() < 60 * 86400:

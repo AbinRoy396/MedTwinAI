@@ -6,11 +6,7 @@ from datetime import timedelta
 from math import isfinite
 from statistics import median
 
-def forecast_egfr(measurements, *, horizon_days=90, step_days=30, slope_multiplier=1.0):
-    if not 1 <= horizon_days <= 365 or not 1 <= step_days <= 90:
-        raise ValueError("Invalid forecast horizon or step")
-    if not 0.5 <= slope_multiplier <= 1.5 or not isfinite(slope_multiplier):
-        raise ValueError("Invalid sensitivity multiplier")
+def egfr_series(measurements):
     series = []
     for point in measurements:
         kind = getattr(getattr(point, "vital_type", None), "value", None)
@@ -20,8 +16,19 @@ def forecast_egfr(measurements, *, horizon_days=90, step_days=30, slope_multipli
             "ml/min/1.73m2", "ml/min/1.73m²"
         }:
             continue
+        if point.measured_at is None or point.measured_at.tzinfo is None:
+            continue
         series.append((point.measured_at, float(point.value)))
     series.sort(key=lambda p: p[0])
+    return series
+
+
+def forecast_egfr(measurements, *, horizon_days=90, step_days=30, slope_multiplier=1.0):
+    if not 1 <= horizon_days <= 365 or not 1 <= step_days <= 90:
+        raise ValueError("Invalid forecast horizon or step")
+    if not 0.5 <= slope_multiplier <= 1.5 or not isfinite(slope_multiplier):
+        raise ValueError("Invalid sensitivity multiplier")
+    series = egfr_series(measurements)
     # Repeated same-day values are ambiguous; do not silently select a winner.
     if len({t.date() for t, _ in series}) != len(series):
         return {"status": "insufficient_data", "reason": "Duplicate measurement dates", "points": []}

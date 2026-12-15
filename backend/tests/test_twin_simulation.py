@@ -1,0 +1,86 @@
+from contextlib import ExitStack
+from datetime import datetime, timedelta, timezone
+from secrets import token_hex, token_urlsafe
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import text
+
+from ai.digital_twin.models import VitalSign, VitalType
+from app import main, workspace, postgres_store
+from app.seed_safety import seed
+from app.twin_simulation import Settings, simulate, NOTICE
+
+
+def readings():
+    return [VitalSign(VitalType.eGFR, 90-i*3, "mL/min/1.73m2",
+            datetime(2025, 1, 1, tzinfo=timezone.utc)+timedelta(days=i*30)) for i in range(4)]
+
+
+def test_comparison():
+    result = simulate(readings(), Settings(indicator="egfr", slope_multiplier=1.5, step_days=17))
+    assert result.baseline.slope_per_day == -.1
+    assert result.alternative.slope_per_day == -.15
+    assert result.direction == "lower" and result.difference < 0
+    assert len(result.baseline.points) == 6 and result.disclaimer == NOTICE
+    assert simulate(readings(), Settings(indicator="egfr")).difference == 0
+
+
+def test_ambiguous_and_incompatible():
+    rows = readings()
+    assert simulate(rows+rows, Settings(indicator="egfr")).status == "insufficient_data"
+    for row in rows:
+        row.unit = "mg"
+    result = simulate(rows, Settings(indicator="egfr"))
+    assert result.excluded == 4 and not result.history and result.difference is None
+
+
+def populate(patient_id):
+    with postgres_store.workspace_transaction(True, patient_id):
+        timeline = main._convert_to_digital_twin(patient_id)
+        timeline.vital_signs.extend(readings())
+        main._save_twin(timeline)
+
+
+@pytest.mark.skipif(not workspace.AUTH_ENABLED, reason="Requires authenticated synthetic PostgreSQL")
+def test_runs():
+    with ExitStack() as stack:
+        def login(role):
+            username, password = "twin-"+token_hex(6), token_urlsafe(24)
+            workspace.create_account(username, role, password)
+            client = stack.enter_context(TestClient(main.app, base_url="https://testserver"))
+            assert client.post("/auth/login", json=dict(username=username, password=password)).status_code == 200
+            return username, client
+
+        name, clinician = login("clinician_reviewer")
+        owner, patient = login("patient")
+        _, other = login("clinician_reviewer")
+        pid = seed(name, owner)
+        second = seed(name, login("patient")[0])
+        path = f"/digital-twin/{pid}/experimental-"
+        url = path+"simulation"
+        assert TestClient(main.app).get(url).status_code == 401
+        for client in (other, patient):
+            assert client.get(url).status_code == 403
+            assert client.post(url, json={"indicator":"egfr"}).status_code == 403
+        for bad in ({"indicator":"stroke"}, {"horizon_days":366}, {"step_days":0},
+                    {"slope_multiplier":1.6}, {"patient_id":second}, {"horizon_days":True}):
+            assert clinician.post(url, json={"indicator":"egfr", **bad}).status_code == 422
+        assert clinician.get(url+"?limit=51").status_code == 422
+        assert clinician.post(url, json={"indicator":"alt"}).json()["status"] == "insufficient_data"
+        populate(pid)
+        assert clinician.post(path+"forecast", json={}).json()["status"] == "experimental"
+        assert clinician.post(path+"indicator-forecast", json={"indicator":"alt"}).status_code == 200
+        run = clinician.post(url, json={"indicator":"egfr","slope_multiplier":1.5}).json()
+        assert run["output"]["direction"] == "lower"
+        saved = url+"/"+run["simulation_id"]
+        assert clinician.get(saved).json() == run
+        assert clinician.get(saved.replace(pid,second)).status_code == 404
+        assert other.get(saved).status_code == 403
+        assert patient.get(saved).status_code == 403
+        assert clinician.get(url+"?limit=1&offset=1").json()[0]["status"] == "insufficient_data"
+        assert clinician.get(url+"?indicator=egfr&order=asc").json()[0]["simulation_id"] == run["simulation_id"]
+        with postgres_store.engine.connect() as conn:
+            assert conn.execute(text("""SELECT count(*) FROM medtwin_access_audit WHERE patient_id=:p
+                AND username=:u AND action LIKE 'POST %experimental-simulation' AND status=200"""),
+                dict(p=pid,u=name)).scalar_one() == 2

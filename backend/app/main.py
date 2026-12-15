@@ -1195,6 +1195,9 @@ def _phase11_actor(request: Request, patient_id: str,
 
 mount_safety(app, _phase11_actor)
 
+from .twin_simulation import mount_simulations
+mount_simulations(app, _phase11_actor, lambda patient: _convert_to_digital_twin(patient))
+
 
 def _validate_manual_patient_id(patient_id: str) -> None:
     if (not patient_id or len(patient_id) > 128 or patient_id != patient_id.strip()

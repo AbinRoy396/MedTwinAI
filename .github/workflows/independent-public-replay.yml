@@ -1,0 +1,57 @@
+name: Independent public-dataset prediction replay
+
+on:
+  push:
+    branches: [audit/independent-full-test-replay]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  public-replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install pinned public benchmark dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install numpy==1.26.4 pandas==2.2.3 scipy==1.17.1 scikit-learn==1.7.2 joblib==1.4.0 pillow==11.1.0 requests==2.32.3
+      - name: Replay heart, diabetes/CKD/liver, and pneumonia on pinned public datasets
+        shell: bash
+        run: |
+          mkdir -p audit-output/public-replay
+          python - <<'PY'
+          import json, pathlib, subprocess, sys
+          tasks = {
+              "heart_external_sites": "scripts.replay_heart_site_benchmark",
+              "diabetes_ckd_liver": "scripts.replay_uci_tabular_benchmarks",
+              "pneumonia": "scripts.replay_pneumonia_benchmark",
+          }
+          root = pathlib.Path("audit-output/public-replay")
+          results = {}
+          for name, module in tasks.items():
+              try:
+                  proc = subprocess.run([sys.executable, "-m", module], capture_output=True, text=True, timeout=480)
+                  (root / f"{name}.stdout.txt").write_text(proc.stdout)
+                  (root / f"{name}.stderr.txt").write_text(proc.stderr)
+                  results[name] = {"status": "PASS" if proc.returncode == 0 else "BLOCKED_OR_FAILED",
+                                   "exit_code": proc.returncode, "module": module}
+              except Exception as exc:
+                  results[name] = {"status": "BLOCKED_OR_FAILED", "error": str(exc), "module": module}
+              print(name, results[name], flush=True)
+          (root / "results.json").write_text(json.dumps(results, indent=2))
+          if any(x["status"] != "PASS" for x in results.values()):
+              sys.exit(1)
+          PY
+      - name: Upload exact evaluation outputs and blockers
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: independent-public-dataset-replay
+          path: audit-output/public-replay/
+          if-no-files-found: warn

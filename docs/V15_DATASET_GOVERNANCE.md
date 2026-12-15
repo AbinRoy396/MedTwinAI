@@ -1,5 +1,14 @@
 # Source feasibility and governance
 
+Acquisition verified all 4,004 inputs. Combined sorted-manifest SHA-256 is dbf7aa9397868bfd5c00ec435f7a791991068b84fd5a16cf379b0e3e3d0a207e. The private file list contains patient-file keys and is intentionally excluded. Credit [Reyna et al. and PhysioNet](https://doi.org/10.13026/v64v-d857). Source license file SHA-256 is bcdfcd4f31c790e30fb645dc36414907172405897adff329ad379eed85d12017.
+
+| NCHS file | SHA-256 |
+|---|---|
+| DEMO_I.xpt | c9297c6c37ae8f78f29be9568fa2a03cf3b112616a39afee04030fc775a66a0d |
+| MCQ_I.xpt | 8b2bd62f5bcd5820d6aac380e4bad233d22ecab42fcf4a3a9a023ffc6b9f4002 |
+| BPQ_I.xpt | 7f7e51cd0497eb648f64eaafaf7ed07825d617c32b2cd6853ed249fce1143a38 |
+| BMX_I.xpt | d31da84e14212b4e58e8340598a5b8e2144fac83333563e966eb1b332e4141d6 |
+
 Use only public data for statistical analysis. Never attempt reidentification. Store all raw inputs, row keys, partitions and predictions outside Git. Publish aggregate reports and compact statistical parameters only. Research screens accept fictional scenarios only.
 
 ## Stroke

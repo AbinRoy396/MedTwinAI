@@ -1,30 +1,35 @@
-# Experimental digital twin forecasting (v1.2 groundwork)
+# Explainable digital twin trends · v1.2
 
-This feature is **not** a clinical predictor. It extrapolates existing eGFR laboratory measurements using the median of pairwise slopes, then draws an **illustrative, uncalibrated** residual band. No medication effect, disease progression mechanism, physiological simulation, or causal what-if outcome is modeled.
+[Walkthrough](V12_USER_GUIDE.md) · [Evaluation](V12_EVALUATION.md) · [Verification](V12_VERIFICATION.md)
 
-## Endpoint
+This scenario modifies mathematical trend assumptions only. It does not estimate treatment effects or predict individual clinical outcomes.
 
-`POST /digital-twin/{patient_id}/experimental-forecast`
+## Measurements and implementation
 
-JSON body: `{"horizon_days":90,"step_days":30,"slope_multiplier":1.0}`
+The clinician dashboard uses the existing session and patient selection. A native SVG shows dated observations, baseline and adjusted estimates with illustrative bands. The date selector and text table provide keyboard access. Selection changes remount the patient panel. History is loaded only when expanded.
 
-The existing workspace authorization and patient access decorator apply. The endpoint reads the same persisted longitudinal twin as the existing timeline API; it does not change medical records. At least three eGFR readings across 60 days are required. Units must be `mL/min/1.73m2` or `mL/min/1.73m²`. Duplicate calendar dates, missing values and insufficient history return `insufficient_data`. A multiplier between 0.5 and 1.5 is **slope sensitivity analysis**, not a treatment simulator.
+| Context | Measurement keys | Units |
+|---|---|---|
+| Kidney | egfr | mL/min/1.73 m² |
+| Diabetes | glucose, hba1c | mg/dL, % |
+| Cardiovascular | blood_pressure_systolic, ldl_cholesterol | mmHg, mg/dL |
+| Liver | alt, ast, bilirubin | U/L, U/L, mg/dL |
+| Respiratory | oxygen_saturation, respiratory_rate | %, breaths/min |
 
-The result returns dated estimates and illustrative lower/upper bands. Do not describe these as confidence intervals or clinical risk predictions.
+Only the twin vital series is used. The engines filter by type, timezone-aware timestamp, matching unit, finite value and configured bounds. No unit conversion or missing-value imputation occurs. The eGFR engine accepts the plain 2 and superscript ² forms. Multiple usable observations on the same date prevent estimation. At least three distinct readings spanning 60 days are required. Paired runs accept at most 1,000 eligible readings because pairwise slopes have quadratic cost.
 
-## Testing and release
+## HTTP and storage
 
-Run `python -m pytest backend/tests/test_twin_forecast.py -q`, full backend regression, PostgreSQL integration and browser checks. These have **not yet been executed for this branch**. Further work for v1.2: UI visualization, durable simulation run records, backtesting on held-out longitudinal cohorts, model calibration and external validation. Clinical accuracy cannot be established from synthetic tests.
+All paths are under /digital-twin/{patient_id}/ and require an authenticated assigned reviewer or a verified doctor with an active records:read grant. Patients, administrators and researchers cannot use these research endpoints. A run records a research artifact without amending clinical observations.
 
-## Additional research indicators
+- POST experimental-forecast retains the eGFR response with estimated_egfr.
+- POST experimental-indicator-forecast accepts the other nine keys and returns estimate.
+- POST experimental-simulation calls the same engines and normalizes both outputs to estimate. The snapshot includes the valid readings, excluded count, comparison, model version and SHA-256 fingerprint over key, unit and valid history.
+- GET experimental-simulation lists summaries, optionally filtered by indicator and sorted by creation time with UUID tie-break. Limit 1–50, offset 0–100000 and order asc or desc.
+- GET experimental-simulation/{simulation_id} resolves a snapshot only under the authorized patient.
 
-The companion endpoint `POST /digital-twin/{patient_id}/experimental-indicator-forecast` accepts the same horizon, step and slope controls plus an `indicator`. Supported trends:
+Migration 015_twin_simulations.sql uses the project forward migration ledger. Two indexes support general and indicator-specific history. Each row references the patient and requester. Patient deletion cascades. No independent expiry task is introduced. A write and its audit share a transaction. Session and assignment or grant are rechecked when accessing saved records. Never log request bodies, browser sessions or connection URLs. Use a disposable database for tests. Roll back via a verified pre-upgrade database backup since the migration runner has no down command.
 
-- Diabetes: `glucose` (mg/dL), `hba1c` (%)
-- Heart disease research context: `blood_pressure_systolic` (mmHg), `ldl_cholesterol` (mg/dL)
-- Liver disease research context: `alt` and `ast` (U/L), `bilirubin` (mg/dL)
-- Pneumonia research context: `oxygen_saturation` (%), `respiratory_rate` (breaths/min)
+## Interpretation
 
-These are **measurement trends**, not predictions of diabetes, heart disease, liver disease or pneumonia progression. No medication effects or causal treatment scenarios are modeled. Stroke and sepsis forecasting are intentionally excluded because acute events cannot be represented responsibly by this trend extrapolator.
-
-The API rejects unsupported indicator names and incompatible measurement units; it requires three readings spanning at least 60 days. Both endpoints inherit the existing digital-twin workspace authorization. Run `python -m pytest backend/tests/test_twin_forecast.py backend/tests/test_twin_multidisease.py -q` plus the complete CI suite before merging. **No tests have yet been independently executed for this branch.**
+A is the median of pairwise rates with a median intercept relative to the latest timestamp. B scales that slope by 0.5–1.5 and recomputes the intercept and median absolute residual. The projection grid always ends at the requested horizon. Estimates are bounded by the engine's configured range. The half-width is the larger of a measurement-specific floor and twice the median absolute residual plus one quarter of absolute slope times days. Bounds are clipped to the same range. These are heuristic display rules. No calibrated uncertainty, disease diagnosis, causal inference or treatment advice follows. Day differences compare rounded values at the endpoint. Stroke and sepsis are excluded.

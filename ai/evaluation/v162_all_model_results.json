@@ -71,7 +71,7 @@
       "provenance": {
         "source_scripts": [
           {
-            "path": "ai\\train_all_diseases.py",
+            "path": "ai/train_all_diseases.py",
             "sha256": "77351251b4b48c9f3172dc194a0c27c5da702c46ab7990364fc42c90e2867432"
           }
         ],
@@ -319,11 +319,11 @@
       "provenance": {
         "source_scripts": [
           {
-            "path": "ai\\train.py",
+            "path": "ai/train.py",
             "sha256": "094b0ff88733e59b564fbcd368547398d6ed33d32cf949a282ba86a0f47483d1"
           },
           {
-            "path": "ai\\imaging\\chest_xray\\chest_xray_model.py",
+            "path": "ai/imaging/chest_xray/chest_xray_model.py",
             "sha256": "d792ebf0a3e6c0737fd50068791594f30db8d42a553100050026ad6eaa019fb7"
           }
         ],
@@ -1843,7 +1843,7 @@
       "provenance": {
         "source_scripts": [
           {
-            "path": "ai\\train_all_diseases.py",
+            "path": "ai/train_all_diseases.py",
             "sha256": "77351251b4b48c9f3172dc194a0c27c5da702c46ab7990364fc42c90e2867432"
           }
         ],
@@ -2059,11 +2059,11 @@
       "provenance": {
         "source_scripts": [
           {
-            "path": "ai\\train.py",
+            "path": "ai/train.py",
             "sha256": "094b0ff88733e59b564fbcd368547398d6ed33d32cf949a282ba86a0f47483d1"
           },
           {
-            "path": "ai\\imaging\\ecg\\ecg_model.py",
+            "path": "ai/imaging/ecg/ecg_model.py",
             "sha256": "cc88d202cde102aa8fb4dafcbc21587b394f29e59a8e50e1d57b228be8067d17"
           }
         ],
@@ -2132,7 +2132,7 @@
       "provenance": {
         "source_scripts": [
           {
-            "path": "ai\\train_multimodal.py",
+            "path": "ai/train_multimodal.py",
             "sha256": "78b0d1cf2cccb675bef86cc6172145199e50fa88ee43119eb8817508006c3139"
           }
         ],
@@ -2243,7 +2243,7 @@
       "provenance": {
         "source_scripts": [
           {
-            "path": "ai\\train_all_diseases.py",
+            "path": "ai/train_all_diseases.py",
             "sha256": "77351251b4b48c9f3172dc194a0c27c5da702c46ab7990364fc42c90e2867432"
           }
         ],
@@ -2633,7 +2633,7 @@
       "provenance": {
         "source_scripts": [
           {
-            "path": "ai\\train_all_diseases.py",
+            "path": "ai/train_all_diseases.py",
             "sha256": "77351251b4b48c9f3172dc194a0c27c5da702c46ab7990364fc42c90e2867432"
           }
         ],
@@ -2853,7 +2853,7 @@
       "provenance": {
         "source_scripts": [
           {
-            "path": "ai\\medication\\medication_ml.py",
+            "path": "ai/medication/medication_ml.py",
             "sha256": "d0d4300da05f74272077ed50575c8118321d52acdf13657beb24168157c72882"
           }
         ],
@@ -2969,7 +2969,7 @@
       "provenance": {
         "source_scripts": [
           {
-            "path": "ai\\medication\\medication_ml.py",
+            "path": "ai/medication/medication_ml.py",
             "sha256": "d0d4300da05f74272077ed50575c8118321d52acdf13657beb24168157c72882"
           }
         ],
@@ -3063,7 +3063,7 @@
       "provenance": {
         "source_scripts": [
           {
-            "path": "ai\\medication\\medication_ml.py",
+            "path": "ai/medication/medication_ml.py",
             "sha256": "d0d4300da05f74272077ed50575c8118321d52acdf13657beb24168157c72882"
           }
         ],
@@ -3179,7 +3179,7 @@
       "provenance": {
         "source_scripts": [
           {
-            "path": "ai\\train_all_diseases.py",
+            "path": "ai/train_all_diseases.py",
             "sha256": "77351251b4b48c9f3172dc194a0c27c5da702c46ab7990364fc42c90e2867432"
           }
         ],
@@ -3286,7 +3286,7 @@
       "provenance": {
         "source_scripts": [
           {
-            "path": "ai\\train_all_diseases.py",
+            "path": "ai/train_all_diseases.py",
             "sha256": "77351251b4b48c9f3172dc194a0c27c5da702c46ab7990364fc42c90e2867432"
           }
         ],
@@ -3360,7 +3360,7 @@
       "provenance": {
         "source_scripts": [
           {
-            "path": "ai\\train_all_diseases.py",
+            "path": "ai/train_all_diseases.py",
             "sha256": "77351251b4b48c9f3172dc194a0c27c5da702c46ab7990364fc42c90e2867432"
           }
         ],
@@ -3434,7 +3434,7 @@
       "provenance": {
         "source_scripts": [
           {
-            "path": "ai\\train_multimodal.py",
+            "path": "ai/train_multimodal.py",
             "sha256": "78b0d1cf2cccb675bef86cc6172145199e50fa88ee43119eb8817508006c3139"
           }
         ],

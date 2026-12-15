@@ -32,8 +32,8 @@ PROV = {
 def artifact_provenance(row):
     name = Path(row["artifact"]).name
     source_script, dataset, target, split, preprocessing, training = PROV[name]
-    paths = [Path(p.strip()) for p in source_script.split(";")]
-    sources = [{"path": str(p), "sha256": sha256((ROOT/p).read_bytes()).hexdigest() if (ROOT/p).is_file() else None} for p in paths]
+    paths = [Path(p.strip().replace("\\", "/")) for p in source_script.split(";")]
+    sources = [{"path": p.as_posix(), "sha256": sha256((ROOT/p).read_bytes()).hexdigest() if (ROOT/p).is_file() else None} for p in paths]
     obj = None
     if name.endswith(".joblib"):
         try: obj = joblib.load(ROOT/row["artifact"])

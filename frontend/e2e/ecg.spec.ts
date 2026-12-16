@@ -17,6 +17,9 @@ test("ECG panel clears the prior patient's history and handles denied access", a
     return route.fulfill({headers,status:403,json:{detail:"Unavailable"}});
   });
   await page.goto(web);
+  await page.getByText(/Release model limitations/).click();
+  await expect(page.getByText(/Failed evaluation in v1.6.3/)).toBeVisible();
+  await expect(page.getByText(/Validation blocked/)).toBeVisible();
   const heading=page.getByText("ECG · Waveform analysis",{exact:true});
   await heading.click();
   await expect(page.getByText(/72 bpm/)).toBeVisible();

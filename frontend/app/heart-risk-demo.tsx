@@ -244,6 +244,14 @@ function PredictionDemo({
     <section aria-labelledby="prediction-demo-title" className="space-y-4 rounded-2xl border border-slate-700 bg-slate-900 p-6">
       <div>
         <h2 id="prediction-demo-title" className="text-xl font-semibold">{title}</h2>
+        <details className="mt-2 text-sm text-amber-200">
+          <summary className="cursor-pointer">Research use only · Release model limitations</summary>
+          <p>Failed evaluation in v1.6.3 — the synthetic kidney, diabetes and liver classifiers,
+            the seven-finding X-ray prototype and two Cleveland heart models had performance or data leakage problems.</p>
+          <p>Validation blocked — the release ECG, fusion, medication, tabular pneumonia,
+            sepsis and stroke models lack independent evidence. Public benchmarks use separate models.
+            Do not use these results for diagnosis.</p>
+        </details>
         {canReview && <p className="mt-1 text-sm text-slate-300">
           {imageDemo ? "Use a public benchmark image for this demo. The image is converted to 28 × 28 grayscale pixels in your browser."
             : editable ? "Enter synthetic values or load the benchmark example. Submitting saves the inputs and result to the selected demo patient."

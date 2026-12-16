@@ -1,0 +1,305 @@
+{
+  "1": {
+    "subjects": null,
+    "checks": {
+      "test_duplicates": 0,
+      "train_matches": null,
+      "missing_cells": 1012
+    },
+    "limitation": "IDs unavailable, record-level evidence only"
+  },
+  "2": {
+    "subjects": null,
+    "checks": {
+      "test_duplicates": 0,
+      "train_matches": 0,
+      "missing_cells": 207
+    },
+    "limitation": "IDs unavailable, record-level evidence only"
+  },
+  "3": {
+    "subjects": 200,
+    "checks": {
+      "subject_overlap": 0,
+      "images_duplicated": 0,
+      "studies": 200
+    },
+    "limitation": null
+  },
+  "4": {
+    "subjects": null,
+    "checks": {
+      "test_duplicates": 0,
+      "train_matches": null,
+      "missing_cells": 652
+    },
+    "limitation": "IDs unavailable, record-level evidence only"
+  },
+  "5": {
+    "subjects": null,
+    "checks": {
+      "test_duplicates": 0,
+      "train_matches": 0,
+      "missing_cells": 177
+    },
+    "limitation": "IDs unavailable, record-level evidence only"
+  },
+  "6": {
+    "subjects": 48,
+    "checks": {
+      "subject_overlap": null
+    },
+    "limitation": "PTB-XL training IDs and exact preprocessing run absent. The five-class fold 10 probe may overlap training. Recover a verified exclusion manifest or use an external cohort with the same SCP labels."
+  },
+  "7": {
+    "subjects": null,
+    "checks": null,
+    "limitation": "train_multimodal truncates unrelated sources by position. No verified same-person, same-time ECG, CXR and tabular keys. Rebuild with linked modalities and locked subjects."
+  },
+  "8": {
+    "subjects": null,
+    "checks": {
+      "train_matches": 0
+    },
+    "limitation": "IDs unavailable, record-level evidence only"
+  },
+  "9": {
+    "subjects": null,
+    "checks": {
+      "train_matches": 86,
+      "duplicate_test_rows": 86,
+      "full_medians_match": true,
+      "order_match": false,
+      "refit_exact": false
+    },
+    "limitation": "IDs unavailable, record-level evidence only"
+  },
+  "10": {
+    "subjects": null,
+    "checks": {
+      "test_duplicates": 13,
+      "train_matches": null,
+      "missing_cells": 4
+    },
+    "limitation": "IDs unavailable, record-level evidence only"
+  },
+  "11": {
+    "subjects": null,
+    "checks": {
+      "test_duplicates": 0,
+      "train_matches": 0,
+      "missing_cells": 1
+    },
+    "limitation": "IDs unavailable, record-level evidence only"
+  },
+  "12": {
+    "subjects": null,
+    "checks": null,
+    "limitation": "Synthetic ADR severity. Spontaneous reports lack adjudicated severity and matched non-events with this history. Obtain graded exposure outcomes."
+  },
+  "13": {
+    "subjects": null,
+    "checks": null,
+    "limitation": "Synthetic four-level DDI graph risk. Rule labels are circular. Obtain adjudicated co-exposures, severity and contraindications for serious miss counts."
+  },
+  "14": {
+    "subjects": null,
+    "checks": null,
+    "limitation": "Synthetic response categories without follow-up definition. Obtain linked treatment changes and timed adjudicated outcomes."
+  },
+  "15": {
+    "subjects": null,
+    "checks": null,
+    "limitation": "Synthetic symptoms and labs. PneumoniaMNIST and CheXpert lack the ten tabular inputs. Obtain paired presentation data and adjudication."
+  },
+  "16": {
+    "subjects": null,
+    "checks": {
+      "excluded": 0,
+      "train_matches": 0
+    },
+    "limitation": "IDs unavailable, record-level evidence only"
+  },
+  "17": {
+    "subjects": null,
+    "checks": null,
+    "limitation": "Synthetic static label without onset, window or horizon. PhysioNet lacks required history fields. Define a timed endpoint and retrain on grouped stays."
+  },
+  "18": {
+    "subjects": null,
+    "checks": null,
+    "limitation": "Synthetic score without dated incident or historical status endpoint. NHANES prior stroke lacks matching predictors and timing. Define outcome and retrain."
+  },
+  "19": {
+    "subjects": null,
+    "checks": {
+      "train_matches": 0,
+      "duplicate_test_rows": 0,
+      "full_medians_match": true,
+      "order_match": true,
+      "refit_exact": true
+    },
+    "limitation": "IDs unavailable, record-level evidence only"
+  },
+  "20": {
+    "subjects": 1313,
+    "checks": {
+      "subject_overlap": 0,
+      "median_hours_to_first_positive_label_among_hits": 7.0
+    },
+    "limitation": null
+  },
+  "21": {
+    "subjects": 1109,
+    "checks": {
+      "subject_overlap": 0,
+      "median_hours_to_first_positive_label_among_hits": null
+    },
+    "limitation": null
+  },
+  "22": {
+    "subjects": null,
+    "checks": {
+      "train_matches": 0,
+      "test_duplicates": 0
+    },
+    "limitation": "IDs unavailable, record-level evidence only"
+  },
+  "23": {
+    "subjects": null,
+    "checks": {
+      "train_matches": 0,
+      "test_duplicates": 56
+    },
+    "limitation": "IDs unavailable, record-level evidence only"
+  },
+  "24": {
+    "subjects": null,
+    "checks": {
+      "train_matches": 0,
+      "test_duplicates": 0
+    },
+    "limitation": "IDs unavailable, record-level evidence only"
+  },
+  "25": {
+    "subjects": null,
+    "checks": {
+      "excluded": 175,
+      "train_matches": 0
+    },
+    "limitation": "IDs unavailable, record-level evidence only"
+  },
+  "26": {
+    "subjects": 48,
+    "checks": {
+      "subject_overlap": 0,
+      "waveform_overlap": 0
+    },
+    "limitation": null
+  },
+  "27": {
+    "subjects": 360,
+    "checks": {
+      "subject_overlap": 0,
+      "event_patients": 15,
+      "patients_with_detected_positive_hour": 13,
+      "false_alert_patients": 221,
+      "site_metrics": {
+        "A": {
+          "accuracy": 0.8003172085646313,
+          "balanced_accuracy": 0.5498445969515134,
+          "sensitivity": 0.2926829268292683,
+          "specificity": 0.8070062670737587,
+          "precision": 0.019591836734693877,
+          "f1": 0.036725325172149964,
+          "auroc": 0.5658415084873972,
+          "auprc": 0.03604795113756212,
+          "brier": 0.24074069967617967,
+          "ece_10_bins": 0.4474023155774694,
+          "threshold": 0.6099507782063838,
+          "confusion_tn_fp_fn_tp": [
+            5022,
+            1201,
+            58,
+            24
+          ],
+          "sample_count": 6305,
+          "positive_count": 82,
+          "negative_count": 6223,
+          "fp": 1201,
+          "fn": 58,
+          "prevalence": 0.013005551149881047,
+          "majority": 0.986994448850119,
+          "mean_probability": 0.4604078667273504,
+          "negative_class": {
+            "recall": 0.8070062670737587,
+            "precision": 0.9885826771653543,
+            "f1": 0.8886136423958241
+          },
+          "score_range": [
+            0.00729188473817061,
+            0.9866505641758383
+          ],
+          "accuracy_ci95": [
+            0.7644757065665918,
+            0.8316903598516583
+          ],
+          "uncertainty_unit": "subject"
+        },
+        "B": {
+          "accuracy": 0.8961965134706814,
+          "balanced_accuracy": 0.6828545899794825,
+          "sensitivity": 0.46551724137931033,
+          "specificity": 0.9001919385796545,
+          "precision": 0.041474654377880185,
+          "f1": 0.076163610719323,
+          "auroc": 0.7128739493017406,
+          "auprc": 0.08794946120370722,
+          "brier": 0.18669533917618736,
+          "ece_10_bins": 0.3935770827854013,
+          "threshold": 0.6099507782063838,
+          "confusion_tn_fp_fn_tp": [
+            5628,
+            624,
+            31,
+            27
+          ],
+          "sample_count": 6310,
+          "positive_count": 58,
+          "negative_count": 6252,
+          "fp": 624,
+          "fn": 31,
+          "prevalence": 0.00919175911251981,
+          "majority": 0.9908082408874802,
+          "mean_probability": 0.40276884189792117,
+          "negative_class": {
+            "recall": 0.9001919385796545,
+            "precision": 0.9945220003534193,
+            "f1": 0.9450088153807404
+          },
+          "score_range": [
+            0.018649567097030924,
+            0.9685537270341755
+          ],
+          "accuracy_ci95": [
+            0.8725637390379234,
+            0.9177843407004029
+          ],
+          "uncertainty_unit": "subject"
+        }
+      },
+      "sites": {
+        "A": 180,
+        "B": 180
+      }
+    },
+    "limitation": null
+  },
+  "28": {
+    "subjects": 785,
+    "checks": {
+      "subject_overlap": 0
+    },
+    "limitation": null
+  }
+}

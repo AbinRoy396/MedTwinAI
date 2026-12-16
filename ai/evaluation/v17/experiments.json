@@ -1,0 +1,1059 @@
+{
+  "development": {
+    "ckd": {
+      "artifact": "v17_ckd.joblib",
+      "sha256": "285265c00168e6d6d19498ced08195ab6f3160265ec0f910a1a524c8249aaf1b",
+      "reserialized_sha256": "554e5171f150f1a6864750785fedc11506c56612e851d67f21300b475698deb2",
+      "round_trip_scores_equal": true,
+      "outer_choices": [
+        "LogisticRegression(max_iter=2000, random_state=170)",
+        "LogisticRegression(max_iter=2000, random_state=170)",
+        "LogisticRegression(max_iter=2000, random_state=170)",
+        "LogisticRegression(max_iter=2000, random_state=170)"
+      ],
+      "final": "LogisticRegression(max_iter=2000, random_state=170)",
+      "inner_brier": [
+        0.020795822594694004,
+        0.006448948673825249,
+        0.003516045785002494,
+        0.0170934448223054,
+        0.004108481095262644
+      ],
+      "metrics": {
+        "accuracy": 0.9966666666666667,
+        "balanced_accuracy": 0.9973404255319149,
+        "sensitivity": 0.9946808510638298,
+        "specificity": 1.0,
+        "precision": 1.0,
+        "f1": 0.9973333333333333,
+        "auroc": 1.0,
+        "auprc": 0.9999999999999999,
+        "brier": 0.003516045785002495,
+        "ece_10_bins": 0.019939075033620145,
+        "threshold": 0.5,
+        "confusion_tn_fp_fn_tp": [
+          112,
+          0,
+          1,
+          187
+        ],
+        "sample_count": 300,
+        "positive_count": 188,
+        "negative_count": 112,
+        "fp": 0,
+        "fn": 1,
+        "prevalence": 0.6266666666666667,
+        "majority": 0.6266666666666667,
+        "mean_probability": 0.6231280632816599,
+        "negative_class": {
+          "recall": 1.0,
+          "precision": 0.9911504424778761,
+          "f1": 0.9955555555555555
+        },
+        "score_range": [
+          0.00027936648519026386,
+          0.9999999996787616
+        ],
+        "accuracy_ci95": [
+          0.99,
+          1.0
+        ],
+        "uncertainty_unit": "row",
+        "sensitivity_ci95": [
+          0.9704901704657026,
+          0.9990604216919922
+        ],
+        "specificity_ci95": [
+          0.9668386529330562,
+          1
+        ],
+        "score_sha256": "e66a2153d110df23225bfbaaca0669fa89a18d5eda90219381ddc725eec1d99d",
+        "decision_sha256": "8f1e812bbc68bbfa53e2940e8894a2f2bd7f21a66dcf38fde7a8203b606582bb"
+      },
+      "development_only": true,
+      "group_overlap": 0,
+      "parent": [
+        1
+      ],
+      "dataset": "0eeea8d17f5ad8792d854999d6ddf1602ec4e116616f6ccdfdaef0ba8109e694"
+    },
+    "diabetes": {
+      "artifact": "v17_diabetes.joblib",
+      "sha256": "faff403e105c81c438a9bdcaf66717af9ec108ba861b1e1732875e27ef675f00",
+      "reserialized_sha256": "d75365551cf9c0fb509671e9afe503339c3ea5ec228053229d49aae3e1e7cc02",
+      "round_trip_scores_equal": true,
+      "outer_choices": [
+        "LogisticRegression(C=0.3, max_iter=2000, random_state=170)",
+        "LogisticRegression(C=0.3, max_iter=2000, random_state=170)",
+        "LogisticRegression(C=0.3, max_iter=2000, random_state=170)",
+        "LogisticRegression(C=0.3, max_iter=2000, random_state=170)"
+      ],
+      "final": "LogisticRegression(C=0.3, max_iter=2000, random_state=170)",
+      "inner_brier": [
+        0.1601950608665438,
+        0.1597067709209941,
+        0.1607785658673176,
+        0.16732716997724567,
+        0.16085399578369042
+      ],
+      "metrics": {
+        "accuracy": 0.7708333333333334,
+        "balanced_accuracy": 0.721273631840796,
+        "sensitivity": 0.5572139303482587,
+        "specificity": 0.8853333333333333,
+        "precision": 0.7225806451612903,
+        "f1": 0.6292134831460674,
+        "auroc": 0.8220364842454395,
+        "auprc": 0.6988973975931932,
+        "brier": 0.15970677092099414,
+        "ece_10_bins": 0.03852146952924779,
+        "threshold": 0.5,
+        "confusion_tn_fp_fn_tp": [
+          332,
+          43,
+          89,
+          112
+        ],
+        "sample_count": 576,
+        "positive_count": 201,
+        "negative_count": 375,
+        "fp": 43,
+        "fn": 89,
+        "prevalence": 0.3489583333333333,
+        "majority": 0.6510416666666667,
+        "mean_probability": 0.3447393147308804,
+        "negative_class": {
+          "recall": 0.8853333333333333,
+          "precision": 0.7885985748218527,
+          "f1": 0.8341708542713567
+        },
+        "score_range": [
+          0.006972699119400309,
+          0.9958328358586406
+        ],
+        "accuracy_ci95": [
+          0.7395833333333334,
+          0.8055555555555556
+        ],
+        "uncertainty_unit": "row",
+        "sensitivity_ci95": [
+          0.48811087406533504,
+          0.6241710835638226
+        ],
+        "specificity_ci95": [
+          0.8491047939725703,
+          0.9137472996172812
+        ],
+        "score_sha256": "468b92242a890e37d1bee2404b227fff86db7fa07e741c1e7ac381da024f6db7",
+        "decision_sha256": "6f0ba5a6e58ccb9d2464d9a19db03102f32aecea615eab6115bc1976e6dfc4a2"
+      },
+      "development_only": true,
+      "group_overlap": 0,
+      "parent": [
+        4
+      ],
+      "dataset": "4eddd5b2b64679e8888348e306520a393d6a28e1ddc9643cfb76fc5d912d6d40"
+    },
+    "liver": {
+      "artifact": "v17_liver.joblib",
+      "sha256": "310e7ad014e0bf1cfd74337eed44a8c4908c7b11de61193b47770dddcf4a4716",
+      "reserialized_sha256": "2bec9eb3210d471e6ba9118ed5251622b065d53988634a1efa3feb97a042d34b",
+      "round_trip_scores_equal": true,
+      "outer_choices": [
+        "LogisticRegression(C=0.3, max_iter=2000, random_state=170)",
+        "LogisticRegression(C=0.3, max_iter=2000, random_state=170)",
+        "LogisticRegression(C=0.3, max_iter=2000, random_state=170)",
+        "LogisticRegression(C=0.3, max_iter=2000, random_state=170)"
+      ],
+      "final": "ExtraTreesClassifier(min_samples_leaf=4, n_estimators=120, n_jobs=1,\n                     random_state=170)",
+      "inner_brier": [
+        0.18736919389326012,
+        0.1848502581465595,
+        0.18545272517681471,
+        0.18484112290790833,
+        0.19821808391213638
+      ],
+      "metrics": {
+        "accuracy": 0.6904024767801857,
+        "balanced_accuracy": 0.5289473684210526,
+        "sensitivity": 0.9210526315789473,
+        "specificity": 0.1368421052631579,
+        "precision": 0.7191780821917808,
+        "f1": 0.8076923076923077,
+        "auroc": 0.7198522622345337,
+        "auprc": 0.8688318232631906,
+        "brier": 0.18485182450265733,
+        "ece_10_bins": 0.048854286598502945,
+        "threshold": 0.5,
+        "confusion_tn_fp_fn_tp": [
+          13,
+          82,
+          18,
+          210
+        ],
+        "sample_count": 323,
+        "positive_count": 228,
+        "negative_count": 95,
+        "fp": 82,
+        "fn": 18,
+        "prevalence": 0.7058823529411765,
+        "majority": 0.7058823529411765,
+        "mean_probability": 0.7126179222606521,
+        "negative_class": {
+          "recall": 0.1368421052631579,
+          "precision": 0.41935483870967744,
+          "f1": 0.20634920634920634
+        },
+        "score_range": [
+          0.07108011256273805,
+          0.9999999999997056
+        ],
+        "accuracy_ci95": [
+          0.6408668730650154,
+          0.739938080495356
+        ],
+        "uncertainty_unit": "row",
+        "sensitivity_ci95": [
+          0.8786711779248688,
+          0.9494809609403914
+        ],
+        "specificity_ci95": [
+          0.08174793559632482,
+          0.22016443171129235
+        ],
+        "score_sha256": "899c22260b6e5d4383b9497c26e87ce51ecf5dfb96e4713272bb60dd6283fd8f",
+        "decision_sha256": "fb4a32dbae6f317ce1bf2aaa5da0c21de3829d8f4a8e2412cf240fa8acb14ec2"
+      },
+      "development_only": true,
+      "group_overlap": 0,
+      "parent": [
+        10
+      ],
+      "dataset": "dbb065e6bf2b226b6d9c04f066ddc0b45173861dfb3a4df83f3710d3927ef5de"
+    },
+    "heart": {
+      "artifact": "v17_heart.joblib",
+      "sha256": "45959749fbf3a206e837b9c056a13d20b706bd1a561c5fc0043dc74fb51d653b",
+      "reserialized_sha256": "46b97eb12edfec7d38bfc3832518c58da21b42a13f6e32ef91970cb0a38f91ec",
+      "round_trip_scores_equal": true,
+      "outer_choices": [
+        "LogisticRegression(C=0.3, max_iter=2000, random_state=170)",
+        "LogisticRegression(C=0.3, max_iter=2000, random_state=170)",
+        "LogisticRegression(C=0.3, max_iter=2000, random_state=170)",
+        "LogisticRegression(C=0.3, max_iter=2000, random_state=170)"
+      ],
+      "final": "ExtraTreesClassifier(min_samples_leaf=4, n_estimators=120, n_jobs=1,\n                     random_state=170)",
+      "inner_brier": [
+        0.13090057153298781,
+        0.1323622479829698,
+        0.13600998374464685,
+        0.130605354493834,
+        0.13960794582778907
+      ],
+      "metrics": {
+        "accuracy": 0.8184818481848185,
+        "balanced_accuracy": 0.8142217932970697,
+        "sensitivity": 0.762589928057554,
+        "specificity": 0.8658536585365854,
+        "precision": 0.828125,
+        "f1": 0.7940074906367042,
+        "auroc": 0.8884892086330936,
+        "auprc": 0.8798876471077804,
+        "brier": 0.1324146989468642,
+        "ece_10_bins": 0.0482638131031645,
+        "threshold": 0.5,
+        "confusion_tn_fp_fn_tp": [
+          142,
+          22,
+          33,
+          106
+        ],
+        "sample_count": 303,
+        "positive_count": 139,
+        "negative_count": 164,
+        "fp": 22,
+        "fn": 33,
+        "prevalence": 0.45874587458745875,
+        "majority": 0.5412541254125413,
+        "mean_probability": 0.4529948087582841,
+        "negative_class": {
+          "recall": 0.8658536585365854,
+          "precision": 0.8114285714285714,
+          "f1": 0.8377581120943953
+        },
+        "score_range": [
+          0.007486008435609744,
+          0.9986324940446172
+        ],
+        "accuracy_ci95": [
+          0.7721947194719472,
+          0.8613861386138614
+        ],
+        "uncertainty_unit": "row",
+        "sensitivity_ci95": [
+          0.6853940099355179,
+          0.8256620980228541
+        ],
+        "specificity_ci95": [
+          0.8052450282028014,
+          0.9097153924415198
+        ],
+        "score_sha256": "fd8a4d7e340345595dea1041e8bc45000e1a89eb47a71ed527dce1442040ac8d",
+        "decision_sha256": "17ef9df332805c7a75de7a5e6ba2060ea10181047f17fa3d6effa29798170423"
+      },
+      "development_only": true,
+      "group_overlap": 0,
+      "parent": [
+        9,
+        19
+      ],
+      "dataset": "e185aa7d493f97bcc19c257587aad16c7ad5226b5ec61facf75c7acfc9b33c92"
+    }
+  },
+  "v164_replay": {
+    "switzerland": {
+      "heart": {
+        "all": {
+          "accuracy": 0.6422764227642277,
+          "balanced_accuracy": 0.5179347826086956,
+          "sensitivity": 0.6608695652173913,
+          "specificity": 0.375,
+          "precision": 0.9382716049382716,
+          "f1": 0.7755102040816326,
+          "auroc": 0.6347826086956522,
+          "auprc": 0.9410124495429794,
+          "brier": 0.21951179495408135,
+          "ece_10_bins": 0.3589764965663405,
+          "threshold": 0.5,
+          "confusion_tn_fp_fn_tp": [
+            3,
+            5,
+            39,
+            76
+          ],
+          "sample_count": 123,
+          "positive_count": 115,
+          "negative_count": 8,
+          "fp": 5,
+          "fn": 39,
+          "prevalence": 0.9349593495934959,
+          "majority": 0.9349593495934959,
+          "mean_probability": 0.5880080058124579,
+          "negative_class": {
+            "recall": 0.375,
+            "precision": 0.07142857142857142,
+            "f1": 0.12
+          },
+          "score_range": [
+            0.02543774492088386,
+            0.9530530334620715
+          ],
+          "accuracy_ci95": [
+            0.5528455284552846,
+            0.7317073170731707
+          ],
+          "uncertainty_unit": "row",
+          "sensitivity_ci95": [
+            0.5703960299134966,
+            0.7409431304028115
+          ],
+          "specificity_ci95": [
+            0.13684428582359742,
+            0.6942576053973727
+          ],
+          "score_sha256": "de32e38ceb04427b3f9cba23cb331e014b46156006a3b3fd51a31ed0feacacc6",
+          "decision_sha256": "c000b497309f9d74477dbe7f5aec0e93b20244ad60b85b3aef42f22778aab14b"
+        },
+        "under60": {
+          "accuracy": 0.5844155844155844,
+          "balanced_accuracy": 0.545774647887324,
+          "sensitivity": 0.5915492957746479,
+          "specificity": 0.5,
+          "precision": 0.9333333333333333,
+          "f1": 0.7241379310344828,
+          "auroc": 0.6995305164319249,
+          "auprc": 0.9648798618356473,
+          "brier": 0.24142625567651993,
+          "ece_10_bins": 0.3779991612976224,
+          "threshold": 0.5,
+          "confusion_tn_fp_fn_tp": [
+            3,
+            3,
+            29,
+            42
+          ],
+          "sample_count": 77,
+          "positive_count": 71,
+          "negative_count": 6,
+          "fp": 3,
+          "fn": 29,
+          "prevalence": 0.922077922077922,
+          "majority": 0.922077922077922,
+          "mean_probability": 0.5440787607802996,
+          "negative_class": {
+            "recall": 0.5,
+            "precision": 0.09375,
+            "f1": 0.15789473684210525
+          },
+          "score_range": [
+            0.06922347272219974,
+            0.9125552175270333
+          ],
+          "accuracy_ci95": [
+            0.4805194805194805,
+            0.6883116883116883
+          ],
+          "uncertainty_unit": "row",
+          "sensitivity_ci95": [
+            0.4753878184942342,
+            0.6983126973007014
+          ],
+          "specificity_ci95": [
+            0.18761630648265054,
+            0.8123836935173494
+          ],
+          "score_sha256": "61bed1fa4bde38d0ac44ea680a3e6219b57234fbadec1cf588335a4ad5dc5b03",
+          "decision_sha256": "e8af380ee8dda2f515404c80df3d6b1367b32cb4d0c97dbec35e4a11d33a87dc"
+        },
+        "60plus": {
+          "suppressed": "fewer than five observations in a class"
+        },
+        "sex0": {
+          "suppressed": "fewer than five observations in a class"
+        },
+        "sex1": {
+          "accuracy": 0.6902654867256637,
+          "balanced_accuracy": 0.5446428571428572,
+          "sensitivity": 0.7142857142857143,
+          "specificity": 0.375,
+          "precision": 0.9375,
+          "f1": 0.8108108108108109,
+          "auroc": 0.6690476190476191,
+          "auprc": 0.9398052920559653,
+          "brier": 0.1929939883102681,
+          "ece_10_bins": 0.3300548135321388,
+          "threshold": 0.5,
+          "confusion_tn_fp_fn_tp": [
+            3,
+            5,
+            30,
+            75
+          ],
+          "sample_count": 113,
+          "positive_count": 105,
+          "negative_count": 8,
+          "fp": 5,
+          "fn": 30,
+          "prevalence": 0.9292035398230089,
+          "majority": 0.9292035398230089,
+          "mean_probability": 0.612238051889031,
+          "negative_class": {
+            "recall": 0.375,
+            "precision": 0.09090909090909091,
+            "f1": 0.14634146341463414
+          },
+          "score_range": [
+            0.10383885268026317,
+            0.9530530334620715
+          ],
+          "accuracy_ci95": [
+            0.6017699115044248,
+            0.7787610619469026
+          ],
+          "uncertainty_unit": "row",
+          "sensitivity_ci95": [
+            0.6215166413200128,
+            0.7919287542817972
+          ],
+          "specificity_ci95": [
+            0.13684428582359742,
+            0.6942576053973727
+          ],
+          "score_sha256": "cb9f3793f859ff73ec72273742863a07c8af84e19419e539f31f00b4e929b285",
+          "decision_sha256": "be7f5228327d8e6674fdf7deeeb8ca069836eeba485629fbdbf56bd16b44bc3e"
+        }
+      },
+      "hgb": {
+        "all": {
+          "accuracy": 0.7886178861788617,
+          "balanced_accuracy": 0.7125,
+          "sensitivity": 0.8,
+          "specificity": 0.625,
+          "precision": 0.968421052631579,
+          "f1": 0.8761904761904762,
+          "auroc": 0.7375,
+          "auprc": 0.973183201502801,
+          "brier": 0.1549222132763532,
+          "ece_10_bins": 0.24092592030385612,
+          "threshold": 0.5,
+          "confusion_tn_fp_fn_tp": [
+            5,
+            3,
+            23,
+            92
+          ],
+          "sample_count": 123,
+          "positive_count": 115,
+          "negative_count": 8,
+          "fp": 3,
+          "fn": 23,
+          "prevalence": 0.9349593495934959,
+          "majority": 0.9349593495934959,
+          "mean_probability": 0.6940334292896397,
+          "negative_class": {
+            "recall": 0.625,
+            "precision": 0.17857142857142858,
+            "f1": 0.2777777777777778
+          },
+          "score_range": [
+            0.022269048339185582,
+            0.9926785365350614
+          ],
+          "accuracy_ci95": [
+            0.7154471544715447,
+            0.853861788617886
+          ],
+          "uncertainty_unit": "row",
+          "sensitivity_ci95": [
+            0.7177361124382664,
+            0.8628693486921457
+          ],
+          "specificity_ci95": [
+            0.30574239460262737,
+            0.8631557141764026
+          ],
+          "score_sha256": "2196302043aa0ed08cac056075d3e30a37b119a42fecf02e090883c436de25e0",
+          "decision_sha256": "2b6225254ac1d3f6f881570d890a07c764dd324a9822e8da8fdc79636519d4cd"
+        },
+        "under60": {
+          "accuracy": 0.7532467532467533,
+          "balanced_accuracy": 0.789906103286385,
+          "sensitivity": 0.7464788732394366,
+          "specificity": 0.8333333333333334,
+          "precision": 0.9814814814814815,
+          "f1": 0.848,
+          "auroc": 0.8274647887323944,
+          "auprc": 0.9798106084322513,
+          "brier": 0.16539340026387983,
+          "ece_10_bins": 0.2713500729108785,
+          "threshold": 0.5,
+          "confusion_tn_fp_fn_tp": [
+            5,
+            1,
+            18,
+            53
+          ],
+          "sample_count": 77,
+          "positive_count": 71,
+          "negative_count": 6,
+          "fp": 1,
+          "fn": 18,
+          "prevalence": 0.922077922077922,
+          "majority": 0.922077922077922,
+          "mean_probability": 0.6536337146007164,
+          "negative_class": {
+            "recall": 0.8333333333333334,
+            "precision": 0.21739130434782608,
+            "f1": 0.3448275862068966
+          },
+          "score_range": [
+            0.022269048339185582,
+            0.9926785365350614
+          ],
+          "accuracy_ci95": [
+            0.6493506493506493,
+            0.8441558441558441
+          ],
+          "uncertainty_unit": "row",
+          "sensitivity_ci95": [
+            0.63446074646439,
+            0.8331944883681289
+          ],
+          "specificity_ci95": [
+            0.43649717781352976,
+            0.9699466302516933
+          ],
+          "score_sha256": "cba33c21d2a86bb4ba88b425a2136ccda3fd650456eb9b04eac9c6a8ff258248",
+          "decision_sha256": "cb0d327c020efa2cc20bad1c2656dea0973bafa49b2d6458d2d715c091941605"
+        },
+        "60plus": {
+          "suppressed": "fewer than five observations in a class"
+        },
+        "sex0": {
+          "suppressed": "fewer than five observations in a class"
+        },
+        "sex1": {
+          "accuracy": 0.8141592920353983,
+          "balanced_accuracy": 0.7267857142857144,
+          "sensitivity": 0.8285714285714286,
+          "specificity": 0.625,
+          "precision": 0.9666666666666667,
+          "f1": 0.8923076923076924,
+          "auroc": 0.756547619047619,
+          "auprc": 0.9732760740881673,
+          "brier": 0.13809966321989312,
+          "ece_10_bins": 0.21824027344919686,
+          "threshold": 0.5,
+          "confusion_tn_fp_fn_tp": [
+            5,
+            3,
+            18,
+            87
+          ],
+          "sample_count": 113,
+          "positive_count": 105,
+          "negative_count": 8,
+          "fp": 3,
+          "fn": 18,
+          "prevalence": 0.9292035398230089,
+          "majority": 0.9292035398230089,
+          "mean_probability": 0.7129433693684387,
+          "negative_class": {
+            "recall": 0.625,
+            "precision": 0.21739130434782608,
+            "f1": 0.3225806451612903
+          },
+          "score_range": [
+            0.022269048339185582,
+            0.9926785365350614
+          ],
+          "accuracy_ci95": [
+            0.7345132743362832,
+            0.8849557522123894
+          ],
+          "uncertainty_unit": "row",
+          "sensitivity_ci95": [
+            0.7452274603731152,
+            0.888722146216327
+          ],
+          "specificity_ci95": [
+            0.30574239460262737,
+            0.8631557141764026
+          ],
+          "score_sha256": "8b07066df3453218e5064427439140400662d2eca29c1dcc5fef920abcb4ba17",
+          "decision_sha256": "caacc7751a7a78d4483397ebfff314e53a02d98d8bdcb27e1c03a59684b77d9a"
+        }
+      }
+    },
+    "va": {
+      "heart": {
+        "all": {
+          "accuracy": 0.6868686868686869,
+          "balanced_accuracy": 0.6162464985994398,
+          "sensitivity": 0.7619047619047619,
+          "specificity": 0.47058823529411764,
+          "precision": 0.8057553956834532,
+          "f1": 0.7832167832167832,
+          "auroc": 0.7049486461251168,
+          "auprc": 0.8654892321878437,
+          "brier": 0.1867727158923764,
+          "ece_10_bins": 0.11564801359564512,
+          "threshold": 0.5,
+          "confusion_tn_fp_fn_tp": [
+            24,
+            27,
+            35,
+            112
+          ],
+          "sample_count": 198,
+          "positive_count": 147,
+          "negative_count": 51,
+          "fp": 27,
+          "fn": 35,
+          "prevalence": 0.7424242424242424,
+          "majority": 0.7424242424242424,
+          "mean_probability": 0.6335841515494824,
+          "negative_class": {
+            "recall": 0.47058823529411764,
+            "precision": 0.4067796610169492,
+            "f1": 0.43636363636363634
+          },
+          "score_range": [
+            0.12431060337241472,
+            0.9582353613195053
+          ],
+          "accuracy_ci95": [
+            0.6212121212121212,
+            0.7525252525252525
+          ],
+          "uncertainty_unit": "row",
+          "sensitivity_ci95": [
+            0.6869389934914688,
+            0.8235307447489325
+          ],
+          "specificity_ci95": [
+            0.3405299020949959,
+            0.6047669578990353
+          ],
+          "score_sha256": "a5dbe687032455094faedeafc1513a90efca613dc5cb366bdf18259f3a6cb21c",
+          "decision_sha256": "9f63cdba8a7f0ed3e94aaeb0c0124698ed0e3dcc50ba0433e37456d81b1aef67"
+        },
+        "under60": {
+          "accuracy": 0.6451612903225806,
+          "balanced_accuracy": 0.5835164835164836,
+          "sensitivity": 0.7384615384615385,
+          "specificity": 0.42857142857142855,
+          "precision": 0.75,
+          "f1": 0.7441860465116279,
+          "auroc": 0.6664835164835166,
+          "auprc": 0.8183048929680559,
+          "brier": 0.20527620354698656,
+          "ece_10_bins": 0.12244764457375379,
+          "threshold": 0.5,
+          "confusion_tn_fp_fn_tp": [
+            12,
+            16,
+            17,
+            48
+          ],
+          "sample_count": 93,
+          "positive_count": 65,
+          "negative_count": 28,
+          "fp": 16,
+          "fn": 17,
+          "prevalence": 0.6989247311827957,
+          "majority": 0.6989247311827957,
+          "mean_probability": 0.6155677993115388,
+          "negative_class": {
+            "recall": 0.42857142857142855,
+            "precision": 0.41379310344827586,
+            "f1": 0.42105263157894735
+          },
+          "score_range": [
+            0.12431060337241472,
+            0.9495572908005736
+          ],
+          "accuracy_ci95": [
+            0.5483870967741935,
+            0.7419354838709677
+          ],
+          "uncertainty_unit": "row",
+          "sensitivity_ci95": [
+            0.6204919730397744,
+            0.8298180658677861
+          ],
+          "specificity_ci95": [
+            0.26508547124123705,
+            0.6092921437253124
+          ],
+          "score_sha256": "6d20eff42e27238af6e0ff33ddb3735d6f36bcbf5dc7da59871e98375681c01f",
+          "decision_sha256": "ceec8feff4192b53552d95014e1ad728faddeac10a2de9049dd853bb2324b86c"
+        },
+        "60plus": {
+          "accuracy": 0.7238095238095238,
+          "balanced_accuracy": 0.6511134676564156,
+          "sensitivity": 0.7804878048780488,
+          "specificity": 0.5217391304347826,
+          "precision": 0.8533333333333334,
+          "f1": 0.8152866242038217,
+          "auroc": 0.7311770943796394,
+          "auprc": 0.8996197938130562,
+          "brier": 0.17038391254115023,
+          "ece_10_bins": 0.1344207564124368,
+          "threshold": 0.5,
+          "confusion_tn_fp_fn_tp": [
+            12,
+            11,
+            18,
+            64
+          ],
+          "sample_count": 105,
+          "positive_count": 82,
+          "negative_count": 23,
+          "fp": 11,
+          "fn": 18,
+          "prevalence": 0.780952380952381,
+          "majority": 0.780952380952381,
+          "mean_probability": 0.6495414921030896,
+          "negative_class": {
+            "recall": 0.5217391304347826,
+            "precision": 0.4,
+            "f1": 0.4528301886792453
+          },
+          "score_range": [
+            0.16854010999063535,
+            0.9582353613195053
+          ],
+          "accuracy_ci95": [
+            0.638095238095238,
+            0.8095238095238095
+          ],
+          "uncertainty_unit": "row",
+          "sensitivity_ci95": [
+            0.6794794576232296,
+            0.8563921437213483
+          ],
+          "specificity_ci95": [
+            0.32962737336427406,
+            0.7076284258335335
+          ],
+          "score_sha256": "0deb4c297bb5af6868b09dc1d016eea1a064406508690f7730c3ddb6dffad5cd",
+          "decision_sha256": "8cb1cdc39a8289e4d50e631a5fa146449eab13301f2f40226c23c686002d2e4d"
+        },
+        "sex0": {
+          "suppressed": "fewer than five observations in a class"
+        },
+        "sex1": {
+          "accuracy": 0.6822916666666666,
+          "balanced_accuracy": 0.6006944444444444,
+          "sensitivity": 0.7638888888888888,
+          "specificity": 0.4375,
+          "precision": 0.8029197080291971,
+          "f1": 0.7829181494661922,
+          "auroc": 0.6924189814814814,
+          "auprc": 0.8654167258210026,
+          "brier": 0.1871459587618763,
+          "ece_10_bins": 0.11601379123688188,
+          "threshold": 0.5,
+          "confusion_tn_fp_fn_tp": [
+            21,
+            27,
+            34,
+            110
+          ],
+          "sample_count": 192,
+          "positive_count": 144,
+          "negative_count": 48,
+          "fp": 27,
+          "fn": 34,
+          "prevalence": 0.75,
+          "majority": 0.75,
+          "mean_probability": 0.6410068790690309,
+          "negative_class": {
+            "recall": 0.4375,
+            "precision": 0.38181818181818183,
+            "f1": 0.4077669902912621
+          },
+          "score_range": [
+            0.12431060337241472,
+            0.9582353613195053
+          ],
+          "accuracy_ci95": [
+            0.6145833333333334,
+            0.7447916666666666
+          ],
+          "uncertainty_unit": "row",
+          "sensitivity_ci95": [
+            0.6882317078471129,
+            0.8258324836607288
+          ],
+          "specificity_ci95": [
+            0.30701269040654244,
+            0.5772498258017222
+          ],
+          "score_sha256": "64be818a817dc57fd010b92bf7a95ea1012de95952b522f4f7f7ee2f9aa26276",
+          "decision_sha256": "fd903b4a98711caef49a919479280a9af92c023b39669b7f522d19d0f6a97280"
+        }
+      },
+      "hgb": {
+        "all": {
+          "accuracy": 0.7525252525252525,
+          "balanced_accuracy": 0.6988795518207283,
+          "sensitivity": 0.8095238095238095,
+          "specificity": 0.5882352941176471,
+          "precision": 0.85,
+          "f1": 0.8292682926829268,
+          "auroc": 0.7392290249433107,
+          "auprc": 0.8630805823183952,
+          "brier": 0.18386249058020565,
+          "ece_10_bins": 0.1337956991430197,
+          "threshold": 0.5,
+          "confusion_tn_fp_fn_tp": [
+            30,
+            21,
+            28,
+            119
+          ],
+          "sample_count": 198,
+          "positive_count": 147,
+          "negative_count": 51,
+          "fp": 21,
+          "fn": 28,
+          "prevalence": 0.7424242424242424,
+          "majority": 0.7424242424242424,
+          "mean_probability": 0.6484735248597454,
+          "negative_class": {
+            "recall": 0.5882352941176471,
+            "precision": 0.5172413793103449,
+            "f1": 0.5504587155963303
+          },
+          "score_range": [
+            0.02199389937054662,
+            0.9883136303594127
+          ],
+          "accuracy_ci95": [
+            0.6919191919191919,
+            0.8131313131313131
+          ],
+          "uncertainty_unit": "row",
+          "sensitivity_ci95": [
+            0.738482688742757,
+            0.8647997291777173
+          ],
+          "specificity_ci95": [
+            0.4516533720637157,
+            0.7124560479541906
+          ],
+          "score_sha256": "011cdf64b82036ef2faf9a313315ed4f74c610037e4bb22ca739dfd07a705ecb",
+          "decision_sha256": "6e9f5602c64c97518eb92f06394ec3832c83ddc65564e029146cd3dbfca7b6aa"
+        },
+        "under60": {
+          "accuracy": 0.7096774193548387,
+          "balanced_accuracy": 0.6703296703296704,
+          "sensitivity": 0.7692307692307693,
+          "specificity": 0.5714285714285714,
+          "precision": 0.8064516129032258,
+          "f1": 0.7874015748031497,
+          "auroc": 0.7368131868131867,
+          "auprc": 0.8491752600287752,
+          "brier": 0.20067135575500736,
+          "ece_10_bins": 0.16761601250463512,
+          "threshold": 0.5,
+          "confusion_tn_fp_fn_tp": [
+            16,
+            12,
+            15,
+            50
+          ],
+          "sample_count": 93,
+          "positive_count": 65,
+          "negative_count": 28,
+          "fp": 12,
+          "fn": 15,
+          "prevalence": 0.6989247311827957,
+          "majority": 0.6989247311827957,
+          "mean_probability": 0.6122309839208123,
+          "negative_class": {
+            "recall": 0.5714285714285714,
+            "precision": 0.5161290322580645,
+            "f1": 0.5423728813559322
+          },
+          "score_range": [
+            0.02199389937054662,
+            0.986113242453954
+          ],
+          "accuracy_ci95": [
+            0.6129032258064516,
+            0.8064516129032258
+          ],
+          "uncertainty_unit": "row",
+          "sensitivity_ci95": [
+            0.6535529085185334,
+            0.8548616515383898
+          ],
+          "specificity_ci95": [
+            0.39070785627468774,
+            0.7349145287587631
+          ],
+          "score_sha256": "2df84d5f21c45817a952c0d69ed0ce0ffef133d7c1920c10295f2f587b846caf",
+          "decision_sha256": "08b66dd17d5f61f3facd66a91598856d630af3f5b1bc4d2e2ec5689619d70e85"
+        },
+        "60plus": {
+          "accuracy": 0.7904761904761904,
+          "balanced_accuracy": 0.7250795334040296,
+          "sensitivity": 0.8414634146341463,
+          "specificity": 0.6086956521739131,
+          "precision": 0.8846153846153846,
+          "f1": 0.8625,
+          "auroc": 0.7295864262990457,
+          "auprc": 0.8745116605739449,
+          "brier": 0.1689746385682384,
+          "ece_10_bins": 0.15418783758492646,
+          "threshold": 0.5,
+          "confusion_tn_fp_fn_tp": [
+            14,
+            9,
+            13,
+            69
+          ],
+          "sample_count": 105,
+          "positive_count": 82,
+          "negative_count": 23,
+          "fp": 9,
+          "fn": 13,
+          "prevalence": 0.780952380952381,
+          "majority": 0.780952380952381,
+          "mean_probability": 0.6805740611199436,
+          "negative_class": {
+            "recall": 0.6086956521739131,
+            "precision": 0.5185185185185185,
+            "f1": 0.56
+          },
+          "score_range": [
+            0.15294708071157725,
+            0.9883136303594127
+          ],
+          "accuracy_ci95": [
+            0.7142857142857143,
+            0.8666666666666667
+          ],
+          "uncertainty_unit": "row",
+          "sensitivity_ci95": [
+            0.7474213307168286,
+            0.9049440970070054
+          ],
+          "specificity_ci95": [
+            0.40785522391381707,
+            0.7784237720752205
+          ],
+          "score_sha256": "9219be34e86b3111b66f597db8a90d4aeeff9fe1910292550194fd44c993c6ef",
+          "decision_sha256": "437aef030cf60be4a31540d1af8180f5a18a275b44de4e1a0989b7a0c15c8d98"
+        },
+        "sex0": {
+          "suppressed": "fewer than five observations in a class"
+        },
+        "sex1": {
+          "accuracy": 0.7552083333333334,
+          "balanced_accuracy": 0.6979166666666667,
+          "sensitivity": 0.8125,
+          "specificity": 0.5833333333333334,
+          "precision": 0.8540145985401459,
+          "f1": 0.8327402135231317,
+          "auroc": 0.7353877314814815,
+          "auprc": 0.8641710073618497,
+          "brier": 0.1836418792823026,
+          "ece_10_bins": 0.1419651322422647,
+          "threshold": 0.5,
+          "confusion_tn_fp_fn_tp": [
+            28,
+            20,
+            27,
+            117
+          ],
+          "sample_count": 192,
+          "positive_count": 144,
+          "negative_count": 48,
+          "fp": 20,
+          "fn": 27,
+          "prevalence": 0.75,
+          "majority": 0.75,
+          "mean_probability": 0.6505134188771745,
+          "negative_class": {
+            "recall": 0.5833333333333334,
+            "precision": 0.509090909090909,
+            "f1": 0.5436893203883495
+          },
+          "score_range": [
+            0.02199389937054662,
+            0.9883136303594127
+          ],
+          "accuracy_ci95": [
+            0.6927083333333334,
+            0.8177083333333334
+          ],
+          "uncertainty_unit": "row",
+          "sensitivity_ci95": [
+            0.7409421336052694,
+            0.8678180931803327
+          ],
+          "specificity_ci95": [
+            0.4428133228397627,
+            0.7115033222158843
+          ],
+          "score_sha256": "2e5f91c71ef4d0f38be9baee7b1af57b58add186f7fcc4bde23fe16fb5ab8ab3",
+          "decision_sha256": "283bdf15e19c2b23d1e9c59e7a01d6dbce5319763f21e8a465b74ff9730c42b3"
+        }
+      }
+    }
+  }
+}

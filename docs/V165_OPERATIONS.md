@@ -1,0 +1,18 @@
+# Controlled research operations
+
+## ECG retention
+
+Default access is closed. The API never calls these procedures. The local Compose database owner is trusted for disposable fixtures only. Before any real use, isolate an owner-controlled schema, revoke untrusted CREATE, use a non-owner runtime account and independent named operator logins. Review inherited rights. Neither the application nor any ordinary user should own tables, manage roles, alter triggers or execute retention functions.
+
+1. Privacy and records officers determine the applicable jurisdiction, lawful basis, retention deadlines, legal holds, identity verification, archival obligations and scope. Hold if any requirement is unresolved. Keep signed decisions and reasons in the protected case system. Use a random UUID ticket without embedded identifiers.
+2. The database administrator may separately grant EXECUTE on medtwin_request_erasure(uuid,text,uuid) to the approval role and medtwin_resolve_erasure(uuid,text,uuid,boolean) to the execution role. Grant schema USAGE only as needed. Never use shared credentials or connection pooling that collapses session identity. Revoke immediately on change of duty.
+3. The first officer submits ticket, patient and recording through bound parameters. A second officer rechecks holds and identity, then resolves the same triple with erase true within 24 hours. A changed annotation count invalidates execution. Resolve with false to cancel outstanding or expired tickets and restart review. Review pending cases daily. Transactions must commit before completion is reported.
+4. Verify deletion of the exact analysis and reviews, the anonymous-ticket receipt, operator names, time and count. Historical access logs remain separate and access restricted. Record linkage in the case system may make receipts pseudonymous. Protect and minimize logs. Never log patient values in SQL traces. Handle exports, backups, replicas, other records and legal exceptions separately. Reconcile approved erasures after isolated restore before reconnecting. This mechanism does not establish legal compliance.
+
+## Incidents and rollback
+
+Use needs-follow-up to flag a research record for manual review. It does not notify a clinician or provide emergency triage. Report incorrect linkage, suspicious access, withheld-output leaks or unexpected quality failures through the institution's approved incident channel. Send only a case identifier. The on-call owner acknowledges, isolates affected routes, preserves restricted logs and involves the privacy officer and clinical safety lead. Assess reporting deadlines under applicable law. Track severity, affected versions, containment, decision, independent reviewer and closure in the incident ledger.
+
+For rollback, stop exposure, revoke affected grants, freeze hashes, preserve receipts and deploy the last independently checked software revision in an isolated environment. Keep protective migrations in place. Recheck access denial, restored data, annotations, erasure reconciliation, ECG withholding and model registry hashes before permitting research access. Erased patient data must never be restored as an application rollback. No automatic clinical fallback.
+
+Require verified TLS connections, encrypted volumes and backups with separately managed keys, rotated secrets, short-lived operator access and tested restore isolation before using identifiable data. Audit roles and grants quarterly and on departure. Check dependency advisories on each change and rebuild affected images. No claim that host storage encryption, TLS, independent oversight or compliant deployment exists in the demo.

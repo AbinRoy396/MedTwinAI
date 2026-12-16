@@ -45,6 +45,8 @@ jobs:
             END IF;
           END $$;
           SQL
+      - name: Exercise ECG retention and transaction rollback
+        run: docker compose exec -T db psql -v ON_ERROR_STOP=1 -U medtwinai -d medtwinai < backend/tests/retention.sql
       - run: docker compose up --build --wait
       - run: docker compose exec -T backend python - < scripts/check_container_isolation.py
       - run: docker compose exec -T -e MEDTWIN_STORAGE=json -e MEDTWIN_STATE_FILE=/tmp/unit-demo.json backend python -m pytest tests -q -p no:cacheprovider

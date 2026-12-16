@@ -1,7 +1,9 @@
 """Run the pinned baseline into a new directory only."""
 
 from pathlib import Path
-from scripts import v163 as base, v163_run as runner
+
+from scripts import v163 as base
+from scripts import v163_run as runner
 
 if __name__ == "__main__":
     base.OUT = runner.OUT = Path("ai/evaluation/v166")

@@ -1,0 +1,593 @@
+{
+  "6": {
+    "model_id": "release:ecg_model_ptbxl.pt",
+    "task": "ECG",
+    "artifact": "ai/models/ecg_model_ptbxl.pt",
+    "sha256": "3ecaca395849c4467f098fcec2c8d85785175068f4d05197474b94f8b7a9517e",
+    "expected": "3ecaca395849c4467f098fcec2c8d85785175068f4d05197474b94f8b7a9517e",
+    "labels": [
+      "NORM",
+      "MI",
+      "STTC",
+      "CD",
+      "HYP"
+    ],
+    "version": "1.0-ptbxl",
+    "features": [
+      [
+        "I",
+        "II",
+        "III",
+        "AVR",
+        "AVL",
+        "AVF",
+        "V1",
+        "V2",
+        "V3",
+        "V4",
+        "V5",
+        "V6"
+      ],
+      "100 Hz x 10 s, mV, no additional filtering"
+    ],
+    "loaded": true,
+    "status": "BLOCKED",
+    "reason": "PTB-XL training IDs and exact preprocessing run absent. The five-class fold 10 probe may overlap training. Recover a verified exclusion manifest or use an external cohort with the same SCP labels.",
+    "dataset": "PTB-XL 1.0.3",
+    "dataset_sha256": "93807d9db86faa9b4f41339f02913f57f951bf69570e966522b9276cd65ed610",
+    "split": "fold 10 diagnostic probe only",
+    "subjects": 48,
+    "checks": {
+      "subject_overlap": null
+    },
+    "metrics": {
+      "accuracy": 0.8291666666666666,
+      "balanced_accuracy": 0.7179287454094899,
+      "sensitivity": 0.5530952380952381,
+      "specificity": 0.8827622527237418,
+      "precision": 0.6467756381549485,
+      "f1": 0.558921507645148,
+      "auroc": 0.8504975011794652,
+      "auprc": 0.6754076060135048,
+      "brier": 0.12221098542965414,
+      "ece_10_bins": 0.1146390927743293,
+      "majority": 0.7499999999999999,
+      "per_label": {
+        "NORM": {
+          "accuracy": 0.7708333333333334,
+          "balanced_accuracy": 0.7708333333333333,
+          "sensitivity": 0.875,
+          "specificity": 0.6666666666666666,
+          "precision": 0.7241379310344828,
+          "f1": 0.7924528301886793,
+          "auroc": 0.8090277777777777,
+          "auprc": 0.776564975979597,
+          "brier": 0.16978824891401353,
+          "ece_10_bins": 0.10194935006014322,
+          "threshold": 0.5,
+          "confusion_tn_fp_fn_tp": [
+            16,
+            8,
+            3,
+            21
+          ],
+          "sample_count": 48,
+          "positive_count": 24,
+          "negative_count": 24,
+          "fp": 8,
+          "fn": 3,
+          "prevalence": 0.5,
+          "majority": 0.5,
+          "mean_probability": 0.5191136379004698,
+          "negative_class": {
+            "recall": 0.6666666666666666,
+            "precision": 0.8421052631578947,
+            "f1": 0.7441860465116279
+          },
+          "score_range": [
+            0.0001515322655905038,
+            0.9558819532394409
+          ],
+          "accuracy_ci95": [
+            0.6666666666666666,
+            0.8958333333333334
+          ],
+          "uncertainty_unit": "subject"
+        },
+        "MI": {
+          "accuracy": 0.8541666666666666,
+          "balanced_accuracy": 0.6538461538461539,
+          "sensitivity": 0.3333333333333333,
+          "specificity": 0.9743589743589743,
+          "precision": 0.75,
+          "f1": 0.46153846153846156,
+          "auroc": 0.7948717948717949,
+          "auprc": 0.6113992794915963,
+          "brier": 0.11364075550452046,
+          "ece_10_bins": 0.06364784727338701,
+          "threshold": 0.5,
+          "confusion_tn_fp_fn_tp": [
+            38,
+            1,
+            6,
+            3
+          ],
+          "sample_count": 48,
+          "positive_count": 9,
+          "negative_count": 39,
+          "fp": 1,
+          "fn": 6,
+          "prevalence": 0.1875,
+          "majority": 0.8125,
+          "mean_probability": 0.18915990712897232,
+          "negative_class": {
+            "recall": 0.9743589743589743,
+            "precision": 0.8636363636363636,
+            "f1": 0.9156626506024096
+          },
+          "score_range": [
+            0.011603206396102905,
+            0.5960407853126526
+          ],
+          "accuracy_ci95": [
+            0.75,
+            0.9375
+          ],
+          "uncertainty_unit": "subject"
+        },
+        "STTC": {
+          "accuracy": 0.875,
+          "balanced_accuracy": 0.867595818815331,
+          "sensitivity": 0.8571428571428571,
+          "specificity": 0.8780487804878049,
+          "precision": 0.5454545454545454,
+          "f1": 0.6666666666666666,
+          "auroc": 0.9512195121951219,
+          "auprc": 0.6742019884877029,
+          "brier": 0.08871552564807046,
+          "ece_10_bins": 0.1282413922890555,
+          "threshold": 0.5,
+          "confusion_tn_fp_fn_tp": [
+            36,
+            5,
+            1,
+            6
+          ],
+          "sample_count": 48,
+          "positive_count": 7,
+          "negative_count": 41,
+          "fp": 5,
+          "fn": 1,
+          "prevalence": 0.14583333333333334,
+          "majority": 0.8541666666666666,
+          "mean_probability": 0.2740747256223888,
+          "negative_class": {
+            "recall": 0.8780487804878049,
+            "precision": 0.972972972972973,
+            "f1": 0.9230769230769231
+          },
+          "score_range": [
+            0.0016750243958085775,
+            0.8131410479545593
+          ],
+          "accuracy_ci95": [
+            0.7708333333333334,
+            0.9583333333333334
+          ],
+          "uncertainty_unit": "subject"
+        },
+        "CD": {
+          "accuracy": 0.8541666666666666,
+          "balanced_accuracy": 0.7236842105263157,
+          "sensitivity": 0.5,
+          "specificity": 0.9473684210526315,
+          "precision": 0.7142857142857143,
+          "f1": 0.5882352941176471,
+          "auroc": 0.9078947368421053,
+          "auprc": 0.7260047846889952,
+          "brier": 0.10463863330457988,
+          "ece_10_bins": 0.16265347825052837,
+          "threshold": 0.5,
+          "confusion_tn_fp_fn_tp": [
+            36,
+            2,
+            5,
+            5
+          ],
+          "sample_count": 48,
+          "positive_count": 10,
+          "negative_count": 38,
+          "fp": 2,
+          "fn": 5,
+          "prevalence": 0.20833333333333334,
+          "majority": 0.7916666666666666,
+          "mean_probability": 0.2058446016938736,
+          "negative_class": {
+            "recall": 0.9473684210526315,
+            "precision": 0.8780487804878049,
+            "f1": 0.9113924050632911
+          },
+          "score_range": [
+            0.009460348635911942,
+            0.9210313558578491
+          ],
+          "accuracy_ci95": [
+            0.7291666666666666,
+            0.9380208333333329
+          ],
+          "uncertainty_unit": "subject"
+        },
+        "HYP": {
+          "accuracy": 0.7916666666666666,
+          "balanced_accuracy": 0.5736842105263158,
+          "sensitivity": 0.2,
+          "specificity": 0.9473684210526315,
+          "precision": 0.5,
+          "f1": 0.2857142857142857,
+          "auroc": 0.7894736842105264,
+          "auprc": 0.588867001419633,
+          "brier": 0.1342717637770863,
+          "ece_10_bins": 0.11670339599853227,
+          "threshold": 0.5,
+          "confusion_tn_fp_fn_tp": [
+            36,
+            2,
+            8,
+            2
+          ],
+          "sample_count": 48,
+          "positive_count": 10,
+          "negative_count": 38,
+          "fp": 2,
+          "fn": 8,
+          "prevalence": 0.20833333333333334,
+          "majority": 0.7916666666666666,
+          "mean_probability": 0.14025602245722743,
+          "negative_class": {
+            "recall": 0.9473684210526315,
+            "precision": 0.8181818181818182,
+            "f1": 0.8780487804878049
+          },
+          "score_range": [
+            0.0015527487266808748,
+            0.8034613132476807
+          ],
+          "accuracy_ci95": [
+            0.6666666666666666,
+            0.8958333333333334
+          ],
+          "uncertainty_unit": "subject"
+        }
+      },
+      "sample_count": 48,
+      "threshold": 0.5,
+      "exact_match": 0.5416666666666666,
+      "fp": 18,
+      "fn": 23,
+      "accuracy_ci95": [
+        0.775,
+        0.8833333333333334
+      ]
+    },
+    "prediction_sha256": "2a4c416fa020ebc974d8850da7816425f240d290f5e34ed18c65881b7201810d",
+    "investigation": "PTB-XL high-resolution lists and Git history lack a checkpoint-linked training exclusion set.",
+    "independence": "unverified",
+    "eligible_result": null
+  },
+  "7": {
+    "model_id": "release:fusion_model_gbdt.joblib",
+    "task": "multimodal fusion",
+    "artifact": "ai/models/fusion_model_gbdt.joblib",
+    "sha256": "ceec7cc29317c1eb7a39780f9b8428c7aafafe1426f6a0ad85af553c8616143d",
+    "expected": "ceec7cc29317c1eb7a39780f9b8428c7aafafe1426f6a0ad85af553c8616143d",
+    "features": [
+      "age",
+      "sex",
+      "cp",
+      "trestbps",
+      "chol",
+      "fbs",
+      "restecg",
+      "thalach",
+      "exang",
+      "oldpeak",
+      "slope",
+      "ca",
+      "thal"
+    ],
+    "labels": [
+      0,
+      1
+    ],
+    "model": "HistGradientBoostingClassifier(early_stopping=True, learning_rate=0.05,\n                               max_depth=6, max_iter=300, n_iter_no_change=20,\n                               random_state=42)",
+    "width": 1293,
+    "preprocessing": [],
+    "fitted_order": null,
+    "ecg": 256,
+    "cxr": 1024,
+    "loaded": true,
+    "status": "BLOCKED",
+    "reason": "train_multimodal truncates unrelated sources by position. No verified same-person, same-time ECG, CXR and tabular keys. Rebuild with linked modalities and locked subjects.",
+    "investigation": "Independent ECG and CXR sampling cannot establish patient or encounter linkage.",
+    "independence": "unverified",
+    "eligible_result": null
+  },
+  "12": {
+    "model_id": "release:medication_adr_model.joblib",
+    "task": "medication ADR",
+    "artifact": "ai/models/medication_adr_model.joblib",
+    "sha256": "c389a7418e6d87ebc9d100684db0471837c28db9eac9c88c05830fae44b00576",
+    "expected": "c389a7418e6d87ebc9d100684db0471837c28db9eac9c88c05830fae44b00576",
+    "features": [
+      "age",
+      "male",
+      "female",
+      "condition_count",
+      "current_med_count",
+      "egfr",
+      "systolic_bp",
+      "diastolic_bp",
+      "heart_rate",
+      "glucose",
+      "potassium",
+      "inr",
+      "bilirubin",
+      "albumin",
+      "hemoglobin",
+      "weight_kg",
+      "systolic_bp_trend",
+      "egfr_change",
+      "bilirubin_trend",
+      "glucose_trend",
+      "drug_response_trend",
+      "previous_adverse_event_count",
+      "renal_impairment",
+      "hepatic_impairment",
+      "polypharmacy_signal",
+      "prior_good_response",
+      "prior_bad_response",
+      "time_since_med_change_days",
+      "metformin",
+      "lisinopril",
+      "atorvastatin",
+      "warfarin",
+      "furosemide",
+      "metoprolol",
+      "gabapentin",
+      "insulin_glargine",
+      "sertraline",
+      "omeprazole",
+      "prednisone",
+      "levothyroxine"
+    ],
+    "labels": [
+      "low",
+      "moderate",
+      "high"
+    ],
+    "model": "RandomForestClassifier(class_weight='balanced_subsample', min_samples_leaf=2,\n                       n_estimators=400, random_state=42)",
+    "width": 40,
+    "preprocessing": [],
+    "fitted_order": null,
+    "loaded": true,
+    "status": "BLOCKED",
+    "reason": "Synthetic ADR severity. Spontaneous reports lack adjudicated severity and matched non-events with this history. Obtain graded exposure outcomes.",
+    "investigation": "Spontaneous ADR reports lack controls, linked exposure and adjudicated severity.",
+    "independence": "unverified",
+    "eligible_result": null
+  },
+  "13": {
+    "model_id": "release:medication_ddi_model.joblib",
+    "task": "medication DDI",
+    "artifact": "ai/models/medication_ddi_model.joblib",
+    "sha256": "ec2b685f4a1288cf24d1cf0b2f4478b5e7fde438c0f0e53b87c187df66806331",
+    "expected": "ec2b685f4a1288cf24d1cf0b2f4478b5e7fde438c0f0e53b87c187df66806331",
+    "features": [
+      "age",
+      "condition_count",
+      "current_med_count",
+      "egfr",
+      "systolic_bp",
+      "bilirubin",
+      "polypharmacy_signal",
+      "previous_adverse_event_count",
+      "renal_impairment",
+      "hepatic_impairment",
+      "co_prescribed_interaction_risk",
+      "time_since_med_change_days",
+      "target_med_class_risk",
+      "graph_degree",
+      "graph_neighbor_weight",
+      "graph_path_strength",
+      "graph_centrality"
+    ],
+    "labels": [
+      "none",
+      "minor",
+      "moderate",
+      "major"
+    ],
+    "model": "RandomForestClassifier(class_weight='balanced_subsample', min_samples_leaf=2,\n                       n_estimators=350, random_state=42)",
+    "width": 17,
+    "preprocessing": [],
+    "fitted_order": null,
+    "loaded": true,
+    "status": "BLOCKED",
+    "reason": "Synthetic four-level DDI graph risk. Rule labels are circular. Obtain adjudicated co-exposures, severity and contraindications for serious miss counts.",
+    "investigation": "Interaction rules cannot independently adjudicate concurrent medication outcomes.",
+    "independence": "unverified",
+    "eligible_result": null
+  },
+  "14": {
+    "model_id": "release:medication_outcome_model.joblib",
+    "task": "medication outcome",
+    "artifact": "ai/models/medication_outcome_model.joblib",
+    "sha256": "c0d9123b63ec40a40535a546bdc0ae5a4f512e9d1b916ec40e1cac470f4eb615",
+    "expected": "c0d9123b63ec40a40535a546bdc0ae5a4f512e9d1b916ec40e1cac470f4eb615",
+    "features": [
+      "age",
+      "male",
+      "female",
+      "condition_count",
+      "current_med_count",
+      "egfr",
+      "systolic_bp",
+      "diastolic_bp",
+      "heart_rate",
+      "glucose",
+      "potassium",
+      "inr",
+      "bilirubin",
+      "albumin",
+      "hemoglobin",
+      "weight_kg",
+      "systolic_bp_trend",
+      "egfr_change",
+      "bilirubin_trend",
+      "glucose_trend",
+      "drug_response_trend",
+      "previous_adverse_event_count",
+      "renal_impairment",
+      "hepatic_impairment",
+      "polypharmacy_signal",
+      "prior_good_response",
+      "prior_bad_response",
+      "time_since_med_change_days",
+      "metformin",
+      "lisinopril",
+      "atorvastatin",
+      "warfarin",
+      "furosemide",
+      "metoprolol",
+      "gabapentin",
+      "insulin_glargine",
+      "sertraline",
+      "omeprazole",
+      "prednisone",
+      "levothyroxine"
+    ],
+    "labels": [
+      "respond_well",
+      "limited_or_no_response",
+      "worsening_or_intolerance"
+    ],
+    "model": "RandomForestClassifier(class_weight='balanced_subsample', min_samples_leaf=2,\n                       n_estimators=400, random_state=42)",
+    "width": 40,
+    "preprocessing": [],
+    "fitted_order": null,
+    "loaded": true,
+    "status": "BLOCKED",
+    "reason": "Synthetic response categories without follow-up definition. Obtain linked treatment changes and timed adjudicated outcomes.",
+    "investigation": "No longitudinal drug exposure and timed response records.",
+    "independence": "unverified",
+    "eligible_result": null
+  },
+  "15": {
+    "model_id": "release:pneumonia_model.joblib",
+    "task": "pneumonia",
+    "artifact": "ai/models/pneumonia_model.joblib",
+    "sha256": "a6548f06043b4b2d3be36d6e868657f690d8ee537f2195ab7a0ad562d17e9fa7",
+    "expected": "a6548f06043b4b2d3be36d6e868657f690d8ee537f2195ab7a0ad562d17e9fa7",
+    "features": [
+      "age",
+      "fever",
+      "cough",
+      "shortness_of_breath",
+      "oxygen_saturation",
+      "chest_pain",
+      "smoking",
+      "immunocompromised",
+      "wbc",
+      "crp"
+    ],
+    "labels": [
+      0,
+      1
+    ],
+    "model": "HistGradientBoostingClassifier(early_stopping=True, learning_rate=0.05,\n                               max_depth=5, max_iter=200, random_state=42)",
+    "width": 10,
+    "preprocessing": [
+      "SimpleImputer(strategy='median')",
+      "StandardScaler()"
+    ],
+    "fitted_order": null,
+    "loaded": true,
+    "status": "BLOCKED",
+    "reason": "Synthetic symptoms and labs. PneumoniaMNIST and CheXpert lack the ten tabular inputs. Obtain paired presentation data and adjudication.",
+    "investigation": "CheXpert and PneumoniaMNIST lack matched clinical predictors.",
+    "independence": "unverified",
+    "eligible_result": null
+  },
+  "17": {
+    "model_id": "release:sepsis_model.joblib",
+    "task": "sepsis",
+    "artifact": "ai/models/sepsis_model.joblib",
+    "sha256": "fdf4648051ee0f44dc318ca422bbc96a659d6f5f423489e7d56ac6b2782cec2a",
+    "expected": "fdf4648051ee0f44dc318ca422bbc96a659d6f5f423489e7d56ac6b2782cec2a",
+    "features": [
+      "age",
+      "temperature",
+      "heart_rate",
+      "respiratory_rate",
+      "wbc_count",
+      "oxygen_saturation",
+      "map",
+      "lactate",
+      "sepsis_history",
+      "immunocompromised"
+    ],
+    "labels": [
+      0,
+      1
+    ],
+    "model": "HistGradientBoostingClassifier(early_stopping=True, learning_rate=0.05,\n                               max_depth=5, max_iter=200, random_state=42)",
+    "width": 10,
+    "preprocessing": [
+      "SimpleImputer(strategy='median')",
+      "StandardScaler()"
+    ],
+    "fitted_order": null,
+    "loaded": true,
+    "status": "BLOCKED",
+    "reason": "Synthetic static label without onset, window or horizon. PhysioNet lacks required history fields. Define a timed endpoint and retrain on grouped stays.",
+    "investigation": "PhysioNet shifted hourly labels do not match a static synthetic target.",
+    "independence": "unverified",
+    "eligible_result": null
+  },
+  "18": {
+    "model_id": "release:stroke_model.joblib",
+    "task": "stroke",
+    "artifact": "ai/models/stroke_model.joblib",
+    "sha256": "23f1bd1ec4a8073c1adc89968a5523c74b43058cbe8947a48e49e814d4c7cd3a",
+    "expected": "23f1bd1ec4a8073c1adc89968a5523c74b43058cbe8947a48e49e814d4c7cd3a",
+    "features": [
+      "age",
+      "bmi",
+      "systolic_bp",
+      "smoking",
+      "diabetes",
+      "heart_disease",
+      "exercise",
+      "family_history",
+      "atrial_fib",
+      "cholesterol"
+    ],
+    "labels": [
+      0,
+      1
+    ],
+    "model": "HistGradientBoostingClassifier(early_stopping=True, learning_rate=0.05,\n                               max_depth=5, max_iter=200, random_state=42)",
+    "width": 10,
+    "preprocessing": [
+      "SimpleImputer(strategy='median')",
+      "StandardScaler()"
+    ],
+    "fitted_order": null,
+    "loaded": true,
+    "status": "BLOCKED",
+    "reason": "Synthetic score without dated incident or historical status endpoint. NHANES prior stroke lacks matching predictors and timing. Define outcome and retrain.",
+    "investigation": "NHANES history cannot establish incident stroke after a verified index.",
+    "independence": "unverified",
+    "eligible_result": null
+  }
+}

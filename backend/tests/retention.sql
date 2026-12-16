@@ -17,9 +17,17 @@ BEGIN
        OR has_function_privilege('retention_fixture','medtwin_request_erasure(uuid,text,uuid)','EXECUTE')
     THEN RAISE EXCEPTION 'Unexpected public access'; END IF;
     BEGIN
+        DELETE FROM medtwin_ecg_analyses WHERE analysis_id=a;
+        RAISE EXCEPTION 'Unapproved ECG deletion';
+    EXCEPTION WHEN check_violation THEN NULL; END;
+    BEGIN
         DELETE FROM medtwin_patients WHERE patient_id='retention-1';
         RAISE EXCEPTION 'Unapproved cascade';
-    EXCEPTION WHEN check_violation THEN NULL; END;
+    EXCEPTION
+        WHEN check_violation THEN NULL;
+        WHEN raise_exception THEN
+            IF SQLERRM <> 'This patient access record is immutable' THEN RAISE; END IF;
+    END;
     PERFORM medtwin_request_erasure(t,'retention-1',a);
     BEGIN
         PERFORM medtwin_resolve_erasure(t,'retention-2',a,true);

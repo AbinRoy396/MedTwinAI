@@ -8,6 +8,22 @@ permissions:
   contents: read
 
 jobs:
+  demo-dependencies:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm audit --prefix frontend --audit-level=high
+      - name: Audit direct demo dependencies
+        run: |
+          python -m venv "$RUNNER_TEMP/audit"
+          "$RUNNER_TEMP/audit/bin/python" -m pip install pip-audit==2.10.1
+          "$RUNNER_TEMP/audit/bin/pip-audit" --no-deps --disable-pip -r backend/requirements-demo.txt
   demo:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -16,6 +32,8 @@ jobs:
       MEDTWIN_LOCAL_DEVELOPMENT: "1"
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22

@@ -157,6 +157,9 @@ def test_ecg_permissions_and_storage():
                 "disposition":"reviewed","notes":"Measurements inspected; diagnosis withheld."})
             assert review.status_code == 201
             assert review.json()["reviewed_by"] == reviewer
+            assert review.json()["purpose"] == "research_annotation"
+            assert review.json()["diagnostic_approval"] is False
+            assert client.get(saved+"/reviews?offset=1").json() == []
             assert review.json()["disposition"] == "reviewed"
             assert len(client.get(saved+"/reviews").json()) == 1
             assert client.post(saved.replace(pid,pid2)+"/reviews",json={
@@ -167,14 +170,36 @@ def test_ecg_permissions_and_storage():
             assert other.get(saved).status_code == 403
         assert len(client.get(url+"?limit=2&offset=1").json()) == 2
         assert client.get(url+"?limit=51").status_code == 422
+        flat = csv_payload()
+        flat["waveform_b64"] = base64.b64encode(
+            ("sample,value\n"+"".join(f"{i},0\n" for i in range(2500))).encode()
+        ).decode()
+        poor = client.post(url,json=flat).json()
+        assert poor["result"]["quality"] == "insufficient"
+        route = url+"/"+poor["analysis_id"]+"/reviews"
+        assert client.post(route,json={"disposition":"reviewed","notes":"Invalid"}).status_code == 422
+        assert client.post(route,json={"disposition":"uninterpretable","notes":"Flat signal"}).status_code == 201
+        assert client.get(route.removesuffix("reviews")+"classification").json()["status"] == "withheld"
         with engine.connect() as conn:
+            for statement in ("UPDATE medtwin_ecg_reviews SET notes='edited'", "DELETE FROM medtwin_ecg_reviews"):
+                with pytest.raises(IntegrityError), conn.begin_nested():
+                    conn.execute(text(statement+" WHERE review_id=:id"),dict(id=review.json()["review_id"]))
+            with pytest.raises(IntegrityError), conn.begin_nested():
+                conn.execute(text("""INSERT INTO medtwin_ecg_reviews
+                    SELECT gen_random_uuid(),:other,analysis_id,reviewed_by,disposition,notes,created_at
+                    FROM medtwin_ecg_reviews WHERE review_id=:id"""),
+                    dict(other=pid2,id=review.json()["review_id"]))
+            assert conn.execute(text("""SELECT count(*) FROM medtwin_access_audit WHERE patient_id=:p
+                AND username=:u AND action LIKE 'POST %experimental-ecg%/reviews' AND status=201"""),
+                dict(p=pid,u=reviewer)).scalar_one() == 4
             assert conn.execute(text("""SELECT count(*) FROM medtwin_access_audit WHERE patient_id=:p
                 AND username=:u AND action LIKE 'POST %experimental-ecg' AND status=201"""),
-                dict(p=pid,u=reviewer)).scalar_one() == 3
+                dict(p=pid,u=reviewer)).scalar_one() == 4
 
 
 @pytest.mark.parametrize("payload", [
     {"disposition":"approved","notes":"No AI validation"},
+    {"disposition":"reviewed","notes":"Rejected","diagnostic_approval":True},
     {"disposition":"reviewed","notes":"   "},
     {"disposition":"reviewed","notes":"x"*2001},
     {"disposition":"reviewed","notes":"okay","diagnosis":"normal"},

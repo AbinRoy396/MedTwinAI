@@ -101,6 +101,8 @@ test("ECG poor-quality recording withholds measurements and diagnosis in clinici
   await page.getByRole("button",{name:/No rate/}).click();
   const report=page.getByRole("region",{name:"ECG clinician review report"});
   await expect(report.getByText(/Measurements withheld because signal quality is insufficient/)).toBeVisible();
+  await expect(page.getByText(/Measurements unavailable. Record follow-up/)).toBeVisible();
+  await expect(page.getByRole("option",{name:"Measurements reviewed"})).toHaveCount(0);
   await expect(report.getByText(/AI disease\/rhythm classification:/)).toBeVisible();
   await expect(report.getByText(/WITHHELD/)).toBeVisible();
   await expect(report.getByText(/Mean heart rate/)).toHaveCount(0);
@@ -143,6 +145,7 @@ test("ECG clinician review saves an annotation without turning AI output into a 
   await page.getByText("ECG · Waveform analysis",{exact:true}).click();
   await page.getByRole("button",{name:/72 bpm/}).click();
   const panel=page.getByRole("region",{name:"Clinician ECG review"});
+  await expect(panel.getByText(/Research annotations only/)).toBeVisible();
   await panel.getByRole("textbox",{name:"Clinician notes"}).fill("Measurement review completed; no diagnostic inference.");
   await panel.getByRole("button",{name:"Save clinician review"}).click();
   await expect(panel.getByText("Measurement review completed; no diagnostic inference.")).toBeVisible();

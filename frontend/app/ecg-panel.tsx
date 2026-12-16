@@ -108,10 +108,10 @@ function ClinicianReport({data,patientName}:{data:Analysis;patientName?:string})
 }
 
 
-function ReviewPanel({analysisId,endpoint}:{analysisId:string;endpoint:string}) {
+function ReviewPanel({analysisId,endpoint,usable}:{analysisId:string;endpoint:string;usable:boolean}) {
   const [reviews,setReviews]=useState<ClinicianReview[]>([]);
   const [notes,setNotes]=useState("");
-  const [disposition,setDisposition]=useState("reviewed");
+  const [disposition,setDisposition]=useState(usable?"reviewed":"uninterpretable");
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
   const [loaded,setLoaded]=useState(false);
@@ -140,13 +140,15 @@ function ReviewPanel({analysisId,endpoint}:{analysisId:string;endpoint:string}) 
   }
   return <section className="space-y-3 rounded-xl border border-slate-600 p-4" aria-label="Clinician ECG review">
     <h4 className="font-semibold">Clinician annotations</h4>
+    <p className="text-amber-200">Research annotations only. Automated diagnosis remains withheld.</p>
+    {!usable&&<p role="alert">Measurements unavailable. Record follow-up or mark this recording uninterpretable.</p>}
     <p className="text-xs text-slate-300">A clinician's disposition records review of experimental measurements. It does not certify an AI diagnosis or create a signed medical report.</p>
     {!loaded&&!error&&<p role="status">Loading review history…</p>}
     {error&&<p role="alert" className="text-amber-200">{error}</p>}
     {loaded&&<form onSubmit={submit} className="space-y-2">
       <label className="block">Disposition
         <select className={field} value={disposition} onChange={e=>setDisposition(e.target.value)}>
-          <option value="reviewed">Measurements reviewed</option>
+          {usable&&<option value="reviewed">Measurements reviewed</option>}
           <option value="needs_follow_up">Needs follow-up</option>
           <option value="uninterpretable">Uninterpretable recording</option>
         </select>
@@ -263,7 +265,8 @@ export default function EcgPanel({patientId,name}:{patientId:string;name?:string
       </fieldset></form>
       {busy && <p role="status">Loading ECG…</p>}
       {error && <p role="alert">{error} <button className="underline" onClick={()=>request("list",0)}>Reload history</button></p>}
-      {analysis && <><Strip data={analysis} key={analysis.analysis_id}/><ClinicianReport data={analysis} patientName={name}/><ReviewPanel key={analysis.analysis_id} analysisId={analysis.analysis_id} endpoint={url}/></>}
+      {analysis && <><Strip data={analysis} key={analysis.analysis_id}/><ClinicianReport data={analysis} patientName={name}/><ReviewPanel key={url+analysis.analysis_id} analysisId={analysis.analysis_id} endpoint={url}
+        usable={analysis.result.quality==="usable"&&!!analysis.result.measurements}/></>}
       {!busy&&!error&&!rows.length && <p>No ECG recordings on this page.</p>}
       <History rows={rows.slice(0,5)} busy={busy} select={id=>request("view",offset,id)}/>
       <div className="flex gap-2"><button className={button} disabled={busy||offset===0} onClick={()=>request("list",offset-5)}>Newer</button>

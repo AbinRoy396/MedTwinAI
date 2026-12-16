@@ -70,6 +70,8 @@ class ReviewInput(BaseModel):
 
 
 class ReviewRecord(ReviewInput):
+    purpose: Literal["research_annotation"] = "research_annotation"
+    diagnostic_approval: Literal[False] = False
     review_id: UUID
     analysis_id: UUID
     reviewed_by: str
@@ -146,7 +148,8 @@ def mount_ecg(app: FastAPI, actor: Callable) -> None:
 
 
     @router.get(BASE + "/{analysis_id}/reviews")
-    def list_reviews(patient_id: str, analysis_id: UUID, request: Request) -> list[ReviewRecord]:
+    def list_reviews(patient_id: str, analysis_id: UUID, request: Request,
+                     offset: int = Query(0, ge=0)) -> list[ReviewRecord]:
         with postgres_store.workspace_transaction(False, patient_id) as conn:
             authorize(request, patient_id)
             exists = conn.execute(text("""SELECT 1 FROM medtwin_ecg_analyses
@@ -156,8 +159,8 @@ def mount_ecg(app: FastAPI, actor: Callable) -> None:
                 raise HTTPException(404, "Analysis unavailable.")
             rows = conn.execute(text("""SELECT review_id,analysis_id,reviewed_by,disposition,notes,created_at
                 FROM medtwin_ecg_reviews WHERE patient_id=:p AND analysis_id=:id
-                ORDER BY created_at DESC,review_id DESC LIMIT 50"""),
-                dict(p=patient_id, id=analysis_id)).mappings()
+                ORDER BY created_at DESC,review_id DESC LIMIT 50 OFFSET :offset"""),
+                dict(p=patient_id, id=analysis_id, offset=offset)).mappings()
             return [ReviewRecord.model_validate(row) for row in rows]
 
     @router.post(BASE + "/{analysis_id}/reviews", status_code=201)
@@ -165,11 +168,16 @@ def mount_ecg(app: FastAPI, actor: Callable) -> None:
         with postgres_store.workspace_transaction(True, patient_id) as conn:
             user = authorize(request, patient_id)
             # Do not allow a review to be attached to another patient's recording.
-            exists = conn.execute(text("""SELECT 1 FROM medtwin_ecg_analyses
+            analysis = conn.execute(text("""SELECT result FROM medtwin_ecg_analyses
                 WHERE patient_id=:p AND analysis_id=:id"""),
                 dict(p=patient_id, id=analysis_id)).first()
-            if not exists:
+            if not analysis:
                 raise HTTPException(404, "Analysis unavailable.")
+            evidence = analysis.result
+            if payload.disposition == "reviewed" and (
+                evidence.get("quality") != "usable" or not evidence.get("measurements")
+            ):
+                raise HTTPException(422, "Measurements unavailable. Record follow-up or uninterpretable.")
             row = conn.execute(text("""INSERT INTO medtwin_ecg_reviews
                 (review_id,patient_id,analysis_id,reviewed_by,disposition,notes)
                 VALUES (:review,:p,:id,:actor,:disposition,:notes)

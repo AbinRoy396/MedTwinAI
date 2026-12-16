@@ -30,6 +30,21 @@ jobs:
         working-directory: frontend
       - run: docker compose up -d --wait db
       - run: docker compose run --rm --build --no-deps backend python -m app.migrate
+      - name: Verify migration replay and ECG review protections
+        run: |
+          docker compose run --rm --no-deps backend python -m app.migrate
+          docker compose exec -T db psql -v ON_ERROR_STOP=1 -U medtwinai -d medtwinai <<'SQL'
+          DO $$
+          BEGIN
+            IF (SELECT count(*) FROM medtwin_schema_migrations WHERE version='999_review_integrity') <> 1
+              OR (SELECT count(*) FROM pg_trigger WHERE tgrelid='medtwin_ecg_reviews'::regclass
+                    AND tgname IN ('ecg_reviews_append_only','ecg_reviews_no_truncate') AND tgenabled='O') <> 2
+              OR NOT EXISTS (SELECT FROM pg_constraint WHERE conrelid='medtwin_ecg_reviews'::regclass
+                    AND conname='ecg_review_record' AND convalidated)
+            THEN RAISE EXCEPTION 'ECG review migration incomplete';
+            END IF;
+          END $$;
+          SQL
       - run: docker compose up --build --wait
       - run: docker compose exec -T backend python - < scripts/check_container_isolation.py
       - run: docker compose exec -T -e MEDTWIN_STORAGE=json -e MEDTWIN_STATE_FILE=/tmp/unit-demo.json backend python -m pytest tests -q -p no:cacheprovider

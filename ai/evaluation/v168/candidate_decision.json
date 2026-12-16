@@ -1,0 +1,10 @@
+{
+  "parent": 26,
+  "task": "binary abnormal vs NORM",
+  "status": "PASS",
+  "scope": "PTB-XL subject-separated confirmation only",
+  "clinical_approval": false,
+  "evidence": "confirmation.json",
+  "freeze": "bb5987a",
+  "digest": "576b32b14ae3b78a02d1902b09290d02fc799cd58ba22daf582c48f88283f2fb"
+}

@@ -123,7 +123,12 @@ test("ECG clinician review saves an annotation without turning AI output into a 
         const body=req.postDataJSON();
         return route.fulfill({headers,status:201,json:{...body,review_id:"review-1",analysis_id:"demo",reviewed_by:"demo",created_at:timestamp}});
       }
-      return route.fulfill({headers,json:[]});
+      const offset=new URL(req.url()).searchParams.get("offset");
+      const count=offset==="50"?1:50;
+      return route.fulfill({headers,json:Array.from({length:count},(_,i)=>({
+        review_id:"fixture-"+(Number(offset)+i),analysis_id:"demo",reviewed_by:"demo",
+        disposition:"needs_follow_up",notes:offset?"Older fixture":"Fixture "+i,created_at:timestamp
+      }))});
     }
     if(path==="/digital-twin/safety-One/experimental-ecg/demo")return route.fulfill({headers,json:{
       analysis_id:"demo",recorded_at:timestamp,analyzed_at:timestamp,lead:"II",source_format:"csv",
@@ -146,6 +151,9 @@ test("ECG clinician review saves an annotation without turning AI output into a 
   await page.getByRole("button",{name:/72 bpm/}).click();
   const panel=page.getByRole("region",{name:"Clinician ECG review"});
   await expect(panel.getByText(/Research annotations only/)).toBeVisible();
+  await panel.getByRole("button",{name:"Load older annotations"}).click();
+  await expect(panel.getByText("Older fixture")).toBeVisible();
+  await expect(panel.getByRole("button",{name:"Load older annotations"})).toHaveCount(0);
   await panel.getByRole("textbox",{name:"Clinician notes"}).fill("Measurement review completed; no diagnostic inference.");
   await panel.getByRole("button",{name:"Save clinician review"}).click();
   await expect(panel.getByText("Measurement review completed; no diagnostic inference.")).toBeVisible();

@@ -78,6 +78,26 @@ def test_segment_loss():
     assert analyze(x,250)["quality"] == "insufficient"
 
 
+@pytest.mark.parametrize("frequency,reason", [(.2,"wander"), (50,"power-line"),
+                                               (60,"power-line"), (42,"noise")])
+def test_interference_abstains(frequency,reason):
+    x,_ = synthetic(250,10)
+    x += .7*np.sin(2*np.pi*frequency*np.arange(len(x))/250)
+    result = analyze(x,250)
+    assert reason in result["reason"]
+    assert not result["peaks"] and result["measurements"] is None
+
+
+def test_motion_gain_and_lead_loss():
+    from ai.ecg_quality import quality_issue
+    x,_ = synthetic(250,10)
+    assert analyze(1.2*x,250)["quality"] == "usable"
+    assert analyze(.01*x,250)["measurements"] is None
+    assert quality_issue(np.tile(x,(11,1)),250,12)
+    x[500:750] *= 8
+    assert analyze(x,250)["measurements"] is None
+
+
 def test_ecg_migration(postgres_schema):
     migrate(postgres_schema)
     migrate(postgres_schema)

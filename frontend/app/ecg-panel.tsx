@@ -110,6 +110,8 @@ function ClinicianReport({data,patientName}:{data:Analysis;patientName?:string})
 
 function ReviewPanel({analysisId,endpoint,usable}:{analysisId:string;endpoint:string;usable:boolean}) {
   const [reviews,setReviews]=useState<ClinicianReview[]>([]);
+  const [more,setMore]=useState(false);
+  const [offset,setOffset]=useState(0);
   const [notes,setNotes]=useState("");
   const [disposition,setDisposition]=useState(usable?"reviewed":"uninterpretable");
   const [busy,setBusy]=useState(false);
@@ -121,10 +123,22 @@ function ReviewPanel({analysisId,endpoint,usable}:{analysisId:string;endpoint:st
     apiFetch(endpoint+"/"+analysisId+"/reviews").then(async res=>{
       if(!res.ok)throw Error("Clinician review history unavailable.");
       const rows:ClinicianReview[]=await res.json();
-      if(active){setReviews(rows);setLoaded(true);}
+      if(active){setReviews(rows);setOffset(rows.length);setMore(rows.length===50);setLoaded(true);}
     }).catch(()=>{if(active)setError("Clinician review history unavailable. Do not assume this report is approved.");});
     return ()=>{active=false;};
   },[endpoint,analysisId]);
+  async function older() {
+    setBusy(true);setError("");
+    try {
+      const res=await apiFetch(endpoint+"/"+analysisId+"/reviews?offset="+offset);
+      if(!res.ok)throw Error();
+      const rows:ClinicianReview[]=await res.json();
+      if(!Array.isArray(rows)||rows.some(row=>row.analysis_id!==analysisId))throw Error();
+      setReviews(previous=>[...previous,...rows.filter(row=>!previous.some(r=>r.review_id===row.review_id))]);
+      setOffset(offset+rows.length);setMore(rows.length===50);
+    } catch {setError("Older annotations unavailable. History is incomplete.");}
+    finally {setBusy(false);}
+  }
   async function submit(e:FormEvent<HTMLFormElement>) {
     e.preventDefault();setBusy(true);setError("");
     try {
@@ -134,13 +148,14 @@ function ReviewPanel({analysisId,endpoint,usable}:{analysisId:string;endpoint:st
       });
       if(!res.ok)throw Error(res.status===403?"You do not have permission to review this ECG.":"Review could not be saved.");
       const row:ClinicianReview=await res.json();
-      setReviews(previous=>[row,...previous]);setNotes("");
+      setReviews(previous=>[row,...previous]);setOffset(n=>n+1);setNotes("");
     }catch(e){setError(e instanceof Error?e.message:"Review could not be saved.");}
     finally{setBusy(false);}
   }
   return <section className="space-y-3 rounded-xl border border-slate-600 p-4" aria-label="Clinician ECG review">
     <h4 className="font-semibold">Clinician annotations</h4>
     <p className="text-amber-200">Research annotations only. Automated diagnosis remains withheld.</p>
+    <p className="text-xs text-slate-300">Signal checks can miss artifacts. Verify the recording independently. Follow-up annotations do not send alerts.</p>
     {!usable&&<p role="alert">Measurements unavailable. Record follow-up or mark this recording uninterpretable.</p>}
     <p className="text-xs text-slate-300">A clinician's disposition records review of experimental measurements. It does not certify an AI diagnosis or create a signed medical report.</p>
     {!loaded&&!error&&<p role="status">Loading review history…</p>}
@@ -167,6 +182,7 @@ function ReviewPanel({analysisId,endpoint,usable}:{analysisId:string;endpoint:st
       <strong>{r.disposition.replaceAll("_"," ")}</strong> · {r.reviewed_by} · {dateLabel(r.created_at)}
       <p className="whitespace-pre-wrap break-words">{r.notes}</p>
     </li>)}</ol>
+    {more&&<button type="button" className={button} disabled={busy} onClick={older}>Load older annotations</button>}
   </section>;
 }
 

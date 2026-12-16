@@ -94,11 +94,11 @@ def run():
     )
 
 
-def evaluate(folder, picked, people, seen, manifest, model, old):
+def evaluate(folder, picked, people, seen, manifest, model, old, suffix=""):
     result = {"requested": len(picked), "conditions": {}}
     signals = []
     used = []
-    private = ROOT / ("fold" + picked[0][0]["strat_fold"] + ".lock")
+    private = ROOT / ("fold" + picked[0][0]["strat_fold"] + suffix + ".lock")
     allowed = set(private.read_text().splitlines()) if private.exists() else None
     hashes = []
     for r, _ in picked:

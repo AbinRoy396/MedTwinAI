@@ -29,7 +29,7 @@ def test_artifact_reconciliation():
 
 
 def test_screen_denominators():
-    for cohort in load("ecg_robustness")["cohorts"].values():
+    for cohort in [*load("ecg_robustness")["cohorts"].values(),load("ecg_late_arrivals")]:
         assert cohort["subject_overlap"] == cohort["waveform_overlap"] == 0
         assert cohort["conditions"]["lead_loss"]["retained"] == 0
         for block in cohort["conditions"].values():

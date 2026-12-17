@@ -4,8 +4,11 @@ Run: python -m scripts.v170_evidence_gate
 Does not execute inference, obtain patient data, or change acceptance decisions.
 """
 import json
+import re
 from collections import Counter
 from pathlib import Path
+
+from scripts.v169_report import build, load
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "ai" / "evaluation" / "v169" / "decisions.json"
@@ -18,12 +21,13 @@ def audit(decisions, provenance):
     expected = {str(i) for i in range(1, 29)}
     if set(decisions) != expected:
         raise ValueError("Decision inventory must contain exactly original IDs 1..28")
+    baseline = build()  # Reapply v167 policy to the archived panel metrics.
     rows = []
     hashes = set()
     for key in sorted(decisions, key=int):
         item = decisions[key]
         digest = item.get("sha256")
-        if not isinstance(digest, str) or len(digest) != 64 or digest in hashes:
+        if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest) or digest in hashes:
             raise ValueError("Missing or duplicate artifact SHA256: " + key)
         hashes.add(digest)
         status = item.get("status")
@@ -32,16 +36,16 @@ def audit(decisions, provenance):
         panels = item.get("panels") or []
         numerical_failures = any(bool(v) for v in (item.get("failures") or {}).values())
         verified_panels = bool(panels) and all(p.get("verified") is True for p in panels)
-        if item.get("accepted") and (status != "PASS" or numerical_failures or not verified_panels):
+        # This archive contains only exposed panels. A new adjudication
+        # must be recorded separately, even if all flags are changed together.
+        if status == "PASS":
+            raise ValueError("PASS missing untouched confirmation: " + key)
+        if item.get("accepted") is not False:
             raise ValueError("Unsupported acceptance: " + key)
-        if status == "PASS" and (numerical_failures or not verified_panels or not item.get("accepted")):
-            raise ValueError("PASS missing numerical or identity evidence: " + key)
+        if item != baseline[key]:
+            raise ValueError("Decision differs from reconstructed evidence: " + key)
         idx = int(key)
         if idx in NEAR_PASS:
-            manifest = provenance.get(key) or {}
-            identity = manifest.get("patient_ids") is True
-            if not identity and status == "PASS":
-                raise ValueError("Near-pass model lacks patient IDs: " + key)
             priority = "recover_patient_identity"
         elif idx in ENDPOINT_BLOCKED:
             priority = "recover_endpoint_and_inputs"
@@ -60,6 +64,8 @@ def audit(decisions, provenance):
             "next_action": item.get("next"),
             "original_sha256": digest,
         })
+    if provenance != load("../v168/dataset_provenance"):
+        raise ValueError("Patient provenance differs from the archived split manifests")
     counts = Counter(row["status"] for row in rows)
     return {
         "source": "v169 original-model evidence; read-only v170 audit",

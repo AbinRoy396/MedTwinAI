@@ -69,3 +69,15 @@ No original model overwrite; no silent status promotion; no merge, clinical rele
 ## Next measurable milestone
 
 Acquire at least one **authorized, patient-keyed, task-compatible cohort** not used for model development or prior testing; execute a frozen original or replacement evaluation and publish its full provenance. If access is unavailable, publish the exact access request and maintain existing statuses.
+
+## First cohort request for the renal data steward
+
+Please confirm whether your institution can authorize offline research evaluation of frozen CKD originals 2 and 22 on an independent cohort. Before sharing data, provide the permitted uses, review and agreement requirements, source version, collection dates, inclusion criteria, index visit definition, reference diagnosis and adjudication method. Please supply a data dictionary mapping all 24 UCI 336 predictors, including units, category coding, missing values and availability at the index visit. Identify any predictors used in assigning the reference diagnosis.
+
+Please arrange secure local linkage against the training, development and previously scored populations for both models. Document the linkage method, unresolved matches, duplicate encounters, exclusions and remaining patient and outcome counts. Keep identifiers and crosswalks inside the approved environment. If linkage is impossible, describe the limits before scoring. Do not send patient records through GitHub.
+
+Keep outcomes sealed until eligibility, sample size, artifact hashes, preprocessing, thresholds and analysis plan are frozen. Report each original separately. A recovered split manifest can clarify past exposure but cannot make a scored panel untouched.
+
+## Rechecking the archive
+
+Run `python -m scripts.v170_evidence_gate` and `python -m scripts.v170_dataset_exposure` from the repository root. The gate rebuilds the decisions from archived evidence using the existing policy and checks the split manifests against v1.6.8. The registry covers 27 panel entries across 20 originals and 19 dataset names. Names can alias the same source. Absence from the registry provides no evidence of independence. Neither command loads weights or evaluates new patients.

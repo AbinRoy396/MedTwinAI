@@ -18,3 +18,11 @@ def test_unverified_patient_identity_is_explicit():
     result = build_registry(decisions, provenance)
     for original in (2, 5, 8, 16, 22, 24):
         assert any(original in d["identity_limitations"] for d in result["datasets"])
+
+
+def test_within_source_separation_alone_cannot_verify_identity():
+    decisions, _ = fixtures()
+    registry = build_registry(decisions, {})
+    for dataset in registry["datasets"]:
+        assert not dataset["patient_identity_verified_for_all"]
+        assert dataset["identity_limitations"] == dataset["model_ids"]

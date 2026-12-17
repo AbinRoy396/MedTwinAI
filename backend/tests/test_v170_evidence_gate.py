@@ -46,3 +46,34 @@ def test_inventory_gap_rejected():
     decisions.pop("28")
     with pytest.raises(ValueError, match="inventory"):
         audit(decisions, provenance)
+
+
+@pytest.mark.parametrize("field,value", [
+    ("sha256", "z" * 64),
+    ("sha256", "a" * 64),
+    ("failures", {}),
+    ("panels", []),
+    ("accepted", "false"),
+])
+def test_archive_drift_rejected(field, value):
+    decisions, provenance = fixtures()
+    decisions["26"][field] = value
+    with pytest.raises(ValueError):
+        audit(decisions, provenance)
+
+
+def test_verified_exposed_panels_cannot_inherit_candidate_pass():
+    decisions, provenance = fixtures()
+    row = decisions["26"]
+    assert all(p["verified"] for p in row["panels"])
+    row.update(status="PASS", accepted=True, failures={})
+    provenance["26"] = {"patient_ids": True}
+    with pytest.raises(ValueError, match="untouched"):
+        audit(decisions, provenance)
+
+
+def test_provenance_drift_rejected():
+    decisions, provenance = fixtures()
+    provenance["2"]["patient_ids"] = True
+    with pytest.raises(ValueError, match="provenance"):
+        audit(decisions, provenance)

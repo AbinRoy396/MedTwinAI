@@ -6,7 +6,7 @@ This tool never claims patient independence from dataset names or row hashes.
 import json
 from pathlib import Path
 
-from scripts.v170_evidence_gate import ROOT
+from scripts.v170_evidence_gate import ROOT, audit
 
 
 def build_registry(decisions, provenance):
@@ -28,7 +28,7 @@ def build_registry(decisions, provenance):
             record["observed_panel_sizes"].append(panel.get("sample_count"))
             # Panel-level subject separation is not the same as cross-source
             # patient linkage. Both are required before external acceptance.
-            patient_verified = panel.get("verified") is True and manifest.get("patient_ids") is not False
+            patient_verified = panel.get("verified") is True and manifest.get("patient_ids") is True
             if not patient_verified:
                 record["patient_identity_verified_for_all"] = False
                 record["identity_limitations"].append(int(model_id))
@@ -43,6 +43,7 @@ def main():
     folder = ROOT / "ai" / "evaluation" / "v169"
     decisions = json.loads((folder / "decisions.json").read_text(encoding="utf-8-sig"))
     provenance = json.loads((folder / "dataset_provenance.json").read_text(encoding="utf-8-sig"))
+    audit(decisions, provenance)
     print(json.dumps(build_registry(decisions, provenance), indent=2))
 
 

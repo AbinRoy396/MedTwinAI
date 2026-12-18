@@ -22,3 +22,17 @@ python -m scripts.v170_external_binary /secure/plan.json /secure/prior.json /sec
 ```
 
 Each site is assessed separately using score >= threshold, average precision, Brier score and the unchanged v167 criteria. Intervals use 1,000 patient bootstrap samples stratified by outcome within site, conditional on observed prevalence. Two examples per class are a computation guard only. Small or perfect samples can yield uninformative intervals. Enforce protocol sample sizes separately. Review calibration, subgroup errors, missingness, exclusions and interval precision before adjudication. For ECG also review quality retention and screened performance separately. Suppress small cells before sharing. No result updates the historical archive.
+
+## First paired study — early-stage diabetes, original 23
+
+Use the 16 ordered fields in entry 23 of [the evidence file](../ai/evaluation/v169/fresh_evaluation_results.json). Verify the questionnaire wording, coding, reference labels, missingness handling and positive class against the original pipeline. The original artifact was stored outside this repository. The old UCI 529 benchmark recorded 56 test duplicates. Repeated symptom profiles cannot establish or exclude repeat patients. Require independent patient linkage and a new population.
+
+The [archived development experiment](../ai/evaluation/v168/development_thresholds.json) selected 0.216 on 117 validation records with 58/64 positives detected and 43/53 negatives correctly rejected. These are selection estimates. There is no independent result at this cutoff. A higher cutoff can only reduce or preserve sensitivity at a fixed set of scores. Measure that cost alongside any reduction in false alarms. For model 25, the proposed reduction from 0.5 to 0.102 cannot improve specificity on fixed scores, so this study excludes it.
+
+Before scoring, include candidate "v168-23-cutoff-0216" and candidate_threshold 0.216 in the frozen plan. Keep the original threshold exactly as stored. Run both analyses together once on the same locked scores.
+
+```sh
+python -m scripts.v170_diabetes_pair /secure/plan.json /secure/prior.json /secure/rows.json
+```
+
+The candidate reports paired changes relative to the original by site. The percentile intervals for sensitivity and specificity differences resample changed decisions within each outcome class. They can collapse when no decisions change. Ranking metrics and Brier score are identical because the scores are unchanged. Neither report can promote a model. Evaluate uncertainty, subgroup performance and the acceptability of additional misses separately.

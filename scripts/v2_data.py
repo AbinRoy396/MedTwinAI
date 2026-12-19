@@ -8,7 +8,8 @@ import numpy as np
 from scripts.v167_policy import assess
 from scripts.v170_dataset_exposure import build_registry
 
-BASE = Path("ai/evaluation")
+ROOT = Path(__file__).resolve().parents[1]
+BASE = ROOT / "ai/evaluation"
 FIELDS = (
     "patient",
     "encounter",
@@ -173,7 +174,9 @@ def run():
     evidence = {}
     for folder in sorted(BASE.glob("v16*")) + [BASE / "v170"]:
         for f in sorted(folder.glob("*.json")):
-            evidence[f.as_posix()] = hashlib.sha256(f.read_bytes()).hexdigest()
+            evidence[f.relative_to(ROOT).as_posix()] = hashlib.sha256(
+                f.read_bytes()
+            ).hexdigest()
     out = BASE / "v2"
     out.mkdir(exist_ok=True)
     (out / "data.json").write_text(

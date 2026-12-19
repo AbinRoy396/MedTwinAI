@@ -34,3 +34,8 @@ def test_contract(model):
     with pytest.raises(ValueError):
         review_manifest(model, {**plan, "authorized": False}, prior)
     assert overlap([{}], [{}])["patient"] is None
+
+
+def test_manifest_paths_are_independent_of_process_directory(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    assert len(read("v170/replay.json")) == 28

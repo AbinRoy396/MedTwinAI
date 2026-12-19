@@ -44,3 +44,7 @@ python -m pytest backend/tests/test_torch_artifacts.py backend/tests/test_phase1
 ```
 
 The test overlay relies on the existing backend interpreter for test dependencies. Research-only comparisons keep runtime approvals unchanged. Local skips are not counted as passes. No external security certification, regulator review or clinician sign-off is implied.
+
+### Container working directory check
+
+Reproduced a missing manifest when loading the intake tool from backend, the Docker working directory. Resolved the root from the script path and retained repository-relative fingerprint keys. From backend with the repository on PYTHONPATH, python -m pytest tests/test_v2_data.py tests/test_v2_matrix.py -q --disable-warnings passed 14 tests including a new arbitrary-working-directory regression. The 727-pass local run predates this extra test.

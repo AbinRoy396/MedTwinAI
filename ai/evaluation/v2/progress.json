@@ -1,0 +1,70 @@
+{
+  "baseline": "29e3280",
+  "phases": [
+    {
+      "id": 1,
+      "name": "protocol",
+      "status": "IN PROGRESS"
+    },
+    {
+      "id": 2,
+      "name": "provenance",
+      "status": "NOT STARTED"
+    },
+    {
+      "id": 3,
+      "name": "qualifiers",
+      "status": "NOT STARTED"
+    },
+    {
+      "id": 4,
+      "name": "tabular",
+      "status": "NOT STARTED"
+    },
+    {
+      "id": 5,
+      "name": "ecg",
+      "status": "NOT STARTED"
+    },
+    {
+      "id": 6,
+      "name": "imaging",
+      "status": "NOT STARTED"
+    },
+    {
+      "id": 7,
+      "name": "temporal",
+      "status": "NOT STARTED"
+    },
+    {
+      "id": 8,
+      "name": "endpoints",
+      "status": "NOT STARTED"
+    },
+    {
+      "id": 9,
+      "name": "twin",
+      "status": "NOT STARTED"
+    },
+    {
+      "id": 10,
+      "name": "uncertainty",
+      "status": "NOT STARTED"
+    },
+    {
+      "id": 11,
+      "name": "validation",
+      "status": "NOT STARTED"
+    },
+    {
+      "id": 12,
+      "name": "application",
+      "status": "NOT STARTED"
+    },
+    {
+      "id": 13,
+      "name": "verification",
+      "status": "NOT STARTED"
+    }
+  ]
+}

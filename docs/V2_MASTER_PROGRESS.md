@@ -20,3 +20,25 @@ For planning only, require at least 385 independent positives and 385 independen
 - Liu et al. (2020), [Reporting guidelines for clinical trial reports for interventions involving artificial intelligence: the CONSORT-AI extension](https://pubmed.ncbi.nlm.nih.gov/33328048/). Applicable to a future randomized intervention trial. No such trial conducted.
 
 These publications guide reporting or appraisal. None is an approval or evidence that this implementation meets clinical safety standards.
+
+## Execution status
+
+All 28 original weights and loads matched in the fresh research environment. Twenty-one scored, including an ineligible ECG probe. Twenty usable historical benchmarks, six with recorded subject separation. Six numerical passes lack independent provenance. Independent decisions remain zero PASS, 14 FAIL and 14 BLOCKED. No accepted replacements or deployment. Automated ECG diagnosis remains WITHHELD.
+
+Phase | Status | Completed | Remaining work
+---|---|---|---
+1 protocol | COMPLETED | Protocol and verified reporting bibliography | Obtain statistical and clinical review before any policy revision
+2 provenance | PARTIALLY COMPLETED | Provenance, near-image and identifier screens | Resolve missing source rights and cross-site linkage
+3 qualifiers | BLOCKED | All six qualifiers replayed | Obtain keyed training exclusions and fresh cohorts
+4 tabular | PARTIALLY COMPLETED | Four tabular development studies | Resolve shortcut bias and acquire keyed test sites
+5 ecg | PARTIALLY COMPLETED | 45 misses and stress tests | Recover five-label provenance and fresh multisite signals
+6 imaging | PARTIALLY COMPLETED | Border and saliency sensitivity | Obtain image crosswalks and authorized training images
+7 temporal | PARTIALLY COMPLETED | Precision replay and survey risk review | Obtain prospective onset and follow-up data
+8 endpoints | BLOCKED | Eight endpoint intake contracts | Obtain adjudicated schemas before implementing source loaders
+9 twin | PARTIALLY COMPLETED | Cutoff-aware simulations and dashboard | Verify source timestamps and prospective behavior
+10 uncertainty | PARTIALLY COMPLETED | Calibration, coverage and attribution | Validate abstention and explanation stability externally
+11 validation | BLOCKED | Three-axis matrix and clean decision comparison | Lock eligible external cohort with independent adjudication
+12 application | PARTIALLY COMPLETED | Mobile evidence UI, precision timings and dependency review | Verify patched CUDA pair and profile API and database latency
+13 verification | PARTIALLY COMPLETED | Local suite and CPU reconstruction | Review workflow logs and remaining environment-specific skips
+
+Use the [experiment register](V2_EXPERIMENT_REGISTER.md), [results](V2_MODEL_STATUS.md), [source register](V2_DATASET_REGISTER.md), [access requests](V2_BLOCKERS.md), [decision log](V2_DECISION_LOG.md) and [reproduction package](V2_REPRODUCIBILITY.md). See [PR 8](https://github.com/AbinRoy396/MedTwinAI/pull/8) for final commit-specific checks. Resume by verifying the progress manifest against the recorded hashes. Reuse the prior fits unless the protocol, data or reproducibility question has changed.

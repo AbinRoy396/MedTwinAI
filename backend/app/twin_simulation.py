@@ -1,5 +1,5 @@
 """Patient-scoped research runs. The input snapshot is the digital twin vital series."""
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from hashlib import sha256
 import json
 from typing import Callable, Literal
@@ -9,7 +9,7 @@ from fastapi import APIRouter, FastAPI, HTTPException, Query, Request
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import text
 
-from ai.digital_twin.medical_history import chart_measurements
+from ai.digital_twin.medical_history import chart_measurements, utc
 from ai.digital_twin.models import VitalSign
 from . import postgres_store, workspace
 from .twin_forecast import egfr_series, forecast_egfr
@@ -19,7 +19,7 @@ Indicator = Literal["egfr", "glucose", "hba1c", "blood_pressure_systolic", "ldl_
                     "alt", "ast", "bilirubin", "oxygen_saturation", "respiratory_rate"]
 NOTICE = ("This scenario modifies mathematical trend assumptions only. It does not estimate "
           "treatment effects or predict individual clinical outcomes.")
-VERSION = "median_pairwise_slope/1.2"
+VERSION = "median_pairwise_slope/1.3"
 BASE = "/digital-twin/{patient_id}/experimental-simulation"
 
 
@@ -48,7 +48,17 @@ class Projection(BaseModel):
     points: list[Point]
 
 
+class Evidence(BaseModel):
+    cutoff: datetime
+    unavailable_at_cutoff: int
+    observed_span_days: int
+    longest_gap_days: int
+    horizon_exceeds_history: bool
+    calibrated: Literal[False] = False
+
+
 class Result(BaseModel):
+    evidence: Evidence | None = None  # Earlier snapshots had no recorded cutoff.
     status: Literal["experimental", "insufficient_data"]
     unit: str
     history: list[Reading]
@@ -74,9 +84,14 @@ class Run(Summary):
     fingerprint: str
 
 
-def simulate(measurements: list[VitalSign], settings: Settings) -> Result:
+def simulate(measurements: list[VitalSign], settings: Settings, *, cutoff: datetime | None = None) -> Result:
     key = settings.indicator
     relevant = [m for m in measurements if m.vital_type.value == key]
+    total = len(relevant)
+    if cutoff is not None:
+        if cutoff.utcoffset() is None:
+            raise ValueError("A timezone-aware cutoff is required")
+        relevant = [m for m in relevant if utc(m.measured_at) <= cutoff and utc(m.recorded_at) <= cutoff]
     renal = key == "egfr"
     series = egfr_series(relevant) if renal else indicator_series(relevant, key)
     unit = "mL/min/1.73 m²" if renal else INDICATORS[key]["units"][0]
@@ -94,9 +109,18 @@ def simulate(measurements: list[VitalSign], settings: Settings) -> Result:
     baseline, reason = project(1.)
     alternative = baseline if reason else project(settings.slope_multiplier)[0]
     delta = None if reason else round(alternative.points[-1].estimate - baseline.points[-1].estimate, 2)
+    evidence = None
+    if cutoff is not None:
+        times = [utc(t) for t, _ in series]
+        span = (times[-1] - times[0]).days if times else 0
+        evidence = Evidence(cutoff=utc(cutoff), unavailable_at_cutoff=total-len(relevant),
+                            observed_span_days=span,
+                            longest_gap_days=max(((b-a).days for a, b in zip(times, times[1:])), default=0),
+                            horizon_exceeds_history=settings.horizon_days > span)
     return Result(status="insufficient_data" if reason else "experimental", reason=reason, unit=unit,
+                  evidence=evidence,
                   history=[Reading(measured_at=t, value=v) for t, v in series],
-                  excluded=len(relevant)-len(series), baseline=baseline, alternative=alternative,
+                  excluded=total-len(series), baseline=baseline, alternative=alternative,
                   difference=delta, direction=None if reason else
                   "higher" if delta > 0 else "lower" if delta < 0 else "unchanged")
 
@@ -109,7 +133,8 @@ def mount_simulations(app: FastAPI, actor: Callable, timeline: Callable) -> None
     def create(patient_id: str, request: Request, payload: Settings) -> Run:
         with postgres_store.workspace_transaction(True, patient_id) as conn:
             username = actor(request, patient_id, roles)
-            result = simulate(chart_measurements(timeline(patient_id)), payload)
+            result = simulate(chart_measurements(timeline(patient_id)), payload,
+                              cutoff=datetime.now(timezone.utc))
             fingerprint = sha256(json.dumps([payload.indicator, result.unit,
                 [r.model_dump(mode="json") for r in result.history]], sort_keys=True).encode()).hexdigest()
             row = conn.execute(text("""INSERT INTO medtwin_twin_simulations

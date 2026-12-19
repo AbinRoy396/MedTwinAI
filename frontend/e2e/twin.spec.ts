@@ -1,0 +1,49 @@
+import {expect, test} from "@playwright/test";
+
+test("synthetic twin snapshot distinguishes measured history from uncalibrated scenarios", async ({page}) => {
+  const web = process.env.MEDTWIN_WEB_URL ?? "http://localhost:3000";
+  expect(["localhost","127.0.0.1"]).toContain(new URL(web).hostname);
+  const summary = {
+    simulation_id:"demo", method_version:"median_pairwise_slope/1.3", status:"experimental",
+    created_at:"2025-03-03T08:00:00Z",
+    configuration:{indicator:"egfr",horizon_days:90,step_days:30,slope_multiplier:1.2},
+  };
+  const projection = (rate:number) => ({
+    slope_per_day:-rate,
+    points:["2025-04-01","2025-05-01","2025-05-31"].map((date,i)=>{
+      const estimate=87-rate*(60+30*i);
+      return {date,estimate,illustrative_lower:estimate-5,illustrative_upper:estimate+5};
+    }),
+  });
+  const output = {
+    history:["2025-01-01","2025-01-31","2025-03-02"].map((date,i)=>({
+      measured_at:date+"T00:00:00Z",value:90-3*i,
+    })),
+    unit:"mL/min/1.73 m2",excluded:1,difference:-2.4,direction:"lower",
+    baseline:projection(.1),alternative:projection(.12),disclaimer:"Synthetic fixture only.",
+    evidence:{cutoff:summary.created_at,unavailable_at_cutoff:1,observed_span_days:60,
+      longest_gap_days:30,horizon_exceeds_history:true,calibrated:false},
+  };
+  await page.route("**/*", async route=>{
+    const req=route.request(), path=new URL(req.url()).pathname;
+    if(!["fetch","xhr"].includes(req.resourceType()))return route.continue();
+    const headers={"access-control-allow-origin":new URL(web).origin,"access-control-allow-credentials":"true"};
+    if(path==="/auth/session")return route.fulfill({headers,json:{enabled:true,user:{username:"demo",role:"clinician_reviewer"}}});
+    if(path==="/patients")return route.fulfill({headers,json:[{patient_id:"safety-One",display_name:"Synthetic fixture",age:50}]});
+    if(path.endsWith("/experimental-simulation"))return route.fulfill({headers,json:[summary]});
+    if(path.endsWith("/experimental-simulation/demo"))return route.fulfill({headers,json:{...summary,output}});
+    return route.fulfill({headers,status:403,json:{detail:"Unavailable"}});
+  });
+  await page.goto(web);
+  await page.getByText(/Digital twin .* Experimental trends/).click();
+  await page.getByRole("button",{name:/90 days .* experimental/}).click();
+  const evidence=page.getByRole("region",{name:"Simulation evidence"});
+  await expect(evidence.getByText(/Uncalibrated/)).toBeVisible();
+  await expect(evidence.getByText(/longer than the observed history/)).toBeVisible();
+  await expect(evidence.getByText("60 days")).toBeVisible();
+  if(process.env.TWIN_FIXTURE_SCREENSHOT)
+    await evidence.locator("..").screenshot({path:process.env.TWIN_FIXTURE_SCREENSHOT});
+  await page.setViewportSize({width:390,height:844});
+  await expect(evidence.getByText("Excluded by time")).toBeVisible();
+  expect(await evidence.evaluate(node=>node.scrollWidth<=node.clientWidth)).toBeTruthy();
+});

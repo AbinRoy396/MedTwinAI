@@ -15,6 +15,10 @@ type Point = {date:string; estimate:number; illustrative_lower:number; illustrat
 type Projection = {points:Point[]; slope_per_day:number|null};
 type Summary = {simulation_id:string; created_at:string; status:string; method_version:string; configuration:Config};
 type Run = Summary & {output:{
+  evidence?: {
+    cutoff:string; unavailable_at_cutoff:number; observed_span_days:number;
+    longest_gap_days:number; horizon_exceeds_history:boolean; calibrated:false;
+  } | null;
   history:{measured_at:string; value:number}[]; unit:string; excluded:number; reason:string|null;
   baseline:Projection; alternative:Projection; difference:number|null; direction:string|null; disclaimer:string
 }};
@@ -37,6 +41,21 @@ function Comparison({run}:{run:Run}){
   return <div className="space-y-4" aria-live="polite">
     <p className="text-xs text-slate-300">Saved {new Date(run.created_at).toLocaleString()} · {c.horizon_days} days · {c.step_days}-day step · {c.slope_multiplier}× sensitivity</p>
     <p>{history.length} usable observations · {o.excluded} excluded · {o.unit} {last && "· Last reading "+day(last)}</p>
+    {o.evidence ? <section aria-label="Simulation evidence" className="rounded-xl border border-slate-700 bg-slate-950 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h4 className="font-semibold text-white">Observation window</h4>
+        <span className="rounded-full bg-violet-950 px-3 py-1 text-xs text-violet-100">
+          {o.reason ? "Simulation withheld" : "Research simulation · Uncalibrated"}
+        </span>
+      </div>
+      <dl className="my-3 grid grid-cols-2 gap-3 text-xs text-slate-300 sm:grid-cols-3">
+        <div><dt>History span</dt><dd className="text-lg text-white">{history.length > 1 ? o.evidence.observed_span_days+" days" : "Unknown"}</dd></div>
+        <div><dt>Longest gap</dt><dd className="text-lg text-white">{history.length > 1 ? o.evidence.longest_gap_days+" days" : "Unknown"}</dd></div>
+        <div><dt>Excluded by time</dt><dd className="text-lg text-white">{o.evidence.unavailable_at_cutoff}</dd></div>
+      </dl>
+      <p className="text-xs text-slate-300">Only readings measured and recorded by <time dateTime={o.evidence.cutoff}>{new Date(o.evidence.cutoff).toUTCString()}</time> were eligible. Durations show whole days.</p>
+      {!o.reason && o.evidence.horizon_exceeds_history && <p className="mt-2 text-sm text-amber-200">The simulated horizon is longer than the observed history. The trend may not persist over this distance.</p>}
+    </section> : <p className="text-sm text-amber-200">This earlier snapshot has no verified observation cutoff.</p>}
     {o.reason && <p className="rounded-lg bg-amber-950 p-3 text-amber-100">Insufficient data · {o.reason}. Check dates and units in the twin timeline.</p>}
     {history.length>0 && <div className="rounded-xl bg-slate-950 p-3">
       <div className="flex flex-wrap gap-4 text-xs"><span>● Recorded</span><span className="text-cyan-300">A · Baseline</span>

@@ -103,3 +103,33 @@ def test_runs():
             assert conn.execute(text("""SELECT count(*) FROM medtwin_access_audit WHERE patient_id=:p
                 AND username=:u AND action LIKE 'POST %experimental-simulation' AND status=200"""),
                 dict(p=pid,u=name)).scalar_one() == 2
+
+
+def test_simulation_availability_and_replay():
+    rows = readings()
+    cutoff = rows[2].measured_at
+    for row in rows:
+        row.recorded_at = row.measured_at
+    opts = Settings(indicator="egfr")
+    result = simulate(rows, opts, cutoff=cutoff)
+    assert result.status == "experimental"
+    assert result.evidence.observed_span_days == 60
+    assert result.evidence.longest_gap_days == 30
+    assert result.evidence.horizon_exceeds_history
+    assert result.excluded == result.evidence.unavailable_at_cutoff == 1
+    assert not result.evidence.calibrated
+    rows[3].value = 1
+    assert simulate(rows[::-1], opts, cutoff=cutoff) == result
+    rows[0].recorded_at = cutoff + timedelta(seconds=1)
+    withheld = simulate(rows, opts, cutoff=cutoff)
+    assert withheld.excluded == 2
+    assert withheld.status == "insufficient_data" and not withheld.alternative.points
+    with pytest.raises(ValueError):
+        simulate(rows, opts, cutoff=cutoff.replace(tzinfo=None))
+
+
+def test_legacy_snapshot_has_unknown_cutoff():
+    from app.twin_simulation import Result
+    snapshot = simulate(readings(), Settings(indicator="egfr")).model_dump()
+    snapshot.pop("evidence")
+    assert Result.model_validate(snapshot).evidence is None

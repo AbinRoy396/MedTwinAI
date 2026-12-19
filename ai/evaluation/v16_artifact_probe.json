@@ -1,0 +1,140 @@
+{
+  "python_sklearn": "1.7.2",
+  "joblib": "1.6.0",
+  "torch": "2.7.1+cpu",
+  "models": [
+    {
+      "artifact": "ckd_model.joblib",
+      "expected_sha256": "191f54e1b754282035c3286d3453ebf9f4139ac6a3790f5584941a6f676e3a64",
+      "sha256": "191f54e1b754282035c3286d3453ebf9f4139ac6a3790f5584941a6f676e3a64",
+      "status": "LOAD_OK",
+      "python_type": "dict"
+    },
+    {
+      "artifact": "ckd_public.joblib",
+      "expected_sha256": "52a10f1174ae71be55fcc886a99b23976a14fc7f19de62a9c49aad57cda47b1d",
+      "sha256": "52a10f1174ae71be55fcc886a99b23976a14fc7f19de62a9c49aad57cda47b1d",
+      "status": "LOAD_OK",
+      "python_type": "dict"
+    },
+    {
+      "artifact": "cxr_model_chexpert.pt",
+      "expected_sha256": "55e4e4bb6c8a63e30301f2a6fe175e97ce37cca0d813f8cf2a231f6c0ebcf1ef",
+      "sha256": "55e4e4bb6c8a63e30301f2a6fe175e97ce37cca0d813f8cf2a231f6c0ebcf1ef",
+      "status": "STRICT_STATE_LOAD_OK",
+      "state_keys": 6
+    },
+    {
+      "artifact": "diabetes_model.joblib",
+      "expected_sha256": "1559a7497248cac58785938cc6aeee7985158187c64c04b3daf501c6cc64a9ac",
+      "sha256": "1559a7497248cac58785938cc6aeee7985158187c64c04b3daf501c6cc64a9ac",
+      "status": "LOAD_OK",
+      "python_type": "dict"
+    },
+    {
+      "artifact": "diabetes_public.joblib",
+      "expected_sha256": "b72caa8b0d95457018660d960ea22732eb941d090e6897ac194c9e85eb6d48c4",
+      "sha256": "b72caa8b0d95457018660d960ea22732eb941d090e6897ac194c9e85eb6d48c4",
+      "status": "LOAD_OK",
+      "python_type": "dict"
+    },
+    {
+      "artifact": "ecg_model_ptbxl.pt",
+      "expected_sha256": "3ecaca395849c4467f098fcec2c8d85785175068f4d05197474b94f8b7a9517e",
+      "sha256": "3ecaca395849c4467f098fcec2c8d85785175068f4d05197474b94f8b7a9517e",
+      "status": "STRICT_STATE_LOAD_OK",
+      "state_keys": 3
+    },
+    {
+      "artifact": "fusion_model_gbdt.joblib",
+      "expected_sha256": "ceec7cc29317c1eb7a39780f9b8428c7aafafe1426f6a0ad85af553c8616143d",
+      "sha256": "ceec7cc29317c1eb7a39780f9b8428c7aafafe1426f6a0ad85af553c8616143d",
+      "status": "LOAD_OK",
+      "python_type": "dict"
+    },
+    {
+      "artifact": "heart_disease_benchmark.joblib",
+      "expected_sha256": "afe78eea95333794b9b278a63020839b1ab09478838fffe0b190cb645aaa5006",
+      "sha256": "afe78eea95333794b9b278a63020839b1ab09478838fffe0b190cb645aaa5006",
+      "status": "LOAD_OK",
+      "python_type": "dict"
+    },
+    {
+      "artifact": "heart_disease_model.joblib",
+      "expected_sha256": "0662f93dc3a4eba1e2fceab5269ecad6ac1abadb90d6a10d94f9cf3bffd1af8a",
+      "sha256": "0662f93dc3a4eba1e2fceab5269ecad6ac1abadb90d6a10d94f9cf3bffd1af8a",
+      "status": "LOAD_OK",
+      "python_type": "dict"
+    },
+    {
+      "artifact": "liver_disease_model.joblib",
+      "expected_sha256": "03e8315d7bcf9e2813286ea67128f291fad9dafb3389260de451fc5b70d71972",
+      "sha256": "03e8315d7bcf9e2813286ea67128f291fad9dafb3389260de451fc5b70d71972",
+      "status": "LOAD_OK",
+      "python_type": "dict"
+    },
+    {
+      "artifact": "liver_disease_public.joblib",
+      "expected_sha256": "57dcad52713688f7fcd8eb811a4a14aeb43a70a5fad1a87b6854aa9346d7f801",
+      "sha256": "57dcad52713688f7fcd8eb811a4a14aeb43a70a5fad1a87b6854aa9346d7f801",
+      "status": "LOAD_OK",
+      "python_type": "dict"
+    },
+    {
+      "artifact": "medication_adr_model.joblib",
+      "expected_sha256": "c389a7418e6d87ebc9d100684db0471837c28db9eac9c88c05830fae44b00576",
+      "sha256": "c389a7418e6d87ebc9d100684db0471837c28db9eac9c88c05830fae44b00576",
+      "status": "LOAD_OK",
+      "python_type": "dict"
+    },
+    {
+      "artifact": "medication_ddi_model.joblib",
+      "expected_sha256": "ec2b685f4a1288cf24d1cf0b2f4478b5e7fde438c0f0e53b87c187df66806331",
+      "sha256": "ec2b685f4a1288cf24d1cf0b2f4478b5e7fde438c0f0e53b87c187df66806331",
+      "status": "LOAD_OK",
+      "python_type": "dict"
+    },
+    {
+      "artifact": "medication_outcome_model.joblib",
+      "expected_sha256": "c0d9123b63ec40a40535a546bdc0ae5a4f512e9d1b916ec40e1cac470f4eb615",
+      "sha256": "c0d9123b63ec40a40535a546bdc0ae5a4f512e9d1b916ec40e1cac470f4eb615",
+      "status": "LOAD_OK",
+      "python_type": "dict"
+    },
+    {
+      "artifact": "pneumonia_model.joblib",
+      "expected_sha256": "a6548f06043b4b2d3be36d6e868657f690d8ee537f2195ab7a0ad562d17e9fa7",
+      "sha256": "a6548f06043b4b2d3be36d6e868657f690d8ee537f2195ab7a0ad562d17e9fa7",
+      "status": "LOAD_OK",
+      "python_type": "dict"
+    },
+    {
+      "artifact": "pneumonia_public.joblib",
+      "expected_sha256": "4236c5fc612e0e292e68a16a2daa66b7806a8dfec43cd1c42b08c043b6de3249",
+      "sha256": "4236c5fc612e0e292e68a16a2daa66b7806a8dfec43cd1c42b08c043b6de3249",
+      "status": "LOAD_OK",
+      "python_type": "dict"
+    },
+    {
+      "artifact": "sepsis_model.joblib",
+      "expected_sha256": "fdf4648051ee0f44dc318ca422bbc96a659d6f5f423489e7d56ac6b2782cec2a",
+      "sha256": "fdf4648051ee0f44dc318ca422bbc96a659d6f5f423489e7d56ac6b2782cec2a",
+      "status": "LOAD_OK",
+      "python_type": "dict"
+    },
+    {
+      "artifact": "stroke_model.joblib",
+      "expected_sha256": "23f1bd1ec4a8073c1adc89968a5523c74b43058cbe8947a48e49e814d4c7cd3a",
+      "sha256": "23f1bd1ec4a8073c1adc89968a5523c74b43058cbe8947a48e49e814d4c7cd3a",
+      "status": "LOAD_OK",
+      "python_type": "dict"
+    },
+    {
+      "artifact": "tabular_model_hgb.joblib",
+      "expected_sha256": "9440d41ae089514b249126e72dd501c73d97604aa2962b97bfa23d7ec1888b53",
+      "sha256": "9440d41ae089514b249126e72dd501c73d97604aa2962b97bfa23d7ec1888b53",
+      "status": "LOAD_OK",
+      "python_type": "dict"
+    }
+  ]
+}

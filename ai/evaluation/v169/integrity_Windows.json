@@ -1,0 +1,328 @@
+{
+  "system": "Windows",
+  "python": "3.12.10",
+  "packages": {
+    "aiohappyeyeballs": {
+      "version": "2.7.1",
+      "checked": 11,
+      "record_sha256": "14263431f101aad85e690b74756640a356c3f311654f0db92305c7fd5fcfa75c"
+    },
+    "aiohttp": {
+      "version": "3.14.5",
+      "checked": 74,
+      "record_sha256": "ad94bc62c193e1562183c29e78e78adffbf29f532387ab4086e26a3fab07f9ba"
+    },
+    "aiosignal": {
+      "version": "1.4.0",
+      "checked": 8,
+      "record_sha256": "b9a6cd07dac78298d856613e8140b7da26b20506ed07747802bd513bf9b3ea35"
+    },
+    "annotated-types": {
+      "version": "0.8.0",
+      "checked": 8,
+      "record_sha256": "8191d3aa1ac93480688819b4db2385606219a3f7a453b85e086646134ded4f96"
+    },
+    "attrs": {
+      "version": "26.1.0",
+      "checked": 36,
+      "record_sha256": "6b0b326d4b4ee0fac27909ac7cbb066fc4bdf8e93d87031e27e770db059e5a04"
+    },
+    "boto3": {
+      "version": "1.45.1",
+      "checked": 63,
+      "record_sha256": "e2251fffdc7d238973a7b647b056ff75ae07055a2edee75e683df94a5eb2e0cd"
+    },
+    "botocore": {
+      "version": "1.45.1",
+      "checked": 2114,
+      "record_sha256": "dfac89626d146c240be7d0a0e3de4476034f973821df14900ba4cf61cb527836"
+    },
+    "certifi": {
+      "version": "2026.11.20",
+      "checked": 13,
+      "record_sha256": "fbcdea6ad41d5b47929700292094404e208ffc707b7f59d318e9a1cdcfb0c0d0"
+    },
+    "cffi": {
+      "version": "2.1.1",
+      "checked": 33,
+      "record_sha256": "1a0cbaaf49e874b1206d5cf822e88cb749caa591379ff3b7d223b3fda8719742"
+    },
+    "charset-normalizer": {
+      "version": "3.5.3",
+      "checked": 23,
+      "record_sha256": "e408cf7b808342659a77a6bb8fb71fdd199bef6c2c5b806c7099f751ea155da5"
+    },
+    "cloudpickle": {
+      "version": "3.1.3",
+      "checked": 8,
+      "record_sha256": "33d9baacc2dfa1fb89c523db7b7de82fc0ab11baccd908cd198952d0c5d0ca68"
+    },
+    "colorama": {
+      "version": "0.4.6",
+      "checked": 18,
+      "record_sha256": "88413e126edc8a81419b409279ef89424081f27bccd4aeec0140d6f03f1ade7f"
+    },
+    "contourpy": {
+      "version": "1.4.0",
+      "checked": 26,
+      "record_sha256": "9a919bf9742fa8acb943eef720e11c265cfbe34fff179740fee70c05c108433b"
+    },
+    "cycler": {
+      "version": "0.12.1",
+      "checked": 8,
+      "record_sha256": "cbcbee5f18d75bd4935199b135aa33c3ed62df14991110a35c428883798d7979"
+    },
+    "et-xmlfile": {
+      "version": "2.0.0",
+      "checked": 11,
+      "record_sha256": "0f0861905c07d20c301567320c32950ef93b01084295cc11d54ba9705eb269bb"
+    },
+    "filelock": {
+      "version": "4.6.1",
+      "checked": 77,
+      "record_sha256": "d51b0cc6caf04d0882dfb76f138fd66f73dff389d6197af6f79242acf01e8b92"
+    },
+    "fonttools": {
+      "version": "4.69.1",
+      "checked": 389,
+      "record_sha256": "e864a71183c448148b60c4230c388bff0a4b6745757612b596cd0dd5e11562b8"
+    },
+    "frozenlist": {
+      "version": "1.8.0",
+      "checked": 11,
+      "record_sha256": "b8dcc7413734e82662a10dbdbdb95ccbc1a3ebd6a2ffeb3ed1e7fbb496f814ab"
+    },
+    "fsspec": {
+      "version": "2026.9.0",
+      "checked": 63,
+      "record_sha256": "f7b3713c1750221155b0601147f3b68a24f11e342dca818b5fd551f5ef88a74b"
+    },
+    "idna": {
+      "version": "3.22",
+      "checked": 18,
+      "record_sha256": "46b00ecfb07912fe47a1da4a6ff67ada1eefbb56bc0f85091249cd85ae0eb4e1"
+    },
+    "jinja2": {
+      "version": "3.1.6",
+      "checked": 32,
+      "record_sha256": "4551b3fb657b85a9f01e961c0f8a235da65d758149b619400211964b3ac02bdc"
+    },
+    "jmespath": {
+      "version": "1.1.0",
+      "checked": 15,
+      "record_sha256": "07fed00951a76c1c849e9d368c703bd01f26e35b3442bc3a0205e0204f617251"
+    },
+    "joblib": {
+      "version": "1.6.0",
+      "checked": 142,
+      "record_sha256": "c1088eee5a30f2c8e5b1611ee43a7ccd8e8a9fcc53ebba0606692431d896a873"
+    },
+    "kiwisolver": {
+      "version": "1.5.1",
+      "checked": 11,
+      "record_sha256": "3116e4ed5a372aa5c2f7cc59b78006c82d14bd568d5e99d84327e524a87157c8"
+    },
+    "markupsafe": {
+      "version": "3.0.4",
+      "checked": 12,
+      "record_sha256": "157fe3d9256295678cdefff252a1b63bd8411354b24567aeb8ab1d113a27a3b1"
+    },
+    "matplotlib": {
+      "version": "3.11.2",
+      "checked": 602,
+      "record_sha256": "e7fffced6eaa133e17784648e752b6eba0b8c7c9cfa7c2c0ac377665d7882721"
+    },
+    "mpmath": {
+      "version": "1.3.0",
+      "checked": 93,
+      "record_sha256": "09cbd04e87d0c5ab64aab08291b31883e4ea27e8d2c640710e0beb1995e86b9b"
+    },
+    "multidict": {
+      "version": "7.3.0",
+      "checked": 16,
+      "record_sha256": "af49ad5edba4073a7c1d2168d6ac2cb044786d9e328d96bbb74ef28758596c77"
+    },
+    "networkx": {
+      "version": "3.7",
+      "checked": 605,
+      "record_sha256": "0403c7ac1516dc6dc03a4f0d8256c3b5d333c5721e6ab116c9f2b37fdeb6eb30"
+    },
+    "numpy": {
+      "version": "2.2.3",
+      "checked": 872,
+      "record_sha256": "a8478b802fe01f4b9df6a8837527da28dd811a7e4c97f3f95aadf2d5e2ce1011"
+    },
+    "openpyxl": {
+      "version": "3.1.5",
+      "checked": 196,
+      "record_sha256": "89fb27b7b9ef96f6871e5f400b8aedf1f569856ac2594f0cf48ff0fbcd04ece0"
+    },
+    "packaging": {
+      "version": "26.4",
+      "checked": 30,
+      "record_sha256": "f126cfa5a988ba4ff9640e4bf3fd39c0f42fc05a83924b1cbd8e0e81fc2b0a55"
+    },
+    "pandas": {
+      "version": "2.2.3",
+      "checked": 1556,
+      "record_sha256": "6ff2d2cd97d82f75701af39423069dcf171bcd9327cb8644cb376eb443092e7f"
+    },
+    "physionet": {
+      "version": "0.11.0",
+      "checked": 49,
+      "record_sha256": "b9496f4e77ecf1d036e9b0dc269d1ddc4b5338f8408e84b53df4895ef0cb97dc"
+    },
+    "pillow": {
+      "version": "13.0.0",
+      "checked": 121,
+      "record_sha256": "27b08104088adf8fc31197a946ab4175580041ebd9c33e7fa64dde5e57ed9b4b"
+    },
+    "propcache": {
+      "version": "0.5.4",
+      "checked": 14,
+      "record_sha256": "a593bc95ba095ccd75803d473d409d31b6efb63665206e22aff9f89856ea9f40"
+    },
+    "pycparser": {
+      "version": "3.12",
+      "checked": 14,
+      "record_sha256": "82e22bb4a55fcfb3e999c69dcbf31cadd864bfdb818b530dbef6e4d9528bb1f7"
+    },
+    "pydantic": {
+      "version": "2.14.4",
+      "checked": 113,
+      "record_sha256": "2895cd5a7abc4cef227f8f4b4a0463638f3b38933070dd22f965d95f14ad2d8b"
+    },
+    "pydantic-core": {
+      "version": "2.50.5",
+      "checked": 12,
+      "record_sha256": "0479611a3bfd574c574e045f85bb8a90b7091e6cd8490629b9e27d503619b5fd"
+    },
+    "pyparsing": {
+      "version": "3.3.4",
+      "checked": 24,
+      "record_sha256": "b562072ad4e143d09065313066a4c781ffa2be40a36ddaa6e32be44a52a6ef7c"
+    },
+    "python-dateutil": {
+      "version": "4.0.0",
+      "checked": 27,
+      "record_sha256": "8eb8af9b580133411716fcc5be769bb547e537bc127a4a6ebf2d92e182e80cfd"
+    },
+    "pytz": {
+      "version": "2026.6",
+      "checked": 617,
+      "record_sha256": "9ac9c5626ec6f64645358ca2677b23cccdc4b7b70d659b7e7cf39cce0b12bc28"
+    },
+    "requests": {
+      "version": "2.34.2",
+      "checked": 27,
+      "record_sha256": "fc8c5216d0e865d815bd04cc240b5adc5d56f6c3dbe9aef3b4ea3b83d735bdfe"
+    },
+    "s3transfer": {
+      "version": "0.19.4",
+      "checked": 23,
+      "record_sha256": "57838ca293b95f7e569a583f279b92655444be3947b33ac8ed1ed7a70754daa8"
+    },
+    "scikit-learn": {
+      "version": "1.7.2",
+      "checked": 1027,
+      "record_sha256": "4cfd46d35f76b2fa72fd9912b3a9849444b1fa4b272de92d4e1524ae782e0285"
+    },
+    "scipy": {
+      "version": "1.18.1",
+      "checked": 1536,
+      "record_sha256": "483f156162db81c9305e925f7af6edc03b6a603d219aa8e5affbb163d24fba11"
+    },
+    "setuptools": {
+      "version": "84.2.1",
+      "checked": 349,
+      "record_sha256": "03f770e022ed5af62052917e3441590b97d7f58ee66e514c343861cc38866d47"
+    },
+    "soundfile": {
+      "version": "0.14.0",
+      "checked": 12,
+      "record_sha256": "75cd564af34c4ea6702b9fab357b397729770ad4a802b2c6805b54f5af5ed3ee"
+    },
+    "sympy": {
+      "version": "1.14.0",
+      "checked": 1572,
+      "record_sha256": "e6ca87c35ce602825a9d257d915c60ef416304abbed3f9be0c18ee522fddfc78"
+    },
+    "threadpoolctl": {
+      "version": "3.8.0",
+      "checked": 6,
+      "record_sha256": "f3ea93e99518e7bc1132af06a71f555473faa79328e0489c7aa92c9fd002b1ae"
+    },
+    "torch": {
+      "version": "2.15.0",
+      "checked": 12357,
+      "record_sha256": "c7145c691cfc9954ab703b05884114806f88ea730552a2907dfd0c38ef7d922a"
+    },
+    "torchvision": {
+      "version": "0.29.2",
+      "checked": 198,
+      "record_sha256": "a73c28f7c3d22cf5635606f97e4efdc41d9a2fa9c31354df47504b1d2d2afab4"
+    },
+    "tqdm": {
+      "version": "4.70.2",
+      "checked": 41,
+      "record_sha256": "ec6870b7852c24aa64c50fd742b691abe7666d8b6199e737ecac5b268657ce47"
+    },
+    "typing-extensions": {
+      "version": "4.16.0",
+      "checked": 6,
+      "record_sha256": "9e07fea845cac76293d927afa7157a14ecba39b318bc8af236b8de530b7656c1"
+    },
+    "typing-inspection": {
+      "version": "0.4.5",
+      "checked": 10,
+      "record_sha256": "8fdad294a7b5fa8c5e09bf85e4f22f9b3e140611b46e8a4d71d551cffde6e0fb"
+    },
+    "tzdata": {
+      "version": "2026.6",
+      "checked": 634,
+      "record_sha256": "7264b3a15cf0a62ca4fe8429e35ae78fe380d58878647cefc95c42f19210ad1e"
+    },
+    "urllib3": {
+      "version": "2.8.1",
+      "checked": 43,
+      "record_sha256": "e71a43485a721798b88d5b594def9b44800cec0d2f55bf3e972f7b33fbcd8b87"
+    },
+    "wfdb": {
+      "version": "6.3.0",
+      "checked": 53,
+      "record_sha256": "e78a63b5624c62c56493854f4da7bea0adecdfe2fc4962fb7c6965e96d0fbab0"
+    },
+    "yarl": {
+      "version": "1.25.1",
+      "checked": 18,
+      "record_sha256": "e4ea21d5886a70a2ad7fc48e6ae143ef668f9d88fe5a228cd29f12b9f6d31472"
+    }
+  },
+  "loaded": 28,
+  "smoke": {
+    "1": [
+      0,
+      150,
+      2,
+      248
+    ],
+    "2": [
+      38,
+      0,
+      1,
+      61
+    ],
+    "10": [
+      167,
+      0,
+      416,
+      0
+    ],
+    "11": [
+      37,
+      4,
+      43,
+      59
+    ]
+  }
+}

@@ -1,0 +1,216 @@
+{
+  "23": {
+    "sha256": "a12d613bad891cb15c8cefd12a958ccae8c70eba9ff382a167540016be1b09b0",
+    "train": 153,
+    "validation": {
+      "accuracy": 0.9183673469387755,
+      "balanced_accuracy": 0.903921568627451,
+      "sensitivity": 0.9411764705882353,
+      "specificity": 0.8666666666666667,
+      "precision": 0.9411764705882353,
+      "f1": 0.9411764705882353,
+      "auroc": 0.9647058823529412,
+      "auprc": 0.9864984940371393,
+      "brier": 0.06354036281179139,
+      "ece_10_bins": 0.08809523809523818,
+      "threshold": 0.34,
+      "confusion_tn_fp_fn_tp": [
+        13,
+        2,
+        2,
+        32
+      ],
+      "sample_count": 49,
+      "positive_count": 34,
+      "negative_count": 15,
+      "fp": 2,
+      "fn": 2,
+      "prevalence": 0.6938775510204082,
+      "majority": 0.6938775510204082,
+      "mean_probability": 0.6644217687074832,
+      "negative_class": {
+        "recall": 0.8666666666666667,
+        "precision": 0.8666666666666667,
+        "f1": 0.8666666666666667
+      },
+      "score_range": [
+        0.0,
+        1.0
+      ],
+      "accuracy_ci95": [
+        0.8367346938775511,
+        0.9795918367346939
+      ],
+      "uncertainty_unit": "row",
+      "sensitivity_ci95": [
+        0.80906393095719,
+        0.9837173447898772
+      ],
+      "specificity_ci95": [
+        0.6211801716767764,
+        0.9626387408969346
+      ],
+      "score_sha256": "250dded02b364a57bcb70538f5b336c0a74e9a3cf08823f4f526b6a6b62e0bbf",
+      "decision_sha256": "26ae957559913679c101b248b27042ba61629f67d3c6956e14cda9042b696648"
+    },
+    "exposed_test": {
+      "accuracy": 0.8571428571428571,
+      "balanced_accuracy": 0.8142857142857143,
+      "sensitivity": 0.9142857142857143,
+      "specificity": 0.7142857142857143,
+      "precision": 0.8888888888888888,
+      "f1": 0.9014084507042254,
+      "auroc": 0.9469387755102041,
+      "auprc": 0.9802700250706711,
+      "brier": 0.09671496598639456,
+      "ece_10_bins": 0.11680272108843533,
+      "threshold": 0.34,
+      "confusion_tn_fp_fn_tp": [
+        10,
+        4,
+        3,
+        32
+      ],
+      "sample_count": 49,
+      "positive_count": 35,
+      "negative_count": 14,
+      "fp": 4,
+      "fn": 3,
+      "prevalence": 0.7142857142857143,
+      "majority": 0.7142857142857143,
+      "mean_probability": 0.6408843537414965,
+      "negative_class": {
+        "recall": 0.7142857142857143,
+        "precision": 0.7692307692307693,
+        "f1": 0.7407407407407407
+      },
+      "score_range": [
+        0.0,
+        1.0
+      ],
+      "accuracy_ci95": [
+        0.7551020408163265,
+        0.9387755102040817
+      ],
+      "uncertainty_unit": "row",
+      "sensitivity_ci95": [
+        0.776207260341035,
+        0.9704176317330302
+      ],
+      "specificity_ci95": [
+        0.4535091567010681,
+        0.8827862135542308
+      ],
+      "score_sha256": "9564e3a8bb01a7124ee23ce21dbb9b5f8c4f7c484bd998ef4f04e465aa762ae4",
+      "decision_sha256": "2b5856e3d080457d7d8690405fe62a90c2b46f462262b83b1d272eade1a60a51"
+    },
+    "patient_keys": false
+  },
+  "25": {
+    "sha256": "61cc09d40a05f590284ab81850bfc1438067d214a3e1b6cd3da6bbfe53426381",
+    "train": 4672,
+    "validation": {
+      "accuracy": 0.9363867684478372,
+      "balanced_accuracy": 0.8730107526881721,
+      "sensitivity": 0.9933333333333333,
+      "specificity": 0.7526881720430108,
+      "precision": 0.9283489096573209,
+      "f1": 0.9597423510466989,
+      "auroc": 0.9839068100358422,
+      "auprc": 0.9949282956853374,
+      "brier": 0.04559879939142613,
+      "ece_10_bins": 0.06386597831303384,
+      "threshold": 0.28,
+      "confusion_tn_fp_fn_tp": [
+        70,
+        23,
+        2,
+        298
+      ],
+      "sample_count": 393,
+      "positive_count": 300,
+      "negative_count": 93,
+      "fp": 23,
+      "fn": 2,
+      "prevalence": 0.7633587786259542,
+      "majority": 0.7633587786259542,
+      "mean_probability": 0.7390900660678535,
+      "negative_class": {
+        "recall": 0.7526881720430108,
+        "precision": 0.9722222222222222,
+        "f1": 0.8484848484848485
+      },
+      "score_range": [
+        0.0024157868958476695,
+        1.0
+      ],
+      "accuracy_ci95": [
+        0.910941475826972,
+        0.9592875318066157
+      ],
+      "uncertainty_unit": "row",
+      "sensitivity_ci95": [
+        0.976022416749693,
+        0.9981698516420882
+      ],
+      "specificity_ci95": [
+        0.6561515181726164,
+        0.8291778084644638
+      ],
+      "score_sha256": "28d64559842be9eb13a0833ed34711850ed5339050bbf22ed48eef143a8cbc70",
+      "decision_sha256": "a3c2f87b064e00823751a9008437dbb90419cc2da6cde06514269be1bf2283f9"
+    },
+    "exposed_test": {
+      "accuracy": 0.7573033707865169,
+      "balanced_accuracy": 0.7057418762774789,
+      "sensitivity": 0.9961832061068703,
+      "specificity": 0.41530054644808745,
+      "precision": 0.7092391304347826,
+      "f1": 0.8285714285714286,
+      "auroc": 0.9513828056563635,
+      "auprc": 0.9647441886407991,
+      "brier": 0.10296873893501111,
+      "ece_10_bins": 0.09574931465725688,
+      "threshold": 0.28,
+      "confusion_tn_fp_fn_tp": [
+        76,
+        107,
+        1,
+        261
+      ],
+      "sample_count": 445,
+      "positive_count": 262,
+      "negative_count": 183,
+      "fp": 107,
+      "fn": 1,
+      "prevalence": 0.5887640449438202,
+      "majority": 0.5887640449438202,
+      "mean_probability": 0.6845133596010771,
+      "negative_class": {
+        "recall": 0.41530054644808745,
+        "precision": 0.987012987012987,
+        "f1": 0.5846153846153846
+      },
+      "score_range": [
+        0.00040260430507573744,
+        1.0
+      ],
+      "accuracy_ci95": [
+        0.7191011235955056,
+        0.7955056179775281
+      ],
+      "uncertainty_unit": "row",
+      "sensitivity_ci95": [
+        0.9787006077562465,
+        0.9993259241225373
+      ],
+      "specificity_ci95": [
+        0.3463628811021033,
+        0.48772105189828224
+      ],
+      "score_sha256": "6023164345e6ee00c980f9acbf1bad6aa994df48dc3a9d9ebc80ffe04196cf0d",
+      "decision_sha256": "0fac3f195b46c57e5a012b79bac17168f7c75267316cbae25647c5d6c76e7504"
+    },
+    "patient_keys": false
+  }
+}

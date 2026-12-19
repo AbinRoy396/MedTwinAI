@@ -1,0 +1,62 @@
+{
+  "seed": 164,
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+  "packages": {
+    "numpy": "2.5.4",
+    "pandas": "2.2.3",
+    "sklearn": "1.7.2",
+    "torch": "2.7.1+cpu",
+    "joblib": "1.6.0"
+  },
+  "baseline_verified": 28,
+  "extra_trees": {
+    "22": {
+      "parallel_hashes": 8,
+      "serial_hashes": 1,
+      "serial_sha256": "0aa4d86977c5b74e14d09e30f1ef8cf3c465204442cbf4ac3c7809beb73768d7",
+      "max_delta": 2.220446049250313e-16,
+      "changed_decisions": 0
+    },
+    "23": {
+      "parallel_hashes": 7,
+      "serial_hashes": 1,
+      "serial_sha256": "f9cf8ce87ae03c3d28defc2a490d89792b6916a838b7eb85708804ab3014aa1f",
+      "max_delta": 2.220446049250313e-16,
+      "changed_decisions": 0
+    },
+    "24": {
+      "parallel_hashes": 8,
+      "serial_hashes": 1,
+      "serial_sha256": "7e242b01d4b4bb849eb56a2c13e8a68ed488c320fa9bdcd4f1da6913b791e41f",
+      "max_delta": 2.220446049250313e-16,
+      "changed_decisions": 0
+    }
+  },
+  "old_candidates": {
+    "ckd": {
+      "repeated_dump_equal": true,
+      "round_trip_equal": false
+    },
+    "pima": {
+      "repeated_dump_equal": true,
+      "round_trip_equal": false
+    },
+    "ilpd": {
+      "repeated_dump_equal": true,
+      "round_trip_equal": false
+    },
+    "heart": {
+      "repeated_dump_equal": true,
+      "round_trip_equal": false
+    },
+    "stroke": {
+      "repeated_dump_equal": true,
+      "round_trip_equal": false
+    },
+    "ecg": {
+      "repeated_dump_equal": true,
+      "round_trip_equal": false
+    }
+  }
+}

@@ -1,0 +1,292 @@
+{
+  "1": {
+    "positive": {
+      "confusion_tn_fp_fn_tp": [
+        0,
+        150,
+        2,
+        248
+      ]
+    }
+  },
+  "2": {
+    "positive": {
+      "confusion_tn_fp_fn_tp": [
+        38,
+        0,
+        1,
+        61
+      ]
+    }
+  },
+  "3": {
+    "Atelectasis": {
+      "confusion_tn_fp_fn_tp": [
+        0,
+        154,
+        0,
+        80
+      ]
+    },
+    "Cardiomegaly": {
+      "confusion_tn_fp_fn_tp": [
+        166,
+        0,
+        68,
+        0
+      ]
+    },
+    "Consolidation": {
+      "confusion_tn_fp_fn_tp": [
+        201,
+        0,
+        33,
+        0
+      ]
+    },
+    "Edema": {
+      "confusion_tn_fp_fn_tp": [
+        189,
+        0,
+        45,
+        0
+      ]
+    },
+    "Pleural Effusion": {
+      "confusion_tn_fp_fn_tp": [
+        0,
+        167,
+        0,
+        67
+      ]
+    },
+    "Pneumonia": {
+      "confusion_tn_fp_fn_tp": [
+        0,
+        226,
+        0,
+        8
+      ]
+    },
+    "Pneumothorax": {
+      "confusion_tn_fp_fn_tp": [
+        226,
+        0,
+        8,
+        0
+      ]
+    }
+  },
+  "4": {
+    "positive": {
+      "confusion_tn_fp_fn_tp": [
+        0,
+        500,
+        0,
+        268
+      ]
+    }
+  },
+  "5": {
+    "positive": {
+      "confusion_tn_fp_fn_tp": [
+        86,
+        39,
+        15,
+        52
+      ]
+    }
+  },
+  "6": {
+    "NORM": {
+      "confusion_tn_fp_fn_tp": [
+        16,
+        8,
+        3,
+        21
+      ]
+    },
+    "MI": {
+      "confusion_tn_fp_fn_tp": [
+        38,
+        1,
+        6,
+        3
+      ]
+    },
+    "STTC": {
+      "confusion_tn_fp_fn_tp": [
+        36,
+        5,
+        1,
+        6
+      ]
+    },
+    "CD": {
+      "confusion_tn_fp_fn_tp": [
+        36,
+        2,
+        5,
+        5
+      ]
+    },
+    "HYP": {
+      "confusion_tn_fp_fn_tp": [
+        36,
+        2,
+        8,
+        2
+      ]
+    }
+  },
+  "8": {
+    "positive": {
+      "confusion_tn_fp_fn_tp": [
+        155,
+        33,
+        25,
+        80
+      ]
+    }
+  },
+  "9": {
+    "positive": {
+      "confusion_tn_fp_fn_tp": [
+        62,
+        4,
+        4,
+        52
+      ]
+    }
+  },
+  "10": {
+    "positive": {
+      "confusion_tn_fp_fn_tp": [
+        167,
+        0,
+        416,
+        0
+      ]
+    }
+  },
+  "11": {
+    "positive": {
+      "confusion_tn_fp_fn_tp": [
+        37,
+        4,
+        43,
+        59
+      ]
+    }
+  },
+  "16": {
+    "positive": {
+      "confusion_tn_fp_fn_tp": [
+        165,
+        69,
+        10,
+        380
+      ]
+    }
+  },
+  "19": {
+    "positive": {
+      "confusion_tn_fp_fn_tp": [
+        29,
+        4,
+        2,
+        26
+      ]
+    }
+  },
+  "20": {
+    "positive": {
+      "confusion_tn_fp_fn_tp": [
+        1069,
+        237,
+        4,
+        3
+      ]
+    }
+  },
+  "21": {
+    "positive": {
+      "confusion_tn_fp_fn_tp": [
+        656,
+        407,
+        10,
+        36
+      ]
+    }
+  },
+  "22": {
+    "positive": {
+      "confusion_tn_fp_fn_tp": [
+        38,
+        0,
+        3,
+        59
+      ]
+    }
+  },
+  "23": {
+    "positive": {
+      "confusion_tn_fp_fn_tp": [
+        23,
+        15,
+        3,
+        64
+      ]
+    }
+  },
+  "24": {
+    "positive": {
+      "confusion_tn_fp_fn_tp": [
+        27,
+        14,
+        20,
+        82
+      ]
+    }
+  },
+  "25": {
+    "positive": {
+      "confusion_tn_fp_fn_tp": [
+        118,
+        65,
+        9,
+        257
+      ]
+    }
+  },
+  "26": {
+    "positive": {
+      "confusion_tn_fp_fn_tp": [
+        20,
+        4,
+        10,
+        14
+      ]
+    }
+  },
+  "27": {
+    "positive": {
+      "confusion_tn_fp_fn_tp": [
+        10650,
+        1825,
+        89,
+        51
+      ]
+    }
+  },
+  "28": {
+    "positive": {
+      "confusion_tn_fp_fn_tp": [
+        657,
+        103,
+        16,
+        9
+      ]
+    }
+  }
+}

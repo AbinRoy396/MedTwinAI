@@ -1,5 +1,7 @@
-"""Replay the pinned heart artifact on official UCI site holdouts. No writes or fitting."""
+"""Replay the pinned heart artifact on official UCI site holdouts. No fitting."""
+import argparse
 import json
+from pathlib import Path
 
 from sklearn.metrics import (accuracy_score, average_precision_score, brier_score_loss,
                              confusion_matrix, f1_score, precision_score, roc_auc_score)
@@ -8,14 +10,15 @@ from ai.diseases.models import HeartDiseaseModel
 from ai.train_heart_benchmark import FEATURES, exclude_training_matches, load_site
 
 
-def main():
-    training, source = load_site("cleveland")
+def main(source_dir=None, output=None):
+    source_dir = Path(source_dir) if source_dir else None
+    training, source = load_site("cleveland", local=source_dir / "processed.cleveland.data" if source_dir else None)
     model = HeartDiseaseModel()
     if model.feature_names != FEATURES:
         raise RuntimeError("heart_feature_contract_mismatch")
     results = []
     for site in ("hungarian", "switzerland", "va"):
-        frame, provenance = load_site(site)
+        frame, provenance = load_site(site, local=source_dir / f"processed.{site}.data" if source_dir else None)
         held_out, excluded = exclude_training_matches(frame, training.drop_duplicates(subset=FEATURES))
         truth = held_out["target"]
         scores = model.model.predict_proba(held_out[FEATURES])[:, 1]
@@ -30,8 +33,15 @@ def main():
             "auroc": roc_auc_score(truth, scores), "auprc_average_precision": average_precision_score(truth, scores),
             "brier": brier_score_loss(truth, scores), "confusion_matrix": [[tn, fp], [fn, tp]],
         })
-    print(json.dumps({"training_reference": source, "threshold": model.threshold, "sites": results}, indent=2))
+    text = json.dumps({"training_reference": source, "threshold": model.threshold, "sites": results}, indent=2)
+    if output:
+        Path(output).write_text(text + "\n", encoding="utf-8")
+    print(text)
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--source-dir", type=Path)
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args()
+    main(args.source_dir, args.output)

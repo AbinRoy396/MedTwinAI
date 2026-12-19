@@ -10,7 +10,9 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from scipy.ndimage import uniform_filter1d
 from scipy.signal import butter, find_peaks, sosfiltfilt
 
-VERSION = "qrs-energy-1.3.0-r2"
+from ai.ecg_quality import quality_issue
+
+VERSION = "qrs-energy-1.3.0-r3"
 METHOD = ("Zero-phase 0.5–40 Hz Butterworth filtering, 5–20 Hz derivative energy, "
           "100 ms moving average and local absolute-extremum alignment.")
 LIMITS = ("Research only. Peaks are candidate QRS locations. Motion, pacing, ectopy and lead polarity "
@@ -122,17 +124,9 @@ def analyze(x: np.ndarray, fs: int) -> dict:
     def reject(reason: str) -> dict:
         return dict(quality="insufficient", reason=reason, peaks=[], measurements=None)
 
-    if not np.isfinite(x).all() or len(x) < 10*fs:
-        return reject("Incomplete or nonfinite waveform")
-    if np.ptp(x) < .08 or np.max(np.diff(np.r_[0, np.flatnonzero(np.diff(x))+1, len(x)])) >= .5*fs:
-        return reject("Flat signal or sustained dropout")
-    if np.max(abs(np.diff(x))) > 3:
-        return reject("Abrupt discontinuity")
-    # Repeated plateaus at the same signal rail suggest amplifier saturation.
-    for rail in (x.min(), x.max()):
-        edges = np.flatnonzero(np.diff(np.r_[False, x == rail, False]))
-        if np.count_nonzero(edges[1::2] - edges[::2] >= np.ceil(.020*fs)) >= 3:
-            return reject("Possible clipping at repeated amplitude limits")
+    issue = quality_issue(x[None, :], fs, 1)
+    if issue:
+        return reject(issue)
     y = sosfiltfilt(butter(3, [.5, 40], btype="bandpass", fs=fs, output="sos"), x)
     band = sosfiltfilt(butter(3, [5, 20], btype="bandpass", fs=fs, output="sos"), y)
     energy = uniform_filter1d(np.diff(band, prepend=band[0])**2, max(1, round(.1*fs)))

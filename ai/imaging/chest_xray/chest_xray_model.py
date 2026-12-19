@@ -158,7 +158,15 @@ class ChestXrayModel:
     
     def load_model(self, path: Path):
         checkpoint = load_verified_weights(path, map_location=self.device)
-        self.model.load_state_dict(checkpoint['model_state_dict'])
+        state = checkpoint['model_state_dict']
+        # Some released DenseNet checkpoints serialize the torchvision model
+        # directly (`features.*`, `classifier.*`), while this runtime wraps it
+        # under `backbone`. Remap only that exact namespace form and still use
+        # a strict state-dict load so shape/key mismatches fail closed.
+        if (state and any(key.startswith('features.') for key in state)
+                and not any(key.startswith('backbone.') for key in state)):
+            state = {f'backbone.{key}': value for key, value in state.items()}
+        self.model.load_state_dict(state, strict=True)
         self.threshold = checkpoint.get('threshold', self.threshold)
         self.target_classes = checkpoint.get('target_classes', self.target_classes)
         self.model_version = checkpoint.get('version', self.model_version)

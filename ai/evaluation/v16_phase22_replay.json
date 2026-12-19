@@ -1,0 +1,316 @@
+{
+  "validation_only": true,
+  "training_performed": false,
+  "models": [
+    {
+      "task": "ckd",
+      "artifact": "D:\\MedTwinAI-phase22\\artifacts\\phase22_ckd_extra_trees_leaf3.joblib",
+      "artifact_sha256": "a05e4a646262e61a8c10aa28ca03d9ac6b86f44ceb2966fe5a1614351b67d7f5",
+      "dataset": "UCI Chronic Kidney Disease",
+      "dataset_sha256": "0eeea8d17f5ad8792d854999d6ddf1602ec4e116616f6ccdfdaef0ba8109e694",
+      "split_method": "stratified duplicate-screened row holdout",
+      "train_count": 200,
+      "test_count": 100,
+      "feature_count": 24,
+      "feature_contract_matches": true,
+      "probability_output_shape": [
+        100,
+        2
+      ],
+      "finite_and_bounded_probabilities": true,
+      "logged_test_metrics": {
+        "accuracy": 0.97,
+        "balanced_accuracy": 0.9758064516129032,
+        "sensitivity": 0.9516129032258065,
+        "specificity": 1.0,
+        "precision": 1.0,
+        "f1": 0.9752066115702479,
+        "auroc": 1.0,
+        "auprc": 0.9999999999999999,
+        "brier": 0.019745185051768657,
+        "ece_10_bins": 0.0832513118661489,
+        "threshold": 0.42999999999999994,
+        "confusion_tn_fp_fn_tp": [
+          38,
+          0,
+          3,
+          59
+        ],
+        "sample_count": 100,
+        "positive_count": 62,
+        "negative_count": 38
+      },
+      "reproduced_test_metrics": {
+        "accuracy": 0.97,
+        "balanced_accuracy": 0.9758064516129032,
+        "sensitivity": 0.9516129032258065,
+        "specificity": 1.0,
+        "precision": 1.0,
+        "f1": 0.9752066115702479,
+        "auroc": 1.0,
+        "auprc": 0.9999999999999999,
+        "brier": 0.019745185051768654,
+        "ece_10_bins": 0.0832513118661489,
+        "threshold": 0.42999999999999994,
+        "confusion_tn_fp_fn_tp": [
+          38,
+          0,
+          3,
+          59
+        ],
+        "sample_count": 100,
+        "positive_count": 62,
+        "negative_count": 38
+      },
+      "metrics_match_run_log": true,
+      "mismatches": {},
+      "training_performed": false
+    },
+    {
+      "task": "diabetes_529",
+      "artifact": "D:\\MedTwinAI-phase22\\artifacts\\phase22_diabetes_529_extra_trees_leaf3.joblib",
+      "artifact_sha256": "53cf4f1582f9e21161267f0aa0d661d51bd324497af04135427f10939c26d87b",
+      "dataset": "UCI Early Stage Diabetes Risk Prediction",
+      "dataset_sha256": "f6bf14c5d2e939feccd78750da2542f131b78d80355ccf35f29554b1f03fcb97",
+      "split_method": "feature-profile grouped",
+      "train_count": 298,
+      "test_count": 105,
+      "feature_count": 16,
+      "feature_contract_matches": true,
+      "probability_output_shape": [
+        105,
+        2
+      ],
+      "finite_and_bounded_probabilities": true,
+      "logged_test_metrics": {
+        "accuracy": 0.8285714285714286,
+        "balanced_accuracy": 0.7802435192458759,
+        "sensitivity": 0.9552238805970149,
+        "specificity": 0.6052631578947368,
+        "precision": 0.810126582278481,
+        "f1": 0.8767123287671232,
+        "auroc": 0.9579732914375491,
+        "auprc": 0.979957489002185,
+        "brier": 0.08107352812612512,
+        "ece_10_bins": 0.1190917080157413,
+        "threshold": 0.14999999999999997,
+        "confusion_tn_fp_fn_tp": [
+          23,
+          15,
+          3,
+          64
+        ],
+        "sample_count": 105,
+        "positive_count": 67,
+        "negative_count": 38
+      },
+      "reproduced_test_metrics": {
+        "accuracy": 0.8285714285714286,
+        "balanced_accuracy": 0.7802435192458759,
+        "sensitivity": 0.9552238805970149,
+        "specificity": 0.6052631578947368,
+        "precision": 0.810126582278481,
+        "f1": 0.8767123287671232,
+        "auroc": 0.9579732914375491,
+        "auprc": 0.979957489002185,
+        "brier": 0.08107352812612512,
+        "ece_10_bins": 0.1190917080157413,
+        "threshold": 0.14999999999999997,
+        "confusion_tn_fp_fn_tp": [
+          23,
+          15,
+          3,
+          64
+        ],
+        "sample_count": 105,
+        "positive_count": 67,
+        "negative_count": 38
+      },
+      "metrics_match_run_log": true,
+      "mismatches": {},
+      "training_performed": false
+    },
+    {
+      "task": "liver",
+      "artifact": "D:\\MedTwinAI-phase22\\artifacts\\phase22_liver_extra_trees_leaf3.joblib",
+      "artifact_sha256": "a98361b63a409eb85efa7c9be42ec5db66d99c2c2cf67360f054d8b362b7fcbe",
+      "dataset": "UCI Indian Liver Patient Dataset",
+      "dataset_sha256": "dbb065e6bf2b226b6d9c04f066ddc0b45173861dfb3a4df83f3710d3927ef5de",
+      "split_method": "stratified duplicate-screened row holdout",
+      "train_count": 284,
+      "test_count": 143,
+      "feature_count": 10,
+      "feature_contract_matches": true,
+      "probability_output_shape": [
+        143,
+        2
+      ],
+      "finite_and_bounded_probabilities": true,
+      "logged_test_metrics": {
+        "accuracy": 0.7622377622377622,
+        "balanced_accuracy": 0.7312290769966523,
+        "sensitivity": 0.803921568627451,
+        "specificity": 0.6585365853658537,
+        "precision": 0.8541666666666666,
+        "f1": 0.8282828282828283,
+        "auroc": 0.7807269249163079,
+        "auprc": 0.8975984783614427,
+        "brier": 0.18698117601662279,
+        "ece_10_bins": 0.13232975197435992,
+        "threshold": 0.4499999999999999,
+        "confusion_tn_fp_fn_tp": [
+          27,
+          14,
+          20,
+          82
+        ],
+        "sample_count": 143,
+        "positive_count": 102,
+        "negative_count": 41
+      },
+      "reproduced_test_metrics": {
+        "accuracy": 0.7622377622377622,
+        "balanced_accuracy": 0.7312290769966523,
+        "sensitivity": 0.803921568627451,
+        "specificity": 0.6585365853658537,
+        "precision": 0.8541666666666666,
+        "f1": 0.8282828282828283,
+        "auroc": 0.7807269249163079,
+        "auprc": 0.8975984783614427,
+        "brier": 0.18698117601662279,
+        "ece_10_bins": 0.1323297519743599,
+        "threshold": 0.4499999999999999,
+        "confusion_tn_fp_fn_tp": [
+          27,
+          14,
+          20,
+          82
+        ],
+        "sample_count": 143,
+        "positive_count": 102,
+        "negative_count": 41
+      },
+      "metrics_match_run_log": true,
+      "mismatches": {},
+      "training_performed": false
+    },
+    {
+      "task": "ecg",
+      "artifact": "D:\\MedTwinAI-phase22\\artifacts\\phase22_ecg.pt",
+      "artifact_sha256": "fc6badf8e5720e83c84fe9f4c440e90f87b8e70ede4be4274e375a1a416bb9ef",
+      "input_sha256": "93807d9db86faa9b4f41339f02913f57f951bf69570e966522b9276cd65ed610",
+      "historical_training_device": "cuda",
+      "verification_inference_device": "cpu",
+      "state_dict_strict_load": true,
+      "test_count": 48,
+      "input_shape_per_sample": [
+        12,
+        1000
+      ],
+      "finite_and_bounded_scores": true,
+      "logged_test_metrics": {
+        "accuracy": 0.7083333333333334,
+        "precision": 0.7777777777777778,
+        "sensitivity": 0.5833333333333334,
+        "specificity": 0.8333333333333334,
+        "f1": 0.6666666666666666,
+        "auroc": 0.78125,
+        "average_precision": 0.7830593865087294,
+        "brier": 0.2267030294573941,
+        "confusion": [
+          [
+            20,
+            4
+          ],
+          [
+            10,
+            14
+          ]
+        ]
+      },
+      "reproduced_test_metrics": {
+        "accuracy": 0.7083333333333334,
+        "precision": 0.7777777777777778,
+        "sensitivity": 0.5833333333333334,
+        "specificity": 0.8333333333333334,
+        "f1": 0.6666666666666666,
+        "auroc": 0.78125,
+        "average_precision": 0.7830593865087294,
+        "brier": 0.22670303317173798,
+        "confusion": [
+          [
+            20,
+            4
+          ],
+          [
+            10,
+            14
+          ]
+        ]
+      },
+      "metrics_match_run_log": true,
+      "mismatches": {},
+      "training_performed": false
+    },
+    {
+      "task": "cxr",
+      "artifact": "D:\\MedTwinAI-phase22\\artifacts\\phase22_cxr.pt",
+      "artifact_sha256": "6621f59fcb3c8719ad990bf1d3652e26cb203a78e6897a65f76da658ed82690d",
+      "input_sha256": "e1792d3f03751cb101e99f19a63b3c1941436c988665f47853417b05be250cd8",
+      "historical_training_device": "cuda",
+      "verification_inference_device": "cpu",
+      "state_dict_strict_load": true,
+      "test_count": 449,
+      "input_shape_per_sample": [
+        1,
+        28,
+        28
+      ],
+      "finite_and_bounded_scores": true,
+      "logged_test_metrics": {
+        "accuracy": 0.8351893095768375,
+        "precision": 0.7981366459627329,
+        "sensitivity": 0.9661654135338346,
+        "specificity": 0.644808743169399,
+        "f1": 0.8741496598639455,
+        "auroc": 0.9146020789679116,
+        "average_precision": 0.9040053659981193,
+        "brier": 0.13041918755518664,
+        "confusion": [
+          [
+            118,
+            65
+          ],
+          [
+            9,
+            257
+          ]
+        ]
+      },
+      "reproduced_test_metrics": {
+        "accuracy": 0.8351893095768375,
+        "precision": 0.7981366459627329,
+        "sensitivity": 0.9661654135338346,
+        "specificity": 0.644808743169399,
+        "f1": 0.8741496598639455,
+        "auroc": 0.9146020789679116,
+        "average_precision": 0.9040053659981193,
+        "brier": 0.13041919130582963,
+        "confusion": [
+          [
+            118,
+            65
+          ],
+          [
+            9,
+            257
+          ]
+        ]
+      },
+      "metrics_match_run_log": true,
+      "mismatches": {},
+      "training_performed": false
+    }
+  ],
+  "all_metrics_match": true
+}

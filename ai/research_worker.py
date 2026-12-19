@@ -36,6 +36,11 @@ def artifact_bytes(root, filename, expected):
 def predict(model_id, root, body):
     task, _, _, columns = CONTRACTS[model_id]
     values = validate_inputs(model_id, body)
+    if task == "ecg":
+        from ai.ecg_quality import quality_issue
+
+        if quality_issue(values.leads, 100, 12):
+            raise ValueError("insufficient_ecg_quality")
     artifact = load_research_registry()["models"][model_id]["artifact"]
     raw = artifact_bytes(root, artifact["filename"], artifact["sha256"])
     if task in {"ecg", "cxr"}:
@@ -67,6 +72,8 @@ def predict(model_id, root, body):
         if payload.get("missingness_only", False):
             raise ValueError("checkpoint_contract_mismatch")
         model = payload.get("estimator", payload.get("model"))
+        if hasattr(model, "steps") and hasattr(model[-1], "n_jobs"):
+            model[-1].n_jobs = 1
         if tuple(model.classes_) != (0, 1) or model.n_features_in_ != len(columns):
             raise ValueError("checkpoint_contract_mismatch")
         if task != "sepsis_research_v1" and tuple(model.feature_names_in_) != columns:

@@ -1,5 +1,9 @@
 # MedTwinAI
 
+**v1.5 research lab** · [Guide](docs/V15_USER_GUIDE.md) · [Stroke history](docs/V15_STROKE_EVALUATION.md) · [ICU label transition](docs/V15_SEPSIS_EVALUATION.md) · [Data governance](docs/V15_DATASET_GOVERNANCE.md) · [Reproduction](docs/V15_REPRODUCIBILITY.md) · [Audit](docs/V15_FINAL_AUDIT.md) · [Demo](docs/V15_DEMO_SCRIPT.md)
+
+For supervised fictional scenarios only. The stroke experiment classifies survey history. The ICU experiment missed four of seven positive test cases and produced 237 false alerts. Neither score supports clinical decisions.
+
 **v1.4 medication evidence review** · [Guide](docs/V14_USER_GUIDE.md) · [Architecture](docs/V14_ARCHITECTURE.md) · [Benchmark](docs/V14_MEDICATION_EVALUATION.md) · [Security](docs/V14_SECURITY.md) · [Setup and audit](docs/V14_VERIFICATION.md) · [Demo](docs/V14_DEMO_SCRIPT.md) · [Draft notes](docs/V14_RELEASE_NOTES.md)
 
 The synthetic medication screen missed six of 24 documented interactions on the held-out reference challenge. An unanswered pair or a negative study endpoint cannot establish medication safety. No personalized medication response model is deployed.

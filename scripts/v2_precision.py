@@ -8,7 +8,7 @@ from scripts.v170_gru import GRU, ROOT, load_records
 
 
 @torch.inference_mode()
-def run():
+def run(report="v2/precision.json"):
     out = Path("ai/evaluation")
     info = json.loads((out / "v170/gru.json").read_text())
     path = ROOT / "gru.pt"
@@ -87,7 +87,7 @@ def run():
         max_margin_changed=float(abs(a[change] - t).max(initial=0)),
         positive_hours_changed=int(z["truth"][change].sum()),
     )
-    (out / "v2/precision.json").write_text(json.dumps(results, indent=2) + "\n")
+    (out / report).write_text(json.dumps(results, indent=2) + "\n")
 
 
 if __name__ == "__main__":

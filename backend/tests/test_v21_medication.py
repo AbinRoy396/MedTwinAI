@@ -3,7 +3,7 @@ import pandas as pd
 import pytest
 from types import SimpleNamespace
 
-from ai.medication import medication_ml as med
+from ai.medication import verified_inference as med
 
 
 def bundle(classes, labels, probabilities):

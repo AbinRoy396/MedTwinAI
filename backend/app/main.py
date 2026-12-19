@@ -46,7 +46,7 @@ from app.state_store import (
 )
 from ai.medication.medication_module import MedicationAssessmentInput as MedicationAssessmentServiceInput
 from ai.medication.medication_module import analyze_medication_assessment, recorded_allergy_matches as _recorded_allergy_matches
-from ai.medication.medication_ml import MedicationEvidenceError, predict_medication_intelligence
+from ai.medication.verified_inference import MedicationEvidenceError, predict_medication_intelligence
 from ai.ehr.ingestion import EHRIngestionPipeline, parse_encounter_date
 
 from ai.diseases.models import (

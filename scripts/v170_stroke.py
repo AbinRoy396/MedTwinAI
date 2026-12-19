@@ -93,6 +93,8 @@ def run():
             for name, idx in [
                 ("all", x[:, 0] >= 20),
                 ("under60", x[:, 0] < 60),
+                ("complete", np.isfinite(x).all(axis=1)),
+                ("incomplete", ~np.isfinite(x).all(axis=1)),
                 ("60plus", x[:, 0] >= 60),
             ]
         }

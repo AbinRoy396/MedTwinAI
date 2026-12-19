@@ -54,7 +54,25 @@ def probe(i, r):
     np.testing.assert_allclose(p.sum(axis=1), 1)
     np.testing.assert_allclose(p, m.predict_proba(x), atol=1e-12, rtol=0)
     np.testing.assert_array_equal(m.predict(x), m.classes_[p.argmax(1)])
+    adapter = None
+    if i in (12, 13, 14):
+        from ai.medication import verified_inference as med
+
+        expected = {12: med.ADR_LABELS, 13: med.DDI_LABELS, 14: med.OUTCOME_LABELS}[i]
+        for j in range(len(x)):
+            try:
+                aligned = med._probabilities(o, x.iloc[j], expected)
+            except med.MedicationEvidenceError:
+                if i != 13:
+                    raise
+                adapter = "WITHHELD"
+                continue
+            if i == 13:
+                raise ValueError("incomplete classes accepted")
+            np.testing.assert_array_equal([aligned[a] for a in classes], p[j].round(4))
+            adapter = "ALIGNED"
     return dict(
+        adapter=adapter,
         classes=classes,
         display_order=r["labels"],
         same_order=classes == r["labels"],

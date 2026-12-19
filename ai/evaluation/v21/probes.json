@@ -1,5 +1,6 @@
 {
   "7": {
+    "adapter": null,
     "classes": [
       0,
       1
@@ -15,6 +16,7 @@
     "synthetic_only": true
   },
   "12": {
+    "adapter": "ALIGNED",
     "classes": [
       "high",
       "low",
@@ -32,6 +34,7 @@
     "synthetic_only": true
   },
   "13": {
+    "adapter": "WITHHELD",
     "classes": [
       "major",
       "moderate",
@@ -50,6 +53,7 @@
     "synthetic_only": true
   },
   "14": {
+    "adapter": "ALIGNED",
     "classes": [
       "limited_or_no_response",
       "respond_well",
@@ -67,6 +71,7 @@
     "synthetic_only": true
   },
   "15": {
+    "adapter": null,
     "classes": [
       0,
       1
@@ -82,6 +87,7 @@
     "synthetic_only": true
   },
   "17": {
+    "adapter": null,
     "classes": [
       0,
       1
@@ -97,6 +103,7 @@
     "synthetic_only": true
   },
   "18": {
+    "adapter": null,
     "classes": [
       0,
       1

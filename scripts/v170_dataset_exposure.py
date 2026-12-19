@@ -1,4 +1,4 @@
-"""Generate a conservative dataset-exposure inventory from recorded v1.6.9 evidence.
+"""Generate a conservative dataset-exposure inventory through v1.7.0.
 
 Usage: python -m scripts.v170_dataset_exposure
 This tool never claims patient independence from dataset names or row hashes.
@@ -32,8 +32,19 @@ def build_registry(decisions, provenance):
             if not patient_verified:
                 record["patient_identity_verified_for_all"] = False
                 record["identity_limitations"].append(int(model_id))
+    # Treat these panels as exposed even if the private working files are absent.
+    for source, ids, size in [
+        ("PTB-XL 1.0.3 fold 10", [26], 400),
+        ("NHANES 2003-04", [21, 28], 4353),
+    ]:
+        records[source] = dict(
+            dataset=source, model_ids=ids, previously_scored=True,
+            untouched_confirmation_eligible=False,
+            patient_identity_verified_for_all=False,
+            identity_limitations=ids.copy(), observed_panel_sizes=[size] * len(ids),
+        )
     return {
-        "basis": "Previously scored v1.6.9 original-model panels only",
+        "basis": "Previously scored v1.6.9 panels and v1.7.0 replications",
         "warning": "Not an exhaustive training-data exposure inventory. All listed sources are previously examined and cannot be untouched confirmation cohorts.",
         "datasets": sorted(records.values(), key=lambda r: r["dataset"]),
     }

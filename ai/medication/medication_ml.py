@@ -439,6 +439,26 @@ def _ddi_findings_for_payload(payload: Dict[str, Any]) -> List[Dict[str, Any]]:
     return findings
 
 
+class MedicationEvidenceError(ValueError):
+    """An incomplete class contract cannot support a combined score."""
+
+
+def _probabilities(bundle, row, expected):
+    model = bundle['model']
+    classes = list(model.classes_)
+    labels = list(bundle['labels'])
+    if (len(set(classes)) != len(classes) or set(classes) != set(expected)
+            or labels != list(expected) or list(row.index) != list(bundle['feature_names'])):
+        raise MedicationEvidenceError("Unsupported medication model contract")
+    values = np.asarray(model.predict_proba(row.to_frame().T))
+    if (values.shape != (1, len(classes)) or not np.isfinite(values).all()
+            or not ((0 <= values) & (values <= 1)).all()
+            or not np.isclose(values.sum(), 1.0)):
+        raise MedicationEvidenceError("Invalid medication probability vector")
+    by_class = dict(zip(classes, values[0].round(4), strict=True))
+    return {label: float(by_class[label]) for label in labels}
+
+
 def predict_medication_intelligence(payload: Dict[str, Any]) -> MedicationModelPrediction:
     outcome_bundle = load_verified_joblib(OUTCOME_MODEL_PATH)
     adr_bundle = load_verified_joblib(ADR_MODEL_PATH)
@@ -449,8 +469,8 @@ def predict_medication_intelligence(payload: Dict[str, Any]) -> MedicationModelP
     ddi_model = ddi_bundle['model']
 
     feature_vector = _feature_row_for_payload(payload, payload.get('medication_name', ''))
-    outcome_probabilities = dict(zip(outcome_bundle['labels'], outcome_model.predict_proba(feature_vector.to_frame().T)[0].round(4)))
-    adr_probabilities = dict(zip(adr_bundle['labels'], adr_model.predict_proba(feature_vector.to_frame().T)[0].round(4)))
+    outcome_probabilities = _probabilities(outcome_bundle, feature_vector, OUTCOME_LABELS)
+    adr_probabilities = _probabilities(adr_bundle, feature_vector, ADR_LABELS)
     outcome_label = outcome_model.predict(feature_vector.to_frame().T)[0]
     adr_label = adr_model.predict(feature_vector.to_frame().T)[0]
 
@@ -474,7 +494,7 @@ def predict_medication_intelligence(payload: Dict[str, Any]) -> MedicationModelP
         'graph_path_strength': graph_features.get('graph_path_strength', 0.0),
         'graph_centrality': graph_features.get('graph_centrality', 0.0),
     }).reindex(DDI_FEATURE_COLUMNS, fill_value=0.0)
-    ddi_probabilities = dict(zip(ddi_bundle['labels'], ddi_model.predict_proba(ddi_row.to_frame().T)[0].round(4)))
+    ddi_probabilities = _probabilities(ddi_bundle, ddi_row, DDI_LABELS)
     ddi_label = ddi_model.predict(ddi_row.to_frame().T)[0]
     ddi_findings = _ddi_findings_for_payload(payload)
 

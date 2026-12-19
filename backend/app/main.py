@@ -46,7 +46,7 @@ from app.state_store import (
 )
 from ai.medication.medication_module import MedicationAssessmentInput as MedicationAssessmentServiceInput
 from ai.medication.medication_module import analyze_medication_assessment, recorded_allergy_matches as _recorded_allergy_matches
-from ai.medication.medication_ml import predict_medication_intelligence
+from ai.medication.medication_ml import MedicationEvidenceError, predict_medication_intelligence
 from ai.ehr.ingestion import EHRIngestionPipeline, parse_encounter_date
 
 from ai.diseases.models import (
@@ -3195,7 +3195,14 @@ def medication_intelligence(payload: MedicationIntelligenceInput):
             labs=labs, vitals=labs, egfr=egfr, hepatic_impairment=hepatic,
             weight_kg=timeline.patient.weight_kg, previous_response=None,
         )
-    model_prediction = predict_medication_intelligence(baseline_payload)
+    try:
+        model_prediction = predict_medication_intelligence(baseline_payload)
+    except MedicationEvidenceError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="Medication model output withheld due to incomplete or invalid evidence. "
+                   "Rule-based assessment remains separate.",
+        ) from exc
 
     if assessment.contraindications or assessment.recorded_allergy_matches or assessment.interactions:
         recommendation = "Review the catalog findings with a clinician before making a medication decision."

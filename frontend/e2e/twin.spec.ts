@@ -22,7 +22,7 @@ test("synthetic twin snapshot distinguishes measured history from uncalibrated s
     unit:"mL/min/1.73 m2",excluded:1,difference:-2.4,direction:"lower",
     baseline:projection(.1),alternative:projection(.12),disclaimer:"Synthetic fixture only.",
     evidence:{cutoff:summary.created_at,unavailable_at_cutoff:1,observed_span_days:60,
-      longest_gap_days:30,horizon_exceeds_history:true,calibrated:false},
+      days_since_reading:1,horizon_elapsed:false,longest_gap_days:30,horizon_exceeds_history:true,calibrated:false},
   };
   await page.route("**/*", async route=>{
     const req=route.request(), path=new URL(req.url()).pathname;
@@ -43,7 +43,16 @@ test("synthetic twin snapshot distinguishes measured history from uncalibrated s
   await expect(evidence.getByText("60 days")).toBeVisible();
   if(process.env.TWIN_FIXTURE_SCREENSHOT)
     await evidence.locator("..").screenshot({path:process.env.TWIN_FIXTURE_SCREENSHOT});
-  await page.setViewportSize({width:390,height:844});
+  await page.getByText("Model evidence and limits").click();
+  await expect(page.getByText("Independent passes")).toBeVisible();
+  await expect(evidence.getByText("Days since reading at cutoff")).toBeVisible();
+  for(const [width,height] of [[1920,1080],[1366,768],[1024,768],[768,1024],[390,844],[360,800]]){
+    await page.setViewportSize({width,height});
+    const panel=evidence.locator("..");
+    expect(await panel.evaluate(node=>node.scrollWidth<=node.clientWidth)).toBeTruthy();
+    if(process.env.V22_SCREENSHOTS==="1")
+      await panel.screenshot({path:"../docs/v22/twin-"+width+".png"});
+  }
   await expect(evidence.getByText("Excluded by time")).toBeVisible();
   expect(await evidence.evaluate(node=>node.scrollWidth<=node.clientWidth)).toBeTruthy();
 });

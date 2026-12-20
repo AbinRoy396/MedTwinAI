@@ -50,6 +50,8 @@ class Projection(BaseModel):
 
 class Evidence(BaseModel):
     cutoff: datetime
+    days_since_reading: int | None = None
+    horizon_elapsed: bool | None = None
     unavailable_at_cutoff: int
     observed_span_days: int
     longest_gap_days: int
@@ -114,6 +116,9 @@ def simulate(measurements: list[VitalSign], settings: Settings, *, cutoff: datet
         times = [utc(t) for t, _ in series]
         span = (times[-1] - times[0]).days if times else 0
         evidence = Evidence(cutoff=utc(cutoff), unavailable_at_cutoff=total-len(relevant),
+                            days_since_reading=(utc(cutoff)-times[-1]).days if times else None,
+                            horizon_elapsed=(baseline.points[-1].date <= utc(cutoff).date()
+                                             if baseline.points else None),
                             observed_span_days=span,
                             longest_gap_days=max(((b-a).days for a, b in zip(times, times[1:])), default=0),
                             horizon_exceeds_history=settings.horizon_days > span)

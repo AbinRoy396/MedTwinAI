@@ -133,3 +133,14 @@ def test_legacy_snapshot_has_unknown_cutoff():
     snapshot = simulate(readings(), Settings(indicator="egfr")).model_dump()
     snapshot.pop("evidence")
     assert Result.model_validate(snapshot).evidence is None
+
+def test_elapsed_projection_and_absent_history():
+    rows = readings()[:3]
+    for row in rows:
+        row.recorded_at = row.measured_at
+    opts = Settings(indicator="egfr", horizon_days=90)
+    cutoff = rows[-1].measured_at + timedelta(days=90)
+    evidence = simulate(rows, opts, cutoff=cutoff).evidence
+    assert evidence.days_since_reading == 90 and evidence.horizon_elapsed
+    missing = simulate([], opts, cutoff=cutoff).evidence
+    assert missing.days_since_reading is None and missing.horizon_elapsed is None

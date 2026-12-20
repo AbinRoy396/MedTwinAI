@@ -16,6 +16,7 @@ type Projection = {points:Point[]; slope_per_day:number|null};
 type Summary = {simulation_id:string; created_at:string; status:string; method_version:string; configuration:Config};
 type Run = Summary & {output:{
   evidence?: {
+    days_since_reading?:number|null; horizon_elapsed?:boolean|null;
     cutoff:string; unavailable_at_cutoff:number; observed_span_days:number;
     longest_gap_days:number; horizon_exceeds_history:boolean; calibrated:false;
   } | null;
@@ -41,6 +42,15 @@ function Comparison({run}:{run:Run}){
   return <div className="space-y-4" aria-live="polite">
     <p className="text-xs text-slate-300">Saved {new Date(run.created_at).toLocaleString()} · {c.horizon_days} days · {c.step_days}-day step · {c.slope_multiplier}× sensitivity</p>
     <p>{history.length} usable observations · {o.excluded} excluded · {o.unit} {last && "· Last reading "+day(last)}</p>
+    <details className="rounded-xl border border-slate-700 p-3 text-sm text-slate-300">
+      <summary className="cursor-pointer font-medium text-cyan-200">Model evidence and limits</summary>
+      <p className="my-2">This simulation extends a measured trend. Changing its slope explores an assumption. The shaded ranges have no verified coverage.</p>
+      <dl className="grid gap-2 sm:grid-cols-3">
+        {[["Technical checks","25 / 28"],["Numerical criteria","6 / 28"],["Independent passes","0 / 28"]].map(([label,value])=>
+          <div key={label} className="rounded-lg bg-slate-950 p-3"><dt>{label}</dt><dd className="text-xl text-white">{value}</dd></div>)}
+      </dl>
+      <p className="mt-2">V2.2 original model inventory, separate from this trend. Research only. Automated ECG diagnosis remains withheld.</p>
+    </details>
     {o.evidence ? <section aria-label="Simulation evidence" className="rounded-xl border border-slate-700 bg-slate-950 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h4 className="font-semibold text-white">Observation window</h4>
@@ -52,7 +62,12 @@ function Comparison({run}:{run:Run}){
         <div><dt>History span</dt><dd className="text-lg text-white">{history.length > 1 ? o.evidence.observed_span_days+" days" : "Unknown"}</dd></div>
         <div><dt>Longest gap</dt><dd className="text-lg text-white">{history.length > 1 ? o.evidence.longest_gap_days+" days" : "Unknown"}</dd></div>
         <div><dt>Excluded by time</dt><dd className="text-lg text-white">{o.evidence.unavailable_at_cutoff}</dd></div>
+        <div><dt>Days since reading at cutoff</dt><dd className="text-lg text-white">{o.evidence.days_since_reading ?? "Unknown"}</dd></div>
+        <div><dt>Usable readings</dt><dd className="text-lg text-cyan-200">{history.length}</dd></div>
+        <div><dt>Other exclusions</dt><dd className="text-lg text-white">{o.excluded-o.evidence.unavailable_at_cutoff}</dd></div>
       </dl>
+      {o.evidence.horizon_elapsed && <p className="mb-3 rounded-lg bg-amber-950 p-3 text-sm text-amber-100">Historical scenario only. The simulation ended on or before the cutoff date.</p>}
+      {!history.length && <p>No eligible readings were available at this cutoff.</p>}
       <p className="text-xs text-slate-300">Only readings measured and recorded by <time dateTime={o.evidence.cutoff}>{new Date(o.evidence.cutoff).toUTCString()}</time> were eligible. Durations show whole days.</p>
       {!o.reason && o.evidence.horizon_exceeds_history && <p className="mt-2 text-sm text-amber-200">The simulated horizon is longer than the observed history. The trend may not persist over this distance.</p>}
     </section> : <p className="text-sm text-amber-200">This earlier snapshot has no verified observation cutoff.</p>}

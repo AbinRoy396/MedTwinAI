@@ -21,7 +21,14 @@ def manifest(text):
         if (
             not re.fullmatch("[0-9a-f]{64}", digest)
             or not re.fullmatch(r"[A-Za-z0-9._/-]+", name)
-            or any(s in ("", ".", "..") for s in name.split("/"))
+            or any(
+                s in ("", ".", "..")
+                or s.endswith(".")
+                or re.fullmatch(
+                    r"(?i)(con|prn|aux|nul|com[1-9]|lpt[1-9])", s.split(".")[0]
+                )
+                for s in name.split("/")
+            )
         ):
             raise ValueError("invalid manifest")
         if name.lower() in entries:
@@ -44,7 +51,12 @@ def acquire(root, mode):
     user = input("PhysioNet username (local only) ").strip()
     if not re.fullmatch("[a-zA-Z0-9_.-]+", user):
         raise ValueError("username")
-    password = getpass("PhysioNet password (local only) ")
+    import warnings
+    from getpass import GetPassWarning
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", GetPassWarning)
+        password = getpass("PhysioNet password (local only) ")
     auth = "Basic " + b64encode((user + ":" + password).encode()).decode()
     del password
 
@@ -52,7 +64,11 @@ def acquire(root, mode):
         dst = root / name
         temp = dst.with_suffix(dst.suffix + ".part")
         for f in (dst, temp):
-            if not f.resolve().is_relative_to(root) or f.is_symlink():
+            if (
+                not f.resolve().is_relative_to(root)
+                or f.is_symlink()
+                or (f.exists() and (not f.is_file() or f.stat().st_nlink != 1))
+            ):
                 raise ValueError("path")
         if dst.exists():
             if digest and not verified(dst, digest):
@@ -78,6 +94,8 @@ def acquire(root, mode):
                 "Content-Range", ""
             ).startswith(f"bytes {offset}-"):
                 raise ValueError("range")
+            if response.status == 206 and not (offset and digest):
+                raise ValueError("unexpected partial reply")
             with temp.open("ab" if response.status == 206 else "wb") as f:
                 while block := response.read(262144):
                     if f.tell() + len(block) > 128 * 1024**2:
@@ -86,6 +104,10 @@ def acquire(root, mode):
         finally:
             conn.close()
         if digest and not verified(temp, digest):
+            # Quarantine mismatches so another attempt starts at byte zero.
+            from uuid import uuid4
+
+            temp.rename(temp.with_name(uuid4().hex + ".bad.part"))
             raise ValueError("integrity")
         if not digest:
             manifest(temp.read_text(encoding="utf8"))

@@ -10,6 +10,8 @@ RUN pip install --no-cache-dir -r /app/backend/requirements-demo.txt
 RUN groupadd --gid 10001 medtwin && useradd --uid 10001 --gid medtwin --no-create-home medtwin \
     && install -d -o medtwin -g medtwin -m 0700 /var/lib/medtwinai
 COPY digital_twin /app/digital_twin
+# Cross-check the frontend evidence register against the archived audit in CI.
+COPY frontend/app/research-inventory.json /app/frontend/app/research-inventory.json
 
 FROM base AS demo
 COPY ai /app/ai

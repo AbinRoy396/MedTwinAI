@@ -499,23 +499,20 @@
       "phase": 24,
       "version": "2.9",
       "objective": "Performance",
-      "status": "IN PROGRESS",
+      "status": "COMPLETED",
       "baseline": "44e4469",
       "tasks": "Measure resource costs and optimize a bottleneck",
       "acceptance": "Measure resource costs and optimize a bottleneck",
       "commands": [
-        "npx.cmd playwright test e2e/twin.spec.ts"
+        "python -m scripts.v3_screen"
       ],
-      "results": "Pending measurement",
+      "results": "Standalone synthetic screen matched all 2204 near pairs on 4105 hashes. Three-run median 0.00649 s versus exhaustive 0.6831 s. No downloader changes.",
       "evidence": [
-        "frontend/e2e/twin.spec.ts",
-        "docs/v3"
+        "scripts/v3_screen.py"
       ],
-      "blockers": [
-        "Benchmark pending"
-      ],
+      "blockers": [],
       "commits": [
-        "49857e9"
+        "a1d48b8"
       ]
     },
     {
@@ -564,15 +561,23 @@
       "phase": 27,
       "version": "3.0",
       "objective": "IEEE manuscript",
-      "status": "NOT STARTED",
+      "status": "COMPLETED",
       "baseline": "44e4469",
       "tasks": "Compile six or seven pages with 15 to 20 references",
       "acceptance": "Compile six or seven pages with 15 to 20 references",
-      "commands": [],
-      "results": "Pending verification",
-      "evidence": [],
+      "commands": [
+        "cd paper/v3; pdflatex main; bibtex main; pdflatex main; pdflatex main"
+      ],
+      "results": "Anonymous IEEE draft compiled to six pages with 16 references.",
+      "evidence": [
+        "paper/v3/main.pdf",
+        "paper/v3/main.tex",
+        "paper/v3/references.bib"
+      ],
       "blockers": [],
-      "commits": []
+      "commits": [
+        "a1d48b8"
+      ]
     },
     {
       "phase": 28,

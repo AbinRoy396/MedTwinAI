@@ -48,10 +48,32 @@ test("synthetic twin snapshot distinguishes measured history from uncalibrated s
   for(const [width,height] of [[1920,1080],[1366,768],[1024,768],[768,1024],[390,844],[360,800]]){
     await page.setViewportSize({width,height});
     expect(await explorer.evaluate(n=>n.scrollWidth<=n.clientWidth && n.getBoundingClientRect().right<=window.innerWidth)).toBeTruthy();
-    if(process.env.V25_SCREENSHOTS==="1") await explorer.locator("..").screenshot({path:"../docs/v25/evidence-"+width+".png"});
+    if(process.env.V3_SCREENSHOTS==="1") await explorer.locator("..").screenshot({path:"../docs/v3/evidence-"+width+".png"});
+  }
+  for(const format of ["JSON","CSV"]){
+    const event=page.waitForEvent("download");
+    await explorer.getByRole("button",{name:format,exact:true}).click();
+    const file=await event;
+    const content=(await import("node:fs")).readFileSync(await file.path(),"utf8");
+    expect(content).not.toContain("safety-One");
+    expect(format==="JSON"?JSON.parse(content).length:content.split("\r\n").length-1).toBe(6);
   }
   await menu.click();
   await page.getByText(/Digital twin .* Experimental trends/).click();
+  const anatomy=page.getByText(/Explore anatomy/);
+  await anatomy.press("Enter");
+  await page.getByRole("button",{name:"Kidneys",exact:true}).click();
+  await page.getByRole("button",{name:"Back view"}).click();
+  await page.getByRole("slider",{name:"Rotation in degrees"}).press("ArrowLeft");
+  await expect(page.getByText("175\u00b0")).toBeVisible();
+  await expect(page.getByText(/Toward the back/)).toBeVisible();
+  for(const width of [360,390,768,1024,1366,1920]){
+    await page.setViewportSize({width,height:900});
+    const box=anatomy.locator("..");
+    expect(await box.evaluate(n=>n.scrollWidth<=n.clientWidth && n.getBoundingClientRect().right<=window.innerWidth)).toBeTruthy();
+    if(process.env.V3_SCREENSHOTS==="1")await box.screenshot({path:"../docs/v3/anatomy-"+width+".png"});
+  }
+  await anatomy.press("Enter");
   await page.getByRole("button",{name:/90 days .* experimental/}).click();
   const evidence=page.getByRole("region",{name:"Simulation evidence"});
   await expect(evidence.getByText(/Uncalibrated/)).toBeVisible();
@@ -75,8 +97,8 @@ test("synthetic twin snapshot distinguishes measured history from uncalibrated s
     const panel=evidence.locator("..");
     expect(await panel.evaluate(node=>node.getBoundingClientRect().right<=window.innerWidth && node.getBoundingClientRect().left>=0)).toBeTruthy();
     expect(await panel.evaluate(node=>node.scrollWidth<=node.clientWidth)).toBeTruthy();
-    if(process.env.V25_SCREENSHOTS==="1")
-      await panel.screenshot({path:"../docs/v25/twin-"+width+".png"});
+    if(process.env.V3_SCREENSHOTS==="1")
+      await panel.screenshot({path:"../docs/v3/twin-"+width+".png"});
   }
   await expect(evidence.getByText("Excluded by time")).toBeVisible();
   expect(await evidence.evaluate(node=>node.scrollWidth<=node.clientWidth)).toBeTruthy();

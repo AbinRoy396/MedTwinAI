@@ -1,6 +1,7 @@
 "use client";
 
 import {useEffect, useState, useRef} from "react";
+import Anatomy from "./anatomy";
 import {apiFetch, apiUrl} from "./workspace-session";
 
 const indicators = [
@@ -95,7 +96,7 @@ function Comparison({run}:{run:Run}){
         {[["Technical checks","25 / 28"],["Numerical criteria","6 / 28"],["Independent passes","0 / 28"]].map(([label,value])=>
           <div key={label} className="rounded-lg bg-slate-950 p-3"><dt>{label}</dt><dd className="text-xl text-white">{value}</dd></div>)}
       </dl>
-      <p className="mt-2">V2.5 original model inventory, separate from this trend. Research only. Automated ECG diagnosis remains withheld.</p>
+      <p className="mt-2">V3 original model inventory, separate from this trend. Research only. Automated ECG diagnosis remains withheld.</p>
     </details>
     {o.evidence ? <section aria-label="Simulation evidence" className="rounded-xl border border-slate-700 bg-slate-950 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -203,6 +204,7 @@ export default function TwinSimulator({patientId,name}:{patientId:string;name?:s
     <summary className="cursor-pointer text-lg font-semibold">Digital twin · Experimental trends</summary>
     <div className="mt-4 space-y-4">
       <p>Research only · {name || "Selected patient"} · Uses dated twin measurements. Each comparison saves a snapshot, including insufficient data.</p>
+      <Anatomy/>
       <form onSubmit={e=>{e.preventDefault();const data=new FormData(e.currentTarget);
         void load("",{indicator,horizon_days:Number(data.get("days")),step_days:Number(data.get("step")),slope_multiplier:Number(data.get("factor"))});}}>
         <fieldset disabled={busy} className="grid gap-3 sm:grid-cols-2">

@@ -10,6 +10,16 @@ export default function ResearchEvidence(){
   const [stage,setStage]=useState(2);
   const [filter,setFilter]=useState("All");
   const results=inventory.filter(row=>filter==="All"||row.status[stage]===filter);
+  function download(format:"json"|"csv"){
+    const rows=results.map(r=>({id:r.id,model:r.name,technical:r.status[0],numerical:r.status[1],independent:r.status[2],use:"Research only"}));
+    const text=format==="json"?JSON.stringify(rows,null,2):
+      ["id,model,technical,numerical,independent,use",...rows.map(r=>Object.values(r).map(v=>'"'+v.replaceAll('"','""')+'"').join(","))].join("\r\n");
+    const link=document.createElement("a");
+    link.href=URL.createObjectURL(new Blob([text],{type:format==="json"?"application/json":"text/csv"}));
+    link.download="medtwin-research."+format;
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+  }
   return <details className="rounded-2xl border border-slate-700 bg-slate-900 p-4 text-slate-100 print:hidden">
     <summary className="cursor-pointer font-semibold text-cyan-200">Research evidence · 28 original models</summary>
     <section aria-label="Evidence explorer" className="mt-4 space-y-4">
@@ -28,6 +38,10 @@ export default function ResearchEvidence(){
           </select>
         </label>
         <span className="text-sm text-slate-300" role="status">{results.length} of 28 models</span>
+      </div>
+      <div className="flex flex-wrap items-center gap-3 text-sm">
+        <span>Export filtered models</span>
+        {(["json","csv"] as const).map(format=><button className="rounded-lg border border-cyan-700 px-3 py-2 disabled:opacity-50" disabled={!results.length} key={format} onClick={()=>download(format)}>{format.toUpperCase()}</button>)}
       </div>
       <ul className="max-h-72 overflow-auto rounded-xl bg-slate-950 p-2" tabIndex={0} aria-label="Model results">
         {results.map(row=><li key={row.id} className="flex flex-wrap items-center gap-2 border-b border-slate-800 p-2 text-sm">

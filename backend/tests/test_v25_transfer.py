@@ -98,3 +98,42 @@ def test_interrupted_download_rejects_wrong_offset(monkeypatch, tmp_path):
         v.acquire(tmp_path.resolve(), "test")
     assert conn.request.call_args.kwargs["headers"]["Range"] == "bytes=1-"
     assert part.read_bytes() == b"x"
+
+
+@pytest.mark.parametrize(
+    "roster",
+    ["prior", {"prior": True}, [""], [" prior"], [None], [False], ["prior", "prior"]],
+)
+def test_malformed_prior_roster_is_never_accepted(roster):
+    b = cohort()
+    b["previous_subjects"] = roster
+    b["eligible"][0]["subject"] = "prior"
+    with pytest.raises(ValueError, match="roster"):
+        evaluate(b)
+
+
+def test_valid_roster_overlap_is_rejected():
+    b = cohort()
+    b["previous_subjects"] = ["other", "s499"]
+    with pytest.raises(ValueError, match="overlap"):
+        evaluate(b)
+
+
+def test_duplicate_json_keys_cannot_override_evidence():
+    from scripts.v25_transfer import read_bundle
+
+    for raw in [
+        '{"authorization":false,"authorization":true}',
+        '{"eligible":[{"reference":"unmarked","reference":"pneumonia"}]}',
+        '{"screened":NaN}',
+    ]:
+        with pytest.raises(ValueError):
+            read_bundle(raw)
+
+
+@pytest.mark.parametrize("screened", [500.5, "500", True, 499, 1398])
+def test_invalid_screened_count(screened):
+    b = cohort()
+    b["screened"] = screened
+    with pytest.raises(ValueError):
+        evaluate(b)

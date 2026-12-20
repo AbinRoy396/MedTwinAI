@@ -1,5 +1,13 @@
 # MedTwinAI
 
+## V3 research edition
+
+Explore a fictional longitudinal chart, compare scenarios and inspect the evidence behind 28 original model instances. **Zero models have independent acceptance.** Automated ECG diagnosis and combined medication predictions remain withheld.
+
+[Synthetic demonstration and audit](docs/v3/README.md) · [Model cards](docs/V3_MODEL_CARDS.md) · [Execution tracker](docs/V3_MASTER_EXECUTION_TRACKER.md) · [IEEE manuscript](paper/v3/main.pdf) · [Engineering report](docs/v3/defense/report.pdf) · [Editable presentation](docs/v3/defense/defense.pptx)
+
+### Historical research lab
+
 **v1.5 research lab** · [Guide](docs/V15_USER_GUIDE.md) · [Stroke history](docs/V15_STROKE_EVALUATION.md) · [ICU label transition](docs/V15_SEPSIS_EVALUATION.md) · [Data governance](docs/V15_DATASET_GOVERNANCE.md) · [Reproduction](docs/V15_REPRODUCIBILITY.md) · [Audit](docs/V15_FINAL_AUDIT.md) · [Demo](docs/V15_DEMO_SCRIPT.md)
 
 For supervised fictional scenarios only. The stroke experiment classifies survey history. The ICU experiment missed four of seven positive test cases and produced 237 false alerts. Neither score supports clinical decisions.

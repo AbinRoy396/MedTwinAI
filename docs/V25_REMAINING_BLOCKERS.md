@@ -1,0 +1,3 @@
+# External requirements
+
+The authorized licensee should verify secure isolation and request provider clarification of site attribution, explicit pneumonia negatives and legitimate subject grouping. Never recover identity from pixels. Obtain verified blinded score exports only after [protocol clearance](V25_INDEPENDENT_VALIDATION.md). No credentials or private records in chat. Obtain ECG reference adjudication and training roster, keyed external structured cohorts, temporal onset and incident endpoints and adjudicated medication controls. Continue UI coverage, clean retraining replication and governance review separately.

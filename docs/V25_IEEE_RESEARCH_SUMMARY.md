@@ -1,0 +1,5 @@
+# Robustness and abstention in a multi-model research platform
+
+We audited 28 fixed artifacts, compared temporal ECG architectures with matched out-of-fold predictions, probed image framing and tabular feature availability, and resampled validation stays. [Results](V25_CANDIDATE_RESULTS.md) show increased sensitivity at a specificity cost for residual ECG blocks, increased stress accuracy with additional clean misses after border exchange, and frequent alert delay despite reduced burden. [Figures](../ai/evaluation/v25/ecg.png) and [methods](V25_STATISTICAL_ANALYSIS.md) support transparent negative-result reporting.
+
+Selection bias, uncertain subject linkage, retrospective labels and prior test exposure preclude independent acceptance. No restricted records accessed, treatment recommendations made or approvals inferred. External adjudication and prospective evaluation are future work. Suitable for a methods draft subject to independent statistical, authorship, ethics and data-use review.

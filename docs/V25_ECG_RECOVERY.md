@@ -1,0 +1,5 @@
+# Temporal architecture experiment
+
+Matched 1,447 PTB-XL development subjects with training digest and exclusions from the previous study. Five stratified folds, deterministic seed 250 plus fold, eight epochs, AdamW, two convolutional blocks, threshold .50. Same data and optimizer with or without residual connections. Plain CNN specificity .8432 and AUROC .9149 (95% .8990 to .9281) but sensitivity .8369. Residual sensitivity .8631 and specificity .7654, AUROC .9061 (.8896 to .9197). Residual gained 77 and lost 122 correct classifications, Holm p .0122. Neither meets all development objectives. No promotion.
+
+[Figure](../ai/evaluation/v25/ecg.png). Quality and score-margin filtering reduced plain CNN error from .1607 to .1100 while coverage dropped .9765 to .8293. Exploratory only. V2.4 perturbation findings still apply to the earlier comparator. New architectures have no device or rhythm-specific confirmation. [External engineering](V25_DATASET_REGISTER.md) uses the earlier frozen binary research bundle. No five-output training roster recovered. Automated diagnosis WITHHELD.

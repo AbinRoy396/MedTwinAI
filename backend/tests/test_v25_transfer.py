@@ -70,3 +70,31 @@ def test_dashboard_matches_audit():
         assert row["status"] == [
             matrix[row["id"]][k] for k in ("technical", "performance", "independent")
         ]
+
+
+def test_interrupted_download_rejects_wrong_offset(monkeypatch, tmp_path):
+    from scripts import v24_vindr as v
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+    import hashlib
+
+    monkeypatch.setattr(v, "ROOT", tmp_path.resolve())
+    monkeypatch.setattr(v.sys, "stdin", SimpleNamespace(isatty=lambda: True))
+    monkeypatch.setattr("builtins.input", lambda prompt: "example")
+    monkeypatch.setattr(v, "getpass", lambda prompt: "fixture")
+    h = hashlib.sha256(b"xyz").hexdigest()
+    (tmp_path / "SHA256SUMS.txt").write_text(
+        "".join(f"{h}  test/{i}.dicom\n" for i in range(1397))
+    )
+    (tmp_path / "test").mkdir()
+    part = tmp_path / "test/0.dicom.part"
+    part.write_bytes(b"x")
+    conn = Mock()
+    conn.getresponse.return_value = SimpleNamespace(
+        status=206, getheader=lambda k, default: "bytes 2-2/3"
+    )
+    monkeypatch.setattr(v, "HTTPSConnection", lambda *args, **kw: conn)
+    with pytest.raises(ValueError, match="range"):
+        v.acquire(tmp_path.resolve(), "test")
+    assert conn.request.call_args.kwargs["headers"]["Range"] == "bytes=1-"
+    assert part.read_bytes() == b"x"

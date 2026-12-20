@@ -11,15 +11,16 @@
       "tasks": "Reconcile V2.5 with Git and prior decisions",
       "acceptance": "Reconcile V2.5 with Git and prior decisions",
       "commands": [
-        "python -m scripts.v3_registry; git log -5 --oneline"
+        "python -m scripts.v3_audit --originals"
       ],
-      "results": "Git and historical V2.5 evidence inspected",
+      "results": "Verified all 28 original binaries by SHA-256. No change to policy or weights.",
       "evidence": [
-        "docs/V25_BASELINE_AUDIT.md"
+        "docs/V25_BASELINE_AUDIT.md",
+        "scripts/v3_audit.py"
       ],
       "blockers": [],
       "commits": [
-        "3c81193"
+        "84e94a9"
       ]
     },
     {
@@ -31,7 +32,8 @@
       "tasks": "Cover all 28 instances with source, thresholds and limits",
       "acceptance": "Cover all 28 instances with source, thresholds and limits",
       "commands": [
-        "python -m scripts.v3_registry; git log -5 --oneline"
+        "python -m scripts.v3_registry; git log -5 --oneline",
+        "Get-Content docs/V3_MODEL_CARDS.md"
       ],
       "results": "28 instance cards with thresholds and hashes",
       "evidence": [
@@ -156,7 +158,8 @@
       "tasks": "Check locked image transfer and perturbation findings",
       "acceptance": "Check locked image transfer and perturbation findings",
       "commands": [
-        "python -m scripts.v3_registry; git log -5 --oneline"
+        "python -m scripts.v3_registry; git log -5 --oneline",
+        "Get-Content docs/V25_IMAGING_RECOVERY.md"
       ],
       "results": "Prior image trials and offline gates reviewed",
       "evidence": [
@@ -200,7 +203,8 @@
       "tasks": "Quantify tradeoffs and timing limitations",
       "acceptance": "Quantify tradeoffs and timing limitations",
       "commands": [
-        "python -m scripts.v3_registry; git log -5 --oneline"
+        "python -m scripts.v3_registry; git log -5 --oneline",
+        "Get-Content docs/V25_SEPSIS_STROKE.md"
       ],
       "results": "Prior timing and subgroup failures retained",
       "evidence": [
@@ -222,17 +226,18 @@
       "tasks": "Check new compatible sources and access",
       "acceptance": "Check new compatible sources and access",
       "commands": [
-        "python -m scripts.v3_registry; git log -5 --oneline"
+        "Reviewed https://physionet.org/content/ptb-xl-plus/1.0.1/"
       ],
-      "results": "PTB-XL+ derives from exposed PTB-XL",
+      "results": "PTB-XL+ shares the parent population. Prior external rhythm labels remain incompatible.",
       "evidence": [
+        "docs/v3/README.md",
         "docs/V25_DATASET_REGISTER.md"
       ],
       "blockers": [
-        "Independent source pending"
+        "Independent cohort with matching outcomes unavailable"
       ],
       "commits": [
-        "3c81193"
+        "e334f21"
       ]
     },
     {
@@ -244,7 +249,8 @@
       "tasks": "Require lawful patient separation and matched outcomes",
       "acceptance": "Require lawful patient separation and matched outcomes",
       "commands": [
-        "python -m scripts.v3_registry; git log -5 --oneline"
+        "python -m scripts.v3_registry; git log -5 --oneline",
+        "Get-Content docs/V25_INDEPENDENT_VALIDATION.md"
       ],
       "results": "No new eligible cohort",
       "evidence": [
@@ -433,23 +439,21 @@
       "phase": 21,
       "version": "2.9",
       "objective": "Research exports",
-      "status": "PARTIAL",
+      "status": "COMPLETED",
       "baseline": "44e4469",
       "tasks": "Generate PDF, JSON and CSV without patient data",
       "acceptance": "Generate PDF, JSON and CSV without patient data",
       "commands": [
-        "npx.cmd playwright test e2e/twin.spec.ts"
+        "powershell.exe -File scripts/v3_demo.ps1"
       ],
-      "results": "JSON and CSV downloads tested",
+      "results": "Verified six filtered records in JSON, CSV and PDF preview with no synthetic patient ID.",
       "evidence": [
-        "frontend/e2e/twin.spec.ts",
-        "docs/v3"
+        "frontend/app/research-evidence.tsx",
+        "frontend/e2e/twin.spec.ts"
       ],
-      "blockers": [
-        "PDF pending"
-      ],
+      "blockers": [],
       "commits": [
-        "49857e9"
+        "84e94a9"
       ]
     },
     {
@@ -524,17 +528,21 @@
       "tasks": "Verify local suites and remote workflows",
       "acceptance": "Verify local suites and remote workflows",
       "commands": [
-        "python -m pytest backend/tests -q"
+        "python -m pytest backend/tests -q; powershell.exe -File scripts/v3_demo.ps1; python -m scripts.v3_audit"
       ],
-      "results": "Local backend and browser checks",
+      "results": "Local backend 798 passed and 119 skipped. TypeScript, build, six browser checks and public audit passed. Production npm audit found zero vulnerabilities.",
       "evidence": [
-        "backend/tests/test_v3_encounter.py"
+        "scripts/v3_demo.ps1",
+        "docs/v3/README.md",
+        ".github/workflows/ci.yml"
       ],
       "blockers": [
-        "CI pending"
+        "See PR 8 for remote checks. Environment-dependent skips remain."
       ],
       "commits": [
-        "49857e9"
+        "49857e9",
+        "84e94a9",
+        "e334f21"
       ]
     },
     {
@@ -546,15 +554,18 @@
       "tasks": "Check comparisons, uncertainty and exposure limits",
       "acceptance": "Check comparisons, uncertainty and exposure limits",
       "commands": [
-        "python -m scripts.v3_registry; git log -5 --oneline"
+        "python -m scripts.v3_audit"
       ],
-      "results": "Historical comparisons and exposure limitations reviewed",
+      "results": "Verified confusion-derived metrics and inspected historical exposure, timing and multiplicity. Within-class reordering cannot be excluded by aggregate checks alone.",
       "evidence": [
-        "docs/V25_STATISTICAL_ANALYSIS.md"
+        "ai/evaluation/v3/ecg_pair.json",
+        "docs/V25_STATISTICAL_ANALYSIS.md",
+        "docs/v3/README.md"
       ],
       "blockers": [],
       "commits": [
-        "3c81193"
+        "3c81193",
+        "84e94a9"
       ]
     },
     {
@@ -583,71 +594,111 @@
       "phase": 28,
       "version": "3.0",
       "objective": "B.Tech report",
-      "status": "NOT STARTED",
+      "status": "COMPLETED",
       "baseline": "44e4469",
       "tasks": "Deliver DOCX and PDF with architecture diagrams",
       "acceptance": "Deliver DOCX and PDF with architecture diagrams",
-      "commands": [],
-      "results": "Pending verification",
-      "evidence": [],
+      "commands": [
+        "Word ExportAsFixedFormat; PyMuPDF page inspection"
+      ],
+      "results": "13-page anonymous engineering report with two architecture flows and registry appendices. Inspected rendered pages.",
+      "evidence": [
+        "docs/v3/defense/report.docx",
+        "docs/v3/defense/report.pdf"
+      ],
       "blockers": [],
-      "commits": []
+      "commits": [
+        "5da560a"
+      ]
     },
     {
       "phase": 29,
       "version": "3.0",
       "objective": "Defense materials",
-      "status": "NOT STARTED",
+      "status": "COMPLETED",
       "baseline": "44e4469",
       "tasks": "Deliver editable 18 to 22 slides, notes and 100 answers",
       "acceptance": "Deliver editable 18 to 22 slides, notes and 100 answers",
-      "commands": [],
-      "results": "Pending verification",
-      "evidence": [],
+      "commands": [
+        "PowerPoint SaveAs PDF; python -m scripts.v3_audit"
+      ],
+      "results": "20 editable slides with speaker notes, 100 numbered answers. Corrected empty native table and checked PowerPoint render.",
+      "evidence": [
+        "docs/v3/defense/defense.pptx",
+        "docs/v3/defense/VIVA.md"
+      ],
       "blockers": [],
-      "commits": []
+      "commits": [
+        "5da560a",
+        "84e94a9"
+      ]
     },
     {
       "phase": 30,
       "version": "3.0",
       "objective": "Synthetic demonstration",
-      "status": "NOT STARTED",
+      "status": "COMPLETED",
       "baseline": "44e4469",
       "tasks": "Run an isolated reproducible demonstration",
       "acceptance": "Run an isolated reproducible demonstration",
-      "commands": [],
-      "results": "Pending verification",
-      "evidence": [],
+      "commands": [
+        "powershell.exe -File scripts/v3_demo.ps1"
+      ],
+      "results": "Loopback demonstration passed all six tests in 8.9 seconds after build.",
+      "evidence": [
+        "scripts/v3_demo.ps1",
+        "docs/v3/README.md"
+      ],
       "blockers": [],
-      "commits": []
+      "commits": [
+        "84e94a9",
+        "e334f21"
+      ]
     },
     {
       "phase": 31,
       "version": "3.0",
       "objective": "Portfolio documentation",
-      "status": "NOT STARTED",
+      "status": "COMPLETED",
       "baseline": "44e4469",
       "tasks": "Link verified artifacts and limitations",
       "acceptance": "Link verified artifacts and limitations",
-      "commands": [],
-      "results": "Pending verification",
-      "evidence": [],
+      "commands": [
+        "python -m scripts.v3_audit"
+      ],
+      "results": "Linked manuscript, report, cards, deck, limitations and synthetic walkthrough.",
+      "evidence": [
+        "README.md",
+        "docs/v3/README.md"
+      ],
       "blockers": [],
-      "commits": []
+      "commits": [
+        "e334f21"
+      ]
     },
     {
       "phase": 32,
       "version": "3.0",
       "objective": "Final quality audit",
-      "status": "NOT STARTED",
+      "status": "PARTIAL",
       "baseline": "44e4469",
       "tasks": "Review delivered files, tests and remaining defects",
       "acceptance": "Review delivered files, tests and remaining defects",
-      "commands": [],
-      "results": "Pending verification",
-      "evidence": [],
-      "blockers": [],
-      "commits": []
+      "commands": [
+        "python -m scripts.v3_audit --originals"
+      ],
+      "results": "Read-only integrity checks, render review and metric reconciliation completed locally. No deployment.",
+      "evidence": [
+        "scripts/v3_audit.py",
+        "docs/v3/README.md"
+      ],
+      "blockers": [
+        "Independent human quality review outstanding. Remote checks are tied to the PR head."
+      ],
+      "commits": [
+        "84e94a9",
+        "e334f21"
+      ]
     }
   ]
 }

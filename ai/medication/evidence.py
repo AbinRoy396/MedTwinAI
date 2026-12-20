@@ -78,3 +78,37 @@ def load_records(rows):
         reviews.add(item.review_key)
         records.append(item)
     return records
+
+
+class AdjudicatedOutcome(Outcome):
+    """Additional mandatory fields for future training, separate from legacy intake."""
+
+    baseline_at: AwareDatetime
+    baseline_protocol: str = Field(min_length=1)
+    adjudicator_key: str = Field(min_length=1)
+    adjudicated_at: AwareDatetime
+    required_followup_end: AwareDatetime
+    censored_at: AwareDatetime | None = None
+
+    @model_validator(mode="after")
+    def complete_window(self):
+        if not self.baseline_at <= self.features_through <= self.index:
+            raise ValueError("Late baseline")
+        if not self.index < self.required_followup_end <= self.followup_end:
+            raise ValueError("Incomplete follow-up")
+        if not self.observed <= self.required_followup_end <= self.adjudicated_at:
+            raise ValueError("Outcome outside reviewed window")
+        if (
+            self.censored_at is not None
+            and self.censored_at <= self.required_followup_end
+        ):
+            raise ValueError("Censored endpoint")
+        return self
+
+
+def training_records(rows):
+    validated = [AdjudicatedOutcome.model_validate(r) for r in rows]
+    load_records([r.model_dump(include=set(Outcome.model_fields)) for r in validated])
+    if any(r.split != "development" for r in validated):
+        raise ValueError("Reserved population")
+    return validated

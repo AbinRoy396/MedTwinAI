@@ -47,3 +47,25 @@ def test_review_linkage():
 def test_invalid_outcome(change):
     with pytest.raises(ValueError):
         load_records([dict(fixture(), **change)])
+
+
+def test_adjudication_and_censoring():
+    from ai.medication.evidence import training_records
+
+    row = dict(
+        fixture(),
+        baseline_at="2019-01-01T00:00Z",
+        baseline_protocol="fixture",
+        adjudicator_key="independent",
+        adjudicated_at="2020-01-05T00:00Z",
+        required_followup_end="2020-01-04T00:00Z",
+    )
+    assert len(training_records([row])) == 1
+    for change in [
+        dict(censored_at=row["observed"]),
+        dict(split="confirmation"),
+        dict(adjudicated_at=row["index"]),
+        dict(baseline_at=row["observed"]),
+    ]:
+        with pytest.raises(ValueError):
+            training_records([dict(row, **change)])

@@ -56,6 +56,7 @@ test("synthetic twin snapshot distinguishes measured history from uncalibrated s
   for(const [width,height] of [[1920,1080],[1366,768],[1024,768],[768,1024],[390,844],[360,800]]){
     await page.setViewportSize({width,height});
     const panel=evidence.locator("..");
+    expect(await panel.evaluate(node=>node.getBoundingClientRect().right<=window.innerWidth && node.getBoundingClientRect().left>=0)).toBeTruthy();
     expect(await panel.evaluate(node=>node.scrollWidth<=node.clientWidth)).toBeTruthy();
     if(process.env.V23_SCREENSHOTS==="1")
       await panel.screenshot({path:"../docs/v23/twin-"+width+".png"});

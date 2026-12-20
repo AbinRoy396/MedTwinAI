@@ -93,7 +93,7 @@ function Comparison({run}:{run:Run}){
     {history.length>0 && <div className="rounded-xl bg-slate-950 p-3">
       <div className="flex flex-wrap gap-4 text-xs"><span>● Recorded</span><span className="text-cyan-300">A · Baseline</span>
         <span className="text-violet-300">B · Hypothetical</span><span>Shading · illustrative bounds</span></div>
-      <div tabIndex={0} role="region" aria-label="Scrollable trend chart" className="overflow-x-auto focus-visible:outline-cyan-300">
+      <div tabIndex={0} role="region" aria-label="Scrollable trend chart" style={{contain:"inline-size"}} className="overflow-x-auto focus-visible:outline-cyan-300">
       <svg viewBox="0 0 750 230" role="img" aria-label={"Recorded and projected measurements in "+o.unit+". Exact readings follow."} className="w-full min-w-[640px]">
         {[low,(low+high)/2,high].map((v,i)=><g key={i}><path d={"M58 "+y(v)+"H690"} stroke="#334155"/>
           <text x="52" y={y(v)+4} textAnchor="end" fill="#cbd5e1" fontSize="12">{+v.toFixed(2)}</text></g>)}

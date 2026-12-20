@@ -24,11 +24,24 @@ class MedicationEvidenceError(ValueError):
 
 
 def _probabilities(bundle, row, expected):
+    try:
+        return _checked_probabilities(bundle, row, expected)
+    except MedicationEvidenceError:
+        raise
+    except (KeyError, TypeError, AttributeError, ValueError, OverflowError) as exc:
+        raise MedicationEvidenceError("Invalid medication evidence") from exc
+
+
+def _checked_probabilities(bundle, row, expected):
     model = bundle["model"]
     classes = list(model.classes_)
     labels = list(bundle["labels"])
     if (
-        len(set(classes)) != len(classes)
+        not row.index.is_unique
+        or not np.isfinite(row.to_numpy(dtype=float)).all()
+        or list(getattr(model, "feature_names_in_", row.index)) != list(row.index)
+        or getattr(model, "n_features_in_", len(row)) != len(row)
+        or len(set(classes)) != len(classes)
         or set(classes) != set(expected)
         or labels != list(expected)
         or list(row.index) != list(bundle["feature_names"])
@@ -39,7 +52,7 @@ def _probabilities(bundle, row, expected):
         values.shape != (1, len(classes))
         or not np.isfinite(values).all()
         or not ((0 <= values) & (values <= 1)).all()
-        or not np.isclose(values.sum(), 1.0)
+        or not np.isclose(values.sum(), 1.0, rtol=0, atol=1e-8)
     ):
         raise MedicationEvidenceError("Invalid medication probability vector")
     by_class = dict(zip(classes, values[0].round(4), strict=True))
@@ -49,13 +62,19 @@ def _probabilities(bundle, row, expected):
 def predict_medication_intelligence(
     payload: Dict[str, Any],
 ) -> MedicationModelPrediction:
-    outcome_bundle = load_verified_joblib(OUTCOME_MODEL_PATH)
-    adr_bundle = load_verified_joblib(ADR_MODEL_PATH)
-    ddi_bundle = load_verified_joblib(DDI_MODEL_PATH)
-
-    outcome_model = outcome_bundle["model"]
-    adr_model = adr_bundle["model"]
-    ddi_model = ddi_bundle["model"]
+    try:
+        ddi_bundle = load_verified_joblib(DDI_MODEL_PATH)
+        ddi_model = ddi_bundle["model"]
+        if set(ddi_model.classes_) != set(DDI_LABELS):
+            raise MedicationEvidenceError("Incomplete interaction classes")
+        outcome_bundle = load_verified_joblib(OUTCOME_MODEL_PATH)
+        adr_bundle = load_verified_joblib(ADR_MODEL_PATH)
+        outcome_model = outcome_bundle["model"]
+        adr_model = adr_bundle["model"]
+    except MedicationEvidenceError:
+        raise
+    except (OSError, ValueError, EOFError, KeyError, TypeError, AttributeError) as exc:
+        raise MedicationEvidenceError("Medication artifacts unavailable") from exc
 
     feature_vector = _feature_row_for_payload(
         payload, payload.get("medication_name", "")

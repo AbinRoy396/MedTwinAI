@@ -7,3 +7,5 @@ Before development fits, reviewed [failure metrics](../ai/evaluation/v22/failure
 - 3 development stub requires authorized training. 25 framing shift warrants position-specific occlusion before additional training. 26 tagged misses warrant lead and time perturbations without threshold tuning. No new independent subjects for confirmation.
 - 20 and 27 have incompatible horizons. Quantify suppression costs for 27 without training another temporal model. For 21 and 28 compare age dependence on development only. No prospective endpoint substitution.
 - Do not generate minor examples or retrain the medication estimators. The synthetic outcome rule maps high risk to favorable response. The DDI score is itself used to assign the target. Keep the composite withheld.
+## Disposition
+Retain all original decisions. Reject promotion of every exploratory variant. Cooldown costs positive-hour coverage. Lead loss and occlusion expose instability. No test-derived retuning.

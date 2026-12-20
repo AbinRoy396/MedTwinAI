@@ -1,0 +1,2 @@
+# Imaging stress test
+[449 reused PneumoniaMNIST images](../ai/evaluation/v22/image.json). Frozen CNN had 115 false positives and zero misses. Replacing tile 32 (row five, column four) by training mean changed 51 calls and introduced eight misses. This is the largest mean score change among 49 tiles. Preserve the failure. Obtain keyed radiographs with compatible annotations before retraining. CheXpert requires its own training labels and images.

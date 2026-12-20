@@ -46,6 +46,19 @@ function Comparison({run}:{run:Run}){
   return <div className="space-y-4" aria-live="polite">
     <p className="text-xs text-slate-300">Saved {new Date(run.created_at).toLocaleString()} · {c.horizon_days} days · {c.step_days}-day step · {c.slope_multiplier}× sensitivity</p>
     <p>{history.length} usable observations · {o.excluded} excluded · {o.unit} {last && "· Last reading "+day(last)}</p>
+    {history.length>0 && <details className="rounded-xl border border-slate-700 p-3">
+      <summary className="cursor-pointer text-cyan-200">Measurement gaps</summary>
+      <p className="my-2 text-xs text-slate-300">Elapsed whole days between usable readings. No values are filled in. A gap does not establish that a scheduled visit was missed.</p>
+      {history.length===1 ? <p>A second reading is needed to calculate gaps.</p> :
+        <ol className="max-h-44 space-y-2 overflow-y-auto" tabIndex={0}>{history.slice(1).map((h,i)=>{
+          const gap=Math.floor((Date.parse(h.measured_at)-Date.parse(history[i].measured_at))/86400000);
+          return <li key={i} className="grid grid-cols-[auto_1fr_auto] items-center gap-2 text-xs tabular-nums">
+            <time>{day(h.measured_at)}</time>
+            <div className="rounded bg-slate-800"><div className="h-2 rounded bg-cyan-400" style={{width:Math.min(100,gap*100/Math.max(1,o.evidence?.longest_gap_days??gap))+"%"}}/></div>
+            <span>{gap} days</span>
+          </li>;
+        })}</ol>}
+    </details>}
     {o.sources ? <section aria-label="Snapshot sources" className="rounded-xl border border-cyan-900 bg-gradient-to-br from-cyan-950 to-slate-950 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h4 className="font-semibold text-white">Evidence at cutoff</h4>
@@ -82,7 +95,7 @@ function Comparison({run}:{run:Run}){
         {[["Technical checks","25 / 28"],["Numerical criteria","6 / 28"],["Independent passes","0 / 28"]].map(([label,value])=>
           <div key={label} className="rounded-lg bg-slate-950 p-3"><dt>{label}</dt><dd className="text-xl text-white">{value}</dd></div>)}
       </dl>
-      <p className="mt-2">V2.4 original model inventory, separate from this trend. Research only. Automated ECG diagnosis remains withheld.</p>
+      <p className="mt-2">V2.5 original model inventory, separate from this trend. Research only. Automated ECG diagnosis remains withheld.</p>
     </details>
     {o.evidence ? <section aria-label="Simulation evidence" className="rounded-xl border border-slate-700 bg-slate-950 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">

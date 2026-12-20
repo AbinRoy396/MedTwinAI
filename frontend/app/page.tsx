@@ -4,6 +4,7 @@ import { ChangeEvent, useCallback, useEffect, useMemo, useRef, useState } from "
 import PatientPredictionDemo from "./heart-risk-demo";
 import MedicationCheck from "./medication-check";
 import SafetyReport from "./safety-report";
+import ResearchEvidence from "./research-evidence";
 import TwinSimulator from "./twin-simulator";
 import EcgPanel from "./ecg-panel";
 import MedicationScreen from "./medication-screen";
@@ -138,6 +139,7 @@ function OwnedDashboard({doctor,signOut}:{doctor:boolean;signOut:()=>Promise<voi
   return <main className="min-h-screen bg-slate-950 p-4 text-white"><div className="mx-auto max-w-5xl space-y-4">
     <header className="flex flex-wrap justify-between gap-2"><h1>MedTwinAI · {doctor?"Clinician":"Patient"}</h1>
       <button className="underline" onClick={signOut}>Sign out</button></header>
+    {doctor && <ResearchEvidence/>}
     {patients.map(p=><button key={p.patient_id} className="mr-2 rounded-lg border border-cyan-600 p-2" onClick={()=>setId(p.patient_id)}>{p.patient_name}</button>)}
     {id && doctor && <TwinSimulator key={"sim-"+id} patientId={id} name={patients.find(p=>p.patient_id===id)?.patient_name}/>}
     {id && doctor && <EcgPanel key={"ecg-"+id} patientId={id} name={patients.find(p=>p.patient_id===id)?.patient_name}/>}
@@ -333,6 +335,7 @@ function Dashboard({ user, signOut }: { user: WorkspaceUser | null; signOut: () 
             </div>
           </div>
         </header>
+        <ResearchEvidence/>
 
         <section className="grid gap-6 xl:grid-cols-[320px_1fr]">
           <aside className="rounded-2xl border border-slate-700 bg-slate-900 p-5 print:hidden">

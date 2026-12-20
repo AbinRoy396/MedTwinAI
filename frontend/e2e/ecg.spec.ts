@@ -23,6 +23,13 @@ test("ECG panel clears the prior patient's history and handles denied access", a
   const heading=page.getByText("ECG · Waveform analysis",{exact:true});
   await heading.click();
   await expect(page.getByText(/72 bpm/)).toBeVisible();
+  for(const [width,height] of [[1920,1080],[1366,768],[1024,768],[768,1024],[390,844],[360,800]]){
+    await page.setViewportSize({width,height});
+    const section=heading.locator("xpath=ancestor::details[1]");
+    await expect(section).toBeVisible();
+    expect(await section.evaluate(node=>node.getBoundingClientRect().right<=window.innerWidth && node.scrollWidth<=node.clientWidth)).toBeTruthy();
+    if(process.env.V25_SCREENSHOTS==="1") await section.screenshot({path:"../docs/v25/ecg-"+width+".png"});
+  }
   await page.getByRole("button",{name:/Fixture Two/}).click();
   await expect(page.getByText(/72 bpm/)).toHaveCount(0);
   await heading.click();

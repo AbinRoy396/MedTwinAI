@@ -37,6 +37,20 @@ test("synthetic twin snapshot distinguishes measured history from uncalibrated s
     return route.fulfill({headers,status:403,json:{detail:"Unavailable"}});
   });
   await page.goto(web);
+  const menu=page.getByText(/Research evidence .* 28 original models/);
+  await menu.click();
+  const explorer=page.getByRole("region",{name:"Evidence explorer"});
+  await explorer.getByLabel("Filter outcome").selectOption("PASS");
+  await expect(explorer.getByText("No models match this selection.")).toBeVisible();
+  await explorer.getByRole("button",{name:/Numerical/}).click();
+  await explorer.getByLabel("Filter outcome").selectOption("PASS");
+  await expect(explorer.getByText("6 of 28 models")).toBeVisible();
+  for(const [width,height] of [[1920,1080],[1366,768],[1024,768],[768,1024],[390,844],[360,800]]){
+    await page.setViewportSize({width,height});
+    expect(await explorer.evaluate(n=>n.scrollWidth<=n.clientWidth && n.getBoundingClientRect().right<=window.innerWidth)).toBeTruthy();
+    if(process.env.V25_SCREENSHOTS==="1") await explorer.locator("..").screenshot({path:"../docs/v25/evidence-"+width+".png"});
+  }
+  await menu.click();
   await page.getByText(/Digital twin .* Experimental trends/).click();
   await page.getByRole("button",{name:/90 days .* experimental/}).click();
   const evidence=page.getByRole("region",{name:"Simulation evidence"});
@@ -45,6 +59,7 @@ test("synthetic twin snapshot distinguishes measured history from uncalibrated s
   await expect(evidence.getByText("60 days")).toBeVisible();
   if(process.env.TWIN_FIXTURE_SCREENSHOT)
     await evidence.locator("..").screenshot({path:process.env.TWIN_FIXTURE_SCREENSHOT});
+  await page.getByText("Measurement gaps").click();
   await page.getByText("Model evidence and limits").click();
   await expect(page.getByText("Independent passes")).toBeVisible();
   await expect(evidence.getByText("Days since reading at cutoff")).toBeVisible();
@@ -60,8 +75,8 @@ test("synthetic twin snapshot distinguishes measured history from uncalibrated s
     const panel=evidence.locator("..");
     expect(await panel.evaluate(node=>node.getBoundingClientRect().right<=window.innerWidth && node.getBoundingClientRect().left>=0)).toBeTruthy();
     expect(await panel.evaluate(node=>node.scrollWidth<=node.clientWidth)).toBeTruthy();
-    if(process.env.V24_SCREENSHOTS==="1")
-      await panel.screenshot({path:"../docs/v24/twin-"+width+".png"});
+    if(process.env.V25_SCREENSHOTS==="1")
+      await panel.screenshot({path:"../docs/v25/twin-"+width+".png"});
   }
   await expect(evidence.getByText("Excluded by time")).toBeVisible();
   expect(await evidence.evaluate(node=>node.scrollWidth<=node.clientWidth)).toBeTruthy();

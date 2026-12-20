@@ -24,6 +24,13 @@ test("medication evidence is cleared on patient change and denied access",async(
   await page.getByRole("button",{name:/Open screen/}).click();
   await expect(page.getByRole("link",{name:/DailyMed · metformin/})).toBeVisible();
   await expect(page.getByText("Exposure check")).toBeVisible();
+  for(const [width,height] of [[1920,1080],[1366,768],[1024,768],[768,1024],[390,844],[360,800]]){
+    await page.setViewportSize({width,height});
+    const section=heading.locator("xpath=ancestor::details[1]");
+    await expect(section).toBeVisible();
+    expect(await section.evaluate(node=>node.getBoundingClientRect().right<=window.innerWidth && node.scrollWidth<=node.clientWidth)).toBeTruthy();
+    if(process.env.V25_SCREENSHOTS==="1") await section.screenshot({path:"../docs/v25/medication-screen-"+width+".png"});
+  }
   await page.getByRole("button",{name:/Fixture Two/}).click();
   await heading.click();
   await expect(page.getByText(/Cannot read medication history/)).toBeVisible();

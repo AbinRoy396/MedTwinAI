@@ -50,6 +50,14 @@ test("synthetic twin snapshot distinguishes measured history from uncalibrated s
     expect(await explorer.evaluate(n=>n.scrollWidth<=n.clientWidth && n.getBoundingClientRect().right<=window.innerWidth)).toBeTruthy();
     if(process.env.V3_SCREENSHOTS==="1") await explorer.locator("..").screenshot({path:"../docs/v3/evidence-"+width+".png"});
   }
+  const opened=page.waitForEvent("popup");
+  await explorer.getByRole("button",{name:"PDF preview"}).click();
+  const preview=await opened;
+  await expect(preview.locator("tbody tr")).toHaveCount(6);
+  await expect(preview.locator("body")).not.toContainText("safety-One");
+  await expect(preview.locator("h1")).toContainText("No clinical authorization");
+  expect((await preview.pdf()).subarray(0,5).toString()).toBe("%PDF-");
+  await preview.close();
   for(const format of ["JSON","CSV"]){
     const event=page.waitForEvent("download");
     await explorer.getByRole("button",{name:format,exact:true}).click();

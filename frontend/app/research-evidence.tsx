@@ -9,6 +9,36 @@ const labels = ["All","PASS","FAIL","BLOCKED"];
 export default function ResearchEvidence(){
   const [stage,setStage]=useState(2);
   const [filter,setFilter]=useState("All");
+  const [blocked,setBlocked]=useState(false);
+  function preview(){
+    const view=window.open("about:blank","_blank");
+    setBlocked(!view);
+    if(!view)return;
+    view.opener=null;
+    const doc=view.document;
+    doc.title="MedTwinAI research evidence";
+    const heading=doc.createElement("h1");
+    heading.textContent="Research only · No clinical authorization";
+    const print=doc.createElement("button");
+    print.textContent="Print or save PDF";
+    print.onclick=()=>view.print();
+    const style=doc.createElement("style");
+    style.textContent="body{font:14px system-ui;margin:2rem}table{width:100%;text-align:left;border-collapse:collapse}td,th{padding:.5em;border-bottom:1px solid #777}tr{break-inside:avoid}@media print{button{display:none}}";
+    const table=doc.createElement("table");
+    table.createCaption().textContent=stages[stage]+" / "+filter+" · "+results.length+" of "+inventory.length;
+    const header=table.createTHead().insertRow();
+    for(const label of ["ID","Model",...stages]){
+      const th=doc.createElement("th");
+      th.textContent=label;
+      header.append(th);
+    }
+    const body=table.createTBody();
+    for(const item of results){
+      const row=body.insertRow();
+      for(const value of [item.id,item.name,...item.status])row.insertCell().textContent=value;
+    }
+    doc.body.append(style,heading,print,table);
+  }
   const results=inventory.filter(row=>filter==="All"||row.status[stage]===filter);
   function download(format:"json"|"csv"){
     const rows=results.map(r=>({id:r.id,model:r.name,technical:r.status[0],numerical:r.status[1],independent:r.status[2],use:"Research only"}));
@@ -41,6 +71,8 @@ export default function ResearchEvidence(){
       </div>
       <div className="flex flex-wrap items-center gap-3 text-sm">
         <span>Export filtered models</span>
+        <button className="rounded-lg border border-cyan-700 px-3 py-2 disabled:opacity-50" disabled={!results.length} onClick={preview}>PDF preview</button>
+        {blocked&&<span role="alert">Allow the preview window to save a PDF.</span>}
         {(["json","csv"] as const).map(format=><button className="rounded-lg border border-cyan-700 px-3 py-2 disabled:opacity-50" disabled={!results.length} key={format} onClick={()=>download(format)}>{format.toUpperCase()}</button>)}
       </div>
       <ul className="max-h-72 overflow-auto rounded-xl bg-slate-950 p-2" tabIndex={0} aria-label="Model results">

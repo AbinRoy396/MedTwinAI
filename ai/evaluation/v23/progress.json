@@ -1,1 +1,27 @@
-{"baseline":"f6fc142","stage":"development only","clinical":false}
+{
+  "baseline": "f6fc142",
+  "hashes": 28,
+  "order": [
+    "pass",
+    "fail",
+    "blocked"
+  ],
+  "technical": [
+    25,
+    0,
+    3
+  ],
+  "numerical": [
+    6,
+    14,
+    8
+  ],
+  "independent": [
+    0,
+    14,
+    14
+  ],
+  "promotions": 0,
+  "clinical": false,
+  "next_step": "fresh keyed and adjudicated cohorts"
+}

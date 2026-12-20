@@ -1,0 +1,2 @@
+# Confirmation lock
+No newly eligible evaluation. For 2/22 require renal patient linkage, 5 Pima keys, 8 cardiac site linkage, 16 pediatric image subject provenance and 24 ILPD identifiers. [All 28 dependencies](V23_MODEL_RESULTS.md). Freeze weights, transforms, threshold, source version, exclusion rules, group linkage, site strata and protocol before any future test. Obtain statistical sign-off for sensitivity and specificity precision and positive counts before opening outcomes. Preserve scripts/v167_policy.py. No sample size or approval presumed.

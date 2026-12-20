@@ -1,3 +1,2 @@
-# V2.3 BLOCKERS
-
-Baseline f6fc142. Original decisions preserved. No confirmation cohort authorized and verified.
+# External gates
+[Access findings](V23_DATASET_ACQUISITION.md) and [model-specific requirements](V23_MODEL_RESULTS.md). No authenticated external clinical cohort or new independent adjudication. Docker CLI unavailable locally.

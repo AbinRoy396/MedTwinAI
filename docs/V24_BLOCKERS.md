@@ -1,3 +1,3 @@
-# V2.4 BLOCKERS
+# External dependencies
 
-Baseline 3816565. VinDr personal access reported granted. No AI access to restricted files. Original decisions frozen.
+[License and scientific gates](V24_REMAINING_BLOCKERS.md). Owner access reported granted. Restricted processing environment unverified. General credential approval unconfirmed.

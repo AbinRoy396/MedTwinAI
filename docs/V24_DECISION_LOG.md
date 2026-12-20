@@ -1,3 +1,3 @@
-# V2.4 DECISION_LOG
+# Decisions
 
-Baseline 3816565. VinDr personal access reported granted. No AI access to restricted files. Original decisions frozen.
+No promotion. Masking improves stress accuracy with additional misses. Moderate dropout sacrifices specificity. Two-hour persistence adds delay. Tabular gains lack external support. Retain all release restrictions.

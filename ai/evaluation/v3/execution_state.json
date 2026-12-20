@@ -6,365 +6,559 @@
       "phase": 1,
       "version": "2.6",
       "objective": "Audit repository and historical evidence",
-      "status": "IN PROGRESS",
+      "status": "COMPLETED",
       "baseline": "44e4469",
       "tasks": "Reconcile V2.5 with Git and prior decisions",
       "acceptance": "Reconcile V2.5 with Git and prior decisions",
-      "commands": [],
-      "results": "Pending verification",
-      "evidence": [],
+      "commands": [
+        "python -m scripts.v3_registry; git log -5 --oneline"
+      ],
+      "results": "Git and historical V2.5 evidence inspected",
+      "evidence": [
+        "docs/V25_BASELINE_AUDIT.md"
+      ],
       "blockers": [],
-      "commits": []
+      "commits": [
+        "3c81193"
+      ]
     },
     {
       "phase": 2,
       "version": "2.6",
       "objective": "Centralize registry and model cards",
-      "status": "NOT STARTED",
+      "status": "COMPLETED",
       "baseline": "44e4469",
       "tasks": "Cover all 28 instances with source, thresholds and limits",
       "acceptance": "Cover all 28 instances with source, thresholds and limits",
-      "commands": [],
-      "results": "Pending verification",
-      "evidence": [],
+      "commands": [
+        "python -m scripts.v3_registry; git log -5 --oneline"
+      ],
+      "results": "28 instance cards with thresholds and hashes",
+      "evidence": [
+        "docs/V3_MODEL_CARDS.md"
+      ],
       "blockers": [],
-      "commits": []
+      "commits": [
+        "3c81193"
+      ]
     },
     {
       "phase": 3,
       "version": "2.6",
       "objective": "Resolve technical blockers",
-      "status": "NOT STARTED",
+      "status": "PARTIAL",
       "baseline": "44e4469",
       "tasks": "Verify supported adapters and withhold incomplete mappings",
       "acceptance": "Verify supported adapters and withhold incomplete mappings",
-      "commands": [],
-      "results": "Pending verification",
-      "evidence": [],
-      "blockers": [],
-      "commits": []
+      "commands": [
+        "python -m scripts.v3_registry; git log -5 --oneline"
+      ],
+      "results": "Two adapters supported. DDI class missing",
+      "evidence": [
+        "ai/medication/verified_inference.py"
+      ],
+      "blockers": [
+        "Adjudicated co-exposures needed"
+      ],
+      "commits": [
+        "3c81193"
+      ]
     },
     {
       "phase": 4,
       "version": "2.6",
       "objective": "Offline integrity and recovery",
-      "status": "NOT STARTED",
+      "status": "COMPLETED",
       "baseline": "44e4469",
       "tasks": "Reject malformed rosters and duplicate evidence keys",
       "acceptance": "Reject malformed rosters and duplicate evidence keys",
-      "commands": [],
-      "results": "Pending verification",
-      "evidence": [],
+      "commands": [
+        "python -m pytest backend/tests/test_v25_transfer.py backend/tests/test_v24_vindr.py -q"
+      ],
+      "results": "Reproduced roster bypass, fixed and observed 28 focused passes",
+      "evidence": [
+        "scripts/v25_transfer.py",
+        "backend/tests/test_v25_transfer.py"
+      ],
       "blockers": [],
-      "commits": []
+      "commits": [
+        "ed99b44"
+      ]
     },
     {
       "phase": 5,
       "version": "2.6",
       "objective": "Backend reliability",
-      "status": "NOT STARTED",
+      "status": "COMPLETED",
       "baseline": "44e4469",
       "tasks": "Test patient scoping and denial behavior",
       "acceptance": "Test patient scoping and denial behavior",
-      "commands": [],
-      "results": "Pending verification",
-      "evidence": [],
+      "commands": [
+        "python -m pytest backend/tests -q"
+      ],
+      "results": "798 passed and 119 skipped",
+      "evidence": [
+        "backend/tests/test_v3_encounter.py"
+      ],
       "blockers": [],
-      "commits": []
+      "commits": [
+        "49857e9"
+      ]
     },
     {
       "phase": 6,
       "version": "2.7",
       "objective": "Audit all model metrics",
-      "status": "NOT STARTED",
+      "status": "COMPLETED",
       "baseline": "44e4469",
       "tasks": "Trace each decision to its original artifact",
       "acceptance": "Trace each decision to its original artifact",
-      "commands": [],
-      "results": "Pending verification",
-      "evidence": [],
+      "commands": [
+        "python -m scripts.v3_registry; git log -5 --oneline"
+      ],
+      "results": "28 records reconciled to prior results",
+      "evidence": [
+        "ai/evaluation/v3/registry.json"
+      ],
       "blockers": [],
-      "commits": []
+      "commits": [
+        "3c81193"
+      ]
     },
     {
       "phase": 7,
       "version": "2.7",
       "objective": "Selective candidate development",
-      "status": "NOT STARTED",
+      "status": "COMPLETED",
       "baseline": "44e4469",
       "tasks": "Document rejection or justify a new fit",
       "acceptance": "Document rejection or justify a new fit",
-      "commands": [],
-      "results": "Pending verification",
-      "evidence": [],
+      "commands": [
+        "python -m scripts.v3_pair"
+      ],
+      "results": "Evaluated fixed average on saved predictions. No grounds to repeat training",
+      "evidence": [
+        "docs/V3_ECG_PROTOCOL.md",
+        "ai/evaluation/v3/ecg_pair.json"
+      ],
       "blockers": [],
-      "commits": []
+      "commits": [
+        "9c04535",
+        "3c81193"
+      ]
     },
     {
       "phase": 8,
       "version": "2.7",
       "objective": "Imaging robustness and readiness",
-      "status": "NOT STARTED",
+      "status": "PARTIAL",
       "baseline": "44e4469",
       "tasks": "Check locked image transfer and perturbation findings",
       "acceptance": "Check locked image transfer and perturbation findings",
-      "commands": [],
-      "results": "Pending verification",
-      "evidence": [],
-      "blockers": [],
-      "commits": []
+      "commands": [
+        "python -m scripts.v3_registry; git log -5 --oneline"
+      ],
+      "results": "Prior image trials and offline gates reviewed",
+      "evidence": [
+        "docs/V25_IMAGING_RECOVERY.md"
+      ],
+      "blockers": [
+        "Restricted records excluded"
+      ],
+      "commits": [
+        "3c81193"
+      ]
     },
     {
       "phase": 9,
       "version": "2.7",
       "objective": "ECG reliability",
-      "status": "NOT STARTED",
+      "status": "PARTIAL",
       "baseline": "44e4469",
       "tasks": "Verify abstention and reference constraints",
       "acceptance": "Verify abstention and reference constraints",
-      "commands": [],
-      "results": "Pending verification",
-      "evidence": [],
-      "blockers": [],
-      "commits": []
+      "commands": [
+        "python -m scripts.v3_pair"
+      ],
+      "results": "New pair sensitivity .8508 specificity .8168",
+      "evidence": [
+        "ai/evaluation/v3/ecg_pair.json"
+      ],
+      "blockers": [
+        "No external adjudication"
+      ],
+      "commits": [
+        "3c81193"
+      ]
     },
     {
       "phase": 10,
       "version": "2.7",
       "objective": "Tabular, sepsis and stroke",
-      "status": "NOT STARTED",
+      "status": "PARTIAL",
       "baseline": "44e4469",
       "tasks": "Quantify tradeoffs and timing limitations",
       "acceptance": "Quantify tradeoffs and timing limitations",
-      "commands": [],
-      "results": "Pending verification",
-      "evidence": [],
-      "blockers": [],
-      "commits": []
+      "commands": [
+        "python -m scripts.v3_registry; git log -5 --oneline"
+      ],
+      "results": "Prior timing and subgroup failures retained",
+      "evidence": [
+        "docs/V25_SEPSIS_STROKE.md"
+      ],
+      "blockers": [
+        "Onset and prospective outcomes unavailable"
+      ],
+      "commits": [
+        "3c81193"
+      ]
     },
     {
       "phase": 11,
       "version": "2.7",
       "objective": "External dataset discovery",
-      "status": "NOT STARTED",
+      "status": "PARTIAL",
       "baseline": "44e4469",
       "tasks": "Check new compatible sources and access",
       "acceptance": "Check new compatible sources and access",
-      "commands": [],
-      "results": "Pending verification",
-      "evidence": [],
-      "blockers": [],
-      "commits": []
+      "commands": [
+        "python -m scripts.v3_registry; git log -5 --oneline"
+      ],
+      "results": "PTB-XL+ derives from exposed PTB-XL",
+      "evidence": [
+        "docs/V25_DATASET_REGISTER.md"
+      ],
+      "blockers": [
+        "Independent source pending"
+      ],
+      "commits": [
+        "3c81193"
+      ]
     },
     {
       "phase": 12,
       "version": "2.7",
       "objective": "Independent validation",
-      "status": "NOT STARTED",
+      "status": "BLOCKED",
       "baseline": "44e4469",
       "tasks": "Require lawful patient separation and matched outcomes",
       "acceptance": "Require lawful patient separation and matched outcomes",
-      "commands": [],
-      "results": "Pending verification",
-      "evidence": [],
-      "blockers": [],
-      "commits": []
+      "commands": [
+        "python -m scripts.v3_registry; git log -5 --oneline"
+      ],
+      "results": "No new eligible cohort",
+      "evidence": [
+        "docs/V25_INDEPENDENT_VALIDATION.md"
+      ],
+      "blockers": [
+        "Unverified linkage"
+      ],
+      "commits": [
+        "3c81193"
+      ]
     },
     {
       "phase": 13,
       "version": "2.8",
       "objective": "Longitudinal twin",
-      "status": "NOT STARTED",
+      "status": "COMPLETED",
       "baseline": "44e4469",
       "tasks": "Preserve cutoff, history and missingness",
       "acceptance": "Preserve cutoff, history and missingness",
-      "commands": [],
-      "results": "Pending verification",
-      "evidence": [],
+      "commands": [
+        "npx.cmd playwright test e2e/twin.spec.ts"
+      ],
+      "results": "Dated timeline, gaps and freshness retained",
+      "evidence": [
+        "frontend/e2e/twin.spec.ts",
+        "docs/v3"
+      ],
       "blockers": [],
-      "commits": []
+      "commits": [
+        "49857e9"
+      ]
     },
     {
       "phase": 14,
       "version": "2.8",
       "objective": "Interactive anatomy",
-      "status": "NOT STARTED",
+      "status": "COMPLETED",
       "baseline": "44e4469",
       "tasks": "Offer rotatable 3D anatomy and keyboard fallback",
       "acceptance": "Offer rotatable 3D anatomy and keyboard fallback",
-      "commands": [],
-      "results": "Pending verification",
-      "evidence": [],
+      "commands": [
+        "npx.cmd playwright test e2e/twin.spec.ts"
+      ],
+      "results": "3D surfaces and accessible text controls verified",
+      "evidence": [
+        "frontend/e2e/twin.spec.ts",
+        "docs/v3"
+      ],
       "blockers": [],
-      "commits": []
+      "commits": [
+        "49857e9"
+      ]
     },
     {
       "phase": 15,
       "version": "2.8",
       "objective": "Scenario comparison",
-      "status": "NOT STARTED",
+      "status": "COMPLETED",
       "baseline": "44e4469",
       "tasks": "Keep recorded and hypothetical values separate",
       "acceptance": "Keep recorded and hypothetical values separate",
-      "commands": [],
-      "results": "Pending verification",
-      "evidence": [],
+      "commands": [
+        "npx.cmd playwright test e2e/twin.spec.ts"
+      ],
+      "results": "Scenario and gap checks passed",
+      "evidence": [
+        "frontend/e2e/twin.spec.ts",
+        "docs/v3"
+      ],
       "blockers": [],
-      "commits": []
+      "commits": [
+        "49857e9"
+      ]
     },
     {
       "phase": 16,
       "version": "2.8",
       "objective": "Multimodal linkage",
-      "status": "NOT STARTED",
+      "status": "PARTIAL",
       "baseline": "44e4469",
       "tasks": "Gate on patient and encounter identity",
       "acceptance": "Gate on patient and encounter identity",
-      "commands": [],
-      "results": "Pending verification",
-      "evidence": [],
-      "blockers": [],
-      "commits": []
+      "commands": [
+        "python -m pytest backend/tests -q"
+      ],
+      "results": "Mismatches, late and duplicate evidence tested",
+      "evidence": [
+        "backend/tests/test_v3_encounter.py"
+      ],
+      "blockers": [
+        "Encounter gate only. No linked clinical inference"
+      ],
+      "commits": [
+        "49857e9"
+      ]
     },
     {
       "phase": 17,
       "version": "2.8",
       "objective": "Explainability",
-      "status": "NOT STARTED",
+      "status": "PARTIAL",
       "baseline": "44e4469",
       "tasks": "Show valid attribution and limitations",
       "acceptance": "Show valid attribution and limitations",
-      "commands": [],
-      "results": "Pending verification",
-      "evidence": [],
-      "blockers": [],
-      "commits": []
+      "commands": [
+        "python -m scripts.v3_pair"
+      ],
+      "results": "Exact two-score contributions",
+      "evidence": [
+        "ai/evaluation/v3/ecg_pair.json"
+      ],
+      "blockers": [
+        "Score-level only"
+      ],
+      "commits": [
+        "3c81193"
+      ]
     },
     {
       "phase": 18,
       "version": "2.8",
       "objective": "Uncertainty and abstention",
-      "status": "NOT STARTED",
+      "status": "COMPLETED",
       "baseline": "44e4469",
       "tasks": "Report coverage with conditional error",
       "acceptance": "Report coverage with conditional error",
-      "commands": [],
-      "results": "Pending verification",
-      "evidence": [],
+      "commands": [
+        "npx.cmd playwright test e2e/twin.spec.ts"
+      ],
+      "results": "Prior selective error and coverage preserved",
+      "evidence": [
+        "frontend/e2e/twin.spec.ts",
+        "docs/v3"
+      ],
       "blockers": [],
-      "commits": []
+      "commits": [
+        "49857e9"
+      ]
     },
     {
       "phase": 19,
       "version": "2.9",
       "objective": "Professional UI",
-      "status": "NOT STARTED",
+      "status": "PARTIAL",
       "baseline": "44e4469",
       "tasks": "Inspect major application workflows",
       "acceptance": "Inspect major application workflows",
-      "commands": [],
-      "results": "Pending verification",
-      "evidence": [],
-      "blockers": [],
-      "commits": []
+      "commands": [
+        "npx.cmd playwright test e2e/twin.spec.ts"
+      ],
+      "results": "Anatomy, exports and responsive states",
+      "evidence": [
+        "frontend/e2e/twin.spec.ts",
+        "docs/v3"
+      ],
+      "blockers": [
+        "Selected panels reviewed"
+      ],
+      "commits": [
+        "49857e9"
+      ]
     },
     {
       "phase": 20,
       "version": "2.9",
       "objective": "Interactive dashboard",
-      "status": "NOT STARTED",
+      "status": "COMPLETED",
       "baseline": "44e4469",
       "tasks": "Provide usable filters and accessible details",
       "acceptance": "Provide usable filters and accessible details",
-      "commands": [],
-      "results": "Pending verification",
-      "evidence": [],
+      "commands": [
+        "npx.cmd playwright test e2e/twin.spec.ts"
+      ],
+      "results": "Three stage filters verified",
+      "evidence": [
+        "frontend/e2e/twin.spec.ts",
+        "docs/v3"
+      ],
       "blockers": [],
-      "commits": []
+      "commits": [
+        "49857e9"
+      ]
     },
     {
       "phase": 21,
       "version": "2.9",
       "objective": "Research exports",
-      "status": "NOT STARTED",
+      "status": "PARTIAL",
       "baseline": "44e4469",
       "tasks": "Generate PDF, JSON and CSV without patient data",
       "acceptance": "Generate PDF, JSON and CSV without patient data",
-      "commands": [],
-      "results": "Pending verification",
-      "evidence": [],
-      "blockers": [],
-      "commits": []
+      "commands": [
+        "npx.cmd playwright test e2e/twin.spec.ts"
+      ],
+      "results": "JSON and CSV downloads tested",
+      "evidence": [
+        "frontend/e2e/twin.spec.ts",
+        "docs/v3"
+      ],
+      "blockers": [
+        "PDF pending"
+      ],
+      "commits": [
+        "49857e9"
+      ]
     },
     {
       "phase": 22,
       "version": "2.9",
       "objective": "Responsive accessibility",
-      "status": "NOT STARTED",
+      "status": "PARTIAL",
       "baseline": "44e4469",
       "tasks": "Exercise six viewport widths and keyboard controls",
       "acceptance": "Exercise six viewport widths and keyboard controls",
-      "commands": [],
-      "results": "Pending verification",
-      "evidence": [],
-      "blockers": [],
-      "commits": []
+      "commands": [
+        "npx.cmd playwright test e2e/twin.spec.ts"
+      ],
+      "results": "Six widths and keyboard checks",
+      "evidence": [
+        "frontend/e2e/twin.spec.ts",
+        "docs/v3"
+      ],
+      "blockers": [
+        "Full accessibility review pending"
+      ],
+      "commits": [
+        "49857e9"
+      ]
     },
     {
       "phase": 23,
       "version": "2.9",
       "objective": "Security and privacy",
-      "status": "NOT STARTED",
+      "status": "COMPLETED",
       "baseline": "44e4469",
       "tasks": "Test evidence intake and preserve withholding",
       "acceptance": "Test evidence intake and preserve withholding",
-      "commands": [],
-      "results": "Pending verification",
-      "evidence": [],
+      "commands": [
+        "python -m pytest backend/tests -q"
+      ],
+      "results": "Denied overlap and restricted access preserved",
+      "evidence": [
+        "backend/tests/test_v3_encounter.py"
+      ],
       "blockers": [],
-      "commits": []
+      "commits": [
+        "49857e9"
+      ]
     },
     {
       "phase": 24,
       "version": "2.9",
       "objective": "Performance",
-      "status": "NOT STARTED",
+      "status": "IN PROGRESS",
       "baseline": "44e4469",
       "tasks": "Measure resource costs and optimize a bottleneck",
       "acceptance": "Measure resource costs and optimize a bottleneck",
-      "commands": [],
-      "results": "Pending verification",
-      "evidence": [],
-      "blockers": [],
-      "commits": []
+      "commands": [
+        "npx.cmd playwright test e2e/twin.spec.ts"
+      ],
+      "results": "Pending measurement",
+      "evidence": [
+        "frontend/e2e/twin.spec.ts",
+        "docs/v3"
+      ],
+      "blockers": [
+        "Benchmark pending"
+      ],
+      "commits": [
+        "49857e9"
+      ]
     },
     {
       "phase": 25,
       "version": "2.9",
       "objective": "Software and reproducibility",
-      "status": "NOT STARTED",
+      "status": "PARTIAL",
       "baseline": "44e4469",
       "tasks": "Verify local suites and remote workflows",
       "acceptance": "Verify local suites and remote workflows",
-      "commands": [],
-      "results": "Pending verification",
-      "evidence": [],
-      "blockers": [],
-      "commits": []
+      "commands": [
+        "python -m pytest backend/tests -q"
+      ],
+      "results": "Local backend and browser checks",
+      "evidence": [
+        "backend/tests/test_v3_encounter.py"
+      ],
+      "blockers": [
+        "CI pending"
+      ],
+      "commits": [
+        "49857e9"
+      ]
     },
     {
       "phase": 26,
       "version": "3.0",
       "objective": "Scientific and statistical audit",
-      "status": "NOT STARTED",
+      "status": "COMPLETED",
       "baseline": "44e4469",
       "tasks": "Check comparisons, uncertainty and exposure limits",
       "acceptance": "Check comparisons, uncertainty and exposure limits",
-      "commands": [],
-      "results": "Pending verification",
-      "evidence": [],
+      "commands": [
+        "python -m scripts.v3_registry; git log -5 --oneline"
+      ],
+      "results": "Historical comparisons and exposure limitations reviewed",
+      "evidence": [
+        "docs/V25_STATISTICAL_ANALYSIS.md"
+      ],
       "blockers": [],
-      "commits": []
+      "commits": [
+        "3c81193"
+      ]
     },
     {
       "phase": 27,

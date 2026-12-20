@@ -81,7 +81,25 @@ def snapshot_events(chart, patient_id: str, cutoff: datetime) -> list[TimelineEn
     return sorted(entries, key=lambda item: (item.date, item.category), reverse=True)[:30]
 
 
+class SnapshotSources(BaseModel):
+    version: Literal["chart/1"] = "chart/1"
+    measurement_days: int
+    medication_records: int
+    research_events: int
+    waveform_link: Literal["unverified"] = "unverified"
+    image_link: Literal["unverified"] = "unverified"
+
+
+def snapshot_sources(history: list[Reading], entries: list[TimelineEntry]) -> SnapshotSources:
+    return SnapshotSources(
+        measurement_days=len({utc(item.measured_at).date() for item in history}),
+        medication_records=sum(item.category.startswith("medication_") for item in entries),
+        research_events=sum(item.category == "prediction" for item in entries),
+    )
+
+
 class Result(BaseModel):
+    sources: SnapshotSources | None = None
     timeline: list[TimelineEntry] | None = None
     evidence: Evidence | None = None  # Earlier snapshots had no recorded cutoff.
     status: Literal["experimental", "insufficient_data"]
@@ -166,6 +184,7 @@ def mount_simulations(app: FastAPI, actor: Callable, timeline: Callable) -> None
             entries = snapshot_events(chart, patient_id, cutoff)
             result = simulate(chart_measurements(chart), payload, cutoff=cutoff)
             result.timeline = entries
+            result.sources = snapshot_sources(result.history, entries)
             fingerprint = sha256(json.dumps([payload.indicator, result.unit,
                 [r.model_dump(mode="json") for r in result.history]], sort_keys=True).encode()).hexdigest()
             row = conn.execute(text("""INSERT INTO medtwin_twin_simulations

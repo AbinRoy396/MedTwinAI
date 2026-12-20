@@ -16,6 +16,7 @@ test("synthetic twin snapshot distinguishes measured history from uncalibrated s
     }),
   });
   const output = {
+    sources:{version:"chart/1",measurement_days:3,medication_records:1,research_events:0,waveform_link:"unverified",image_link:"unverified"},
     timeline:[{date:"2025-02-19",category:"lab_result"},{date:"2025-01-01",category:"medication_start"}],
     history:["2025-01-01","2025-01-31","2025-03-02"].map((date,i)=>({
       measured_at:date+"T00:00:00Z",value:90-3*i,
@@ -47,6 +48,7 @@ test("synthetic twin snapshot distinguishes measured history from uncalibrated s
   await page.getByText("Model evidence and limits").click();
   await expect(page.getByText("Independent passes")).toBeVisible();
   await expect(evidence.getByText("Days since reading at cutoff")).toBeVisible();
+  await expect(page.getByText(/ECG and image links are unverified/)).toBeVisible();
   const timeline=page.getByRole("region",{name:"Snapshot timeline"});
   const filter=timeline.getByLabel("Filter chart entries");
   await filter.selectOption("medication_");
@@ -58,8 +60,8 @@ test("synthetic twin snapshot distinguishes measured history from uncalibrated s
     const panel=evidence.locator("..");
     expect(await panel.evaluate(node=>node.getBoundingClientRect().right<=window.innerWidth && node.getBoundingClientRect().left>=0)).toBeTruthy();
     expect(await panel.evaluate(node=>node.scrollWidth<=node.clientWidth)).toBeTruthy();
-    if(process.env.V23_SCREENSHOTS==="1")
-      await panel.screenshot({path:"../docs/v23/twin-"+width+".png"});
+    if(process.env.V24_SCREENSHOTS==="1")
+      await panel.screenshot({path:"../docs/v24/twin-"+width+".png"});
   }
   await expect(evidence.getByText("Excluded by time")).toBeVisible();
   expect(await evidence.evaluate(node=>node.scrollWidth<=node.clientWidth)).toBeTruthy();

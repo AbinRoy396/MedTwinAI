@@ -162,3 +162,15 @@ def test_snapshot_events_bound_to_patient_and_availability():
     assert [r.category for r in snapshot_events(chart,"one",now)]==["medication_start"]
     with pytest.raises(HTTPException):
         snapshot_events(chart,"two",now)
+
+
+def test_snapshot_sources_never_infer_modality_linkage():
+    from app.twin_simulation import snapshot_sources, TimelineEntry
+    result = simulate(readings(), Settings(indicator="egfr"))
+    assert result.sources is None
+    item = result.history[0]
+    entries = [TimelineEntry(category="prediction", date=item.measured_at.date())]
+    evidence = snapshot_sources([item, item], entries)
+    assert evidence.measurement_days == 1
+    assert evidence.research_events == 1 and evidence.medication_records == 0
+    assert evidence.image_link == evidence.waveform_link == "unverified"

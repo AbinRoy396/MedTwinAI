@@ -15,6 +15,7 @@ type Point = {date:string; estimate:number; illustrative_lower:number; illustrat
 type Projection = {points:Point[]; slope_per_day:number|null};
 type Summary = {simulation_id:string; created_at:string; status:string; method_version:string; configuration:Config};
 type Run = Summary & {output:{
+  sources?:{version:string;measurement_days:number;medication_records:number;research_events:number;waveform_link:"unverified";image_link:"unverified"}|null;
   timeline?:{date:string;category:string}[]|null;
   evidence?: {
     days_since_reading?:number|null; horizon_elapsed?:boolean|null;
@@ -45,6 +46,20 @@ function Comparison({run}:{run:Run}){
   return <div className="space-y-4" aria-live="polite">
     <p className="text-xs text-slate-300">Saved {new Date(run.created_at).toLocaleString()} · {c.horizon_days} days · {c.step_days}-day step · {c.slope_multiplier}× sensitivity</p>
     <p>{history.length} usable observations · {o.excluded} excluded · {o.unit} {last && "· Last reading "+day(last)}</p>
+    {o.sources ? <section aria-label="Snapshot sources" className="rounded-xl border border-cyan-900 bg-gradient-to-br from-cyan-950 to-slate-950 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h4 className="font-semibold text-white">Evidence at cutoff</h4>
+        <span className="rounded-full bg-slate-950 px-3 py-1 font-mono text-xs text-cyan-200">{o.sources.version}</span>
+      </div>
+      <dl className="my-3 grid gap-2 sm:grid-cols-3">
+        {[[o.sources.measurement_days,"Days measured"],[o.sources.medication_records,"Medication entries"],[o.sources.research_events,"Prediction entries"]].map(([value,label])=>
+          <div key={label} className="flex items-center gap-3 rounded-lg bg-slate-950/70 p-3">
+            <dt className="text-xs text-slate-200">{label}</dt>
+            <dd className="order-first text-2xl font-semibold tabular-nums text-cyan-100">{value}</dd>
+          </div>)}
+      </dl>
+      <p className="text-xs text-slate-300">Counts cover this indicator and the saved timeline. ECG and image links are unverified. Only measured values drive these scenarios.</p>
+    </section> : <p className="text-xs text-slate-300">Source counts unavailable for this earlier snapshot.</p>}
     <section aria-label="Snapshot timeline" className="rounded-xl border border-slate-700 bg-slate-950 p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h4 className="font-semibold text-white">Chart timeline</h4>
@@ -67,7 +82,7 @@ function Comparison({run}:{run:Run}){
         {[["Technical checks","25 / 28"],["Numerical criteria","6 / 28"],["Independent passes","0 / 28"]].map(([label,value])=>
           <div key={label} className="rounded-lg bg-slate-950 p-3"><dt>{label}</dt><dd className="text-xl text-white">{value}</dd></div>)}
       </dl>
-      <p className="mt-2">V2.3 original model inventory, separate from this trend. Research only. Automated ECG diagnosis remains withheld.</p>
+      <p className="mt-2">V2.4 original model inventory, separate from this trend. Research only. Automated ECG diagnosis remains withheld.</p>
     </details>
     {o.evidence ? <section aria-label="Simulation evidence" className="rounded-xl border border-slate-700 bg-slate-950 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">

@@ -1,6 +1,6 @@
 "use client";
 
-import {useEffect, useState} from "react";
+import {useEffect, useState, useRef} from "react";
 import {apiFetch, apiUrl} from "./workspace-session";
 
 const indicators = [
@@ -15,6 +15,7 @@ type Point = {date:string; estimate:number; illustrative_lower:number; illustrat
 type Projection = {points:Point[]; slope_per_day:number|null};
 type Summary = {simulation_id:string; created_at:string; status:string; method_version:string; configuration:Config};
 type Run = Summary & {output:{
+  timeline?:{date:string;category:string}[]|null;
   evidence?: {
     days_since_reading?:number|null; horizon_elapsed?:boolean|null;
     cutoff:string; unavailable_at_cutoff:number; observed_span_days:number;
@@ -29,6 +30,8 @@ const day=(s:string)=>s.slice(0,10);
 function Comparison({run}:{run:Run}){
   const {output:o,configuration:c}=run;
   const [index,setIndex]=useState(o.baseline.points.length-1);
+  const [filter,setFilter]=useState("all");
+  const events=o.timeline?.filter(e=>filter==="all"||e.category.startsWith(filter));
   const a=o.baseline.points,b=o.alternative.points;
   const history=o.history;
   const start=history[0]?.measured_at ?? "", last=history.at(-1)?.measured_at ?? "";
@@ -42,6 +45,21 @@ function Comparison({run}:{run:Run}){
   return <div className="space-y-4" aria-live="polite">
     <p className="text-xs text-slate-300">Saved {new Date(run.created_at).toLocaleString()} · {c.horizon_days} days · {c.step_days}-day step · {c.slope_multiplier}× sensitivity</p>
     <p>{history.length} usable observations · {o.excluded} excluded · {o.unit} {last && "· Last reading "+day(last)}</p>
+    <section aria-label="Snapshot timeline" className="rounded-xl border border-slate-700 bg-slate-950 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h4 className="font-semibold text-white">Chart timeline</h4>
+        <select aria-label="Filter chart entries" className={control} value={filter} onChange={e=>setFilter(e.target.value)}>
+          <option value="all">All entries</option><option value="medication_">Medication</option>
+          <option value="lab_result">Laboratory</option><option value="prediction">Research predictions</option>
+        </select>
+      </div>
+      <p className="my-2 text-xs text-slate-300">Up to 30 recent entries at the cutoff. Chart entries may repeat. Medication records do not verify doses taken.</p>
+      {events?.length ? <ol className="max-h-48 overflow-y-auto" tabIndex={0}>{events.map((e,i)=>
+        <li key={i} className="flex flex-wrap gap-x-4 border-l-2 border-cyan-700 py-1 pl-3">
+          <time className="font-mono text-xs text-cyan-200">{e.date}</time>
+          <span className="capitalize">{e.category==="prediction"?"Research prediction":e.category.replaceAll("_"," ")}</span>
+        </li>)}</ol> : <p>{events?"No matching entries in this snapshot.":"Timeline unavailable in this snapshot."}</p>}
+    </section>
     <details className="rounded-xl border border-slate-700 p-3 text-sm text-slate-300">
       <summary className="cursor-pointer font-medium text-cyan-200">Model evidence and limits</summary>
       <p className="my-2">This simulation extends a measured trend. Changing its slope explores an assumption. The shaded ranges have no verified coverage.</p>
@@ -49,7 +67,7 @@ function Comparison({run}:{run:Run}){
         {[["Technical checks","25 / 28"],["Numerical criteria","6 / 28"],["Independent passes","0 / 28"]].map(([label,value])=>
           <div key={label} className="rounded-lg bg-slate-950 p-3"><dt>{label}</dt><dd className="text-xl text-white">{value}</dd></div>)}
       </dl>
-      <p className="mt-2">V2.2 original model inventory, separate from this trend. Research only. Automated ECG diagnosis remains withheld.</p>
+      <p className="mt-2">V2.3 original model inventory, separate from this trend. Research only. Automated ECG diagnosis remains withheld.</p>
     </details>
     {o.evidence ? <section aria-label="Simulation evidence" className="rounded-xl border border-slate-700 bg-slate-950 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -75,7 +93,8 @@ function Comparison({run}:{run:Run}){
     {history.length>0 && <div className="rounded-xl bg-slate-950 p-3">
       <div className="flex flex-wrap gap-4 text-xs"><span>● Recorded</span><span className="text-cyan-300">A · Baseline</span>
         <span className="text-violet-300">B · Hypothetical</span><span>Shading · illustrative bounds</span></div>
-      <svg viewBox="0 0 750 230" role="img" aria-label={"Recorded and projected measurements in "+o.unit+". Exact readings follow."} className="w-full">
+      <div tabIndex={0} role="region" aria-label="Scrollable trend chart" className="overflow-x-auto focus-visible:outline-cyan-300">
+      <svg viewBox="0 0 750 230" role="img" aria-label={"Recorded and projected measurements in "+o.unit+". Exact readings follow."} className="w-full min-w-[640px]">
         {[low,(low+high)/2,high].map((v,i)=><g key={i}><path d={"M58 "+y(v)+"H690"} stroke="#334155"/>
           <text x="52" y={y(v)+4} textAnchor="end" fill="#cbd5e1" fontSize="12">{+v.toFixed(2)}</text></g>)}
         <path d={"M"+x(last)+" 25V195"} stroke="#94a3b8" strokeDasharray="4 5"/>
@@ -89,6 +108,8 @@ function Comparison({run}:{run:Run}){
         <text x="58" y="218" fill="white" fontSize="13">{day(start)}</text>
         <text x="690" y="218" fill="white" textAnchor="end" fontSize="13">{day(end)}</text>
       </svg>
+      </div>
+      <p className="mb-3 text-xs text-slate-300 md:hidden">Scroll the chart horizontally or expand the table for exact readings.</p>
       {a.length>0 && <><label className="flex items-center gap-3">Projection date
         <select className={control} value={index} onChange={e=>setIndex(+e.target.value)}>{a.map((p,i)=><option key={p.date} value={i}>{p.date}</option>)}</select></label>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">{[a[index],b[index]].map((p,i)=><div key={i} className="rounded-lg border border-slate-700 p-3">
@@ -116,7 +137,9 @@ export default function TwinSimulator({patientId,name}:{patientId:string;name?:s
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
   const [loading,setLoading]=useState(true);
+  const active=useRef<AbortController|null>(null);
   const [open,setOpen]=useState(false);
+  useEffect(()=>{setBusy(false);return ()=>active.current?.abort();},[url,indicator,open]);
   useEffect(()=>{
     if(!open)return;
     const controller=new AbortController();
@@ -132,14 +155,15 @@ export default function TwinSimulator({patientId,name}:{patientId:string;name?:s
   },[url,indicator,offset,revision,open]);
 
   async function load(id:string,config?:Config){
+    const request=new AbortController();active.current?.abort();active.current=request;
     setBusy(true);setError("");setRun(undefined);
     try{
-      const res=await apiFetch(url+id,config?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(config)}:{});
+      const res=await apiFetch(url+id,config?{signal:request.signal,method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(config)}:{signal:request.signal});
       if(!res.ok)throw Error();
-      setRun(await res.json());
+      const data=await res.json();if(request.signal.aborted)return;setRun(data);
       if(config){setOffset(0);refresh(n=>n+1);}
-    }catch{setRows([]);setError("Run unavailable. Verify access, connection and input limits.");}
-    finally{setBusy(false);}
+    }catch{if(request.signal.aborted)return;setRows([]);setError("Run unavailable. Verify access, connection and input limits.");}
+    finally{if(!request.signal.aborted)setBusy(false);}
   }
 
   return <details className="min-w-0 rounded-2xl border border-cyan-900 bg-slate-900 p-5 text-sm text-slate-100" onToggle={e=>{

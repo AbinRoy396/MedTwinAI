@@ -144,3 +144,21 @@ def test_elapsed_projection_and_absent_history():
     assert evidence.days_since_reading == 90 and evidence.horizon_elapsed
     missing = simulate([], opts, cutoff=cutoff).evidence
     assert missing.days_since_reading is None and missing.horizon_elapsed is None
+
+
+def test_snapshot_events_bound_to_patient_and_availability():
+    from types import SimpleNamespace
+    from fastapi import HTTPException
+    from ai.digital_twin.models import ClinicalEvent, EventType, MedicationEvent
+    from app.twin_simulation import snapshot_events
+
+    now=datetime.now(timezone.utc)
+    later=now+timedelta(days=1)
+    med=MedicationEvent("fixture","1","oral","daily",EventType.MEDICATION_START,
+                        started_at=now,stopped_at=later,recorded_at=now)
+    chart=SimpleNamespace(patient=SimpleNamespace(patient_id="one",current_medications=[med]),
+            clinical_events=[ClinicalEvent(occurred_at=now,recorded_at=later),
+                             ClinicalEvent(occurred_at=later,recorded_at=now)])
+    assert [r.category for r in snapshot_events(chart,"one",now)]==["medication_start"]
+    with pytest.raises(HTTPException):
+        snapshot_events(chart,"two",now)

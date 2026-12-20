@@ -59,7 +59,30 @@ class Evidence(BaseModel):
     calibrated: Literal[False] = False
 
 
+class TimelineEntry(BaseModel):
+    date: date
+    category: str
+
+
+def snapshot_events(chart, patient_id: str, cutoff: datetime) -> list[TimelineEntry]:
+    if chart.patient.patient_id != patient_id:
+        raise HTTPException(409, "Timeline identity mismatch")
+    entries = []
+    for event in chart.clinical_events:
+        if utc(event.recorded_at) <= cutoff and utc(event.occurred_at) <= cutoff:
+            entries.append(TimelineEntry(date=utc(event.occurred_at).date(),
+                                         category=event.event_type.value))
+    for med in chart.patient.current_medications:
+        if utc(med.recorded_at) > cutoff:
+            continue
+        for label, stamp in (("medication_start", med.started_at), ("medication_stop", med.stopped_at)):
+            if stamp and utc(stamp) <= cutoff:
+                entries.append(TimelineEntry(date=utc(stamp).date(), category=label))
+    return sorted(entries, key=lambda item: (item.date, item.category), reverse=True)[:30]
+
+
 class Result(BaseModel):
+    timeline: list[TimelineEntry] | None = None
     evidence: Evidence | None = None  # Earlier snapshots had no recorded cutoff.
     status: Literal["experimental", "insufficient_data"]
     unit: str
@@ -138,8 +161,11 @@ def mount_simulations(app: FastAPI, actor: Callable, timeline: Callable) -> None
     def create(patient_id: str, request: Request, payload: Settings) -> Run:
         with postgres_store.workspace_transaction(True, patient_id) as conn:
             username = actor(request, patient_id, roles)
-            result = simulate(chart_measurements(timeline(patient_id)), payload,
-                              cutoff=datetime.now(timezone.utc))
+            chart = timeline(patient_id)
+            cutoff = datetime.now(timezone.utc)
+            entries = snapshot_events(chart, patient_id, cutoff)
+            result = simulate(chart_measurements(chart), payload, cutoff=cutoff)
+            result.timeline = entries
             fingerprint = sha256(json.dumps([payload.indicator, result.unit,
                 [r.model_dump(mode="json") for r in result.history]], sort_keys=True).encode()).hexdigest()
             row = conn.execute(text("""INSERT INTO medtwin_twin_simulations

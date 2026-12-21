@@ -1,5 +1,11 @@
 # MedTwinAI
 
+## V3.1 model recovery study
+
+[Findings and limits](docs/V31_FINAL_REPORT.md) · [28 original models](docs/V31_MODEL_RESULTS.md) · [Development experiments](docs/V31_CANDIDATE_COMPARISONS.md) · [Temporal replication](docs/V31_INDEPENDENT_VALIDATION.md) · [Manuscript](paper/v31/main.pdf) · [Defense](docs/v31/defense.pptx)
+
+Two frozen models were evaluated on 6,053 later survey respondents. Both classify reported prior stroke. Neither estimates incident risk. All clinical and medication restrictions remain in effect.
+
 ## V3 research edition
 
 Explore a fictional longitudinal chart, compare scenarios and inspect the evidence behind 28 original model instances. **Zero models have independent acceptance.** Automated ECG diagnosis and combined medication predictions remain withheld.

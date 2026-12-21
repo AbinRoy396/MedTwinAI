@@ -17,7 +17,8 @@
     ],
     "results": "28 digests and repeated calls verified",
     "evidence": [
-      "ai/evaluation/v31/probes.json"
+      "ai/evaluation/v31/probes.json",
+      "docs/V31_FINAL_REPORT.md"
     ],
     "decision": "COMPLETED",
     "blockers": [],
@@ -43,7 +44,8 @@
     ],
     "results": "Liver specificity improved at major recall cost. No promotion.",
     "evidence": [
-      "ai/evaluation/v31/candidates"
+      "ai/evaluation/v31/candidates",
+      "docs/V31_FINAL_REPORT.md"
     ],
     "decision": "PARTIAL",
     "blockers": [
@@ -100,7 +102,8 @@
     "results": "DDI remains withheld. Unsupported labels were not filled.",
     "evidence": [
       "ai/medication/verified_inference.py",
-      "backend/tests/test_v31.py"
+      "backend/tests/test_v31.py",
+      "docs/V31_FINAL_REPORT.md"
     ],
     "decision": "PARTIAL",
     "blockers": [
@@ -130,7 +133,8 @@
     "results": "DDI remains withheld. Unsupported labels were not filled.",
     "evidence": [
       "ai/medication/verified_inference.py",
-      "backend/tests/test_v31.py"
+      "backend/tests/test_v31.py",
+      "docs/V31_FINAL_REPORT.md"
     ],
     "decision": "PARTIAL",
     "blockers": [
@@ -217,7 +221,8 @@
     ],
     "results": "Liver specificity improved at major recall cost. No promotion.",
     "evidence": [
-      "ai/evaluation/v31/candidates"
+      "ai/evaluation/v31/candidates",
+      "docs/V31_FINAL_REPORT.md"
     ],
     "decision": "PARTIAL",
     "blockers": [
@@ -246,7 +251,8 @@
     "results": "17 fewer false alerts, 1 later detection",
     "evidence": [
       "ai/evaluation/v31/candidates/sepsis.json",
-      "ai/evaluation/v31/survey.json"
+      "ai/evaluation/v31/survey.json",
+      "docs/V31_FINAL_REPORT.md"
     ],
     "decision": "PARTIAL",
     "blockers": [
@@ -275,15 +281,18 @@
     ],
     "results": "Zero survey key overlap. No person linkage.",
     "evidence": [
-      "ai/evaluation/v31/survey.json"
+      "ai/evaluation/v31/survey.json",
+      "docs/V31_DATASET_REGISTER.md",
+      "docs/V31_FINAL_REPORT.md"
     ],
-    "decision": "PARTIAL",
+    "decision": "COMPLETED",
     "blockers": [
       "External subjects cannot be reconciled"
     ],
     "commits": [
       "b74b574",
-      "3b3ead9"
+      "3b3ead9",
+      "1dba0d0"
     ]
   },
   {
@@ -302,11 +311,12 @@
     "tests": [
       "CDC MCQ, BPQ, BMX and DEMO joined by unique SEQN"
     ],
-    "results": "Zero survey key overlap. No person linkage.",
+    "results": "Two temporal replications. No eligible independent acceptance panel.",
     "evidence": [
-      "ai/evaluation/v31/survey.json"
+      "ai/evaluation/v31/survey.json",
+      "docs/V31_FINAL_REPORT.md"
     ],
-    "decision": "PARTIAL",
+    "decision": "BLOCKED",
     "blockers": [
       "External subjects cannot be reconciled"
     ],
@@ -333,7 +343,8 @@
     ],
     "results": "Eight supported modalities. Fusion disabled.",
     "evidence": [
-      "backend/app/encounter_evidence.py"
+      "backend/app/encounter_evidence.py",
+      "docs/V31_FINAL_REPORT.md"
     ],
     "decision": "PARTIAL",
     "blockers": [
@@ -351,24 +362,28 @@
     "problem": [
       "Score-level only"
     ],
-    "correction": "Compute local zero masking sensitivity",
-    "implementation": "Compute local zero masking sensitivity",
+    "correction": "Synthetic masking and permutation Shapley estimates",
+    "implementation": "Synthetic masking and permutation Shapley estimates",
     "commands": [
-      "python -m scripts.v31_probes"
+      "python -m scripts.v31_probes; python -m scripts.v31_shapley"
     ],
     "tests": [
-      "28 synthetic probes"
+      "Check repeated outputs, telescoping sum and split stability"
     ],
-    "results": "Estimator column, lead, quadrant or embedding blocks",
+    "results": "28 masking probes and 19 Shapley decompositions",
     "evidence": [
-      "ai/evaluation/v31/probes.json"
+      "ai/evaluation/v31/probes.json",
+      "ai/evaluation/v31/synthetic_shapley.json",
+      "docs/V31_EXPLAINABILITY.md",
+      "docs/V31_FINAL_REPORT.md"
     ],
     "decision": "PARTIAL",
     "blockers": [
-      "No patient attribution validation"
+      "Patient relevance, temporal and spatial validation pending"
     ],
     "commits": [
-      "549c07d"
+      "549c07d",
+      "81ffeb3"
     ]
   },
   {
@@ -387,17 +402,19 @@
     "tests": [
       "Six browser tests and scoped axe"
     ],
-    "results": "27 synthetic screenshots over nine widths",
+    "results": "27 synthetic screenshots over nine widths Fresh build and keyboard jump passed.",
     "evidence": [
       "frontend/e2e/twin.spec.ts",
-      "docs/v31"
+      "docs/v31",
+      "docs/V31_FINAL_REPORT.md"
     ],
     "decision": "PARTIAL",
     "blockers": [
       "Other pages and assistive technology review pending"
     ],
     "commits": [
-      "3505ba7"
+      "3505ba7",
+      "2911baf"
     ]
   },
   {
@@ -416,17 +433,19 @@
     "tests": [
       "Six browser tests and scoped axe"
     ],
-    "results": "27 synthetic screenshots over nine widths",
+    "results": "27 synthetic screenshots over nine widths Fresh build and keyboard jump passed.",
     "evidence": [
       "frontend/e2e/twin.spec.ts",
-      "docs/v31"
+      "docs/v31",
+      "docs/V31_FINAL_REPORT.md"
     ],
     "decision": "PARTIAL",
     "blockers": [
       "Other pages and assistive technology review pending"
     ],
     "commits": [
-      "3505ba7"
+      "3505ba7",
+      "2911baf"
     ]
   },
   {
@@ -437,27 +456,27 @@
     "problem": [
       "Independent human quality review outstanding. Remote checks are tied to the PR head."
     ],
-    "correction": "Reconcile original gates, inspect uncertainty and verify software checks",
-    "implementation": "Reconcile original gates, inspect uncertainty and verify software checks",
+    "correction": "Check sample accounting and preserve original gates",
+    "implementation": "Check sample accounting and preserve original gates",
     "commands": [
-      "python -m scripts.v3_audit --originals"
+      "python -m scripts.v31_audit"
     ],
     "tests": [
-      "Focused suite and browser checks"
+      "Reconcile confusion counts, subgroup totals and threshold locks"
     ],
-    "results": "51 focused passes and 6 browser passes",
+    "results": "Survey groups reconcile. No promotions.",
     "evidence": [
-      "ai/evaluation/v31/candidates",
-      "backend/tests/test_v31.py"
+      "docs/V31_STATISTICAL_ANALYSIS.md",
+      "ai/evaluation/v31/survey.json",
+      "docs/V31_FINAL_REPORT.md"
     ],
     "decision": "PARTIAL",
     "blockers": [
-      "Final CI and human review pending"
+      "No calibration slope or intercept and no independent acceptance"
     ],
     "commits": [
-      "549c07d",
-      "f43ab3c",
-      "3505ba7"
+      "81ffeb3",
+      "d44e120"
     ]
   },
   {
@@ -478,7 +497,8 @@
     ],
     "results": "103 misses and 139 false alarms. GPU peak allocated 167788544 bytes.",
     "evidence": [
-      "ai/evaluation/v31/candidates/ecg.json"
+      "ai/evaluation/v31/candidates/ecg.json",
+      "docs/V31_FINAL_REPORT.md"
     ],
     "decision": "PARTIAL",
     "blockers": [
@@ -499,24 +519,28 @@
     "correction": "Reconcile original gates, inspect uncertainty and verify software checks",
     "implementation": "Reconcile original gates, inspect uncertainty and verify software checks",
     "commands": [
-      "python -m scripts.v3_audit --originals"
+      "python -m scripts.v3_audit --originals",
+      "python -m scripts.v31_audit"
     ],
     "tests": [
       "Focused suite and browser checks"
     ],
-    "results": "51 focused passes and 6 browser passes",
+    "results": "51 focused passes and 6 browser passes Public evidence reconciled. Head-specific CI on PR 8.",
     "evidence": [
       "ai/evaluation/v31/candidates",
-      "backend/tests/test_v31.py"
+      "backend/tests/test_v31.py",
+      "docs/V31_FINAL_REPORT.md"
     ],
     "decision": "PARTIAL",
     "blockers": [
-      "Final CI and human review pending"
+      "Independent quality and usability review required"
     ],
     "commits": [
       "549c07d",
       "f43ab3c",
-      "3505ba7"
+      "3505ba7",
+      "d44e120",
+      "1dba0d0"
     ]
   },
   {
@@ -530,24 +554,28 @@
     "correction": "Reconcile original gates, inspect uncertainty and verify software checks",
     "implementation": "Reconcile original gates, inspect uncertainty and verify software checks",
     "commands": [
-      "python -m scripts.v3_audit --originals"
+      "python -m scripts.v3_audit --originals",
+      "python -m scripts.v31_audit"
     ],
     "tests": [
       "Focused suite and browser checks"
     ],
-    "results": "51 focused passes and 6 browser passes",
+    "results": "51 focused passes and 6 browser passes Public evidence reconciled. Head-specific CI on PR 8.",
     "evidence": [
       "ai/evaluation/v31/candidates",
-      "backend/tests/test_v31.py"
+      "backend/tests/test_v31.py",
+      "docs/V31_FINAL_REPORT.md"
     ],
     "decision": "PARTIAL",
     "blockers": [
-      "Final CI and human review pending"
+      "Independent quality and usability review required"
     ],
     "commits": [
       "549c07d",
       "f43ab3c",
-      "3505ba7"
+      "3505ba7",
+      "d44e120",
+      "1dba0d0"
     ]
   },
   {
@@ -558,16 +586,28 @@
     "problem": [
       "Independent human quality review outstanding. Remote checks are tied to the PR head."
     ],
-    "correction": "UPDATE ACADEMIC DELIVERABLES",
-    "implementation": "",
-    "commands": [],
-    "tests": [],
-    "results": "",
-    "evidence": [],
-    "decision": "NOT STARTED",
-    "blockers": [
-      "Independent human quality review outstanding. Remote checks are tied to the PR head."
+    "correction": "Revise academic drafts with later survey and adverse results",
+    "implementation": "Revise academic drafts with later survey and adverse results",
+    "commands": [
+      "pdflatex main; bibtex main; pdflatex main; pdflatex main; python -m scripts.v31_audit"
     ],
-    "commits": []
+    "tests": [
+      "Office PDF exports, thumbnail inspection and notes validation"
+    ],
+    "results": "7 IEEE pages, 17 sources, 16 report pages, 20 slides and 112 questions",
+    "evidence": [
+      "paper/v31/main.pdf",
+      "docs/v31/report.pdf",
+      "docs/v31/defense.pptx",
+      "docs/v31/VIVA.md",
+      "docs/V31_FINAL_REPORT.md"
+    ],
+    "decision": "COMPLETED",
+    "blockers": [
+      "Institutional review pending"
+    ],
+    "commits": [
+      "d44e120"
+    ]
   }
 ]

@@ -29,8 +29,10 @@ run_tests() {
       python -c "import xml.etree.ElementTree as ET; root=ET.parse(\"/tmp/results.xml\"); assert not root.findall(\".//skipped\"), \"Unexpected PostgreSQL skip\""
     ' test "$@"
 }
-run_tests 0 tests/test_document_postgres.py tests/test_phase9_migrations.py \
-  tests/test_safety_postgres.py tests/test_phase20_patient_access.py \
-  tests/test_deployment_readiness.py::test_workspace_preflight_never_creates_schema \
-  tests/test_ecg.py::test_ecg_migration tests/test_medication_screen.py::test_migration
+# Include transitive users of postgres_docs. Keep live OCR and the
+# authenticated workspace in their own environments.
+run_tests 0 tests -p scripts.v3_schema_tests \
+  --ignore=tests/test_document_deployment.py --ignore=tests/test_workspace.py \
+  --ignore=tests/test_phase19_ocr_live.py --ignore=tests/test_phase8_synthetic_pilot.py \
+  -k 'not test_composed_workflow_real_ocr_correction_and_publication'
 run_tests 1 tests/test_workspace.py::test_concurrent_postgres_writers_preserve_independent_timeline_changes

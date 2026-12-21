@@ -19,3 +19,20 @@ diabetes | Trees nested | 0.766 / 0.726 / 0.787 | 0.7565 | 0.8349 | 0.7015 | 0.1
 stroke | V2.5 logistic | 0.964 / 0.000 / 1.000 | 0.5 | 0.7817 | 0.0944 | 0.0338 | [3164, 0, 119, 0]
 stroke | Trees .50 | 0.964 / 0.000 / 1.000 | 0.5 | 0.759 | 0.0907 | 0.0338 | [3164, 0, 119, 0]
 stroke | Trees nested | 0.678 / 0.689 / 0.678 | 0.6835 | 0.759 | 0.0907 | 0.0338 | [2145, 1019, 37, 82]
+
+## Decisions
+
+All fitted study variants below are separate from the locked originals. Rejection is specific to promotion in this cycle.
+
+Candidate | Status | Main reason
+---|---|---
+CKD trees | DEVELOPMENT ONLY | Higher Brier loss and uncertain measurement timing
+Heart trees | DEVELOPMENT ONLY | Better ranking with four more false alarms
+Liver nested cutoff | REJECTED | 125 missed positives
+Diabetes nested cutoff | DEVELOPMENT ONLY | 42 additional false alarms compared with .50
+Stroke nested cutoff | REJECTED | 1,019 false alarms
+Image conditional reflection | DEVELOPMENT ONLY | 10 new misses under artificial borders
+ECG augmentation | REJECTED | More total clean errors and noise sensitivity
+GRU trailing mean | DEVELOPMENT ONLY | One delay and no adjudicated onset
+
+All remaining fixed tree score rules stay DEVELOPMENT ONLY. No candidate is ready for confirmation or replacement.

@@ -32,3 +32,7 @@ ID | Artifact | Mask | Units | Maximum response | Shapley split discrepancy
 26 | research:phase22-ptbxl-ecg | lead | 12 | 0.163866 | Not estimated
 27 | research:sepsis_research_v1 | estimator column | 41 | 0.0 | 0.00000
 28 | research:stroke_status_research_v1 | estimator column | 4 | 0.001925 | 0.00000
+
+## Integrated gradients on synthetic inputs
+
+[Raw measurements](../ai/evaluation/v31/gradient.json) record zero-reference logit attributions for frozen models 25 and 26. Midpoint integration with 512 steps left absolute residuals below 0.00011. Increasing from 128 to 512 steps changed the attribution vectors by L1 distances of .102 for the radiograph and .023 for ECG on CPU. Absolute masses group the first synthetic input into four quadrants or ten successive one-second windows. These windows complement the earlier lead masks. Neither generated input represents a real patient. Spatial and temporal clinical interpretation remains unverified.

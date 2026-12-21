@@ -2,7 +2,7 @@
 
 ## Executive summary
 
-V3.1 evaluated two original classifiers on a later public survey, ran all 28 estimators on synthetic inputs, fitted grouped tree candidates and trained an augmented ECG network. No replacement was accepted. No release or deployment was authorized.
+V3.1 evaluated two original classifiers on a later public survey, ran all 28 estimators on synthetic inputs, fitted grouped tree candidates and trained an augmented ECG network. Integrated gradients and CPU/GPU score checks used synthetic inputs for models 25 and 26. No replacement was accepted. No release or deployment was authorized.
 
 Measure | V3.0 | V3.1
 ---|---|---

@@ -2,162 +2,461 @@
   {
     "phase": 1,
     "question": "COMPLETE MODEL VIABILITY CLASSIFICATION",
-    "status": "NOT STARTED",
+    "status": "COMPLETED",
     "baseline": "98d3825",
-    "decision": "WITHHELD"
+    "decision": "WITHHELD",
+    "model": "all",
+    "results": "28 decisions",
+    "evidence": "docs/V33_MODEL_VIABILITY.md",
+    "commits": [
+      "0f3e01e"
+    ],
+    "configuration": "docs/V33_REPRODUCIBILITY.md",
+    "protocol": "docs/V33_MASTER_SPECIFICATION.md",
+    "runtime_seconds": null,
+    "uncertainty": "docs/V33_STATISTICAL_ANALYSIS.md",
+    "limitations": "docs/V33_MODEL_VIABILITY.md",
+    "eligibility": "No independent confirmation",
+    "dependencies": "docs/V33_REMAINING_BLOCKERS.md"
   },
   {
     "phase": 2,
     "question": "DATA-CENTRIC AI AND NEW DATASET ACQUISITION",
-    "status": "NOT STARTED",
+    "status": "PARTIAL",
     "baseline": "98d3825",
-    "decision": "WITHHELD"
+    "decision": "WITHHELD",
+    "model": "all",
+    "results": "Two archives",
+    "evidence": "docs/V33_DATASET_ACQUISITION.md",
+    "commits": [
+      "95a25be"
+    ],
+    "configuration": "docs/V33_REPRODUCIBILITY.md",
+    "protocol": "docs/V33_MASTER_SPECIFICATION.md",
+    "runtime_seconds": null,
+    "uncertainty": "docs/V33_STATISTICAL_ANALYSIS.md",
+    "limitations": "docs/V33_MODEL_VIABILITY.md",
+    "eligibility": "No independent confirmation",
+    "dependencies": "docs/V33_REMAINING_BLOCKERS.md"
   },
   {
     "phase": 3,
     "question": "DATASET HARMONIZATION AND QUALITY RECOVERY",
-    "status": "NOT STARTED",
+    "status": "PARTIAL",
     "baseline": "98d3825",
-    "decision": "WITHHELD"
+    "decision": "WITHHELD",
+    "model": "1/2",
+    "results": "Duplicate target excluded",
+    "evidence": "docs/V33_DATA_QUALITY.md",
+    "commits": [
+      "95a25be"
+    ],
+    "configuration": "docs/V33_REPRODUCIBILITY.md",
+    "protocol": "docs/V33_MASTER_SPECIFICATION.md",
+    "runtime_seconds": null,
+    "uncertainty": "docs/V33_STATISTICAL_ANALYSIS.md",
+    "limitations": "docs/V33_MODEL_VIABILITY.md",
+    "eligibility": "No independent confirmation",
+    "dependencies": "docs/V33_REMAINING_BLOCKERS.md"
   },
   {
     "phase": 4,
     "question": "CKD LEAKAGE RESOLUTION",
-    "status": "NOT STARTED",
+    "status": "PARTIAL",
     "baseline": "98d3825",
-    "decision": "WITHHELD"
+    "decision": "WITHHELD",
+    "model": "1/2/22",
+    "results": "Background AUROC .873",
+    "evidence": "ai\\evaluation\\v33\\ckd.json",
+    "commits": [
+      "e538fef"
+    ],
+    "configuration": "docs/V33_REPRODUCIBILITY.md",
+    "protocol": "docs/V33_MASTER_SPECIFICATION.md",
+    "runtime_seconds": 1.1570000000028813,
+    "uncertainty": "docs/V33_STATISTICAL_ANALYSIS.md",
+    "limitations": "docs/V33_MODEL_VIABILITY.md",
+    "eligibility": "No independent confirmation",
+    "dependencies": "docs/V33_REMAINING_BLOCKERS.md"
   },
   {
     "phase": 5,
     "question": "DIABETES CANDIDATE STABILIZATION",
-    "status": "NOT STARTED",
+    "status": "PARTIAL",
     "baseline": "98d3825",
-    "decision": "WITHHELD"
+    "decision": "WITHHELD",
+    "model": "4/5/23",
+    "results": "Compact AUROC .833",
+    "evidence": "ai\\evaluation\\v33\\diabetes.json",
+    "commits": [
+      "e538fef"
+    ],
+    "configuration": "docs/V33_REPRODUCIBILITY.md",
+    "protocol": "docs/V33_MASTER_SPECIFICATION.md",
+    "runtime_seconds": 1.2959999999984575,
+    "uncertainty": "docs/V33_STATISTICAL_ANALYSIS.md",
+    "limitations": "docs/V33_MODEL_VIABILITY.md",
+    "eligibility": "No independent confirmation",
+    "dependencies": "docs/V33_REMAINING_BLOCKERS.md"
   },
   {
     "phase": 6,
     "question": "HEART DISEASE GENERALIZATION",
-    "status": "NOT STARTED",
+    "status": "PARTIAL",
     "baseline": "98d3825",
-    "decision": "WITHHELD"
+    "decision": "WITHHELD",
+    "model": "8/9/19",
+    "results": "VA specificity .353",
+    "evidence": "ai\\evaluation\\v33\\heart.json",
+    "commits": [
+      "e538fef"
+    ],
+    "configuration": "docs/V33_REPRODUCIBILITY.md",
+    "protocol": "docs/V33_MASTER_SPECIFICATION.md",
+    "runtime_seconds": 0.25,
+    "uncertainty": "docs/V33_STATISTICAL_ANALYSIS.md",
+    "limitations": "docs/V33_MODEL_VIABILITY.md",
+    "eligibility": "No independent confirmation",
+    "dependencies": "docs/V33_REMAINING_BLOCKERS.md"
   },
   {
     "phase": 7,
     "question": "LIVER DISEASE RECONSTRUCTION",
-    "status": "NOT STARTED",
+    "status": "PARTIAL",
     "baseline": "98d3825",
-    "decision": "WITHHELD"
+    "decision": "WITHHELD",
+    "model": "10/11/24",
+    "results": "Specificity .242",
+    "evidence": "ai\\evaluation\\v33\\liver.json",
+    "commits": [
+      "e538fef"
+    ],
+    "configuration": "docs/V33_REPRODUCIBILITY.md",
+    "protocol": "docs/V33_MASTER_SPECIFICATION.md",
+    "runtime_seconds": 1.1869999999980791,
+    "uncertainty": "docs/V33_STATISTICAL_ANALYSIS.md",
+    "limitations": "docs/V33_MODEL_VIABILITY.md",
+    "eligibility": "No independent confirmation",
+    "dependencies": "docs/V33_REMAINING_BLOCKERS.md"
   },
   {
     "phase": 8,
     "question": "STROKE TARGET RECONSTRUCTION",
-    "status": "NOT STARTED",
+    "status": "PARTIAL",
     "baseline": "98d3825",
-    "decision": "WITHHELD"
+    "decision": "WITHHELD",
+    "model": "18/21/28",
+    "results": "1088 false alarms",
+    "evidence": "ai\\evaluation\\v33\\stroke.json",
+    "commits": [
+      "e538fef"
+    ],
+    "configuration": "docs/V33_REPRODUCIBILITY.md",
+    "protocol": "docs/V33_MASTER_SPECIFICATION.md",
+    "runtime_seconds": 2.389999999999418,
+    "uncertainty": "docs/V33_STATISTICAL_ANALYSIS.md",
+    "limitations": "docs/V33_MODEL_VIABILITY.md",
+    "eligibility": "No independent confirmation",
+    "dependencies": "docs/V33_REMAINING_BLOCKERS.md"
   },
   {
     "phase": 9,
     "question": "ECG CANDIDATE RECOVERY",
-    "status": "NOT STARTED",
+    "status": "PARTIAL",
     "baseline": "98d3825",
-    "decision": "WITHHELD"
+    "decision": "WITHHELD",
+    "model": "6/26",
+    "results": "80 positives withheld",
+    "evidence": "ai\\evaluation\\v33\\ecg.json",
+    "commits": [
+      "522db56"
+    ],
+    "configuration": "docs/V33_REPRODUCIBILITY.md",
+    "protocol": "docs/V33_MASTER_SPECIFICATION.md",
+    "runtime_seconds": 0.2809999999990396,
+    "uncertainty": "docs/V33_STATISTICAL_ANALYSIS.md",
+    "limitations": "docs/V33_MODEL_VIABILITY.md",
+    "eligibility": "No independent confirmation",
+    "dependencies": "docs/V33_REMAINING_BLOCKERS.md"
   },
   {
     "phase": 10,
     "question": "PNEUMONIA AND EXTERNAL IMAGING VALIDATION",
-    "status": "NOT STARTED",
+    "status": "PARTIAL",
     "baseline": "98d3825",
-    "decision": "WITHHELD"
+    "decision": "WITHHELD",
+    "model": "3/15/16/25",
+    "results": "38 misses",
+    "evidence": "ai\\evaluation\\v33\\image.json",
+    "commits": [
+      "522db56"
+    ],
+    "configuration": "docs/V33_REPRODUCIBILITY.md",
+    "protocol": "docs/V33_MASTER_SPECIFICATION.md",
+    "runtime_seconds": 3.0940000000009604,
+    "uncertainty": "docs/V33_STATISTICAL_ANALYSIS.md",
+    "limitations": "docs/V33_MODEL_VIABILITY.md",
+    "eligibility": "No independent confirmation",
+    "dependencies": "docs/V33_REMAINING_BLOCKERS.md"
   },
   {
     "phase": 11,
     "question": "SEPSIS TEMPORAL MODELING",
-    "status": "NOT STARTED",
+    "status": "PARTIAL",
     "baseline": "98d3825",
-    "decision": "WITHHELD"
+    "decision": "WITHHELD",
+    "model": "17/20/27",
+    "results": "11 delayed",
+    "evidence": "ai\\evaluation\\v33\\sepsis.json",
+    "commits": [
+      "522db56"
+    ],
+    "configuration": "docs/V33_REPRODUCIBILITY.md",
+    "protocol": "docs/V33_MASTER_SPECIFICATION.md",
+    "runtime_seconds": 0.07800000000133878,
+    "uncertainty": "docs/V33_STATISTICAL_ANALYSIS.md",
+    "limitations": "docs/V33_MODEL_VIABILITY.md",
+    "eligibility": "No independent confirmation",
+    "dependencies": "docs/V33_REMAINING_BLOCKERS.md"
   },
   {
     "phase": 12,
     "question": "MEDICATION MODEL AND ENDPOINT RECOVERY",
-    "status": "NOT STARTED",
+    "status": "PARTIAL",
     "baseline": "98d3825",
-    "decision": "WITHHELD"
+    "decision": "WITHHELD",
+    "model": "12/13/14",
+    "results": "Follow-up guard tested",
+    "evidence": "docs/V33_RELIABILITY.md",
+    "commits": [
+      "522db56"
+    ],
+    "configuration": "docs/V33_REPRODUCIBILITY.md",
+    "protocol": "docs/V33_MASTER_SPECIFICATION.md",
+    "runtime_seconds": null,
+    "uncertainty": "docs/V33_STATISTICAL_ANALYSIS.md",
+    "limitations": "docs/V33_MODEL_VIABILITY.md",
+    "eligibility": "No independent confirmation",
+    "dependencies": "docs/V33_REMAINING_BLOCKERS.md"
   },
   {
     "phase": 13,
     "question": "ADVANCED DIGITAL TWIN FORECASTING",
-    "status": "NOT STARTED",
+    "status": "PARTIAL",
     "baseline": "98d3825",
-    "decision": "WITHHELD"
+    "decision": "WITHHELD",
+    "model": "twin",
+    "results": "Worse both horizons",
+    "evidence": "ai\\evaluation\\v33\\twin.json",
+    "commits": [
+      "522db56"
+    ],
+    "configuration": "docs/V33_REPRODUCIBILITY.md",
+    "protocol": "docs/V33_MASTER_SPECIFICATION.md",
+    "runtime_seconds": 0.014999999999417923,
+    "uncertainty": "docs/V33_STATISTICAL_ANALYSIS.md",
+    "limitations": "docs/V33_MODEL_VIABILITY.md",
+    "eligibility": "No independent confirmation",
+    "dependencies": "docs/V33_REMAINING_BLOCKERS.md"
   },
   {
     "phase": 14,
     "question": "ADVANCED MACHINE LEARNING AND CALIBRATION",
-    "status": "NOT STARTED",
+    "status": "PARTIAL",
     "baseline": "98d3825",
-    "decision": "WITHHELD"
+    "decision": "WITHHELD",
+    "model": "tabular",
+    "results": "Calibration reviewed",
+    "evidence": "docs/V33_MODEL_RECONSTRUCTION.md",
+    "commits": [
+      "e538fef"
+    ],
+    "configuration": "docs/V33_REPRODUCIBILITY.md",
+    "protocol": "docs/V33_MASTER_SPECIFICATION.md",
+    "runtime_seconds": null,
+    "uncertainty": "docs/V33_STATISTICAL_ANALYSIS.md",
+    "limitations": "docs/V33_MODEL_VIABILITY.md",
+    "eligibility": "No independent confirmation",
+    "dependencies": "docs/V33_REMAINING_BLOCKERS.md"
   },
   {
     "phase": 15,
     "question": "RELIABILITY, UNCERTAINTY AND EXPLAINABILITY",
-    "status": "NOT STARTED",
+    "status": "PARTIAL",
     "baseline": "98d3825",
-    "decision": "WITHHELD"
+    "decision": "WITHHELD",
+    "model": "all",
+    "results": "Intervals and coverage",
+    "evidence": "docs/V33_STATISTICAL_ANALYSIS.md",
+    "commits": [
+      "522db56"
+    ],
+    "configuration": "docs/V33_REPRODUCIBILITY.md",
+    "protocol": "docs/V33_MASTER_SPECIFICATION.md",
+    "runtime_seconds": null,
+    "uncertainty": "docs/V33_STATISTICAL_ANALYSIS.md",
+    "limitations": "docs/V33_MODEL_VIABILITY.md",
+    "eligibility": "No independent confirmation",
+    "dependencies": "docs/V33_REMAINING_BLOCKERS.md"
   },
   {
     "phase": 16,
     "question": "MULTIMODAL RESEARCH INTELLIGENCE",
-    "status": "NOT STARTED",
+    "status": "BLOCKED",
     "baseline": "98d3825",
-    "decision": "WITHHELD"
+    "decision": "WITHHELD",
+    "model": "7",
+    "results": "Scope tests only",
+    "evidence": "docs/V33_RELIABILITY.md",
+    "commits": [
+      "522db56"
+    ],
+    "configuration": "docs/V33_REPRODUCIBILITY.md",
+    "protocol": "docs/V33_MASTER_SPECIFICATION.md",
+    "runtime_seconds": null,
+    "uncertainty": "docs/V33_STATISTICAL_ANALYSIS.md",
+    "limitations": "docs/V33_MODEL_VIABILITY.md",
+    "eligibility": "No independent confirmation",
+    "dependencies": "docs/V33_REMAINING_BLOCKERS.md"
   },
   {
     "phase": 17,
     "question": "CANDIDATE FREEZING AND MODEL SELECTION",
-    "status": "NOT STARTED",
+    "status": "COMPLETED",
     "baseline": "98d3825",
-    "decision": "WITHHELD"
+    "decision": "WITHHELD",
+    "model": "all",
+    "results": "No freeze",
+    "evidence": "docs/V33_CANDIDATE_FREEZE.md",
+    "commits": [
+      "053521b"
+    ],
+    "configuration": "docs/V33_REPRODUCIBILITY.md",
+    "protocol": "docs/V33_MASTER_SPECIFICATION.md",
+    "runtime_seconds": null,
+    "uncertainty": "docs/V33_STATISTICAL_ANALYSIS.md",
+    "limitations": "docs/V33_MODEL_VIABILITY.md",
+    "eligibility": "No independent confirmation",
+    "dependencies": "docs/V33_REMAINING_BLOCKERS.md"
   },
   {
     "phase": 18,
     "question": "GENUINE INDEPENDENT VALIDATION",
-    "status": "NOT STARTED",
+    "status": "BLOCKED",
     "baseline": "98d3825",
-    "decision": "WITHHELD"
+    "decision": "WITHHELD",
+    "model": "all",
+    "results": "No eligible cohort",
+    "evidence": "docs/V33_EXTERNAL_VALIDATION.md",
+    "commits": [
+      "053521b"
+    ],
+    "configuration": "docs/V33_REPRODUCIBILITY.md",
+    "protocol": "docs/V33_MASTER_SPECIFICATION.md",
+    "runtime_seconds": null,
+    "uncertainty": "docs/V33_STATISTICAL_ANALYSIS.md",
+    "limitations": "docs/V33_MODEL_VIABILITY.md",
+    "eligibility": "No independent confirmation",
+    "dependencies": "docs/V33_REMAINING_BLOCKERS.md"
   },
   {
     "phase": 19,
     "question": "ADVANCED STATISTICAL EVALUATION",
-    "status": "NOT STARTED",
+    "status": "PARTIAL",
     "baseline": "98d3825",
-    "decision": "WITHHELD"
+    "decision": "WITHHELD",
+    "model": "all",
+    "results": "Paired uncertainty",
+    "evidence": "docs/V33_STATISTICAL_ANALYSIS.md",
+    "commits": [
+      "053521b"
+    ],
+    "configuration": "docs/V33_REPRODUCIBILITY.md",
+    "protocol": "docs/V33_MASTER_SPECIFICATION.md",
+    "runtime_seconds": null,
+    "uncertainty": "docs/V33_STATISTICAL_ANALYSIS.md",
+    "limitations": "docs/V33_MODEL_VIABILITY.md",
+    "eligibility": "No independent confirmation",
+    "dependencies": "docs/V33_REMAINING_BLOCKERS.md"
   },
   {
     "phase": 20,
     "question": "GPU TRAINING AND MLOPS",
-    "status": "NOT STARTED",
+    "status": "PARTIAL",
     "baseline": "98d3825",
-    "decision": "WITHHELD"
+    "decision": "WITHHELD",
+    "model": "26",
+    "results": "Batch parity only",
+    "evidence": "ai\\evaluation\\v33\\batch.json",
+    "commits": [
+      "053521b"
+    ],
+    "configuration": "docs/V33_REPRODUCIBILITY.md",
+    "protocol": "docs/V33_MASTER_SPECIFICATION.md",
+    "runtime_seconds": null,
+    "uncertainty": "docs/V33_STATISTICAL_ANALYSIS.md",
+    "limitations": "docs/V33_MODEL_VIABILITY.md",
+    "eligibility": "No independent confirmation",
+    "dependencies": "docs/V33_REMAINING_BLOCKERS.md"
   },
   {
     "phase": 21,
     "question": "BACKEND MODEL ENGINEERING",
-    "status": "NOT STARTED",
+    "status": "PARTIAL",
     "baseline": "98d3825",
-    "decision": "WITHHELD"
+    "decision": "WITHHELD",
+    "model": "services",
+    "results": "Logit guard tested",
+    "evidence": "docs/V33_RELIABILITY.md",
+    "commits": [
+      "053521b"
+    ],
+    "configuration": "docs/V33_REPRODUCIBILITY.md",
+    "protocol": "docs/V33_MASTER_SPECIFICATION.md",
+    "runtime_seconds": null,
+    "uncertainty": "docs/V33_STATISTICAL_ANALYSIS.md",
+    "limitations": "docs/V33_MODEL_VIABILITY.md",
+    "eligibility": "No independent confirmation",
+    "dependencies": "docs/V33_REMAINING_BLOCKERS.md"
   },
   {
     "phase": 22,
     "question": "FINAL TESTING AND REPRODUCIBILITY",
-    "status": "NOT STARTED",
+    "status": "PARTIAL",
     "baseline": "98d3825",
-    "decision": "WITHHELD"
+    "decision": "WITHHELD",
+    "model": "all",
+    "results": "Local tests observed",
+    "evidence": "docs/V33_REPRODUCIBILITY.md",
+    "commits": [
+      "053521b"
+    ],
+    "configuration": "docs/V33_REPRODUCIBILITY.md",
+    "protocol": "docs/V33_MASTER_SPECIFICATION.md",
+    "runtime_seconds": null,
+    "uncertainty": "docs/V33_STATISTICAL_ANALYSIS.md",
+    "limitations": "docs/V33_MODEL_VIABILITY.md",
+    "eligibility": "No independent confirmation",
+    "dependencies": "docs/V33_REMAINING_BLOCKERS.md"
   },
   {
     "phase": 23,
     "question": "FINAL MODEL DECISION",
-    "status": "NOT STARTED",
+    "status": "COMPLETED",
     "baseline": "98d3825",
-    "decision": "WITHHELD"
+    "decision": "WITHHELD",
+    "model": "all",
+    "results": "No promotions",
+    "evidence": "docs/V33_FINAL_REPORT.md",
+    "commits": [
+      "053521b"
+    ],
+    "configuration": "docs/V33_REPRODUCIBILITY.md",
+    "protocol": "docs/V33_MASTER_SPECIFICATION.md",
+    "runtime_seconds": null,
+    "uncertainty": "docs/V33_STATISTICAL_ANALYSIS.md",
+    "limitations": "docs/V33_MODEL_VIABILITY.md",
+    "eligibility": "No independent confirmation",
+    "dependencies": "docs/V33_REMAINING_BLOCKERS.md"
   }
 ]

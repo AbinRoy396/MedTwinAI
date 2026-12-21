@@ -624,7 +624,9 @@ pneumonia_model = PneumoniaModel(); stroke_model = StrokeRiskModel(); sepsis_mod
 
 ecg_model = ECGModel(model_path=MODEL_ROOT / "ecg_model_ptbxl.pt") if IMAGING_AVAILABLE else None
 cxr_model = ChestXrayModel(model_path=MODEL_ROOT / "cxr_model_chexpert.pt") if IMAGING_AVAILABLE else None
-fusion_model = MultimodalFusionModel(model_path=MODEL_ROOT / "fusion_model_gbdt.joblib") if IMAGING_AVAILABLE else None
+# No independently linked outcomes for this artifact. Keep offline replay
+# separate from API startup, even when optional imaging libraries are installed.
+fusion_model = None
 report_summarizer = ReportSummarizer() if IMAGING_AVAILABLE else None
 ecg_report_summarizer = ECGReportSummarizer() if IMAGING_AVAILABLE else None
 radiology_report_summarizer = RadiologyReportSummarizer() if IMAGING_AVAILABLE else None

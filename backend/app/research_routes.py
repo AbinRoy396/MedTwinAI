@@ -15,7 +15,7 @@ from starlette.concurrency import run_in_threadpool
 
 from ai.research_inputs import CONTRACTS, RequestBody
 from ai.research_registry import load_research_registry
-from ai.research_worker import MAX_BODY, artifact_bytes
+from ai.research_worker import MAX_BODY, artifact_bytes, unique_fields
 from . import workspace
 from .document_lifecycle import DocumentServiceError
 from .document_routes import DocumentRoute, UploadTooLarge, media_type
@@ -110,10 +110,15 @@ class ResearchModels:
             completed = subprocess.run([self.python, "-B", "-m", "ai.research_worker", model_id, str(root)],
                                        cwd=Path(__file__).resolve().parents[2], env=env, input=raw,
                                        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=25, check=True)
-            result = json.loads(completed.stdout)
+            result = json.loads(completed.stdout, object_pairs_hook=unique_fields)
+            if not isinstance(result, dict):
+                raise DocumentServiceError("research_unavailable")
             if result.get("error") == "invalid_input":
                 raise DocumentServiceError("invalid_input")
-            if set(result) != {"score", "threshold", "positive_class"}:
+            if (set(result) != {"score", "threshold", "positive_class"}
+                    or any(type(result[k]) not in (int, float) or not 0 <= result[k] <= 1
+                           for k in ("score", "threshold"))
+                    or result["positive_class"] is not (result["score"] >= result["threshold"])):
                 raise DocumentServiceError("research_unavailable")
             model = self.registry["models"][model_id]
             return ScoreResponse(model_id=model_id, task=model["task_id"], version=model["version"],

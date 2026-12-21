@@ -55,6 +55,9 @@ def inventory(
 
 def snapshot(patient, encounter, cutoff, links, *, authorize):
     """Scope the read before fetching evidence. Never return identifiers or scores."""
+    if (not isinstance(cutoff, datetime) or cutoff.utcoffset() is None or
+            any(not isinstance(k, str) or not k or k.strip() != k for k in (patient, encounter))):
+        raise ValueError("invalid scope")
     if authorize(patient, encounter) is not True:
         raise PermissionError("encounter access unavailable")
     rows = inventory(patient, encounter, cutoff, links(patient, encounter, cutoff))

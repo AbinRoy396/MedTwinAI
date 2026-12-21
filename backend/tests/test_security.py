@@ -117,6 +117,12 @@ def test_imaging_validates_image_format_dimensions_and_ecg_samples():
     assert main._decode_chest_image(base64.b64encode(image.getvalue()).decode()).size == (4, 4)
 
 
+def test_unvalidated_fusion_is_unavailable():
+    assert main.fusion_model is None
+    response = make_client(main.app).post("/predict/multimodal", json={"tabular_data": {}})
+    assert response.status_code == 503
+
+
 def test_local_review_history_retains_each_decision_and_ignores_caller_identity():
     client = make_client(main.app)
     example = next(item["example"] for item in client.get("/conditions").json() if item["id"] == "heart-disease")

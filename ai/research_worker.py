@@ -33,6 +33,26 @@ def artifact_bytes(root, filename, expected):
     return BytesIO(data)
 
 
+def unique_fields(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("ambiguous_input")
+        result[key] = value
+    return result
+
+
+def binary_score(scores):
+    import numpy as np
+
+    values = np.asarray(scores)
+    if (values.shape != (1, 2) or values.dtype.kind not in "fiu"
+            or not np.all((values >= 0) & (values <= 1))
+            or not math.isclose(float(values.sum()), 1., abs_tol=1e-6)):
+        raise ValueError("invalid_model_output")
+    return float(values[0, 1])
+
+
 def predict(model_id, root, body):
     task, _, _, columns = CONTRACTS[model_id]
     values = validate_inputs(model_id, body)
@@ -80,7 +100,7 @@ def predict(model_id, root, body):
             raise ValueError("checkpoint_contract_mismatch")
         with threadpool_limits(limits=1):
             scores = model.predict_proba(features_for(task, values, columns))
-        score = float(scores[0, 1])
+        score = binary_score(scores)
         threshold = float(payload["threshold"])
     if not (math.isfinite(score) and 0 <= score <= 1 and math.isfinite(threshold) and 0 <= threshold <= 1):
         raise ValueError("invalid_model_output")
@@ -94,7 +114,7 @@ if __name__ == "__main__":
             raise ValueError("bounded_input_exceeded")
         # Validate before reading checkpoint bytes.
         try:
-            body = json.loads(content)
+            body = json.loads(content, object_pairs_hook=unique_fields)
             validate_inputs(sys.argv[1], body)
         except (ValueError, TypeError, KeyError):
             print('{"error":"invalid_input"}')

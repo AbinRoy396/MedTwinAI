@@ -195,7 +195,7 @@ export default function TwinSimulator({patientId,name}:{patientId:string;name?:s
     finally{if(!request.signal.aborted)setBusy(false);}
   }
 
-  return <details className="min-w-0 rounded-2xl border border-cyan-900 bg-slate-900 p-5 text-sm text-slate-100" onToggle={e=>{
+  return <details id="review-trends" className="min-w-0 rounded-2xl border border-cyan-900 bg-slate-900 p-5 text-sm text-slate-100" onToggle={e=>{
     setOpen(e.currentTarget.open);
     if(!e.currentTarget.open){
       setRun(undefined);setRows([]);setLoading(true);setError("");

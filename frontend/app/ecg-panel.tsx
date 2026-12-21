@@ -256,7 +256,7 @@ export default function EcgPanel({patientId,name}:{patientId:string;name?:string
   function submit(e:FormEvent<HTMLFormElement>){
     e.preventDefault();void request("save",0,"",new FormData(e.currentTarget));
   }
-  return <details className="min-w-0 rounded-2xl border border-teal-800 bg-slate-900 p-5 text-sm text-slate-100" onToggle={e=>{
+  return <details id="review-waveform" className="min-w-0 rounded-2xl border border-teal-800 bg-slate-900 p-5 text-sm text-slate-100" onToggle={e=>{
     const visible=e.currentTarget.open;setOpen(visible);
     if(visible)void request("list",0);
     else{pending.current?.abort();setRows([]);setAnalysis(undefined);}

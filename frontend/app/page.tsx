@@ -121,6 +121,22 @@ export default function Home() {
     : <Dashboard user={user} signOut={signOut} />}</WorkspaceSession>;
 }
 
+function ReviewNavigation() {
+  function jump(id:string) {
+    const panel=document.getElementById("review-"+id);
+    if(panel instanceof HTMLDetailsElement){
+      panel.open=true;
+      panel.querySelector("summary")?.focus();
+      panel.scrollIntoView({block:"start"});
+    }
+  }
+  return <nav aria-label="Patient research tools" className="flex flex-wrap gap-2 rounded-xl border border-slate-700 bg-slate-900 p-3 print:hidden">
+    {Object.entries({trends:"Review trends",waveform:"Inspect waveform",medicines:"Check medicines"}).map(([id,name])=>
+      <button key={id} aria-controls={"review-"+id} onClick={()=>jump(id)}
+        className="rounded-lg border border-teal-600 px-3 py-2 font-medium text-teal-100 hover:bg-teal-950">{name}</button>)}
+  </nav>;
+}
+
 function OwnedDashboard({doctor,signOut}:{doctor:boolean;signOut:()=>Promise<void>}) {
   const [patients,setPatients]=useState<{patient_id:string;patient_name:string}[]>([]);
   const [id,setId]=useState("");
@@ -142,6 +158,7 @@ function OwnedDashboard({doctor,signOut}:{doctor:boolean;signOut:()=>Promise<voi
     <p className="border-l-4 border-amber-300 pl-3 text-sm text-amber-100">Research workspace. Automated ECG diagnosis and combined medication predictions are withheld.</p>
     {doctor && <ResearchEvidence/>}
     {patients.map(p=><button key={p.patient_id} className="mr-2 rounded-lg border border-cyan-600 p-2" onClick={()=>setId(p.patient_id)}>{p.patient_name}</button>)}
+    {id && doctor && <ReviewNavigation/>}
     {id && doctor && <TwinSimulator key={"sim-"+id} patientId={id} name={patients.find(p=>p.patient_id===id)?.patient_name}/>}
     {id && doctor && <EcgPanel key={"ecg-"+id} patientId={id} name={patients.find(p=>p.patient_id===id)?.patient_name}/>}
     {id && doctor && <MedicationScreen key={"med14-"+id} patientId={id} name={patients.find(p=>p.patient_id===id)?.patient_name}/>}
@@ -374,7 +391,8 @@ function Dashboard({ user, signOut }: { user: WorkspaceUser | null; signOut: () 
             </div>}
           </aside>
 
-          <section className="space-y-6">
+          <section className="min-w-0 space-y-6">
+            {user?.role==="clinician_reviewer" && selectedPatientId && <ReviewNavigation/>}
             {user?.role==="clinician_reviewer" && selectedPatientId &&
               <EcgPanel key={"ecg-"+selectedPatientId} patientId={selectedPatientId} name={patients.find(p=>p.patient_id===selectedPatientId)?.display_name}/>}
             {user?.role==="clinician_reviewer" && selectedPatientId &&

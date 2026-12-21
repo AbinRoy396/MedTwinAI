@@ -93,7 +93,7 @@ export default function MedicationScreen({patientId,name}:{patientId:string;name
         e.message:"Connection interrupted. Check history before retrying.");}
     }finally{if(!signal.aborted)setBusy(false);}
   }
-  return <details className="min-w-0 rounded-2xl border border-teal-800 bg-slate-900 p-5 text-sm text-slate-100 [overflow-wrap:anywhere]"
+  return <details id="review-medicines" className="min-w-0 rounded-2xl border border-teal-800 bg-slate-900 p-5 text-sm text-slate-100 [overflow-wrap:anywhere]"
     onToggle={e=>{if(e.currentTarget.open)void request("list");
       else{pending.current?.abort();setIndex(undefined);change([]);setBusy(false);}}}>
     <summary className="cursor-pointer text-lg font-semibold">Medication safety · Evidence review</summary>

@@ -77,7 +77,8 @@ test("synthetic twin snapshot distinguishes measured history from uncalibrated s
     expect(format==="JSON"?JSON.parse(content).length:content.split("\r\n").length-1).toBe(6);
   }
   await menu.click();
-  await page.getByText(/Digital twin .* Experimental trends/).click();
+  await page.getByRole("button",{name:"Review trends",exact:true}).press("Enter");
+  await expect(page.getByText(/Digital twin .* Experimental trends/)).toBeFocused();
   const anatomy=page.getByText(/Explore anatomy/);
   await anatomy.press("Enter");
   await page.getByRole("button",{name:"Kidneys",exact:true}).click();

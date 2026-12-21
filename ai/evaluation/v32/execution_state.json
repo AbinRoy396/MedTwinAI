@@ -5,15 +5,19 @@
     "hypothesis": "COMPLETE MODEL VIABILITY ASSESSMENT",
     "baseline": "f1b3cae",
     "failure": "See V31 failure recovery matrix",
-    "dataset": null,
-    "configuration": null,
-    "validation": null,
+    "dataset": "Synthetic or aggregate evidence only",
+    "configuration": "docs/V32_MODEL_VIABILITY.md",
+    "validation": "See linked evidence",
     "seeds": [],
-    "metrics": null,
-    "decision": "PENDING",
-    "evidence": [],
+    "metrics": "28 original hashes matched",
+    "decision": "AUDITED",
+    "evidence": [
+      "docs/V32_MODEL_VIABILITY.md"
+    ],
     "blockers": [],
-    "commits": []
+    "commits": [
+      "c6af277"
+    ]
   },
   {
     "experiment": "V32-2",
@@ -285,14 +289,16 @@
     "decision": "DEVELOPMENT ONLY",
     "evidence": [
       "scripts/v32_tabular.py",
-      "ai/evaluation/v32/heart.json"
+      "ai/evaluation/v32/heart.json",
+      "ai/evaluation/v32/sites.json"
     ],
     "blockers": [
       "Independent outcomes unavailable"
     ],
     "commits": [
       "afffd93",
-      "d01d3c1"
+      "d01d3c1",
+      "bc192d7"
     ]
   },
   {
@@ -302,7 +308,7 @@
     "baseline": "f1b3cae",
     "failure": "Unverified robustness",
     "dataset": "ecg",
-    "configuration": "python -m scripts.v32_ecg train and scripts.v32_signals",
+    "configuration": "python -m scripts.v32_ecg then python -m scripts.v32_signals",
     "validation": "Development partitions only",
     "seeds": [
       320,
@@ -388,15 +394,21 @@
     "hypothesis": "MEDICATION AI RECONSTRUCTION",
     "baseline": "f1b3cae",
     "failure": "See V31 failure recovery matrix",
-    "dataset": null,
-    "configuration": null,
-    "validation": null,
+    "dataset": "Synthetic or aggregate evidence only",
+    "configuration": "backend/app/research_longitudinal.py",
+    "validation": "See linked evidence",
     "seeds": [],
-    "metrics": null,
-    "decision": "PENDING",
-    "evidence": [],
-    "blockers": [],
-    "commits": []
+    "metrics": "Reviewed exposure and timing checks only",
+    "decision": "BLOCKED",
+    "evidence": [
+      "backend/app/research_longitudinal.py"
+    ],
+    "blockers": [
+      "Missing independent outcomes"
+    ],
+    "commits": [
+      "db1793d"
+    ]
   },
   {
     "experiment": "V32-16",
@@ -432,15 +444,21 @@
     "hypothesis": "DIGITAL TWIN INTELLIGENCE",
     "baseline": "f1b3cae",
     "failure": "See V31 failure recovery matrix",
-    "dataset": null,
-    "configuration": null,
-    "validation": null,
+    "dataset": "Synthetic or aggregate evidence only",
+    "configuration": "ai/evaluation/v32/twin.json",
+    "validation": "See linked evidence",
     "seeds": [],
-    "metrics": null,
-    "decision": "PENDING",
-    "evidence": [],
-    "blockers": [],
-    "commits": []
+    "metrics": "Synthetic MAE worse at 30 days and better at 90",
+    "decision": "DEVELOPMENT ONLY",
+    "evidence": [
+      "ai/evaluation/v32/twin.json"
+    ],
+    "blockers": [
+      "Missing independent outcomes"
+    ],
+    "commits": [
+      "bc192d7"
+    ]
   },
   {
     "experiment": "V32-18",
@@ -448,31 +466,43 @@
     "hypothesis": "MULTIMODAL MACHINE LEARNING",
     "baseline": "f1b3cae",
     "failure": "See V31 failure recovery matrix",
-    "dataset": null,
-    "configuration": null,
-    "validation": null,
+    "dataset": "Synthetic or aggregate evidence only",
+    "configuration": "backend/app/encounter_evidence.py",
+    "validation": "See linked evidence",
     "seeds": [],
-    "metrics": null,
-    "decision": "PENDING",
-    "evidence": [],
-    "blockers": [],
-    "commits": []
+    "metrics": "Offline only. Scope checked before load",
+    "decision": "BLOCKED",
+    "evidence": [
+      "backend/app/encounter_evidence.py"
+    ],
+    "blockers": [
+      "Missing independent outcomes"
+    ],
+    "commits": [
+      "db1793d"
+    ]
   },
   {
     "experiment": "V32-19",
-    "models": "development",
+    "models": "25,26,tabular",
     "hypothesis": "ADVANCED EXPLAINABLE AI AND UNCERTAINTY",
     "baseline": "f1b3cae",
     "failure": "See V31 failure recovery matrix",
-    "dataset": null,
-    "configuration": null,
-    "validation": null,
+    "dataset": "Synthetic or aggregate evidence only",
+    "configuration": "docs/V32_EXPLAINABILITY.md",
+    "validation": "See linked evidence",
     "seeds": [],
-    "metrics": null,
-    "decision": "PENDING",
-    "evidence": [],
-    "blockers": [],
-    "commits": []
+    "metrics": "393 image maps and tabular permutation studies",
+    "decision": "DEVELOPMENT ONLY",
+    "evidence": [
+      "docs/V32_EXPLAINABILITY.md"
+    ],
+    "blockers": [
+      "Missing independent outcomes"
+    ],
+    "commits": [
+      "d01d3c1"
+    ]
   },
   {
     "experiment": "V32-20",
@@ -480,31 +510,43 @@
     "hypothesis": "GENUINE EXTERNAL DATASET DISCOVERY",
     "baseline": "f1b3cae",
     "failure": "See V31 failure recovery matrix",
-    "dataset": null,
-    "configuration": null,
-    "validation": null,
+    "dataset": "Synthetic or aggregate evidence only",
+    "configuration": "docs/V32_EXTERNAL_VALIDATION.md",
+    "validation": "See linked evidence",
     "seeds": [],
-    "metrics": null,
-    "decision": "PENDING",
-    "evidence": [],
-    "blockers": [],
-    "commits": []
+    "metrics": "No eligible new cohort",
+    "decision": "AUDITED",
+    "evidence": [
+      "docs/V32_EXTERNAL_VALIDATION.md"
+    ],
+    "blockers": [
+      "Missing independent outcomes"
+    ],
+    "commits": [
+      "da0bc28"
+    ]
   },
   {
     "experiment": "V32-21",
-    "models": "2,5,8,16,22,24",
+    "models": "all",
     "hypothesis": "INDEPENDENT VALIDATION",
     "baseline": "f1b3cae",
     "failure": "See V31 failure recovery matrix",
-    "dataset": null,
-    "configuration": null,
-    "validation": null,
+    "dataset": "Synthetic or aggregate evidence only",
+    "configuration": "docs/V32_FAILURE_RECOVERY_MATRIX.md",
+    "validation": "See linked evidence",
     "seeds": [],
-    "metrics": null,
-    "decision": "PENDING",
-    "evidence": [],
-    "blockers": [],
-    "commits": []
+    "metrics": "No independent promotion",
+    "decision": "BLOCKED",
+    "evidence": [
+      "docs/V32_FAILURE_RECOVERY_MATRIX.md"
+    ],
+    "blockers": [
+      "Missing independent outcomes"
+    ],
+    "commits": [
+      "da0bc28"
+    ]
   },
   {
     "experiment": "V32-22",
@@ -524,14 +566,16 @@
     "decision": "DEVELOPMENT ONLY",
     "evidence": [
       "scripts/v32_tabular.py",
-      "ai/evaluation/v32/"
+      "ai/evaluation/v32/",
+      "ai/evaluation/v32/holm.json"
     ],
     "blockers": [
       "Independent outcomes unavailable"
     ],
     "commits": [
       "afffd93",
-      "d01d3c1"
+      "d01d3c1",
+      "bc192d7"
     ]
   },
   {
@@ -540,15 +584,19 @@
     "hypothesis": "MLOPS AND MODEL LIFECYCLE",
     "baseline": "f1b3cae",
     "failure": "See V31 failure recovery matrix",
-    "dataset": null,
-    "configuration": null,
-    "validation": null,
+    "dataset": "Synthetic or aggregate evidence only",
+    "configuration": "scripts/v32_lock.py",
+    "validation": "See linked evidence",
     "seeds": [],
-    "metrics": null,
-    "decision": "PENDING",
-    "evidence": [],
+    "metrics": "30 private hashes verified and reservation test passed",
+    "decision": "AUDITED",
+    "evidence": [
+      "scripts/v32_lock.py"
+    ],
     "blockers": [],
-    "commits": []
+    "commits": [
+      "da0bc28"
+    ]
   },
   {
     "experiment": "V32-24",
@@ -581,19 +629,23 @@
   },
   {
     "experiment": "V32-25",
-    "models": "all",
+    "models": "services",
     "hypothesis": "BACKEND ML SERVICE IMPROVEMENT",
     "baseline": "f1b3cae",
     "failure": "See V31 failure recovery matrix",
-    "dataset": null,
-    "configuration": null,
-    "validation": null,
+    "dataset": "Synthetic or aggregate evidence only",
+    "configuration": "docs/V32_REPRODUCIBILITY.md",
+    "validation": "See linked evidence",
     "seeds": [],
-    "metrics": null,
-    "decision": "PENDING",
-    "evidence": [],
+    "metrics": "54 targeted checks passed after fusion isolation",
+    "decision": "AUDITED",
+    "evidence": [
+      "docs/V32_REPRODUCIBILITY.md"
+    ],
     "blockers": [],
-    "commits": []
+    "commits": [
+      "db1793d"
+    ]
   },
   {
     "experiment": "V32-26",
@@ -601,14 +653,20 @@
     "hypothesis": "FINAL MODEL SELECTION AND QUALITY AUDIT",
     "baseline": "f1b3cae",
     "failure": "See V31 failure recovery matrix",
-    "dataset": null,
-    "configuration": null,
-    "validation": null,
+    "dataset": "Synthetic or aggregate evidence only",
+    "configuration": "docs/V32_FINAL_REPORT.md",
+    "validation": "See linked evidence",
     "seeds": [],
-    "metrics": null,
-    "decision": "PENDING",
-    "evidence": [],
-    "blockers": [],
-    "commits": []
+    "metrics": "No accepted replacements",
+    "decision": "AUDITED",
+    "evidence": [
+      "docs/V32_FINAL_REPORT.md"
+    ],
+    "blockers": [
+      "Missing independent outcomes"
+    ],
+    "commits": [
+      "c6af277"
+    ]
   }
 ]

@@ -1,0 +1,5 @@
+# Temporal replication lock
+
+Before retrieval, freeze originals 21 and 28 at their shipped thresholds and SHA-256 values from V3. No candidates. Use CDC/NCHS August 2021 to August 2023 NHANES public cycle L. No prior cycle L evaluation found in repository search. Preserve V1.7.0 inclusion, feature and missingness mappings. Join unique SEQN across DEMO, MCQ, BPQ and BMX. Exclude non-examined participants, ages outside 20 to 80, invalid sex codes and unknown stroke histories. Require no survey key matches to development cycles I and J. No individual linkage across releases. Unweighted overall, under 60 and older respondent-level bootstrap, age and sex strata. This measures reported prior stroke only. No incidence, national prevalence or confirmed subject independence claim. No change to acceptance gates.
+
+For sepsis development compare a two-hour moving mean against a single score at 0.094 with six-hour spacing, including the first hour unchanged. Use identical retained validation stays. Tabulate changes in both directions without attributing timing to disease onset.

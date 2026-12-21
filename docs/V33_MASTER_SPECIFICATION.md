@@ -7,3 +7,4 @@ Preserve 98d3825 gates, original artifacts and exclusions. No confirmation on ex
 * Historical binary ECG reference selective reporting outside .35–.65. Report abstained positives separately. Test fixed contrast restoration under shift on exposed pneumonia validation. Require fewer total errors without more misses.
 * Two consecutive sepsis scores at .094, six-hour spacing. Reject detection loss or later alerts. Compare synthetic damped trend with persistence at both horizons. Reject any horizon loss.
 * No freeze without prespecified endpoint, provenance, patient separation, independent cohort and approval. No selection on exposed confirmation outcomes.
+UCI 857 exploratory only. Exclude affected, class, stage and grf. Group exact profiles, compare background with labs. No external claim or transfer of binned measurements.

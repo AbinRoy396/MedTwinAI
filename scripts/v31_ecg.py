@@ -1,16 +1,18 @@
 """PTB-XL development only. No waveform or model leaves the local workspace."""
 
 from pathlib import Path
-import sys, json
+import sys, json, time
 import numpy as np
 
 cache = Path("D:/MedTwinAI-v25")
 
 
-def train():
+def train(out=Path("D:/MedTwinAI-v31")):
+    start = time.perf_counter()
     import torch
     from torch import nn
 
+    device = "cuda" if torch.cuda.is_available() else "cpu"
     torch.backends.cudnn.allow_tf32 = False
     torch.backends.cuda.matmul.allow_tf32 = False
     torch.backends.cudnn.deterministic = True
@@ -32,9 +34,14 @@ def train():
             z = self.layer(x)
             return torch.relu(z + x if self.skip else z)
 
-    z = np.load(cache / "signals.npz")
-    x = torch.tensor(z["x"], device="cuda")
-    y = torch.tensor(z["y"], device="cuda", dtype=torch.float32)
+    with np.load(cache / "signals.npz") as archive:
+        z = {key: archive[key] for key in ("x","y","fold")}
+    x = torch.tensor(z["x"], device=device, dtype=torch.float32)
+    y = torch.tensor(z["y"], device=device, dtype=torch.float32)
+    if (x.ndim!=3 or x.shape[1]!=12 or y.shape!=(len(x),) or z["fold"].shape!=(len(x),)
+        or set(z["fold"])!=set(range(5)) or not torch.isfinite(x).all()
+        or set(z["y"])!={0,1}):
+        raise ValueError("invalid development folds")
     for skip in [False]:
         p = np.zeros((3,len(x)))
         for i in range(5):
@@ -49,12 +56,12 @@ def train():
                 nn.AdaptiveAvgPool1d(1),
                 nn.Flatten(),
                 nn.Linear(32, 1),
-            ).cuda()
-            a = torch.tensor(np.flatnonzero(z["fold"] != i), device="cuda")
+            ).to(device)
+            a = torch.tensor(np.flatnonzero(z["fold"] != i), device=device)
             b = np.flatnonzero(z["fold"] == i)
             opt = torch.optim.AdamW(m.parameters(), lr=0.002)
             for _ in range(8):
-                for ids in a[torch.randperm(len(a), device="cuda")].split(64):
+                for ids in a[torch.randperm(len(a), device=device)].split(64):
                     opt.zero_grad()
                     loss = nn.functional.binary_cross_entropy_with_logits(
                         m(x[ids] + 0.10 * torch.randn_like(x[ids])).flatten(), y[ids]
@@ -67,11 +74,10 @@ def train():
                 for j, data in enumerate([x[b], x[b]+0.25*torch.randn_like(x[b]), x[b]*0.75]):
                     p[j,b] = m(data).flatten().sigmoid().cpu().numpy()
             print(skip, i, flush=True)
-        import time
-        out = Path("D:/MedTwinAI-v31")
         out.mkdir(exist_ok=True)
-        np.save(out / "aug.npy",p)
-        print(torch.__version__, torch.cuda.get_device_name(), torch.cuda.max_memory_allocated(), time.perf_counter()-start)
+        with (out / ("aug.npy" if device=="cuda" else "aug_cpu.npy")).open("xb") as file:
+            np.save(file,p)
+        print(torch.__version__, torch.cuda.get_device_name() if device=="cuda" else device, torch.cuda.max_memory_allocated() if device=="cuda" else 0, time.perf_counter()-start)
 
 
 def report():
@@ -88,6 +94,4 @@ def report():
 
 
 if __name__=="__main__":
-    import time
-    start=time.perf_counter()
     {"train":train,"report":report}[sys.argv[1]]()

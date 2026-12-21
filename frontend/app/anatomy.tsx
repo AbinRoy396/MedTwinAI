@@ -8,7 +8,11 @@ const organs=[
   ["Kidneys","Estimated glomerular filtration rate","Toward the back, on either side of the spine."],
 ];
 // Orthographic surface samples. Depth is recomputed for each viewing angle.
-function draw(canvas:HTMLCanvasElement,angle:number,selected:number){
+const ring=Array.from({length:185},(_,k)=>{
+  const u=2*Math.PI*k/185;
+  return [Math.cos(u),Math.sin(u)];
+});
+function draw(canvas:HTMLCanvasElement,angle:number,selected:number,scale:number){
   const ctx=canvas.getContext("2d");
   if(!ctx)return;
   const size=canvas.width,frame=ctx.createImageData(size,size);
@@ -19,14 +23,15 @@ function draw(canvas:HTMLCanvasElement,angle:number,selected:number){
     for(let j=0;j<=110;j++){
       const v=Math.PI*j/110,ny=Math.cos(v),r=Math.sin(v);
       for(let k=0;k<185;k++){
-        const u=2*Math.PI*k/185,nx=r*Math.cos(u),nz=r*Math.sin(u);
+        const nx=r*ring[k][0],nz=r*ring[k][1];
         const taper=id===0?1+.27*ny:id===1?1-.32*ny:1;
         const a=rx*nx*taper,b=ry*ny;
         const X=x+a*ct-b*st,Y=y+a*st+b*ct,Z=z+rz*nz;
         const d=Z*c-X*s;
-        const ix=Math.round(size/2+X*c+Z*s),iy=Math.round(size/2+Y);
+        const ix=Math.round(size/2+scale*(X*c+Z*s)),iy=Math.round(size/2+scale*Y);
         const shade=.61+.33*(nz*c-nx*s)-.21*ny-.1*(nx*c+nz*s);
         for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+          if(ix+dx<0||ix+dx>=size||iy+dy<0||iy+dy>=size)continue;
           const t=(iy+dy)*size+ix+dx;
           if(d<=depth[t])continue;
           depth[t]=d;
@@ -51,19 +56,24 @@ function draw(canvas:HTMLCanvasElement,angle:number,selected:number){
 export default function Anatomy(){
   const ref=useRef<HTMLCanvasElement>(null);
   const [angle,setAngle]=useState(0);
+  const [zoom,setZoom]=useState(100);
   const [selected,choose]=useState(0);
   const [show,toggle]=useState(false);
   useEffect(()=>{
     if(!show)return;
-    const id=requestAnimationFrame(()=>{if(ref.current)draw(ref.current,angle,selected);});
+    const id=requestAnimationFrame(()=>{if(ref.current)draw(ref.current,angle,selected,zoom/100);});
     return ()=>cancelAnimationFrame(id);
-  },[show,angle,selected]);
+  },[show,angle,selected,zoom]);
   return <details className="rounded-xl border border-slate-700 bg-slate-950 p-4" onToggle={e=>toggle(e.currentTarget.open)}>
     <summary className="cursor-pointer font-semibold text-cyan-200">Explore anatomy · 3D reference</summary>
     <p className="mt-2 text-xs text-slate-300">Illustrative anatomy only. Colors mark your selection. No patient images or disease estimates are used.</p>
     <div className="grid items-center gap-4 md:grid-cols-2">
       <div>
         <canvas aria-label="Rotating diagram of the chest and upper abdomen" role="img" className="mx-auto w-full max-w-72" width={440} height={440} ref={ref}/>
+        <label className="grid gap-2">Zoom {zoom}%
+          <input aria-label="Anatomy zoom" type="range" min={75} max={150} step={5}
+            value={zoom} aria-valuetext={zoom+" percent"} onChange={e=>setZoom(Number(e.target.value))}/>
+        </label>
         <label className="grid gap-2">Rotation in degrees
           <input type="range" min={-180} max={180} step={5} value={angle} aria-valuetext={angle+" degrees"} onChange={e=>setAngle(Number(e.target.value))}/>
         </label>

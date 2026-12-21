@@ -81,6 +81,13 @@ test("synthetic twin snapshot distinguishes measured history from uncalibrated s
   await expect(page.getByText(/Digital twin .* Experimental trends/)).toBeFocused();
   const anatomy=page.getByText(/Explore anatomy/);
   await anatomy.press("Enter");
+  const zoom=page.getByRole("slider",{name:"Anatomy zoom"});
+  await zoom.press("End");
+  await expect(zoom).toHaveValue("150");
+  await zoom.press("Home");
+  await expect(zoom).toHaveValue("75");
+  for(let i=0;i<5;i++)await zoom.press("ArrowRight");
+  await expect(zoom).toHaveValue("100");
   await page.getByRole("button",{name:"Kidneys",exact:true}).click();
   await page.getByRole("button",{name:"Back view"}).click();
   await page.getByRole("slider",{name:"Rotation in degrees"}).press("ArrowLeft");

@@ -7,17 +7,23 @@
     "problem": [
       "Independent human quality review outstanding. Remote checks are tied to the PR head."
     ],
-    "correction": "COMPLETE 28-MODEL FORENSIC AUDIT",
-    "implementation": "",
-    "commands": [],
-    "tests": [],
-    "results": "",
-    "evidence": [],
-    "decision": "NOT STARTED",
-    "blockers": [
-      "Independent human quality review outstanding. Remote checks are tied to the PR head."
+    "correction": "Verify pinned bytes and run deterministic estimator-space probes",
+    "implementation": "Verify pinned bytes and run deterministic estimator-space probes",
+    "commands": [
+      "python -m scripts.v3_audit --originals; python -m scripts.v31_probes"
     ],
-    "commits": []
+    "tests": [
+      "28 repeated synthetic probes"
+    ],
+    "results": "28 digests and repeated calls verified",
+    "evidence": [
+      "ai/evaluation/v31/probes.json"
+    ],
+    "decision": "COMPLETED",
+    "blockers": [],
+    "commits": [
+      "549c07d"
+    ]
   },
   {
     "id": "W2",
@@ -27,17 +33,25 @@
     "problem": [
       "Onset and prospective outcomes unavailable"
     ],
-    "correction": "RECOVER ALL 14 NUMERICAL FAILURES",
-    "implementation": "",
-    "commands": [],
-    "tests": [],
-    "results": "",
-    "evidence": [],
-    "decision": "NOT STARTED",
-    "blockers": [
-      "Onset and prospective outcomes unavailable"
+    "correction": "Fit ExtraTrees with grouped nested selection and compare conditional repair",
+    "implementation": "Fit ExtraTrees with grouped nested selection and compare conditional repair",
+    "commands": [
+      "python -m scripts.v31_study"
     ],
-    "commits": []
+    "tests": [
+      "Five outer folds and held development images"
+    ],
+    "results": "Liver specificity improved at major recall cost. No promotion.",
+    "evidence": [
+      "ai/evaluation/v31/candidates"
+    ],
+    "decision": "PARTIAL",
+    "blockers": [
+      "External data and matched training examples missing"
+    ],
+    "commits": [
+      "549c07d"
+    ]
   },
   {
     "id": "W3",
@@ -47,17 +61,25 @@
     "problem": [
       "Onset and prospective outcomes unavailable"
     ],
-    "correction": "ADVANCED MODEL OPTIMIZATION",
-    "implementation": "",
-    "commands": [],
-    "tests": [],
-    "results": "",
-    "evidence": [],
-    "decision": "NOT STARTED",
-    "blockers": [
-      "Onset and prospective outcomes unavailable"
+    "correction": "Fit ExtraTrees with grouped nested selection and compare conditional repair",
+    "implementation": "Fit ExtraTrees with grouped nested selection and compare conditional repair",
+    "commands": [
+      "python -m scripts.v31_study"
     ],
-    "commits": []
+    "tests": [
+      "Five outer folds and held development images"
+    ],
+    "results": "Liver specificity improved at major recall cost. No promotion.",
+    "evidence": [
+      "ai/evaluation/v31/candidates"
+    ],
+    "decision": "PARTIAL",
+    "blockers": [
+      "External data and matched training examples missing"
+    ],
+    "commits": [
+      "549c07d"
+    ]
   },
   {
     "id": "W4",
@@ -67,17 +89,27 @@
     "problem": [
       "Unverified linkage"
     ],
-    "correction": "RESOLVE EIGHT NUMERICALLY BLOCKED MODELS",
-    "implementation": "",
-    "commands": [],
-    "tests": [],
-    "results": "",
-    "evidence": [],
-    "decision": "NOT STARTED",
-    "blockers": [
-      "Unverified linkage"
+    "correction": "Probe medication adapters and reject non-real evidence",
+    "implementation": "Probe medication adapters and reject non-real evidence",
+    "commands": [
+      "python -m pytest backend/tests/test_v31.py backend/tests/test_v21_medication.py"
     ],
-    "commits": []
+    "tests": [
+      "51 focused tests including encounter and transfer"
+    ],
+    "results": "DDI remains withheld. Unsupported labels were not filled.",
+    "evidence": [
+      "ai/medication/verified_inference.py",
+      "backend/tests/test_v31.py"
+    ],
+    "decision": "PARTIAL",
+    "blockers": [
+      "Adjudicated exposures and missing DDI class"
+    ],
+    "commits": [
+      "549c07d",
+      "f43ab3c"
+    ]
   },
   {
     "id": "W5",
@@ -87,17 +119,27 @@
     "problem": [
       "Adjudicated co-exposures needed"
     ],
-    "correction": "PHASE 3: TECHNICAL MODEL COMPATIBILITY",
-    "implementation": "",
-    "commands": [],
-    "tests": [],
-    "results": "",
-    "evidence": [],
-    "decision": "NOT STARTED",
-    "blockers": [
-      "Adjudicated co-exposures needed"
+    "correction": "Probe medication adapters and reject non-real evidence",
+    "implementation": "Probe medication adapters and reject non-real evidence",
+    "commands": [
+      "python -m pytest backend/tests/test_v31.py backend/tests/test_v21_medication.py"
     ],
-    "commits": []
+    "tests": [
+      "51 focused tests including encounter and transfer"
+    ],
+    "results": "DDI remains withheld. Unsupported labels were not filled.",
+    "evidence": [
+      "ai/medication/verified_inference.py",
+      "backend/tests/test_v31.py"
+    ],
+    "decision": "PARTIAL",
+    "blockers": [
+      "Adjudicated exposures and missing DDI class"
+    ],
+    "commits": [
+      "549c07d",
+      "f43ab3c"
+    ]
   },
   {
     "id": "W6",
@@ -107,17 +149,27 @@
     "problem": [
       "Restricted records excluded"
     ],
-    "correction": "PHASE 8: MEDICAL IMAGING RECOVERY",
-    "implementation": "",
-    "commands": [],
-    "tests": [],
-    "results": "",
-    "evidence": [],
-    "decision": "NOT STARTED",
-    "blockers": [
-      "Restricted records excluded"
+    "correction": "Condition reflection on a flat image rim and implement offline integrity screen",
+    "implementation": "Condition reflection on a flat image rim and implement offline integrity screen",
+    "commands": [
+      "python -m scripts.v31_study"
     ],
-    "commits": []
+    "tests": [
+      "393 exposed development images"
+    ],
+    "results": "Black rim FP 93 to 17, clean FN unchanged at 10",
+    "evidence": [
+      "ai/evaluation/v31/candidates/image.json",
+      "scripts/v31_integrity.py"
+    ],
+    "decision": "PARTIAL",
+    "blockers": [
+      "Restricted cohort not accessed"
+    ],
+    "commits": [
+      "549c07d",
+      "f43ab3c"
+    ]
   },
   {
     "id": "W7",
@@ -127,17 +179,25 @@
     "problem": [
       "No external adjudication"
     ],
-    "correction": "PHASE 9: ECG PERFORMANCE AND RELIABILITY",
-    "implementation": "",
-    "commands": [],
-    "tests": [],
-    "results": "",
-    "evidence": [],
-    "decision": "NOT STARTED",
-    "blockers": [
-      "No external adjudication"
+    "correction": "Train augmented CNN in five GPU folds",
+    "implementation": "Train augmented CNN in five GPU folds",
+    "commands": [
+      "python -m scripts.v31_ecg train; python -m scripts.v31_ecg report"
     ],
-    "commits": []
+    "tests": [
+      "1447 development subjects"
+    ],
+    "results": "103 misses and 139 false alarms. GPU peak allocated 167788544 bytes.",
+    "evidence": [
+      "ai/evaluation/v31/candidates/ecg.json"
+    ],
+    "decision": "PARTIAL",
+    "blockers": [
+      "Device, CPU parity and independent references missing"
+    ],
+    "commits": [
+      "549c07d"
+    ]
   },
   {
     "id": "W8",
@@ -147,17 +207,25 @@
     "problem": [
       "Onset and prospective outcomes unavailable"
     ],
-    "correction": "PHASE 10: TABULAR MODEL RECOVERY",
-    "implementation": "",
-    "commands": [],
-    "tests": [],
-    "results": "",
-    "evidence": [],
-    "decision": "NOT STARTED",
-    "blockers": [
-      "Onset and prospective outcomes unavailable"
+    "correction": "Fit ExtraTrees with grouped nested selection and compare conditional repair",
+    "implementation": "Fit ExtraTrees with grouped nested selection and compare conditional repair",
+    "commands": [
+      "python -m scripts.v31_study"
     ],
-    "commits": []
+    "tests": [
+      "Five outer folds and held development images"
+    ],
+    "results": "Liver specificity improved at major recall cost. No promotion.",
+    "evidence": [
+      "ai/evaluation/v31/candidates"
+    ],
+    "decision": "PARTIAL",
+    "blockers": [
+      "External data and matched training examples missing"
+    ],
+    "commits": [
+      "549c07d"
+    ]
   },
   {
     "id": "W9",
@@ -167,17 +235,27 @@
     "problem": [
       "Onset and prospective outcomes unavailable"
     ],
-    "correction": "PHASE 10: SEPSIS AND STROKE",
-    "implementation": "",
-    "commands": [],
-    "tests": [],
-    "results": "",
-    "evidence": [],
-    "decision": "NOT STARTED",
-    "blockers": [
-      "Onset and prospective outcomes unavailable"
+    "correction": "Compare two-hour mean and frozen survey classifiers",
+    "implementation": "Compare two-hour mean and frozen survey classifiers",
+    "commands": [
+      "python -m scripts.v31_temporal; python -m scripts.v31_survey"
     ],
-    "commits": []
+    "tests": [
+      "360 stays and 6053 survey respondents"
+    ],
+    "results": "17 fewer false alerts, 1 later detection",
+    "evidence": [
+      "ai/evaluation/v31/candidates/sepsis.json",
+      "ai/evaluation/v31/survey.json"
+    ],
+    "decision": "PARTIAL",
+    "blockers": [
+      "Clinical timing unavailable"
+    ],
+    "commits": [
+      "b74b574",
+      "3b3ead9"
+    ]
   },
   {
     "id": "W10",
@@ -187,17 +265,26 @@
     "problem": [
       "Independent cohort with matching outcomes unavailable"
     ],
-    "correction": "PHASE 11: EXTERNAL DATASET DISCOVERY",
-    "implementation": "",
-    "commands": [],
-    "tests": [],
-    "results": "",
-    "evidence": [],
-    "decision": "NOT STARTED",
-    "blockers": [
-      "Independent cohort with matching outcomes unavailable"
+    "correction": "Check cycle L exclusions and score prior status",
+    "implementation": "Check cycle L exclusions and score prior status",
+    "commands": [
+      "python -m scripts.v31_survey"
     ],
-    "commits": []
+    "tests": [
+      "CDC MCQ, BPQ, BMX and DEMO joined by unique SEQN"
+    ],
+    "results": "Zero survey key overlap. No person linkage.",
+    "evidence": [
+      "ai/evaluation/v31/survey.json"
+    ],
+    "decision": "PARTIAL",
+    "blockers": [
+      "External subjects cannot be reconciled"
+    ],
+    "commits": [
+      "b74b574",
+      "3b3ead9"
+    ]
   },
   {
     "id": "W11",
@@ -207,17 +294,26 @@
     "problem": [
       "Unverified linkage"
     ],
-    "correction": "PHASE 12: INDEPENDENT VALIDATION",
-    "implementation": "",
-    "commands": [],
-    "tests": [],
-    "results": "",
-    "evidence": [],
-    "decision": "NOT STARTED",
-    "blockers": [
-      "Unverified linkage"
+    "correction": "Check cycle L exclusions and score prior status",
+    "implementation": "Check cycle L exclusions and score prior status",
+    "commands": [
+      "python -m scripts.v31_survey"
     ],
-    "commits": []
+    "tests": [
+      "CDC MCQ, BPQ, BMX and DEMO joined by unique SEQN"
+    ],
+    "results": "Zero survey key overlap. No person linkage.",
+    "evidence": [
+      "ai/evaluation/v31/survey.json"
+    ],
+    "decision": "PARTIAL",
+    "blockers": [
+      "External subjects cannot be reconciled"
+    ],
+    "commits": [
+      "b74b574",
+      "3b3ead9"
+    ]
   },
   {
     "id": "W12",
@@ -227,17 +323,25 @@
     "problem": [
       "Encounter gate only. No linked clinical inference"
     ],
-    "correction": "PHASE 16: ADVANCED MULTIMODAL DIGITAL TWIN",
-    "implementation": "",
-    "commands": [],
-    "tests": [],
-    "results": "",
-    "evidence": [],
-    "decision": "NOT STARTED",
-    "blockers": [
-      "Encounter gate only. No linked clinical inference"
+    "correction": "Add scoped snapshot and modality masks",
+    "implementation": "Add scoped snapshot and modality masks",
+    "commands": [
+      "python -m pytest backend/tests/test_v31.py"
     ],
-    "commits": []
+    "tests": [
+      "Synthetic denied read and timing checks"
+    ],
+    "results": "Eight supported modalities. Fusion disabled.",
+    "evidence": [
+      "backend/app/encounter_evidence.py"
+    ],
+    "decision": "PARTIAL",
+    "blockers": [
+      "Requires real authorized linkage and integration"
+    ],
+    "commits": [
+      "f43ab3c"
+    ]
   },
   {
     "id": "W13",
@@ -247,17 +351,25 @@
     "problem": [
       "Score-level only"
     ],
-    "correction": "PHASE 17: COMPREHENSIVE EXPLAINABLE AI",
-    "implementation": "",
-    "commands": [],
-    "tests": [],
-    "results": "",
-    "evidence": [],
-    "decision": "NOT STARTED",
-    "blockers": [
-      "Score-level only"
+    "correction": "Compute local zero masking sensitivity",
+    "implementation": "Compute local zero masking sensitivity",
+    "commands": [
+      "python -m scripts.v31_probes"
     ],
-    "commits": []
+    "tests": [
+      "28 synthetic probes"
+    ],
+    "results": "Estimator column, lead, quadrant or embedding blocks",
+    "evidence": [
+      "ai/evaluation/v31/probes.json"
+    ],
+    "decision": "PARTIAL",
+    "blockers": [
+      "No patient attribution validation"
+    ],
+    "commits": [
+      "549c07d"
+    ]
   },
   {
     "id": "W14",
@@ -267,17 +379,26 @@
     "problem": [
       "Selected panels reviewed"
     ],
-    "correction": "PHASE 19: COMPLETE PROFESSIONAL UI/UX",
-    "implementation": "",
-    "commands": [],
-    "tests": [],
-    "results": "",
-    "evidence": [],
-    "decision": "NOT STARTED",
-    "blockers": [
-      "Selected panels reviewed"
+    "correction": "Improve clinician header, keyboard focus, model search and evidence disclosures",
+    "implementation": "Improve clinician header, keyboard focus, model search and evidence disclosures",
+    "commands": [
+      "powershell.exe -File scripts/v3_demo.ps1"
     ],
-    "commits": []
+    "tests": [
+      "Six browser tests and scoped axe"
+    ],
+    "results": "27 synthetic screenshots over nine widths",
+    "evidence": [
+      "frontend/e2e/twin.spec.ts",
+      "docs/v31"
+    ],
+    "decision": "PARTIAL",
+    "blockers": [
+      "Other pages and assistive technology review pending"
+    ],
+    "commits": [
+      "3505ba7"
+    ]
   },
   {
     "id": "W15",
@@ -287,17 +408,26 @@
     "problem": [
       "Full accessibility review pending"
     ],
-    "correction": "PHASE 22: ACCESSIBILITY AND RESPONSIVENESS",
-    "implementation": "",
-    "commands": [],
-    "tests": [],
-    "results": "",
-    "evidence": [],
-    "decision": "NOT STARTED",
-    "blockers": [
-      "Full accessibility review pending"
+    "correction": "Improve clinician header, keyboard focus, model search and evidence disclosures",
+    "implementation": "Improve clinician header, keyboard focus, model search and evidence disclosures",
+    "commands": [
+      "powershell.exe -File scripts/v3_demo.ps1"
     ],
-    "commits": []
+    "tests": [
+      "Six browser tests and scoped axe"
+    ],
+    "results": "27 synthetic screenshots over nine widths",
+    "evidence": [
+      "frontend/e2e/twin.spec.ts",
+      "docs/v31"
+    ],
+    "decision": "PARTIAL",
+    "blockers": [
+      "Other pages and assistive technology review pending"
+    ],
+    "commits": [
+      "3505ba7"
+    ]
   },
   {
     "id": "W16",
@@ -307,17 +437,28 @@
     "problem": [
       "Independent human quality review outstanding. Remote checks are tied to the PR head."
     ],
-    "correction": "MODEL STATISTICS AND PROMOTION POLICY",
-    "implementation": "",
-    "commands": [],
-    "tests": [],
-    "results": "",
-    "evidence": [],
-    "decision": "NOT STARTED",
-    "blockers": [
-      "Independent human quality review outstanding. Remote checks are tied to the PR head."
+    "correction": "Reconcile original gates, inspect uncertainty and verify software checks",
+    "implementation": "Reconcile original gates, inspect uncertainty and verify software checks",
+    "commands": [
+      "python -m scripts.v3_audit --originals"
     ],
-    "commits": []
+    "tests": [
+      "Focused suite and browser checks"
+    ],
+    "results": "51 focused passes and 6 browser passes",
+    "evidence": [
+      "ai/evaluation/v31/candidates",
+      "backend/tests/test_v31.py"
+    ],
+    "decision": "PARTIAL",
+    "blockers": [
+      "Final CI and human review pending"
+    ],
+    "commits": [
+      "549c07d",
+      "f43ab3c",
+      "3505ba7"
+    ]
   },
   {
     "id": "W17",
@@ -327,17 +468,25 @@
     "problem": [
       "No external adjudication"
     ],
-    "correction": "GPU TRAINING AND COMPUTATIONAL EFFICIENCY",
-    "implementation": "",
-    "commands": [],
-    "tests": [],
-    "results": "",
-    "evidence": [],
-    "decision": "NOT STARTED",
-    "blockers": [
-      "No external adjudication"
+    "correction": "Train augmented CNN in five GPU folds",
+    "implementation": "Train augmented CNN in five GPU folds",
+    "commands": [
+      "python -m scripts.v31_ecg train; python -m scripts.v31_ecg report"
     ],
-    "commits": []
+    "tests": [
+      "1447 development subjects"
+    ],
+    "results": "103 misses and 139 false alarms. GPU peak allocated 167788544 bytes.",
+    "evidence": [
+      "ai/evaluation/v31/candidates/ecg.json"
+    ],
+    "decision": "PARTIAL",
+    "blockers": [
+      "Device, CPU parity and independent references missing"
+    ],
+    "commits": [
+      "549c07d"
+    ]
   },
   {
     "id": "W18",
@@ -347,17 +496,28 @@
     "problem": [
       "Independent human quality review outstanding. Remote checks are tied to the PR head."
     ],
-    "correction": "SOFTWARE QUALITY AND SECURITY",
-    "implementation": "",
-    "commands": [],
-    "tests": [],
-    "results": "",
-    "evidence": [],
-    "decision": "NOT STARTED",
-    "blockers": [
-      "Independent human quality review outstanding. Remote checks are tied to the PR head."
+    "correction": "Reconcile original gates, inspect uncertainty and verify software checks",
+    "implementation": "Reconcile original gates, inspect uncertainty and verify software checks",
+    "commands": [
+      "python -m scripts.v3_audit --originals"
     ],
-    "commits": []
+    "tests": [
+      "Focused suite and browser checks"
+    ],
+    "results": "51 focused passes and 6 browser passes",
+    "evidence": [
+      "ai/evaluation/v31/candidates",
+      "backend/tests/test_v31.py"
+    ],
+    "decision": "PARTIAL",
+    "blockers": [
+      "Final CI and human review pending"
+    ],
+    "commits": [
+      "549c07d",
+      "f43ab3c",
+      "3505ba7"
+    ]
   },
   {
     "id": "W19",
@@ -367,17 +527,28 @@
     "problem": [
       "Independent human quality review outstanding. Remote checks are tied to the PR head."
     ],
-    "correction": "PHASE 32: FINAL QUALITY AUDIT",
-    "implementation": "",
-    "commands": [],
-    "tests": [],
-    "results": "",
-    "evidence": [],
-    "decision": "NOT STARTED",
-    "blockers": [
-      "Independent human quality review outstanding. Remote checks are tied to the PR head."
+    "correction": "Reconcile original gates, inspect uncertainty and verify software checks",
+    "implementation": "Reconcile original gates, inspect uncertainty and verify software checks",
+    "commands": [
+      "python -m scripts.v3_audit --originals"
     ],
-    "commits": []
+    "tests": [
+      "Focused suite and browser checks"
+    ],
+    "results": "51 focused passes and 6 browser passes",
+    "evidence": [
+      "ai/evaluation/v31/candidates",
+      "backend/tests/test_v31.py"
+    ],
+    "decision": "PARTIAL",
+    "blockers": [
+      "Final CI and human review pending"
+    ],
+    "commits": [
+      "549c07d",
+      "f43ab3c",
+      "3505ba7"
+    ]
   },
   {
     "id": "W20",

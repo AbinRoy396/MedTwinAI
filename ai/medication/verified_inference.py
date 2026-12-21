@@ -38,6 +38,7 @@ def _checked_probabilities(bundle, row, expected):
     labels = list(bundle["labels"])
     if (
         not row.index.is_unique
+        or row.dtype.kind not in "iuf"
         or not np.isfinite(row.to_numpy(dtype=float)).all()
         or list(getattr(model, "feature_names_in_", row.index)) != list(row.index)
         or getattr(model, "n_features_in_", len(row)) != len(row)
@@ -50,6 +51,7 @@ def _checked_probabilities(bundle, row, expected):
     values = np.asarray(model.predict_proba(row.to_frame().T))
     if (
         values.shape != (1, len(classes))
+        or values.dtype.kind not in "iuf"
         or not np.isfinite(values).all()
         or not ((0 <= values) & (values <= 1)).all()
         or not np.isclose(values.sum(), 1.0, rtol=0, atol=1e-8)

@@ -11,7 +11,7 @@ class EvidenceLink(BaseModel):
     encounter: str = Field(min_length=1)
     reference: str = Field(min_length=1)
     source: str = Field(min_length=1)
-    modality: Literal["ecg", "image", "lab", "medication"]
+    modality: Literal["ecg", "image", "lab", "medication", "vital", "history", "demographic", "research"]
     observed: AwareDatetime
     available: AwareDatetime
     quality: Literal["accepted", "rejected", "unknown"]
@@ -31,7 +31,7 @@ def inventory(
         raise ValueError("verified encounter and cutoff required")
     result = {
         k: dict(count=0, withheld=0, latest=None)
-        for k in ["ecg", "image", "lab", "medication"]
+        for k in ["ecg", "image", "lab", "medication", "vital", "history", "demographic", "research"]
     }
     seen = set()
     for item in links:
@@ -51,3 +51,21 @@ def inventory(
         dt = item.observed.astimezone(timezone.utc)
         r["latest"] = max(dt, r["latest"] or dt)
     return result
+
+
+def snapshot(patient, encounter, cutoff, links, *, authorize):
+    """Scope the read before fetching evidence. Never return identifiers or scores."""
+    if authorize(patient, encounter) is not True:
+        raise PermissionError("encounter access unavailable")
+    rows = inventory(patient, encounter, cutoff, links(patient, encounter, cutoff))
+    return {
+        "as_of": cutoff.astimezone(timezone.utc),
+        "modalities": rows,
+        "present": {name: row["count"] > 0 for name, row in rows.items()},
+        "age_seconds": {
+            name: (cutoff.astimezone(timezone.utc) - row["latest"]).total_seconds()
+            if row["latest"] else None for name, row in rows.items()
+        },
+        "fusion_available": False,
+        "diagnostic_approval": False,
+    }

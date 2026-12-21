@@ -64,7 +64,24 @@
       ],
       "commits": [
         "3c81193"
-      ]
+      ],
+      "v31_review": {
+        "id": "W5",
+        "results": "DDI remains withheld. Unsupported labels were not filled.",
+        "evidence": [
+          "ai/medication/verified_inference.py",
+          "backend/tests/test_v31.py",
+          "docs/V31_FINAL_REPORT.md"
+        ],
+        "blockers": [
+          "Adjudicated exposures and missing DDI class"
+        ],
+        "commits": [
+          "549c07d",
+          "f43ab3c"
+        ],
+        "decision": "PARTIAL"
+      }
     },
     {
       "phase": 4,
@@ -170,7 +187,23 @@
       ],
       "commits": [
         "3c81193"
-      ]
+      ],
+      "v31_review": {
+        "id": "W6",
+        "results": "Black rim FP 93 to 17, clean FN unchanged at 10",
+        "evidence": [
+          "ai/evaluation/v31/candidates/image.json",
+          "scripts/v31_integrity.py"
+        ],
+        "blockers": [
+          "Restricted cohort not accessed"
+        ],
+        "commits": [
+          "549c07d",
+          "f43ab3c"
+        ],
+        "decision": "PARTIAL"
+      }
     },
     {
       "phase": 9,
@@ -192,7 +225,21 @@
       ],
       "commits": [
         "3c81193"
-      ]
+      ],
+      "v31_review": {
+        "id": "W7",
+        "results": "103 misses and 139 false alarms. GPU peak allocated 167788544 bytes.",
+        "evidence": [
+          "ai/evaluation/v31/candidates/ecg.json"
+        ],
+        "blockers": [
+          "Device, CPU parity and independent references missing"
+        ],
+        "commits": [
+          "549c07d"
+        ],
+        "decision": "PARTIAL"
+      }
     },
     {
       "phase": 10,
@@ -215,7 +262,24 @@
       ],
       "commits": [
         "3c81193"
-      ]
+      ],
+      "v31_review": {
+        "id": "W9",
+        "results": "17 fewer false alerts, 1 later detection",
+        "evidence": [
+          "ai/evaluation/v31/candidates/sepsis.json",
+          "ai/evaluation/v31/survey.json",
+          "docs/V31_FINAL_REPORT.md"
+        ],
+        "blockers": [
+          "Clinical timing unavailable"
+        ],
+        "commits": [
+          "b74b574",
+          "3b3ead9"
+        ],
+        "decision": "PARTIAL"
+      }
     },
     {
       "phase": 11,
@@ -238,7 +302,25 @@
       ],
       "commits": [
         "e334f21"
-      ]
+      ],
+      "v31_review": {
+        "id": "W10",
+        "results": "Zero survey key overlap. No person linkage.",
+        "evidence": [
+          "ai/evaluation/v31/survey.json",
+          "docs/V31_DATASET_REGISTER.md",
+          "docs/V31_FINAL_REPORT.md"
+        ],
+        "blockers": [
+          "External subjects cannot be reconciled"
+        ],
+        "commits": [
+          "b74b574",
+          "3b3ead9",
+          "1dba0d0"
+        ],
+        "decision": "COMPLETED"
+      }
     },
     {
       "phase": 12,
@@ -261,7 +343,23 @@
       ],
       "commits": [
         "3c81193"
-      ]
+      ],
+      "v31_review": {
+        "id": "W11",
+        "results": "Two temporal replications. No eligible independent acceptance panel.",
+        "evidence": [
+          "ai/evaluation/v31/survey.json",
+          "docs/V31_FINAL_REPORT.md"
+        ],
+        "blockers": [
+          "External subjects cannot be reconciled"
+        ],
+        "commits": [
+          "b74b574",
+          "3b3ead9"
+        ],
+        "decision": "BLOCKED"
+      }
     },
     {
       "phase": 13,
@@ -346,7 +444,22 @@
       ],
       "commits": [
         "49857e9"
-      ]
+      ],
+      "v31_review": {
+        "id": "W12",
+        "results": "Eight supported modalities. Fusion disabled.",
+        "evidence": [
+          "backend/app/encounter_evidence.py",
+          "docs/V31_FINAL_REPORT.md"
+        ],
+        "blockers": [
+          "Requires real authorized linkage and integration"
+        ],
+        "commits": [
+          "f43ab3c"
+        ],
+        "decision": "PARTIAL"
+      }
     },
     {
       "phase": 17,
@@ -368,7 +481,25 @@
       ],
       "commits": [
         "3c81193"
-      ]
+      ],
+      "v31_review": {
+        "id": "W13",
+        "results": "28 masking probes and 19 Shapley decompositions",
+        "evidence": [
+          "ai/evaluation/v31/probes.json",
+          "ai/evaluation/v31/synthetic_shapley.json",
+          "docs/V31_EXPLAINABILITY.md",
+          "docs/V31_FINAL_REPORT.md"
+        ],
+        "blockers": [
+          "Patient relevance, temporal and spatial validation pending"
+        ],
+        "commits": [
+          "549c07d",
+          "81ffeb3"
+        ],
+        "decision": "PARTIAL"
+      }
     },
     {
       "phase": 18,
@@ -412,7 +543,24 @@
       ],
       "commits": [
         "49857e9"
-      ]
+      ],
+      "v31_review": {
+        "id": "W14",
+        "results": "27 synthetic screenshots over nine widths Fresh build and keyboard jump passed.",
+        "evidence": [
+          "frontend/e2e/twin.spec.ts",
+          "docs/v31",
+          "docs/V31_FINAL_REPORT.md"
+        ],
+        "blockers": [
+          "Other pages and assistive technology review pending"
+        ],
+        "commits": [
+          "3505ba7",
+          "2911baf"
+        ],
+        "decision": "PARTIAL"
+      }
     },
     {
       "phase": 20,
@@ -477,7 +625,24 @@
       ],
       "commits": [
         "49857e9"
-      ]
+      ],
+      "v31_review": {
+        "id": "W15",
+        "results": "27 synthetic screenshots over nine widths Fresh build and keyboard jump passed.",
+        "evidence": [
+          "frontend/e2e/twin.spec.ts",
+          "docs/v31",
+          "docs/V31_FINAL_REPORT.md"
+        ],
+        "blockers": [
+          "Other pages and assistive technology review pending"
+        ],
+        "commits": [
+          "3505ba7",
+          "2911baf"
+        ],
+        "decision": "PARTIAL"
+      }
     },
     {
       "phase": 23,
@@ -707,7 +872,27 @@
         "84e94a9",
         "e334f21",
         "4a4bf25"
-      ]
+      ],
+      "v31_review": {
+        "id": "W19",
+        "results": "51 focused passes and 6 browser passes Public evidence reconciled. Head-specific CI on PR 8.",
+        "evidence": [
+          "ai/evaluation/v31/candidates",
+          "backend/tests/test_v31.py",
+          "docs/V31_FINAL_REPORT.md"
+        ],
+        "blockers": [
+          "Independent quality and usability review required"
+        ],
+        "commits": [
+          "549c07d",
+          "f43ab3c",
+          "3505ba7",
+          "d44e120",
+          "1dba0d0"
+        ],
+        "decision": "PARTIAL"
+      }
     }
   ]
 }

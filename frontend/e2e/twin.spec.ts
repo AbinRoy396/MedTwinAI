@@ -1,5 +1,7 @@
 import {expect, test} from "@playwright/test";
 
+import AxeBuilder from "@axe-core/playwright";
+const sizes=[[320,568],[360,800],[390,844],[430,932],[768,1024],[1024,768],[1366,768],[1440,900],[1920,1080]];
 test("synthetic twin snapshot distinguishes measured history from uncalibrated scenarios", async ({page}) => {
   const web = process.env.MEDTWIN_WEB_URL ?? "http://localhost:3000";
   expect(["localhost","127.0.0.1"]).toContain(new URL(web).hostname);
@@ -45,11 +47,19 @@ test("synthetic twin snapshot distinguishes measured history from uncalibrated s
   await explorer.getByRole("button",{name:/Numerical/}).click();
   await explorer.getByLabel("Filter outcome").selectOption("PASS");
   await expect(explorer.getByText("6 of 28 models")).toBeVisible();
-  for(const [width,height] of [[1920,1080],[1366,768],[1024,768],[768,1024],[390,844],[360,800]]){
+  for(const [width,height] of sizes){
     await page.setViewportSize({width,height});
     expect(await explorer.evaluate(n=>n.scrollWidth<=n.clientWidth && n.getBoundingClientRect().right<=window.innerWidth)).toBeTruthy();
-    if(process.env.V3_SCREENSHOTS==="1") await explorer.locator("..").screenshot({path:"../docs/v3/evidence-"+width+".png"});
+    if(process.env.V31_SCREENSHOTS==="1") await explorer.locator("..").screenshot({path:"../docs/v31/evidence-"+width+".png"});
   }
+  const search=explorer.getByRole("searchbox");
+  await search.fill("no_match_fixture");
+  await expect(explorer.getByText("No models match this selection.")).toBeVisible();
+  await search.clear();
+  await explorer.locator("li summary").first().press("Enter");
+  await expect(explorer.getByText(/Synthetic check/).first()).toBeVisible();
+  const scan=await new AxeBuilder({page}).include('[aria-label="Evidence explorer"]').analyze();
+  expect(scan.violations.map(v=>[v.id,v.nodes.map(n=>n.target)])).toEqual([]);
   const opened=page.waitForEvent("popup");
   await explorer.getByRole("button",{name:"PDF preview"}).click();
   const preview=await opened;
@@ -75,11 +85,11 @@ test("synthetic twin snapshot distinguishes measured history from uncalibrated s
   await page.getByRole("slider",{name:"Rotation in degrees"}).press("ArrowLeft");
   await expect(page.getByText("175\u00b0")).toBeVisible();
   await expect(page.getByText(/Toward the back/)).toBeVisible();
-  for(const width of [360,390,768,1024,1366,1920]){
-    await page.setViewportSize({width,height:900});
+  for(const [width,height] of sizes){
+    await page.setViewportSize({width,height});
     const box=anatomy.locator("..");
     expect(await box.evaluate(n=>n.scrollWidth<=n.clientWidth && n.getBoundingClientRect().right<=window.innerWidth)).toBeTruthy();
-    if(process.env.V3_SCREENSHOTS==="1")await box.screenshot({path:"../docs/v3/anatomy-"+width+".png"});
+    if(process.env.V31_SCREENSHOTS==="1")await box.screenshot({path:"../docs/v31/anatomy-"+width+".png"});
   }
   await anatomy.press("Enter");
   await page.getByRole("button",{name:/90 days .* experimental/}).click();
@@ -100,13 +110,13 @@ test("synthetic twin snapshot distinguishes measured history from uncalibrated s
   await expect(timeline.getByText("lab result")).toHaveCount(0);
   await expect(timeline.getByText("medication start")).toBeVisible();
   await filter.selectOption("all");
-  for(const [width,height] of [[1920,1080],[1366,768],[1024,768],[768,1024],[390,844],[360,800]]){
+  for(const [width,height] of sizes){
     await page.setViewportSize({width,height});
     const panel=evidence.locator("..");
     expect(await panel.evaluate(node=>node.getBoundingClientRect().right<=window.innerWidth && node.getBoundingClientRect().left>=0)).toBeTruthy();
     expect(await panel.evaluate(node=>node.scrollWidth<=node.clientWidth)).toBeTruthy();
-    if(process.env.V3_SCREENSHOTS==="1")
-      await panel.screenshot({path:"../docs/v3/twin-"+width+".png"});
+    if(process.env.V31_SCREENSHOTS==="1")
+      await panel.screenshot({path:"../docs/v31/twin-"+width+".png"});
   }
   await expect(evidence.getByText("Excluded by time")).toBeVisible();
   expect(await evidence.evaluate(node=>node.scrollWidth<=node.clientWidth)).toBeTruthy();

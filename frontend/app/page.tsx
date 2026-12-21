@@ -137,8 +137,9 @@ function OwnedDashboard({doctor,signOut}:{doctor:boolean;signOut:()=>Promise<voi
     return ()=>controller.abort();
   },[doctor]);
   return <main className="min-h-screen bg-slate-950 p-4 text-white"><div className="mx-auto max-w-5xl space-y-4">
-    <header className="flex flex-wrap justify-between gap-2"><h1>MedTwinAI · {doctor?"Clinician":"Patient"}</h1>
+    <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-700 bg-slate-900 p-5"><h1 className="text-2xl font-semibold">MedTwinAI · {doctor?"Clinician":"Patient"}</h1>
       <button className="underline" onClick={signOut}>Sign out</button></header>
+    <p className="border-l-4 border-amber-300 pl-3 text-sm text-amber-100">Research workspace. Automated ECG diagnosis and combined medication predictions are withheld.</p>
     {doctor && <ResearchEvidence/>}
     {patients.map(p=><button key={p.patient_id} className="mr-2 rounded-lg border border-cyan-600 p-2" onClick={()=>setId(p.patient_id)}>{p.patient_name}</button>)}
     {id && doctor && <TwinSimulator key={"sim-"+id} patientId={id} name={patients.find(p=>p.patient_id===id)?.patient_name}/>}

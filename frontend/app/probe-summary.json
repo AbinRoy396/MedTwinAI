@@ -1,0 +1,170 @@
+{
+  "1": {
+    "next": "External CKD panel",
+    "source": "generated renal",
+    "unit": "estimator column",
+    "width": 24
+  },
+  "2": {
+    "next": "Obtain kidney subject keys",
+    "source": "UCI336",
+    "unit": "estimator column",
+    "width": 24
+  },
+  "3": {
+    "next": "Secure labeled training images",
+    "source": "CheXpert dev stub, training unknown",
+    "unit": "image quadrant",
+    "width": 4
+  },
+  "4": {
+    "next": "Separate Pima panel",
+    "source": "generated diabetes",
+    "unit": "estimator column",
+    "width": 8
+  },
+  "5": {
+    "next": "Obtain Pima subject keys",
+    "source": "OpenML37",
+    "unit": "estimator column",
+    "width": 8
+  },
+  "6": {
+    "next": "Recover five-label training IDs",
+    "source": "PTB-XL, exclusion list absent",
+    "unit": "lead",
+    "width": 12
+  },
+  "7": {
+    "next": "Link same encounter",
+    "source": "positional fusion",
+    "unit": "contiguous embedding block",
+    "width": 21
+  },
+  "8": {
+    "next": "Link Cleveland and Hungary patients",
+    "source": "UCI45 Cleveland",
+    "unit": "estimator column",
+    "width": 7
+  },
+  "9": {
+    "next": "New keyed cardiac site",
+    "source": "Cleveland derivative",
+    "unit": "estimator column",
+    "width": 13
+  },
+  "10": {
+    "next": "Verify ILPD labs and targets",
+    "source": "generated liver",
+    "unit": "estimator column",
+    "width": 10
+  },
+  "11": {
+    "next": "Improve recall on development data",
+    "source": "ILPD",
+    "unit": "estimator column",
+    "width": 10
+  },
+  "12": {
+    "next": "Adjudicate exposures and controls",
+    "source": "synthetic ADR",
+    "unit": "estimator column",
+    "width": 40
+  },
+  "13": {
+    "next": "Grade co-exposures",
+    "source": "synthetic DDI",
+    "unit": "estimator column",
+    "width": 17
+  },
+  "14": {
+    "next": "Link treatment and follow-up",
+    "source": "synthetic response",
+    "unit": "estimator column",
+    "width": 40
+  },
+  "15": {
+    "next": "Collect ten presentation fields",
+    "source": "synthetic presentation",
+    "unit": "estimator column",
+    "width": 10
+  },
+  "16": {
+    "next": "Recover image subject keys",
+    "source": "PneumoniaMNIST",
+    "unit": "image quadrant",
+    "width": 4
+  },
+  "17": {
+    "next": "Adjudicate onset and risk sets",
+    "source": "synthetic sepsis",
+    "unit": "estimator column",
+    "width": 10
+  },
+  "18": {
+    "next": "Follow stroke-free cohort",
+    "source": "synthetic stroke",
+    "unit": "estimator column",
+    "width": 10
+  },
+  "19": {
+    "next": "Refit without full-data imputation",
+    "source": "Cleveland derivative",
+    "unit": "estimator column",
+    "width": 13
+  },
+  "20": {
+    "next": "Reduce missed events and alarms",
+    "source": "PhysioNet 2019",
+    "unit": "estimator column",
+    "width": 6
+  },
+  "21": {
+    "next": "Reduce historical false positives",
+    "source": "NHANES 2015-16",
+    "unit": "estimator column",
+    "width": 4
+  },
+  "22": {
+    "next": "Obtain kidney subject keys",
+    "source": "UCI336",
+    "unit": "estimator column",
+    "width": 24
+  },
+  "23": {
+    "next": "Verify repeated profiles",
+    "source": "UCI529",
+    "unit": "estimator column",
+    "width": 16
+  },
+  "24": {
+    "next": "Obtain ILPD keys",
+    "source": "ILPD",
+    "unit": "estimator column",
+    "width": 10
+  },
+  "25": {
+    "next": "Independent radiograph panel",
+    "source": "PneumoniaMNIST",
+    "unit": "image quadrant",
+    "width": 4
+  },
+  "26": {
+    "next": "Validate noise and misses",
+    "source": "PTB-XL",
+    "unit": "lead",
+    "width": 12
+  },
+  "27": {
+    "next": "Reduce hourly false alarms",
+    "source": "PhysioNet 2019",
+    "unit": "estimator column",
+    "width": 41
+  },
+  "28": {
+    "next": "Reduce missed historical cases",
+    "source": "NHANES 2017-18",
+    "unit": "estimator column",
+    "width": 4
+  }
+}

@@ -523,26 +523,29 @@
       "phase": 25,
       "version": "2.9",
       "objective": "Software and reproducibility",
-      "status": "PARTIAL",
+      "status": "COMPLETED",
       "baseline": "44e4469",
       "tasks": "Verify local suites and remote workflows",
       "acceptance": "Verify local suites and remote workflows",
       "commands": [
-        "python -m pytest backend/tests -q; powershell.exe -File scripts/v3_demo.ps1; python -m scripts.v3_audit"
+        "powershell.exe -File scripts/v3_demo.ps1; python -m scripts.v3_audit; gh run view 50666705307; bash -n scripts/v3_postgres_ci.sh"
       ],
-      "results": "Local backend 798 passed and 119 skipped. TypeScript, build, six browser checks and public audit passed. Production npm audit found zero vulnerabilities.",
+      "results": "At 4a4bf25 push 50666705307 and PR 50666709518 passed. Backend 798 passed 119 skipped, browser 8 passed, authenticated 117 passed 3 skipped. Added a separate loopback job to exercise omitted schema fixtures.",
       "evidence": [
         "scripts/v3_demo.ps1",
-        "docs/v3/README.md",
-        ".github/workflows/ci.yml"
+        "scripts/v3_postgres_ci.sh",
+        ".github/workflows/ci.yml",
+        "docs/v3/README.md"
       ],
       "blockers": [
-        "See PR 8 for remote checks. Environment-dependent skips remain."
+        "Optional platform and offline model environments remain separate. Check PR 8 for the final CI run."
       ],
       "commits": [
         "49857e9",
         "84e94a9",
-        "e334f21"
+        "e334f21",
+        "4a4bf25",
+        "2f06785"
       ]
     },
     {
@@ -687,7 +690,7 @@
       "commands": [
         "python -m scripts.v3_audit --originals"
       ],
-      "results": "Read-only integrity checks, render review and metric reconciliation completed locally. No deployment.",
+      "results": "Read-only integrity checks, render review and metric reconciliation completed locally. No deployment. Public evidence job passed on push and PR at 4a4bf25. Checked local links, all notes, PDFs and Office path metadata.",
       "evidence": [
         "scripts/v3_audit.py",
         "docs/v3/README.md"
@@ -697,7 +700,8 @@
       ],
       "commits": [
         "84e94a9",
-        "e334f21"
+        "e334f21",
+        "4a4bf25"
       ]
     }
   ]

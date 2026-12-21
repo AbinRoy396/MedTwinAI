@@ -528,14 +528,17 @@
       "tasks": "Verify local suites and remote workflows",
       "acceptance": "Verify local suites and remote workflows",
       "commands": [
-        "powershell.exe -File scripts/v3_demo.ps1; python -m scripts.v3_audit; gh run view 50666705307; bash -n scripts/v3_postgres_ci.sh"
+        "powershell.exe -File scripts/v3_demo.ps1; python -m scripts.v3_audit; gh run view 50666705307; bash -n scripts/v3_postgres_ci.sh",
+        "bash scripts/v3_postgres_ci.sh",
+        "python -m pytest backend/tests -p scripts.v3_schema_tests --ignore=backend/tests/test_document_deployment.py --ignore=backend/tests/test_workspace.py --ignore=backend/tests/test_phase19_ocr_live.py --ignore=backend/tests/test_phase8_synthetic_pilot.py -k \"not test_composed_workflow_real_ocr_correction_and_publication\" --collect-only -q"
       ],
-      "results": "At 4a4bf25 push 50666705307 and PR 50666709518 passed. Backend 798 passed 119 skipped, browser 8 passed, authenticated 117 passed 3 skipped. Added a separate loopback job to exercise omitted schema fixtures.",
+      "results": "At 4a4bf25 push 50666705307 and PR 50666709518 passed. Backend 798 passed 119 skipped, browser 8 passed, authenticated 117 passed 3 skipped. Added a separate loopback job to exercise omitted schema fixtures. At b53cd57 push 50730797800 and PR 50730800554 passed including 20 isolated schema tests and 1 concurrent writer test. Expanded selector collected 88 tests locally. Final execution counts are reported on PR 8.",
       "evidence": [
         "scripts/v3_demo.ps1",
         "scripts/v3_postgres_ci.sh",
         ".github/workflows/ci.yml",
-        "docs/v3/README.md"
+        "docs/v3/README.md",
+        "scripts/v3_schema_tests.py"
       ],
       "blockers": [
         "Optional platform and offline model environments remain separate. Check PR 8 for the final CI run."
@@ -545,7 +548,9 @@
         "84e94a9",
         "e334f21",
         "4a4bf25",
-        "2f06785"
+        "2f06785",
+        "b53cd57",
+        "2109ad9"
       ]
     },
     {

@@ -67,7 +67,7 @@
     "decision": "WITHHELD",
     "model": "1/2/22",
     "results": "Background AUROC .873",
-    "evidence": "ai\\evaluation\\v33\\ckd.json",
+    "evidence": "ai/evaluation/v33/ckd.json",
     "commits": [
       "e538fef"
     ],
@@ -87,7 +87,7 @@
     "decision": "WITHHELD",
     "model": "4/5/23",
     "results": "Compact AUROC .833",
-    "evidence": "ai\\evaluation\\v33\\diabetes.json",
+    "evidence": "ai/evaluation/v33/diabetes.json",
     "commits": [
       "e538fef"
     ],
@@ -107,7 +107,7 @@
     "decision": "WITHHELD",
     "model": "8/9/19",
     "results": "VA specificity .353",
-    "evidence": "ai\\evaluation\\v33\\heart.json",
+    "evidence": "ai/evaluation/v33/heart.json",
     "commits": [
       "e538fef"
     ],
@@ -127,7 +127,7 @@
     "decision": "WITHHELD",
     "model": "10/11/24",
     "results": "Specificity .242",
-    "evidence": "ai\\evaluation\\v33\\liver.json",
+    "evidence": "ai/evaluation/v33/liver.json",
     "commits": [
       "e538fef"
     ],
@@ -147,7 +147,7 @@
     "decision": "WITHHELD",
     "model": "18/21/28",
     "results": "1088 false alarms",
-    "evidence": "ai\\evaluation\\v33\\stroke.json",
+    "evidence": "ai/evaluation/v33/stroke.json",
     "commits": [
       "e538fef"
     ],
@@ -167,7 +167,7 @@
     "decision": "WITHHELD",
     "model": "6/26",
     "results": "80 positives withheld",
-    "evidence": "ai\\evaluation\\v33\\ecg.json",
+    "evidence": "ai/evaluation/v33/ecg.json",
     "commits": [
       "522db56"
     ],
@@ -187,7 +187,7 @@
     "decision": "WITHHELD",
     "model": "3/15/16/25",
     "results": "38 misses",
-    "evidence": "ai\\evaluation\\v33\\image.json",
+    "evidence": "ai/evaluation/v33/image.json",
     "commits": [
       "522db56"
     ],
@@ -207,7 +207,7 @@
     "decision": "WITHHELD",
     "model": "17/20/27",
     "results": "11 delayed",
-    "evidence": "ai\\evaluation\\v33\\sepsis.json",
+    "evidence": "ai/evaluation/v33/sepsis.json",
     "commits": [
       "522db56"
     ],
@@ -247,7 +247,7 @@
     "decision": "WITHHELD",
     "model": "twin",
     "results": "Worse both horizons",
-    "evidence": "ai\\evaluation\\v33\\twin.json",
+    "evidence": "ai/evaluation/v33/twin.json",
     "commits": [
       "522db56"
     ],
@@ -387,7 +387,7 @@
     "decision": "WITHHELD",
     "model": "26",
     "results": "Batch parity only",
-    "evidence": "ai\\evaluation\\v33\\batch.json",
+    "evidence": "ai/evaluation/v33/batch.json",
     "commits": [
       "053521b"
     ],

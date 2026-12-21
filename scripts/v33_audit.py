@@ -15,7 +15,8 @@ def run():
     state=read("execution_state")
     require([r["phase"] for r in state]==list(range(1,24)), "checkpoint")
     for row in state:
-        require((ROOT.parents[2]/row["evidence"]).is_file(),"missing evidence")
+        path=row["evidence"]
+        require("\\" not in path and (ROOT.parents[2]/path).is_file(),f"missing or nonportable evidence {path}")
     original=read("../v31/audit")
     decisions=read("decisions")
     require(len(decisions)==len(original)==28,"coverage")

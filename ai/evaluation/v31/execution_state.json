@@ -1,0 +1,402 @@
+[
+  {
+    "id": "W1",
+    "phase": 32,
+    "objective": "COMPLETE 28-MODEL FORENSIC AUDIT",
+    "baseline": "Read-only integrity checks, render review and metric reconciliation completed locally. No deployment. Public evidence job passed on push and PR at 4a4bf25. Checked local links, all notes, PDFs and Office path metadata.",
+    "problem": [
+      "Independent human quality review outstanding. Remote checks are tied to the PR head."
+    ],
+    "correction": "COMPLETE 28-MODEL FORENSIC AUDIT",
+    "implementation": "",
+    "commands": [],
+    "tests": [],
+    "results": "",
+    "evidence": [],
+    "decision": "NOT STARTED",
+    "blockers": [
+      "Independent human quality review outstanding. Remote checks are tied to the PR head."
+    ],
+    "commits": []
+  },
+  {
+    "id": "W2",
+    "phase": 10,
+    "objective": "RECOVER ALL 14 NUMERICAL FAILURES",
+    "baseline": "Prior timing and subgroup failures retained",
+    "problem": [
+      "Onset and prospective outcomes unavailable"
+    ],
+    "correction": "RECOVER ALL 14 NUMERICAL FAILURES",
+    "implementation": "",
+    "commands": [],
+    "tests": [],
+    "results": "",
+    "evidence": [],
+    "decision": "NOT STARTED",
+    "blockers": [
+      "Onset and prospective outcomes unavailable"
+    ],
+    "commits": []
+  },
+  {
+    "id": "W3",
+    "phase": 10,
+    "objective": "ADVANCED MODEL OPTIMIZATION",
+    "baseline": "Prior timing and subgroup failures retained",
+    "problem": [
+      "Onset and prospective outcomes unavailable"
+    ],
+    "correction": "ADVANCED MODEL OPTIMIZATION",
+    "implementation": "",
+    "commands": [],
+    "tests": [],
+    "results": "",
+    "evidence": [],
+    "decision": "NOT STARTED",
+    "blockers": [
+      "Onset and prospective outcomes unavailable"
+    ],
+    "commits": []
+  },
+  {
+    "id": "W4",
+    "phase": 12,
+    "objective": "RESOLVE EIGHT NUMERICALLY BLOCKED MODELS",
+    "baseline": "No new eligible cohort",
+    "problem": [
+      "Unverified linkage"
+    ],
+    "correction": "RESOLVE EIGHT NUMERICALLY BLOCKED MODELS",
+    "implementation": "",
+    "commands": [],
+    "tests": [],
+    "results": "",
+    "evidence": [],
+    "decision": "NOT STARTED",
+    "blockers": [
+      "Unverified linkage"
+    ],
+    "commits": []
+  },
+  {
+    "id": "W5",
+    "phase": 3,
+    "objective": "PHASE 3: TECHNICAL MODEL COMPATIBILITY",
+    "baseline": "Two adapters supported. DDI class missing",
+    "problem": [
+      "Adjudicated co-exposures needed"
+    ],
+    "correction": "PHASE 3: TECHNICAL MODEL COMPATIBILITY",
+    "implementation": "",
+    "commands": [],
+    "tests": [],
+    "results": "",
+    "evidence": [],
+    "decision": "NOT STARTED",
+    "blockers": [
+      "Adjudicated co-exposures needed"
+    ],
+    "commits": []
+  },
+  {
+    "id": "W6",
+    "phase": 8,
+    "objective": "PHASE 8: MEDICAL IMAGING RECOVERY",
+    "baseline": "Prior image trials and offline gates reviewed",
+    "problem": [
+      "Restricted records excluded"
+    ],
+    "correction": "PHASE 8: MEDICAL IMAGING RECOVERY",
+    "implementation": "",
+    "commands": [],
+    "tests": [],
+    "results": "",
+    "evidence": [],
+    "decision": "NOT STARTED",
+    "blockers": [
+      "Restricted records excluded"
+    ],
+    "commits": []
+  },
+  {
+    "id": "W7",
+    "phase": 9,
+    "objective": "PHASE 9: ECG PERFORMANCE AND RELIABILITY",
+    "baseline": "New pair sensitivity .8508 specificity .8168",
+    "problem": [
+      "No external adjudication"
+    ],
+    "correction": "PHASE 9: ECG PERFORMANCE AND RELIABILITY",
+    "implementation": "",
+    "commands": [],
+    "tests": [],
+    "results": "",
+    "evidence": [],
+    "decision": "NOT STARTED",
+    "blockers": [
+      "No external adjudication"
+    ],
+    "commits": []
+  },
+  {
+    "id": "W8",
+    "phase": 10,
+    "objective": "PHASE 10: TABULAR MODEL RECOVERY",
+    "baseline": "Prior timing and subgroup failures retained",
+    "problem": [
+      "Onset and prospective outcomes unavailable"
+    ],
+    "correction": "PHASE 10: TABULAR MODEL RECOVERY",
+    "implementation": "",
+    "commands": [],
+    "tests": [],
+    "results": "",
+    "evidence": [],
+    "decision": "NOT STARTED",
+    "blockers": [
+      "Onset and prospective outcomes unavailable"
+    ],
+    "commits": []
+  },
+  {
+    "id": "W9",
+    "phase": 10,
+    "objective": "PHASE 10: SEPSIS AND STROKE",
+    "baseline": "Prior timing and subgroup failures retained",
+    "problem": [
+      "Onset and prospective outcomes unavailable"
+    ],
+    "correction": "PHASE 10: SEPSIS AND STROKE",
+    "implementation": "",
+    "commands": [],
+    "tests": [],
+    "results": "",
+    "evidence": [],
+    "decision": "NOT STARTED",
+    "blockers": [
+      "Onset and prospective outcomes unavailable"
+    ],
+    "commits": []
+  },
+  {
+    "id": "W10",
+    "phase": 11,
+    "objective": "PHASE 11: EXTERNAL DATASET DISCOVERY",
+    "baseline": "PTB-XL+ shares the parent population. Prior external rhythm labels remain incompatible.",
+    "problem": [
+      "Independent cohort with matching outcomes unavailable"
+    ],
+    "correction": "PHASE 11: EXTERNAL DATASET DISCOVERY",
+    "implementation": "",
+    "commands": [],
+    "tests": [],
+    "results": "",
+    "evidence": [],
+    "decision": "NOT STARTED",
+    "blockers": [
+      "Independent cohort with matching outcomes unavailable"
+    ],
+    "commits": []
+  },
+  {
+    "id": "W11",
+    "phase": 12,
+    "objective": "PHASE 12: INDEPENDENT VALIDATION",
+    "baseline": "No new eligible cohort",
+    "problem": [
+      "Unverified linkage"
+    ],
+    "correction": "PHASE 12: INDEPENDENT VALIDATION",
+    "implementation": "",
+    "commands": [],
+    "tests": [],
+    "results": "",
+    "evidence": [],
+    "decision": "NOT STARTED",
+    "blockers": [
+      "Unverified linkage"
+    ],
+    "commits": []
+  },
+  {
+    "id": "W12",
+    "phase": 16,
+    "objective": "PHASE 16: ADVANCED MULTIMODAL DIGITAL TWIN",
+    "baseline": "Mismatches, late and duplicate evidence tested",
+    "problem": [
+      "Encounter gate only. No linked clinical inference"
+    ],
+    "correction": "PHASE 16: ADVANCED MULTIMODAL DIGITAL TWIN",
+    "implementation": "",
+    "commands": [],
+    "tests": [],
+    "results": "",
+    "evidence": [],
+    "decision": "NOT STARTED",
+    "blockers": [
+      "Encounter gate only. No linked clinical inference"
+    ],
+    "commits": []
+  },
+  {
+    "id": "W13",
+    "phase": 17,
+    "objective": "PHASE 17: COMPREHENSIVE EXPLAINABLE AI",
+    "baseline": "Exact two-score contributions",
+    "problem": [
+      "Score-level only"
+    ],
+    "correction": "PHASE 17: COMPREHENSIVE EXPLAINABLE AI",
+    "implementation": "",
+    "commands": [],
+    "tests": [],
+    "results": "",
+    "evidence": [],
+    "decision": "NOT STARTED",
+    "blockers": [
+      "Score-level only"
+    ],
+    "commits": []
+  },
+  {
+    "id": "W14",
+    "phase": 19,
+    "objective": "PHASE 19: COMPLETE PROFESSIONAL UI/UX",
+    "baseline": "Anatomy, exports and responsive states",
+    "problem": [
+      "Selected panels reviewed"
+    ],
+    "correction": "PHASE 19: COMPLETE PROFESSIONAL UI/UX",
+    "implementation": "",
+    "commands": [],
+    "tests": [],
+    "results": "",
+    "evidence": [],
+    "decision": "NOT STARTED",
+    "blockers": [
+      "Selected panels reviewed"
+    ],
+    "commits": []
+  },
+  {
+    "id": "W15",
+    "phase": 22,
+    "objective": "PHASE 22: ACCESSIBILITY AND RESPONSIVENESS",
+    "baseline": "Six widths and keyboard checks",
+    "problem": [
+      "Full accessibility review pending"
+    ],
+    "correction": "PHASE 22: ACCESSIBILITY AND RESPONSIVENESS",
+    "implementation": "",
+    "commands": [],
+    "tests": [],
+    "results": "",
+    "evidence": [],
+    "decision": "NOT STARTED",
+    "blockers": [
+      "Full accessibility review pending"
+    ],
+    "commits": []
+  },
+  {
+    "id": "W16",
+    "phase": 32,
+    "objective": "MODEL STATISTICS AND PROMOTION POLICY",
+    "baseline": "Read-only integrity checks, render review and metric reconciliation completed locally. No deployment. Public evidence job passed on push and PR at 4a4bf25. Checked local links, all notes, PDFs and Office path metadata.",
+    "problem": [
+      "Independent human quality review outstanding. Remote checks are tied to the PR head."
+    ],
+    "correction": "MODEL STATISTICS AND PROMOTION POLICY",
+    "implementation": "",
+    "commands": [],
+    "tests": [],
+    "results": "",
+    "evidence": [],
+    "decision": "NOT STARTED",
+    "blockers": [
+      "Independent human quality review outstanding. Remote checks are tied to the PR head."
+    ],
+    "commits": []
+  },
+  {
+    "id": "W17",
+    "phase": 9,
+    "objective": "GPU TRAINING AND COMPUTATIONAL EFFICIENCY",
+    "baseline": "New pair sensitivity .8508 specificity .8168",
+    "problem": [
+      "No external adjudication"
+    ],
+    "correction": "GPU TRAINING AND COMPUTATIONAL EFFICIENCY",
+    "implementation": "",
+    "commands": [],
+    "tests": [],
+    "results": "",
+    "evidence": [],
+    "decision": "NOT STARTED",
+    "blockers": [
+      "No external adjudication"
+    ],
+    "commits": []
+  },
+  {
+    "id": "W18",
+    "phase": 32,
+    "objective": "SOFTWARE QUALITY AND SECURITY",
+    "baseline": "Read-only integrity checks, render review and metric reconciliation completed locally. No deployment. Public evidence job passed on push and PR at 4a4bf25. Checked local links, all notes, PDFs and Office path metadata.",
+    "problem": [
+      "Independent human quality review outstanding. Remote checks are tied to the PR head."
+    ],
+    "correction": "SOFTWARE QUALITY AND SECURITY",
+    "implementation": "",
+    "commands": [],
+    "tests": [],
+    "results": "",
+    "evidence": [],
+    "decision": "NOT STARTED",
+    "blockers": [
+      "Independent human quality review outstanding. Remote checks are tied to the PR head."
+    ],
+    "commits": []
+  },
+  {
+    "id": "W19",
+    "phase": 32,
+    "objective": "PHASE 32: FINAL QUALITY AUDIT",
+    "baseline": "Read-only integrity checks, render review and metric reconciliation completed locally. No deployment. Public evidence job passed on push and PR at 4a4bf25. Checked local links, all notes, PDFs and Office path metadata.",
+    "problem": [
+      "Independent human quality review outstanding. Remote checks are tied to the PR head."
+    ],
+    "correction": "PHASE 32: FINAL QUALITY AUDIT",
+    "implementation": "",
+    "commands": [],
+    "tests": [],
+    "results": "",
+    "evidence": [],
+    "decision": "NOT STARTED",
+    "blockers": [
+      "Independent human quality review outstanding. Remote checks are tied to the PR head."
+    ],
+    "commits": []
+  },
+  {
+    "id": "W20",
+    "phase": 32,
+    "objective": "UPDATE ACADEMIC DELIVERABLES",
+    "baseline": "Read-only integrity checks, render review and metric reconciliation completed locally. No deployment. Public evidence job passed on push and PR at 4a4bf25. Checked local links, all notes, PDFs and Office path metadata.",
+    "problem": [
+      "Independent human quality review outstanding. Remote checks are tied to the PR head."
+    ],
+    "correction": "UPDATE ACADEMIC DELIVERABLES",
+    "implementation": "",
+    "commands": [],
+    "tests": [],
+    "results": "",
+    "evidence": [],
+    "decision": "NOT STARTED",
+    "blockers": [
+      "Independent human quality review outstanding. Remote checks are tied to the PR head."
+    ],
+    "commits": []
+  }
+]

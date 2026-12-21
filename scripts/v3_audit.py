@@ -74,4 +74,3 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--originals", action="store_true")
     audit(parser.parse_args().originals)
-

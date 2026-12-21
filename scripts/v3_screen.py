@@ -38,4 +38,3 @@ if __name__ == "__main__":
     print(len(rows), near_pairs(rows))
     for method in (exhaustive, lambda: near_pairs(rows)):
         print(median(repeat(method, number=1, repeat=3)))
-

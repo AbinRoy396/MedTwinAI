@@ -69,6 +69,8 @@ jobs:
         run: docker compose exec -T db psql -v ON_ERROR_STOP=1 -U medtwinai -d medtwinai < backend/tests/retention.sql
       - run: docker compose up --build --wait
       - run: docker compose exec -T backend python - < scripts/check_container_isolation.py
+      - name: Test isolated PostgreSQL schemas and concurrent writers
+        run: bash scripts/v3_postgres_ci.sh
       - run: docker compose exec -T -e MEDTWIN_STORAGE=json -e MEDTWIN_STATE_FILE=/tmp/unit-demo.json backend python -m pytest tests -q -p no:cacheprovider
       - name: Verify v1.1 synthetic scenario expectations (not clinical validation)
         run: docker compose exec -T backend python -m scripts.evaluate_renal_review

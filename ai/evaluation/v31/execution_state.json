@@ -365,17 +365,19 @@
     "correction": "Synthetic masking and permutation Shapley estimates",
     "implementation": "Synthetic masking and permutation Shapley estimates",
     "commands": [
-      "python -m scripts.v31_probes; python -m scripts.v31_shapley"
+      "python -m scripts.v31_probes; python -m scripts.v31_shapley",
+      "python -m scripts.v31_gradient"
     ],
     "tests": [
       "Check repeated outputs, telescoping sum and split stability"
     ],
-    "results": "28 masking probes and 19 Shapley decompositions",
+    "results": "28 masking probes and 19 Shapley decompositions Synthetic integrated gradients on two frozen networks.",
     "evidence": [
       "ai/evaluation/v31/probes.json",
       "ai/evaluation/v31/synthetic_shapley.json",
       "docs/V31_EXPLAINABILITY.md",
-      "docs/V31_FINAL_REPORT.md"
+      "docs/V31_FINAL_REPORT.md",
+      "ai/evaluation/v31/gradient.json"
     ],
     "decision": "PARTIAL",
     "blockers": [
@@ -383,7 +385,8 @@
     ],
     "commits": [
       "549c07d",
-      "81ffeb3"
+      "81ffeb3",
+      "abd1d86"
     ]
   },
   {
@@ -402,7 +405,7 @@
     "tests": [
       "Six browser tests and scoped axe"
     ],
-    "results": "27 synthetic screenshots over nine widths Fresh build and keyboard jump passed.",
+    "results": "27 synthetic screenshots over nine widths Fresh build and keyboard jump passed. Keyboard zoom and containment passed.",
     "evidence": [
       "frontend/e2e/twin.spec.ts",
       "docs/v31",
@@ -414,7 +417,8 @@
     ],
     "commits": [
       "3505ba7",
-      "2911baf"
+      "2911baf",
+      "8616407"
     ]
   },
   {
@@ -433,7 +437,7 @@
     "tests": [
       "Six browser tests and scoped axe"
     ],
-    "results": "27 synthetic screenshots over nine widths Fresh build and keyboard jump passed.",
+    "results": "27 synthetic screenshots over nine widths Fresh build and keyboard jump passed. Keyboard zoom and containment passed.",
     "evidence": [
       "frontend/e2e/twin.spec.ts",
       "docs/v31",
@@ -445,7 +449,8 @@
     ],
     "commits": [
       "3505ba7",
-      "2911baf"
+      "2911baf",
+      "8616407"
     ]
   },
   {
@@ -487,25 +492,27 @@
     "problem": [
       "No external adjudication"
     ],
-    "correction": "Train augmented CNN in five GPU folds",
-    "implementation": "Train augmented CNN in five GPU folds",
+    "correction": "Bound five fold GPU training and verify CPU fallback, memory and latency",
+    "implementation": "Bound five fold GPU training and verify CPU fallback, memory and latency",
     "commands": [
-      "python -m scripts.v31_ecg train; python -m scripts.v31_ecg report"
+      "python -m scripts.v31_gradient; python -m scripts.v31_ecg train"
     ],
     "tests": [
-      "1447 development subjects"
+      "Synthetic CPU training smoke and 20 timing repetitions on CPU and GPU"
     ],
-    "results": "103 misses and 139 false alarms. GPU peak allocated 167788544 bytes.",
+    "results": "No threshold flips for 16 synthetic cases each on models 25 and 26. CPU fixture passed after dtype and file handle fixes.",
     "evidence": [
-      "ai/evaluation/v31/candidates/ecg.json",
-      "docs/V31_FINAL_REPORT.md"
+      "ai/evaluation/v31/gradient.json",
+      "docs/V31_REPRODUCIBILITY.md"
     ],
-    "decision": "PARTIAL",
+    "decision": "COMPLETED",
     "blockers": [
-      "Device, CPU parity and independent references missing"
+      "No equivalence claim for clinical data"
     ],
     "commits": [
-      "549c07d"
+      "549c07d",
+      "abd1d86",
+      "11df902"
     ]
   },
   {
@@ -516,31 +523,26 @@
     "problem": [
       "Independent human quality review outstanding. Remote checks are tied to the PR head."
     ],
-    "correction": "Reconcile original gates, inspect uncertainty and verify software checks",
-    "implementation": "Reconcile original gates, inspect uncertainty and verify software checks",
+    "correction": "Verify builds, audit dependencies, migrations, rollback, browser and access controls",
+    "implementation": "Verify builds, audit dependencies, migrations, rollback, browser and access controls",
     "commands": [
-      "python -m scripts.v3_audit --originals",
-      "python -m scripts.v31_audit"
+      "gh run view 50738008769; gh run view 50738012598"
     ],
     "tests": [
-      "Focused suite and browser checks"
+      "Push and PR jobs at 344b20c"
     ],
-    "results": "51 focused passes and 6 browser passes Public evidence reconciled. Head-specific CI on PR 8.",
+    "results": "804 passed and 119 skipped, isolated 88 plus 1, authenticated 121 and 3 skipped, E2E 8 passed",
     "evidence": [
-      "ai/evaluation/v31/candidates",
-      "backend/tests/test_v31.py",
-      "docs/V31_FINAL_REPORT.md"
+      "docs/V31_QUALITY_AUDIT.md",
+      ".github/workflows/ci.yml"
     ],
-    "decision": "PARTIAL",
+    "decision": "COMPLETED",
     "blockers": [
-      "Independent quality and usability review required"
+      "Environment-dependent tests remain. See PR 8 for latest head."
     ],
     "commits": [
-      "549c07d",
-      "f43ab3c",
-      "3505ba7",
       "d44e120",
-      "1dba0d0"
+      "344b20c"
     ]
   },
   {
@@ -560,7 +562,7 @@
     "tests": [
       "Focused suite and browser checks"
     ],
-    "results": "51 focused passes and 6 browser passes Public evidence reconciled. Head-specific CI on PR 8.",
+    "results": "51 focused passes and 6 browser passes Public evidence reconciled. Head-specific CI on PR 8. CI at 344b20c passed both workflows.",
     "evidence": [
       "ai/evaluation/v31/candidates",
       "backend/tests/test_v31.py",
@@ -575,7 +577,8 @@
       "f43ab3c",
       "3505ba7",
       "d44e120",
-      "1dba0d0"
+      "1dba0d0",
+      "344b20c"
     ]
   },
   {

@@ -1,0 +1,163 @@
+[
+  {
+    "phase": 1,
+    "question": "COMPLETE MODEL VIABILITY CLASSIFICATION",
+    "status": "NOT STARTED",
+    "baseline": "98d3825",
+    "decision": "WITHHELD"
+  },
+  {
+    "phase": 2,
+    "question": "DATA-CENTRIC AI AND NEW DATASET ACQUISITION",
+    "status": "NOT STARTED",
+    "baseline": "98d3825",
+    "decision": "WITHHELD"
+  },
+  {
+    "phase": 3,
+    "question": "DATASET HARMONIZATION AND QUALITY RECOVERY",
+    "status": "NOT STARTED",
+    "baseline": "98d3825",
+    "decision": "WITHHELD"
+  },
+  {
+    "phase": 4,
+    "question": "CKD LEAKAGE RESOLUTION",
+    "status": "NOT STARTED",
+    "baseline": "98d3825",
+    "decision": "WITHHELD"
+  },
+  {
+    "phase": 5,
+    "question": "DIABETES CANDIDATE STABILIZATION",
+    "status": "NOT STARTED",
+    "baseline": "98d3825",
+    "decision": "WITHHELD"
+  },
+  {
+    "phase": 6,
+    "question": "HEART DISEASE GENERALIZATION",
+    "status": "NOT STARTED",
+    "baseline": "98d3825",
+    "decision": "WITHHELD"
+  },
+  {
+    "phase": 7,
+    "question": "LIVER DISEASE RECONSTRUCTION",
+    "status": "NOT STARTED",
+    "baseline": "98d3825",
+    "decision": "WITHHELD"
+  },
+  {
+    "phase": 8,
+    "question": "STROKE TARGET RECONSTRUCTION",
+    "status": "NOT STARTED",
+    "baseline": "98d3825",
+    "decision": "WITHHELD"
+  },
+  {
+    "phase": 9,
+    "question": "ECG CANDIDATE RECOVERY",
+    "status": "NOT STARTED",
+    "baseline": "98d3825",
+    "decision": "WITHHELD"
+  },
+  {
+    "phase": 10,
+    "question": "PNEUMONIA AND EXTERNAL IMAGING VALIDATION",
+    "status": "NOT STARTED",
+    "baseline": "98d3825",
+    "decision": "WITHHELD"
+  },
+  {
+    "phase": 11,
+    "question": "SEPSIS TEMPORAL MODELING",
+    "status": "NOT STARTED",
+    "baseline": "98d3825",
+    "decision": "WITHHELD"
+  },
+  {
+    "phase": 12,
+    "question": "MEDICATION MODEL AND ENDPOINT RECOVERY",
+    "status": "NOT STARTED",
+    "baseline": "98d3825",
+    "decision": "WITHHELD"
+  },
+  {
+    "phase": 13,
+    "question": "ADVANCED DIGITAL TWIN FORECASTING",
+    "status": "NOT STARTED",
+    "baseline": "98d3825",
+    "decision": "WITHHELD"
+  },
+  {
+    "phase": 14,
+    "question": "ADVANCED MACHINE LEARNING AND CALIBRATION",
+    "status": "NOT STARTED",
+    "baseline": "98d3825",
+    "decision": "WITHHELD"
+  },
+  {
+    "phase": 15,
+    "question": "RELIABILITY, UNCERTAINTY AND EXPLAINABILITY",
+    "status": "NOT STARTED",
+    "baseline": "98d3825",
+    "decision": "WITHHELD"
+  },
+  {
+    "phase": 16,
+    "question": "MULTIMODAL RESEARCH INTELLIGENCE",
+    "status": "NOT STARTED",
+    "baseline": "98d3825",
+    "decision": "WITHHELD"
+  },
+  {
+    "phase": 17,
+    "question": "CANDIDATE FREEZING AND MODEL SELECTION",
+    "status": "NOT STARTED",
+    "baseline": "98d3825",
+    "decision": "WITHHELD"
+  },
+  {
+    "phase": 18,
+    "question": "GENUINE INDEPENDENT VALIDATION",
+    "status": "NOT STARTED",
+    "baseline": "98d3825",
+    "decision": "WITHHELD"
+  },
+  {
+    "phase": 19,
+    "question": "ADVANCED STATISTICAL EVALUATION",
+    "status": "NOT STARTED",
+    "baseline": "98d3825",
+    "decision": "WITHHELD"
+  },
+  {
+    "phase": 20,
+    "question": "GPU TRAINING AND MLOPS",
+    "status": "NOT STARTED",
+    "baseline": "98d3825",
+    "decision": "WITHHELD"
+  },
+  {
+    "phase": 21,
+    "question": "BACKEND MODEL ENGINEERING",
+    "status": "NOT STARTED",
+    "baseline": "98d3825",
+    "decision": "WITHHELD"
+  },
+  {
+    "phase": 22,
+    "question": "FINAL TESTING AND REPRODUCIBILITY",
+    "status": "NOT STARTED",
+    "baseline": "98d3825",
+    "decision": "WITHHELD"
+  },
+  {
+    "phase": 23,
+    "question": "FINAL MODEL DECISION",
+    "status": "NOT STARTED",
+    "baseline": "98d3825",
+    "decision": "WITHHELD"
+  }
+]

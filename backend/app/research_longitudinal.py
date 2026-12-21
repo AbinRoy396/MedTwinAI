@@ -36,6 +36,9 @@ class ReviewedExposure(BaseModel):
         if self.outcome not in labels[self.endpoint] or not (
                 self.started < self.ended and self.started < self.assessed <= self.followup_end):
             raise ValueError("incompatible endpoint or timing")
+        if self.outcome in ("verified_absent", "no_response") and (
+                self.assessed != self.followup_end or self.ended > self.followup_end):
+            raise ValueError("negative result requires complete observation")
         if self.endpoint=="interaction" and not (
                 self.concomitant and self.concomitant.casefold()!=self.drug.casefold()
                 and self.concurrent_start and self.concurrent_end
@@ -74,7 +77,7 @@ def local_level(points, cutoff: datetime):
             continue
         if p.recorded_at>cutoff or p.measured_at>cutoff:
             continue
-        if p.recorded_at<p.measured_at or not isfinite(p.value):
+        if p.recorded_at<p.measured_at or isinstance(p.value, bool) or not isfinite(p.value):
             raise ValueError("invalid observation")
         if p.vital_type.value!="egfr" or p.unit.lower().replace(" ","") not in (
                 "ml/min/1.73m2","ml/min/1.73m²") or not 0<=p.value<=200:
@@ -93,3 +96,24 @@ def local_level(points, cutoff: datetime):
         last=t
     return dict(level=level, observations=len(rows), latest=last,
                 research_only=True,diagnostic_approval=False)
+
+
+def damped_trend(points, cutoff, days):
+    """Synthetic benchmark only. Require a current observation and three dates."""
+    if type(days) is not int or days not in (30, 90):
+        raise ValueError("unsupported horizon")
+    points = list(points)
+    state = local_level(points, cutoff)
+    if not state or state["latest"] != cutoff:
+        return None
+    history = sorted((p.measured_at.astimezone(timezone.utc), p.value) for p in points
+                     if p.measured_at and p.recorded_at and p.measured_at.utcoffset() is not None
+                     and p.recorded_at.utcoffset() is not None and p.recorded_at <= cutoff)[-5:]
+    elapsed = (history[-1][0] - history[0][0]).total_seconds()/86400
+    if elapsed < 30:
+        return None
+    slope = (history[-1][1] - history[0][1])/elapsed
+    prediction = history[-1][1] + slope * 30 * sum(.6**k for k in range(1, days//30+1))
+    if not 0 <= prediction <= 200:
+        return None
+    return dict(value=prediction, days=days, research_only=True, diagnostic_approval=False)

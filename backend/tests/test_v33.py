@@ -6,6 +6,15 @@ from app.research_longitudinal import ReviewedExposure, damped_trend
 NOW = datetime(2025, 1, 1, tzinfo=timezone.utc)
 
 
+def test_invalid_logits_before_saturation():
+    torch = pytest.importorskip("torch")
+    from ai.research_worker import single_logit_score
+    assert single_logit_score(torch.zeros(1,1)) == .5
+    for value in [[float("inf")], [float("-inf")], [float("nan")], [1.0, 2.0], [0]]:
+        with pytest.raises(ValueError):
+            single_logit_score(torch.tensor(value))
+
+
 def point(day):
     t=NOW+timedelta(days=day)
     return SimpleNamespace(measured_at=t,recorded_at=t,value=95+day/10,

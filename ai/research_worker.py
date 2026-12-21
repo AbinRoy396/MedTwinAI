@@ -53,6 +53,15 @@ def binary_score(scores):
     return float(values[0, 1])
 
 
+def single_logit_score(output):
+    """Reject invalid logits before sigmoid can turn infinity into certainty."""
+    import torch
+    if (not isinstance(output, torch.Tensor) or not output.is_floating_point()
+            or tuple(output.shape) not in ((1,), (1, 1)) or not torch.isfinite(output).all()):
+        raise ValueError("invalid_neural_output")
+    return output.sigmoid().item()
+
+
 def predict(model_id, root, body):
     task, _, _, columns = CONTRACTS[model_id]
     values = validate_inputs(model_id, body)
@@ -78,7 +87,7 @@ def predict(model_id, root, body):
         else:
             inputs = torch.tensor(values.pixels, dtype=torch.float32).reshape(1, 1, 28, 28) / 255
         with torch.inference_mode():
-            score = model(inputs).sigmoid().item()
+            score = single_logit_score(model(inputs))
         threshold = .5
     else:
         import joblib

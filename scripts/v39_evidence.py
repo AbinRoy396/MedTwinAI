@@ -29,6 +29,13 @@ def hashes():
 
 def audit():
     run()
+    phases=read(A/"v4/execution_state.json")
+    require([r["phase"] for r in phases]==list(range(1,91)),"phase coverage")
+    for r in phases:
+        require(r["evidence"] and all((ROOT/path).is_file() for path in r["evidence"]),"phase evidence")
+    registry=read(A/"v4/registry.json")
+    for old,new in zip(read(A/"v33/decisions.json"),registry,strict=True):
+        require(all(old[k]==new[k] for k in old) and new["clinical"] is False,"registry drift")
     ledger=read(LEDGER)
     require(ledger["hashes"]==hashes() and ledger["authorized"] is False,"experiment drift")
     m=read(A/"v36/mortality.json")

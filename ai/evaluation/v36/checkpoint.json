@@ -226,17 +226,11 @@
     "dependencies": [
       "Separate development endpoint. No new independent cohorts"
     ],
-    "commands": [
-      "python -m scripts.v36_compare"
-    ],
-    "changes": [
-      "ai/evaluation/v36/mortality.json"
-    ],
-    "tests": [
-      "python -m scripts.v36_compare"
-    ],
-    "observed": "Grouped logistic comparison only. Delta AUROC .078, no follow-up",
-    "statistics": "Grouped logistic comparison only. Delta AUROC .078, no follow-up",
+    "commands": [],
+    "changes": [],
+    "tests": [],
+    "observed": "No new eligible evaluation for this objective. Separate development endpoint. No new independent cohorts",
+    "statistics": null,
     "evidence": [
       "ai/evaluation/v36/mortality.json"
     ],
@@ -262,17 +256,11 @@
     "dependencies": [
       "Separate development endpoint. No new independent cohorts"
     ],
-    "commands": [
-      "python -m scripts.v36_compare"
-    ],
-    "changes": [
-      "ai/evaluation/v36/mortality.json"
-    ],
-    "tests": [
-      "python -m scripts.v36_compare"
-    ],
-    "observed": "Grouped logistic comparison only. Delta AUROC .078, no follow-up",
-    "statistics": "Grouped logistic comparison only. Delta AUROC .078, no follow-up",
+    "commands": [],
+    "changes": [],
+    "tests": [],
+    "observed": "No new eligible evaluation for this objective. Separate development endpoint. No new independent cohorts",
+    "statistics": null,
     "evidence": [
       "ai/evaluation/v36/mortality.json"
     ],
@@ -298,17 +286,11 @@
     "dependencies": [
       "Separate development endpoint. No new independent cohorts"
     ],
-    "commands": [
-      "python -m scripts.v36_compare"
-    ],
-    "changes": [
-      "ai/evaluation/v36/mortality.json"
-    ],
-    "tests": [
-      "python -m scripts.v36_compare"
-    ],
-    "observed": "Grouped logistic comparison only. Delta AUROC .078, no follow-up",
-    "statistics": "Grouped logistic comparison only. Delta AUROC .078, no follow-up",
+    "commands": [],
+    "changes": [],
+    "tests": [],
+    "observed": "No new eligible evaluation for this objective. Separate development endpoint. No new independent cohorts",
+    "statistics": null,
     "evidence": [
       "ai/evaluation/v36/mortality.json"
     ],
@@ -370,17 +352,11 @@
     "dependencies": [
       "Separate development endpoint. No new independent cohorts"
     ],
-    "commands": [
-      "python -m scripts.v36_compare"
-    ],
-    "changes": [
-      "ai/evaluation/v36/mortality.json"
-    ],
-    "tests": [
-      "python -m scripts.v36_compare"
-    ],
-    "observed": "Grouped logistic comparison only. Delta AUROC .078, no follow-up",
-    "statistics": "Grouped logistic comparison only. Delta AUROC .078, no follow-up",
+    "commands": [],
+    "changes": [],
+    "tests": [],
+    "observed": "No new eligible evaluation for this objective. Separate development endpoint. No new independent cohorts",
+    "statistics": null,
     "evidence": [
       "ai/evaluation/v36/mortality.json"
     ],

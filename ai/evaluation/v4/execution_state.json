@@ -183,35 +183,35 @@
     "phase": 6,
     "version": "34",
     "objective": "ORIGINAL PNEUMONIA MODEL EVALUATION",
-    "status": "BLOCKED",
+    "status": "PARTIAL",
     "previous": "90effe9",
     "hypothesis": "ORIGINAL PNEUMONIA MODEL EVALUATION under the preserved research gates",
     "criteria": "V4_MASTER_SPECIFICATION.md phase 6",
     "dependencies": [
-      "Identities, endpoint and frozen model scores require custodian"
+      "No real outcome evaluation"
     ],
     "commands": [
-      "Invoke-V34VinDrEvaluation.ps1 -Stage SelfTest"
+      "python -m scripts.v34_batch"
     ],
     "changes": [
-      "docs/V34_VINDR_OFFLINE_GUIDE.md"
+      "scripts/v34_batch.py"
     ],
     "tests": [
-      "Invoke-V34VinDrEvaluation.ps1 -Stage SelfTest"
+      "python -m scripts.v34_batch"
     ],
-    "observed": "Eight synthetic stages passed. 500 test fixtures",
-    "statistics": "Eight synthetic stages passed. 500 test fixtures",
+    "observed": "Three locked models, 32 synthetic cases passed batch parity",
+    "statistics": "Three locked models, 32 synthetic cases passed batch parity",
     "evidence": [
-      "docs/V34_VINDR_OFFLINE_GUIDE.md"
+      "scripts/v34_batch.py"
     ],
     "limitations": [
-      "Identities, endpoint and frozen model scores require custodian"
+      "No real outcome evaluation"
     ],
     "commits": [
-      "1002265"
+      "81a7434"
     ],
-    "engineering": "BLOCKED",
-    "research": "BLOCKED",
+    "engineering": "PARTIAL",
+    "research": "PARTIAL",
     "independent": "BLOCKED",
     "human": "BLOCKED"
   },
@@ -219,35 +219,35 @@
     "phase": 7,
     "version": "34",
     "objective": "PNEUMONIA CANDIDATE COMPARISON",
-    "status": "BLOCKED",
+    "status": "PARTIAL",
     "previous": "90effe9",
     "hypothesis": "PNEUMONIA CANDIDATE COMPARISON under the preserved research gates",
     "criteria": "V4_MASTER_SPECIFICATION.md phase 7",
     "dependencies": [
-      "Identities, endpoint and frozen model scores require custodian"
+      "No real outcome evaluation"
     ],
     "commands": [
-      "Invoke-V34VinDrEvaluation.ps1 -Stage SelfTest"
+      "python -m scripts.v34_batch"
     ],
     "changes": [
-      "docs/V34_VINDR_OFFLINE_GUIDE.md"
+      "scripts/v34_batch.py"
     ],
     "tests": [
-      "Invoke-V34VinDrEvaluation.ps1 -Stage SelfTest"
+      "python -m scripts.v34_batch"
     ],
-    "observed": "Eight synthetic stages passed. 500 test fixtures",
-    "statistics": "Eight synthetic stages passed. 500 test fixtures",
+    "observed": "Three locked models, 32 synthetic cases passed batch parity",
+    "statistics": "Three locked models, 32 synthetic cases passed batch parity",
     "evidence": [
-      "docs/V34_VINDR_OFFLINE_GUIDE.md"
+      "scripts/v34_batch.py"
     ],
     "limitations": [
-      "Identities, endpoint and frozen model scores require custodian"
+      "No real outcome evaluation"
     ],
     "commits": [
-      "1002265"
+      "81a7434"
     ],
-    "engineering": "BLOCKED",
-    "research": "BLOCKED",
+    "engineering": "PARTIAL",
+    "research": "PARTIAL",
     "independent": "BLOCKED",
     "human": "BLOCKED"
   },
@@ -332,27 +332,27 @@
     "hypothesis": "CANDIDATE FREEZING under the preserved research gates",
     "criteria": "V4_MASTER_SPECIFICATION.md phase 10",
     "dependencies": [
-      "No real outcomes"
+      "No real outcome evaluation"
     ],
     "commands": [
-      "Invoke-V34VinDrEvaluation.ps1 -Stage SelfTest"
+      "python -m scripts.v34_batch"
     ],
     "changes": [
-      "scripts/v34_offline.py"
+      "scripts/v34_batch.py"
     ],
     "tests": [
-      "Invoke-V34VinDrEvaluation.ps1 -Stage SelfTest"
+      "python -m scripts.v34_batch"
     ],
-    "observed": "Frozen protocol and repeated attempt tested",
-    "statistics": "Frozen protocol and repeated attempt tested",
+    "observed": "Three locked models, 32 synthetic cases passed batch parity",
+    "statistics": "Three locked models, 32 synthetic cases passed batch parity",
     "evidence": [
-      "scripts/v34_offline.py"
+      "scripts/v34_batch.py"
     ],
     "limitations": [
-      "No real outcomes"
+      "No real outcome evaluation"
     ],
     "commits": [
-      "1002265"
+      "81a7434"
     ],
     "engineering": "PARTIAL",
     "research": "PARTIAL",
@@ -368,27 +368,27 @@
     "hypothesis": "STATISTICAL COMPARISON under the preserved research gates",
     "criteria": "V4_MASTER_SPECIFICATION.md phase 11",
     "dependencies": [
-      "No real outcomes"
+      "No real outcome evaluation"
     ],
     "commands": [
-      "Invoke-V34VinDrEvaluation.ps1 -Stage SelfTest"
+      "python -m scripts.v34_batch"
     ],
     "changes": [
-      "scripts/v34_offline.py"
+      "scripts/v34_batch.py"
     ],
     "tests": [
-      "Invoke-V34VinDrEvaluation.ps1 -Stage SelfTest"
+      "python -m scripts.v34_batch"
     ],
-    "observed": "Frozen protocol and repeated attempt tested",
-    "statistics": "Frozen protocol and repeated attempt tested",
+    "observed": "Three locked models, 32 synthetic cases passed batch parity",
+    "statistics": "Three locked models, 32 synthetic cases passed batch parity",
     "evidence": [
-      "scripts/v34_offline.py"
+      "scripts/v34_batch.py"
     ],
     "limitations": [
-      "No real outcomes"
+      "No real outcome evaluation"
     ],
     "commits": [
-      "1002265"
+      "81a7434"
     ],
     "engineering": "PARTIAL",
     "research": "PARTIAL",
@@ -404,27 +404,27 @@
     "hypothesis": "BACKEND INFERENCE VERIFICATION under the preserved research gates",
     "criteria": "V4_MASTER_SPECIFICATION.md phase 12",
     "dependencies": [
-      "No new promotion"
+      "No real outcome evaluation"
     ],
     "commands": [
-      "python -m scripts.v3_audit --originals and python -m scripts.v33_audit"
+      "python -m scripts.v34_batch"
     ],
     "changes": [
-      "ai/evaluation/v33/decisions.json"
+      "scripts/v34_batch.py"
     ],
     "tests": [
-      "python -m scripts.v3_audit --originals and python -m scripts.v33_audit"
+      "python -m scripts.v34_batch"
     ],
-    "observed": "28 hashes match and previous aggregate checks passed",
-    "statistics": "28 hashes match and previous aggregate checks passed",
+    "observed": "Three locked models, 32 synthetic cases passed batch parity",
+    "statistics": "Three locked models, 32 synthetic cases passed batch parity",
     "evidence": [
-      "ai/evaluation/v33/decisions.json"
+      "scripts/v34_batch.py"
     ],
     "limitations": [
-      "No new promotion"
+      "No real outcome evaluation"
     ],
     "commits": [
-      "36e80e5"
+      "81a7434"
     ],
     "engineering": "PARTIAL",
     "research": "PARTIAL",
@@ -658,19 +658,13 @@
     "dependencies": [
       "Other endpoints lack new compatible and linked sources"
     ],
-    "commands": [
-      "python -m scripts.v35_horizon"
-    ],
-    "changes": [
-      "ai/evaluation/v35/horizon.json"
-    ],
-    "tests": [
-      "python -m scripts.v35_horizon"
-    ],
-    "observed": "UCI 519 mortality eligibility only. 43 early censored",
-    "statistics": "UCI 519 mortality eligibility only. 43 early censored",
+    "commands": [],
+    "changes": [],
+    "tests": [],
+    "observed": "No new eligible evaluation for this objective. Other endpoints lack new compatible and linked sources",
+    "statistics": null,
     "evidence": [
-      "ai/evaluation/v35/horizon.json"
+      "docs/V4_MODEL_CARDS.md"
     ],
     "limitations": [
       "Other endpoints lack new compatible and linked sources"
@@ -694,19 +688,13 @@
     "dependencies": [
       "Other endpoints lack new compatible and linked sources"
     ],
-    "commands": [
-      "python -m scripts.v35_horizon"
-    ],
-    "changes": [
-      "ai/evaluation/v35/horizon.json"
-    ],
-    "tests": [
-      "python -m scripts.v35_horizon"
-    ],
-    "observed": "UCI 519 mortality eligibility only. 43 early censored",
-    "statistics": "UCI 519 mortality eligibility only. 43 early censored",
+    "commands": [],
+    "changes": [],
+    "tests": [],
+    "observed": "No new eligible evaluation for this objective. Other endpoints lack new compatible and linked sources",
+    "statistics": null,
     "evidence": [
-      "ai/evaluation/v35/horizon.json"
+      "docs/V4_MODEL_CARDS.md"
     ],
     "limitations": [
       "Other endpoints lack new compatible and linked sources"
@@ -730,19 +718,13 @@
     "dependencies": [
       "Other endpoints lack new compatible and linked sources"
     ],
-    "commands": [
-      "python -m scripts.v35_horizon"
-    ],
-    "changes": [
-      "ai/evaluation/v35/horizon.json"
-    ],
-    "tests": [
-      "python -m scripts.v35_horizon"
-    ],
-    "observed": "UCI 519 mortality eligibility only. 43 early censored",
-    "statistics": "UCI 519 mortality eligibility only. 43 early censored",
+    "commands": [],
+    "changes": [],
+    "tests": [],
+    "observed": "No new eligible evaluation for this objective. Other endpoints lack new compatible and linked sources",
+    "statistics": null,
     "evidence": [
-      "ai/evaluation/v35/horizon.json"
+      "docs/V4_MODEL_CARDS.md"
     ],
     "limitations": [
       "Other endpoints lack new compatible and linked sources"
@@ -766,19 +748,13 @@
     "dependencies": [
       "Other endpoints lack new compatible and linked sources"
     ],
-    "commands": [
-      "python -m scripts.v35_horizon"
-    ],
-    "changes": [
-      "ai/evaluation/v35/horizon.json"
-    ],
-    "tests": [
-      "python -m scripts.v35_horizon"
-    ],
-    "observed": "UCI 519 mortality eligibility only. 43 early censored",
-    "statistics": "UCI 519 mortality eligibility only. 43 early censored",
+    "commands": [],
+    "changes": [],
+    "tests": [],
+    "observed": "No new eligible evaluation for this objective. Other endpoints lack new compatible and linked sources",
+    "statistics": null,
     "evidence": [
-      "ai/evaluation/v35/horizon.json"
+      "docs/V4_MODEL_CARDS.md"
     ],
     "limitations": [
       "Other endpoints lack new compatible and linked sources"
@@ -802,19 +778,13 @@
     "dependencies": [
       "Other endpoints lack new compatible and linked sources"
     ],
-    "commands": [
-      "python -m scripts.v35_horizon"
-    ],
-    "changes": [
-      "ai/evaluation/v35/horizon.json"
-    ],
-    "tests": [
-      "python -m scripts.v35_horizon"
-    ],
-    "observed": "UCI 519 mortality eligibility only. 43 early censored",
-    "statistics": "UCI 519 mortality eligibility only. 43 early censored",
+    "commands": [],
+    "changes": [],
+    "tests": [],
+    "observed": "No new eligible evaluation for this objective. Other endpoints lack new compatible and linked sources",
+    "statistics": null,
     "evidence": [
-      "ai/evaluation/v35/horizon.json"
+      "docs/V4_MODEL_CARDS.md"
     ],
     "limitations": [
       "Other endpoints lack new compatible and linked sources"
@@ -838,19 +808,13 @@
     "dependencies": [
       "Other endpoints lack new compatible and linked sources"
     ],
-    "commands": [
-      "python -m scripts.v35_horizon"
-    ],
-    "changes": [
-      "ai/evaluation/v35/horizon.json"
-    ],
-    "tests": [
-      "python -m scripts.v35_horizon"
-    ],
-    "observed": "UCI 519 mortality eligibility only. 43 early censored",
-    "statistics": "UCI 519 mortality eligibility only. 43 early censored",
+    "commands": [],
+    "changes": [],
+    "tests": [],
+    "observed": "No new eligible evaluation for this objective. Other endpoints lack new compatible and linked sources",
+    "statistics": null,
     "evidence": [
-      "ai/evaluation/v35/horizon.json"
+      "docs/V4_MODEL_CARDS.md"
     ],
     "limitations": [
       "Other endpoints lack new compatible and linked sources"
@@ -874,19 +838,13 @@
     "dependencies": [
       "Other endpoints lack new compatible and linked sources"
     ],
-    "commands": [
-      "python -m scripts.v35_horizon"
-    ],
-    "changes": [
-      "ai/evaluation/v35/horizon.json"
-    ],
-    "tests": [
-      "python -m scripts.v35_horizon"
-    ],
-    "observed": "UCI 519 mortality eligibility only. 43 early censored",
-    "statistics": "UCI 519 mortality eligibility only. 43 early censored",
+    "commands": [],
+    "changes": [],
+    "tests": [],
+    "observed": "No new eligible evaluation for this objective. Other endpoints lack new compatible and linked sources",
+    "statistics": null,
     "evidence": [
-      "ai/evaluation/v35/horizon.json"
+      "docs/V4_MODEL_CARDS.md"
     ],
     "limitations": [
       "Other endpoints lack new compatible and linked sources"
@@ -910,19 +868,13 @@
     "dependencies": [
       "Other endpoints lack new compatible and linked sources"
     ],
-    "commands": [
-      "python -m scripts.v35_horizon"
-    ],
-    "changes": [
-      "ai/evaluation/v35/horizon.json"
-    ],
-    "tests": [
-      "python -m scripts.v35_horizon"
-    ],
-    "observed": "UCI 519 mortality eligibility only. 43 early censored",
-    "statistics": "UCI 519 mortality eligibility only. 43 early censored",
+    "commands": [],
+    "changes": [],
+    "tests": [],
+    "observed": "No new eligible evaluation for this objective. Other endpoints lack new compatible and linked sources",
+    "statistics": null,
     "evidence": [
-      "ai/evaluation/v35/horizon.json"
+      "docs/V4_MODEL_CARDS.md"
     ],
     "limitations": [
       "Other endpoints lack new compatible and linked sources"
@@ -1162,17 +1114,11 @@
     "dependencies": [
       "Separate development endpoint. No new independent cohorts"
     ],
-    "commands": [
-      "python -m scripts.v36_compare"
-    ],
-    "changes": [
-      "ai/evaluation/v36/mortality.json"
-    ],
-    "tests": [
-      "python -m scripts.v36_compare"
-    ],
-    "observed": "Grouped logistic comparison only. Delta AUROC .078, no follow-up",
-    "statistics": "Grouped logistic comparison only. Delta AUROC .078, no follow-up",
+    "commands": [],
+    "changes": [],
+    "tests": [],
+    "observed": "No new eligible evaluation for this objective. Separate development endpoint. No new independent cohorts",
+    "statistics": null,
     "evidence": [
       "ai/evaluation/v36/mortality.json"
     ],
@@ -1198,17 +1144,11 @@
     "dependencies": [
       "Separate development endpoint. No new independent cohorts"
     ],
-    "commands": [
-      "python -m scripts.v36_compare"
-    ],
-    "changes": [
-      "ai/evaluation/v36/mortality.json"
-    ],
-    "tests": [
-      "python -m scripts.v36_compare"
-    ],
-    "observed": "Grouped logistic comparison only. Delta AUROC .078, no follow-up",
-    "statistics": "Grouped logistic comparison only. Delta AUROC .078, no follow-up",
+    "commands": [],
+    "changes": [],
+    "tests": [],
+    "observed": "No new eligible evaluation for this objective. Separate development endpoint. No new independent cohorts",
+    "statistics": null,
     "evidence": [
       "ai/evaluation/v36/mortality.json"
     ],
@@ -1234,17 +1174,11 @@
     "dependencies": [
       "Separate development endpoint. No new independent cohorts"
     ],
-    "commands": [
-      "python -m scripts.v36_compare"
-    ],
-    "changes": [
-      "ai/evaluation/v36/mortality.json"
-    ],
-    "tests": [
-      "python -m scripts.v36_compare"
-    ],
-    "observed": "Grouped logistic comparison only. Delta AUROC .078, no follow-up",
-    "statistics": "Grouped logistic comparison only. Delta AUROC .078, no follow-up",
+    "commands": [],
+    "changes": [],
+    "tests": [],
+    "observed": "No new eligible evaluation for this objective. Separate development endpoint. No new independent cohorts",
+    "statistics": null,
     "evidence": [
       "ai/evaluation/v36/mortality.json"
     ],
@@ -1306,17 +1240,11 @@
     "dependencies": [
       "Separate development endpoint. No new independent cohorts"
     ],
-    "commands": [
-      "python -m scripts.v36_compare"
-    ],
-    "changes": [
-      "ai/evaluation/v36/mortality.json"
-    ],
-    "tests": [
-      "python -m scripts.v36_compare"
-    ],
-    "observed": "Grouped logistic comparison only. Delta AUROC .078, no follow-up",
-    "statistics": "Grouped logistic comparison only. Delta AUROC .078, no follow-up",
+    "commands": [],
+    "changes": [],
+    "tests": [],
+    "observed": "No new eligible evaluation for this objective. Separate development endpoint. No new independent cohorts",
+    "statistics": null,
     "evidence": [
       "ai/evaluation/v36/mortality.json"
     ],
@@ -1666,17 +1594,11 @@
     "dependencies": [
       "12 synthetic trajectories only. No linked multimodal outcomes"
     ],
-    "commands": [
-      "python -m scripts.v37_forecast"
-    ],
-    "changes": [
-      "ai/evaluation/v37/forecast.json"
-    ],
-    "tests": [
-      "python -m scripts.v37_forecast"
-    ],
-    "observed": "Median increment loses at all four horizons. State checks passed",
-    "statistics": "Median increment loses at all four horizons. State checks passed",
+    "commands": [],
+    "changes": [],
+    "tests": [],
+    "observed": "No new eligible evaluation for this objective. 12 synthetic trajectories only. No linked multimodal outcomes",
+    "statistics": null,
     "evidence": [
       "ai/evaluation/v37/forecast.json"
     ],
@@ -1810,17 +1732,11 @@
     "dependencies": [
       "12 synthetic trajectories only. No linked multimodal outcomes"
     ],
-    "commands": [
-      "python -m scripts.v37_forecast"
-    ],
-    "changes": [
-      "ai/evaluation/v37/forecast.json"
-    ],
-    "tests": [
-      "python -m scripts.v37_forecast"
-    ],
-    "observed": "Median increment loses at all four horizons. State checks passed",
-    "statistics": "Median increment loses at all four horizons. State checks passed",
+    "commands": [],
+    "changes": [],
+    "tests": [],
+    "observed": "No new eligible evaluation for this objective. 12 synthetic trajectories only. No linked multimodal outcomes",
+    "statistics": null,
     "evidence": [
       "ai/evaluation/v37/forecast.json"
     ],
@@ -1947,21 +1863,35 @@
     "phase": 55,
     "version": "38",
     "objective": "IMAGING EXPLAINABILITY",
-    "status": "NOT STARTED",
+    "status": "COMPLETED",
     "previous": "90effe9",
-    "hypothesis": null,
+    "hypothesis": "IMAGING EXPLAINABILITY under the preserved research gates",
     "criteria": "V4_MASTER_SPECIFICATION.md phase 55",
-    "dependencies": [],
-    "commands": [],
-    "changes": [],
-    "tests": [],
-    "observed": null,
-    "statistics": null,
-    "evidence": [],
-    "limitations": [],
-    "commits": [],
-    "engineering": "NOT STARTED",
-    "research": "NOT STARTED",
+    "dependencies": [
+      "Synthetic evidence only"
+    ],
+    "commands": [
+      "python -m scripts.v38_stability"
+    ],
+    "changes": [
+      "ai/evaluation/v38/stability.json"
+    ],
+    "tests": [
+      "python -m scripts.v38_stability"
+    ],
+    "observed": "Synthetic CPU attribution and GPU parity. No threshold flips",
+    "statistics": "Synthetic CPU attribution and GPU parity. No threshold flips",
+    "evidence": [
+      "ai/evaluation/v38/stability.json"
+    ],
+    "limitations": [
+      "Synthetic evidence only"
+    ],
+    "commits": [
+      "c3281b8"
+    ],
+    "engineering": "COMPLETED",
+    "research": "PARTIAL",
     "independent": "BLOCKED",
     "human": "BLOCKED"
   },
@@ -1969,21 +1899,35 @@
     "phase": 56,
     "version": "38",
     "objective": "ECG EXPLAINABILITY",
-    "status": "NOT STARTED",
+    "status": "COMPLETED",
     "previous": "90effe9",
-    "hypothesis": null,
+    "hypothesis": "ECG EXPLAINABILITY under the preserved research gates",
     "criteria": "V4_MASTER_SPECIFICATION.md phase 56",
-    "dependencies": [],
-    "commands": [],
-    "changes": [],
-    "tests": [],
-    "observed": null,
-    "statistics": null,
-    "evidence": [],
-    "limitations": [],
-    "commits": [],
-    "engineering": "NOT STARTED",
-    "research": "NOT STARTED",
+    "dependencies": [
+      "Synthetic evidence only"
+    ],
+    "commands": [
+      "python -m scripts.v38_stability"
+    ],
+    "changes": [
+      "ai/evaluation/v38/stability.json"
+    ],
+    "tests": [
+      "python -m scripts.v38_stability"
+    ],
+    "observed": "Synthetic CPU attribution and GPU parity. No threshold flips",
+    "statistics": "Synthetic CPU attribution and GPU parity. No threshold flips",
+    "evidence": [
+      "ai/evaluation/v38/stability.json"
+    ],
+    "limitations": [
+      "Synthetic evidence only"
+    ],
+    "commits": [
+      "c3281b8"
+    ],
+    "engineering": "COMPLETED",
+    "research": "PARTIAL",
     "independent": "BLOCKED",
     "human": "BLOCKED"
   },
@@ -1991,21 +1935,35 @@
     "phase": 57,
     "version": "38",
     "objective": "EXPLANATION QUALITY",
-    "status": "NOT STARTED",
+    "status": "PARTIAL",
     "previous": "90effe9",
-    "hypothesis": null,
+    "hypothesis": "EXPLANATION QUALITY under the preserved research gates",
     "criteria": "V4_MASTER_SPECIFICATION.md phase 57",
-    "dependencies": [],
-    "commands": [],
-    "changes": [],
-    "tests": [],
-    "observed": null,
-    "statistics": null,
-    "evidence": [],
-    "limitations": [],
-    "commits": [],
-    "engineering": "NOT STARTED",
-    "research": "NOT STARTED",
+    "dependencies": [
+      "Synthetic evidence only"
+    ],
+    "commands": [
+      "python -m scripts.v38_stability"
+    ],
+    "changes": [
+      "ai/evaluation/v38/stability.json"
+    ],
+    "tests": [
+      "python -m scripts.v38_stability"
+    ],
+    "observed": "Synthetic CPU attribution and GPU parity. No threshold flips",
+    "statistics": "Synthetic CPU attribution and GPU parity. No threshold flips",
+    "evidence": [
+      "ai/evaluation/v38/stability.json"
+    ],
+    "limitations": [
+      "Synthetic evidence only"
+    ],
+    "commits": [
+      "c3281b8"
+    ],
+    "engineering": "PARTIAL",
+    "research": "PARTIAL",
     "independent": "BLOCKED",
     "human": "BLOCKED"
   },
@@ -2193,21 +2151,35 @@
     "phase": 63,
     "version": "38",
     "objective": "MODEL AND DATA DRIFT",
-    "status": "NOT STARTED",
+    "status": "PARTIAL",
     "previous": "90effe9",
-    "hypothesis": null,
+    "hypothesis": "MODEL AND DATA DRIFT under the preserved research gates",
     "criteria": "V4_MASTER_SPECIFICATION.md phase 63",
-    "dependencies": [],
-    "commands": [],
-    "changes": [],
-    "tests": [],
-    "observed": null,
-    "statistics": null,
-    "evidence": [],
-    "limitations": [],
-    "commits": [],
-    "engineering": "NOT STARTED",
-    "research": "NOT STARTED",
+    "dependencies": [
+      "No real distribution shift cohort or production validation"
+    ],
+    "commands": [
+      "python -m scripts.v39_evidence"
+    ],
+    "changes": [
+      "ai/evaluation/v39/development.json"
+    ],
+    "tests": [
+      "python -m scripts.v39_evidence"
+    ],
+    "observed": "Line-normalized evidence check and clean offline synthetic run passed",
+    "statistics": "Line-normalized evidence check and clean offline synthetic run passed",
+    "evidence": [
+      "ai/evaluation/v39/development.json"
+    ],
+    "limitations": [
+      "No real distribution shift cohort or production validation"
+    ],
+    "commits": [
+      "40ea3fd"
+    ],
+    "engineering": "PARTIAL",
+    "research": "PARTIAL",
     "independent": "BLOCKED",
     "human": "BLOCKED"
   },
@@ -2215,21 +2187,35 @@
     "phase": 64,
     "version": "38",
     "objective": "AI SAFETY AND FAIL-CLOSED INFERENCE",
-    "status": "NOT STARTED",
+    "status": "PARTIAL",
     "previous": "90effe9",
-    "hypothesis": null,
+    "hypothesis": "AI SAFETY AND FAIL-CLOSED INFERENCE under the preserved research gates",
     "criteria": "V4_MASTER_SPECIFICATION.md phase 64",
-    "dependencies": [],
-    "commands": [],
-    "changes": [],
-    "tests": [],
-    "observed": null,
-    "statistics": null,
-    "evidence": [],
-    "limitations": [],
-    "commits": [],
-    "engineering": "NOT STARTED",
-    "research": "NOT STARTED",
+    "dependencies": [
+      "Check head CI for database and deployment-environment tests"
+    ],
+    "commands": [
+      "scripts/v3_demo.ps1 and targeted pytest commands in docs/V4_TEST_RESULTS.md"
+    ],
+    "changes": [
+      "docs/V4_TEST_RESULTS.md"
+    ],
+    "tests": [
+      "scripts/v3_demo.ps1 and targeted pytest commands in docs/V4_TEST_RESULTS.md"
+    ],
+    "observed": "59 passed, 1 skipped. Optional 13 passed. Six browser passes",
+    "statistics": "59 passed, 1 skipped. Optional 13 passed. Six browser passes",
+    "evidence": [
+      "docs/V4_TEST_RESULTS.md"
+    ],
+    "limitations": [
+      "Check head CI for database and deployment-environment tests"
+    ],
+    "commits": [
+      "aed3f28"
+    ],
+    "engineering": "PARTIAL",
+    "research": "PARTIAL",
     "independent": "BLOCKED",
     "human": "BLOCKED"
   },
@@ -2237,21 +2223,35 @@
     "phase": 65,
     "version": "39",
     "objective": "CENTRALIZED TRAINING PIPELINES",
-    "status": "NOT STARTED",
+    "status": "PARTIAL",
     "previous": "90effe9",
-    "hypothesis": null,
+    "hypothesis": "CENTRALIZED TRAINING PIPELINES under the preserved research gates",
     "criteria": "V4_MASTER_SPECIFICATION.md phase 65",
-    "dependencies": [],
-    "commands": [],
-    "changes": [],
-    "tests": [],
-    "observed": null,
-    "statistics": null,
-    "evidence": [],
-    "limitations": [],
-    "commits": [],
-    "engineering": "NOT STARTED",
-    "research": "NOT STARTED",
+    "dependencies": [
+      "No real distribution shift cohort or production validation"
+    ],
+    "commands": [
+      "python -m scripts.v39_evidence"
+    ],
+    "changes": [
+      "ai/evaluation/v39/development.json"
+    ],
+    "tests": [
+      "python -m scripts.v39_evidence"
+    ],
+    "observed": "Line-normalized evidence check and clean offline synthetic run passed",
+    "statistics": "Line-normalized evidence check and clean offline synthetic run passed",
+    "evidence": [
+      "ai/evaluation/v39/development.json"
+    ],
+    "limitations": [
+      "No real distribution shift cohort or production validation"
+    ],
+    "commits": [
+      "40ea3fd"
+    ],
+    "engineering": "PARTIAL",
+    "research": "PARTIAL",
     "independent": "BLOCKED",
     "human": "BLOCKED"
   },
@@ -2259,21 +2259,35 @@
     "phase": 66,
     "version": "39",
     "objective": "DATASET AND MODEL VERSIONING",
-    "status": "NOT STARTED",
+    "status": "COMPLETED",
     "previous": "90effe9",
-    "hypothesis": null,
+    "hypothesis": "DATASET AND MODEL VERSIONING under the preserved research gates",
     "criteria": "V4_MASTER_SPECIFICATION.md phase 66",
-    "dependencies": [],
-    "commands": [],
-    "changes": [],
-    "tests": [],
-    "observed": null,
-    "statistics": null,
-    "evidence": [],
-    "limitations": [],
-    "commits": [],
-    "engineering": "NOT STARTED",
-    "research": "NOT STARTED",
+    "dependencies": [
+      "No real distribution shift cohort or production validation"
+    ],
+    "commands": [
+      "python -m scripts.v39_evidence"
+    ],
+    "changes": [
+      "ai/evaluation/v39/development.json"
+    ],
+    "tests": [
+      "python -m scripts.v39_evidence"
+    ],
+    "observed": "Line-normalized evidence check and clean offline synthetic run passed",
+    "statistics": "Line-normalized evidence check and clean offline synthetic run passed",
+    "evidence": [
+      "ai/evaluation/v39/development.json"
+    ],
+    "limitations": [
+      "No real distribution shift cohort or production validation"
+    ],
+    "commits": [
+      "40ea3fd"
+    ],
+    "engineering": "COMPLETED",
+    "research": "PARTIAL",
     "independent": "BLOCKED",
     "human": "BLOCKED"
   },
@@ -2281,21 +2295,35 @@
     "phase": 67,
     "version": "39",
     "objective": "AUTOMATED EXPERIMENT TRACKING",
-    "status": "NOT STARTED",
+    "status": "PARTIAL",
     "previous": "90effe9",
-    "hypothesis": null,
+    "hypothesis": "AUTOMATED EXPERIMENT TRACKING under the preserved research gates",
     "criteria": "V4_MASTER_SPECIFICATION.md phase 67",
-    "dependencies": [],
-    "commands": [],
-    "changes": [],
-    "tests": [],
-    "observed": null,
-    "statistics": null,
-    "evidence": [],
-    "limitations": [],
-    "commits": [],
-    "engineering": "NOT STARTED",
-    "research": "NOT STARTED",
+    "dependencies": [
+      "No real distribution shift cohort or production validation"
+    ],
+    "commands": [
+      "python -m scripts.v39_evidence"
+    ],
+    "changes": [
+      "ai/evaluation/v39/development.json"
+    ],
+    "tests": [
+      "python -m scripts.v39_evidence"
+    ],
+    "observed": "Line-normalized evidence check and clean offline synthetic run passed",
+    "statistics": "Line-normalized evidence check and clean offline synthetic run passed",
+    "evidence": [
+      "ai/evaluation/v39/development.json"
+    ],
+    "limitations": [
+      "No real distribution shift cohort or production validation"
+    ],
+    "commits": [
+      "40ea3fd"
+    ],
+    "engineering": "PARTIAL",
+    "research": "PARTIAL",
     "independent": "BLOCKED",
     "human": "BLOCKED"
   },
@@ -2303,21 +2331,35 @@
     "phase": 68,
     "version": "39",
     "objective": "MODEL ARTIFACT MANAGEMENT",
-    "status": "NOT STARTED",
+    "status": "PARTIAL",
     "previous": "90effe9",
-    "hypothesis": null,
+    "hypothesis": "MODEL ARTIFACT MANAGEMENT under the preserved research gates",
     "criteria": "V4_MASTER_SPECIFICATION.md phase 68",
-    "dependencies": [],
-    "commands": [],
-    "changes": [],
-    "tests": [],
-    "observed": null,
-    "statistics": null,
-    "evidence": [],
-    "limitations": [],
-    "commits": [],
-    "engineering": "NOT STARTED",
-    "research": "NOT STARTED",
+    "dependencies": [
+      "No real distribution shift cohort or production validation"
+    ],
+    "commands": [
+      "python -m scripts.v39_evidence"
+    ],
+    "changes": [
+      "ai/evaluation/v39/development.json"
+    ],
+    "tests": [
+      "python -m scripts.v39_evidence"
+    ],
+    "observed": "Line-normalized evidence check and clean offline synthetic run passed",
+    "statistics": "Line-normalized evidence check and clean offline synthetic run passed",
+    "evidence": [
+      "ai/evaluation/v39/development.json"
+    ],
+    "limitations": [
+      "No real distribution shift cohort or production validation"
+    ],
+    "commits": [
+      "40ea3fd"
+    ],
+    "engineering": "PARTIAL",
+    "research": "PARTIAL",
     "independent": "BLOCKED",
     "human": "BLOCKED"
   },
@@ -2325,21 +2367,35 @@
     "phase": 69,
     "version": "39",
     "objective": "ENVIRONMENT REPRODUCIBILITY",
-    "status": "NOT STARTED",
+    "status": "PARTIAL",
     "previous": "90effe9",
-    "hypothesis": null,
+    "hypothesis": "ENVIRONMENT REPRODUCIBILITY under the preserved research gates",
     "criteria": "V4_MASTER_SPECIFICATION.md phase 69",
-    "dependencies": [],
-    "commands": [],
-    "changes": [],
-    "tests": [],
-    "observed": null,
-    "statistics": null,
-    "evidence": [],
-    "limitations": [],
-    "commits": [],
-    "engineering": "NOT STARTED",
-    "research": "NOT STARTED",
+    "dependencies": [
+      "No real distribution shift cohort or production validation"
+    ],
+    "commands": [
+      "python -m scripts.v39_evidence"
+    ],
+    "changes": [
+      "ai/evaluation/v39/development.json"
+    ],
+    "tests": [
+      "python -m scripts.v39_evidence"
+    ],
+    "observed": "Line-normalized evidence check and clean offline synthetic run passed",
+    "statistics": "Line-normalized evidence check and clean offline synthetic run passed",
+    "evidence": [
+      "ai/evaluation/v39/development.json"
+    ],
+    "limitations": [
+      "No real distribution shift cohort or production validation"
+    ],
+    "commits": [
+      "40ea3fd"
+    ],
+    "engineering": "PARTIAL",
+    "research": "PARTIAL",
     "independent": "BLOCKED",
     "human": "BLOCKED"
   },
@@ -2347,21 +2403,35 @@
     "phase": 70,
     "version": "39",
     "objective": "GPU OPTIMIZATION",
-    "status": "NOT STARTED",
+    "status": "PARTIAL",
     "previous": "90effe9",
-    "hypothesis": null,
+    "hypothesis": "GPU OPTIMIZATION under the preserved research gates",
     "criteria": "V4_MASTER_SPECIFICATION.md phase 70",
-    "dependencies": [],
-    "commands": [],
-    "changes": [],
-    "tests": [],
-    "observed": null,
-    "statistics": null,
-    "evidence": [],
-    "limitations": [],
-    "commits": [],
-    "engineering": "NOT STARTED",
-    "research": "NOT STARTED",
+    "dependencies": [
+      "Synthetic evidence only"
+    ],
+    "commands": [
+      "python -m scripts.v38_stability"
+    ],
+    "changes": [
+      "ai/evaluation/v38/stability.json"
+    ],
+    "tests": [
+      "python -m scripts.v38_stability"
+    ],
+    "observed": "Synthetic CPU attribution and GPU parity. No threshold flips",
+    "statistics": "Synthetic CPU attribution and GPU parity. No threshold flips",
+    "evidence": [
+      "ai/evaluation/v38/stability.json"
+    ],
+    "limitations": [
+      "Synthetic evidence only"
+    ],
+    "commits": [
+      "c3281b8"
+    ],
+    "engineering": "PARTIAL",
+    "research": "PARTIAL",
     "independent": "BLOCKED",
     "human": "BLOCKED"
   },
@@ -2369,21 +2439,35 @@
     "phase": 71,
     "version": "39",
     "objective": "CPU/GPU CONSISTENCY",
-    "status": "NOT STARTED",
+    "status": "COMPLETED",
     "previous": "90effe9",
-    "hypothesis": null,
+    "hypothesis": "CPU/GPU CONSISTENCY under the preserved research gates",
     "criteria": "V4_MASTER_SPECIFICATION.md phase 71",
-    "dependencies": [],
-    "commands": [],
-    "changes": [],
-    "tests": [],
-    "observed": null,
-    "statistics": null,
-    "evidence": [],
-    "limitations": [],
-    "commits": [],
-    "engineering": "NOT STARTED",
-    "research": "NOT STARTED",
+    "dependencies": [
+      "Synthetic evidence only"
+    ],
+    "commands": [
+      "python -m scripts.v38_stability"
+    ],
+    "changes": [
+      "ai/evaluation/v38/stability.json"
+    ],
+    "tests": [
+      "python -m scripts.v38_stability"
+    ],
+    "observed": "Synthetic CPU attribution and GPU parity. No threshold flips",
+    "statistics": "Synthetic CPU attribution and GPU parity. No threshold flips",
+    "evidence": [
+      "ai/evaluation/v38/stability.json"
+    ],
+    "limitations": [
+      "Synthetic evidence only"
+    ],
+    "commits": [
+      "c3281b8"
+    ],
+    "engineering": "COMPLETED",
+    "research": "PARTIAL",
     "independent": "BLOCKED",
     "human": "BLOCKED"
   },
@@ -2391,21 +2475,35 @@
     "phase": 72,
     "version": "39",
     "objective": "BATCH INFERENCE OPTIMIZATION",
-    "status": "NOT STARTED",
+    "status": "PARTIAL",
     "previous": "90effe9",
-    "hypothesis": null,
+    "hypothesis": "BATCH INFERENCE OPTIMIZATION under the preserved research gates",
     "criteria": "V4_MASTER_SPECIFICATION.md phase 72",
-    "dependencies": [],
-    "commands": [],
-    "changes": [],
-    "tests": [],
-    "observed": null,
-    "statistics": null,
-    "evidence": [],
-    "limitations": [],
-    "commits": [],
-    "engineering": "NOT STARTED",
-    "research": "NOT STARTED",
+    "dependencies": [
+      "Synthetic evidence only"
+    ],
+    "commands": [
+      "python -m scripts.v38_stability"
+    ],
+    "changes": [
+      "ai/evaluation/v38/stability.json"
+    ],
+    "tests": [
+      "python -m scripts.v38_stability"
+    ],
+    "observed": "Synthetic CPU attribution and GPU parity. No threshold flips",
+    "statistics": "Synthetic CPU attribution and GPU parity. No threshold flips",
+    "evidence": [
+      "ai/evaluation/v38/stability.json"
+    ],
+    "limitations": [
+      "Synthetic evidence only"
+    ],
+    "commits": [
+      "c3281b8"
+    ],
+    "engineering": "PARTIAL",
+    "research": "PARTIAL",
     "independent": "BLOCKED",
     "human": "BLOCKED"
   },
@@ -2413,21 +2511,35 @@
     "phase": 73,
     "version": "39",
     "objective": "MODEL LOADING AND CACHING",
-    "status": "NOT STARTED",
+    "status": "PARTIAL",
     "previous": "90effe9",
-    "hypothesis": null,
+    "hypothesis": "MODEL LOADING AND CACHING under the preserved research gates",
     "criteria": "V4_MASTER_SPECIFICATION.md phase 73",
-    "dependencies": [],
-    "commands": [],
-    "changes": [],
-    "tests": [],
-    "observed": null,
-    "statistics": null,
-    "evidence": [],
-    "limitations": [],
-    "commits": [],
-    "engineering": "NOT STARTED",
-    "research": "NOT STARTED",
+    "dependencies": [
+      "Check head CI for database and deployment-environment tests"
+    ],
+    "commands": [
+      "scripts/v3_demo.ps1 and targeted pytest commands in docs/V4_TEST_RESULTS.md"
+    ],
+    "changes": [
+      "docs/V4_TEST_RESULTS.md"
+    ],
+    "tests": [
+      "scripts/v3_demo.ps1 and targeted pytest commands in docs/V4_TEST_RESULTS.md"
+    ],
+    "observed": "59 passed, 1 skipped. Optional 13 passed. Six browser passes",
+    "statistics": "59 passed, 1 skipped. Optional 13 passed. Six browser passes",
+    "evidence": [
+      "docs/V4_TEST_RESULTS.md"
+    ],
+    "limitations": [
+      "Check head CI for database and deployment-environment tests"
+    ],
+    "commits": [
+      "aed3f28"
+    ],
+    "engineering": "PARTIAL",
+    "research": "PARTIAL",
     "independent": "BLOCKED",
     "human": "BLOCKED"
   },
@@ -2435,21 +2547,35 @@
     "phase": 74,
     "version": "39",
     "objective": "BACKEND API RELIABILITY AND SECURITY",
-    "status": "NOT STARTED",
+    "status": "PARTIAL",
     "previous": "90effe9",
-    "hypothesis": null,
+    "hypothesis": "BACKEND API RELIABILITY AND SECURITY under the preserved research gates",
     "criteria": "V4_MASTER_SPECIFICATION.md phase 74",
-    "dependencies": [],
-    "commands": [],
-    "changes": [],
-    "tests": [],
-    "observed": null,
-    "statistics": null,
-    "evidence": [],
-    "limitations": [],
-    "commits": [],
-    "engineering": "NOT STARTED",
-    "research": "NOT STARTED",
+    "dependencies": [
+      "Check head CI for database and deployment-environment tests"
+    ],
+    "commands": [
+      "scripts/v3_demo.ps1 and targeted pytest commands in docs/V4_TEST_RESULTS.md"
+    ],
+    "changes": [
+      "docs/V4_TEST_RESULTS.md"
+    ],
+    "tests": [
+      "scripts/v3_demo.ps1 and targeted pytest commands in docs/V4_TEST_RESULTS.md"
+    ],
+    "observed": "59 passed, 1 skipped. Optional 13 passed. Six browser passes",
+    "statistics": "59 passed, 1 skipped. Optional 13 passed. Six browser passes",
+    "evidence": [
+      "docs/V4_TEST_RESULTS.md"
+    ],
+    "limitations": [
+      "Check head CI for database and deployment-environment tests"
+    ],
+    "commits": [
+      "aed3f28"
+    ],
+    "engineering": "PARTIAL",
+    "research": "PARTIAL",
     "independent": "BLOCKED",
     "human": "BLOCKED"
   },
@@ -2457,21 +2583,35 @@
     "phase": 75,
     "version": "39",
     "objective": "AUTOMATED ML REGRESSION TESTING",
-    "status": "NOT STARTED",
+    "status": "COMPLETED",
     "previous": "90effe9",
-    "hypothesis": null,
+    "hypothesis": "AUTOMATED ML REGRESSION TESTING under the preserved research gates",
     "criteria": "V4_MASTER_SPECIFICATION.md phase 75",
-    "dependencies": [],
-    "commands": [],
-    "changes": [],
-    "tests": [],
-    "observed": null,
-    "statistics": null,
-    "evidence": [],
-    "limitations": [],
-    "commits": [],
-    "engineering": "NOT STARTED",
-    "research": "NOT STARTED",
+    "dependencies": [
+      "No real distribution shift cohort or production validation"
+    ],
+    "commands": [
+      "python -m scripts.v39_evidence"
+    ],
+    "changes": [
+      "ai/evaluation/v39/development.json"
+    ],
+    "tests": [
+      "python -m scripts.v39_evidence"
+    ],
+    "observed": "Line-normalized evidence check and clean offline synthetic run passed",
+    "statistics": "Line-normalized evidence check and clean offline synthetic run passed",
+    "evidence": [
+      "ai/evaluation/v39/development.json"
+    ],
+    "limitations": [
+      "No real distribution shift cohort or production validation"
+    ],
+    "commits": [
+      "40ea3fd"
+    ],
+    "engineering": "COMPLETED",
+    "research": "PARTIAL",
     "independent": "BLOCKED",
     "human": "BLOCKED"
   },
@@ -2479,21 +2619,35 @@
     "phase": 76,
     "version": "39",
     "objective": "DATABASE INTEGRITY AND RECOVERY",
-    "status": "NOT STARTED",
+    "status": "PARTIAL",
     "previous": "90effe9",
-    "hypothesis": null,
+    "hypothesis": "DATABASE INTEGRITY AND RECOVERY under the preserved research gates",
     "criteria": "V4_MASTER_SPECIFICATION.md phase 76",
-    "dependencies": [],
-    "commands": [],
-    "changes": [],
-    "tests": [],
-    "observed": null,
-    "statistics": null,
-    "evidence": [],
-    "limitations": [],
-    "commits": [],
-    "engineering": "NOT STARTED",
-    "research": "NOT STARTED",
+    "dependencies": [
+      "Check head CI for database and deployment-environment tests"
+    ],
+    "commands": [
+      "GitHub Actions"
+    ],
+    "changes": [
+      "docs/V4_TEST_RESULTS.md"
+    ],
+    "tests": [
+      ".github/workflows/ci.yml"
+    ],
+    "observed": "See head CI migration, retention and restore jobs",
+    "statistics": "59 passed, 1 skipped. Optional 13 passed. Six browser passes",
+    "evidence": [
+      "docs/V4_TEST_RESULTS.md"
+    ],
+    "limitations": [
+      "Check head CI for database and deployment-environment tests"
+    ],
+    "commits": [
+      "aed3f28"
+    ],
+    "engineering": "PARTIAL",
+    "research": "PARTIAL",
     "independent": "BLOCKED",
     "human": "BLOCKED"
   },
@@ -2501,21 +2655,35 @@
     "phase": 77,
     "version": "39",
     "objective": "CLEAN-ENVIRONMENT REPRODUCIBILITY",
-    "status": "NOT STARTED",
+    "status": "PARTIAL",
     "previous": "90effe9",
-    "hypothesis": null,
+    "hypothesis": "CLEAN-ENVIRONMENT REPRODUCIBILITY under the preserved research gates",
     "criteria": "V4_MASTER_SPECIFICATION.md phase 77",
-    "dependencies": [],
-    "commands": [],
-    "changes": [],
-    "tests": [],
-    "observed": null,
-    "statistics": null,
-    "evidence": [],
-    "limitations": [],
-    "commits": [],
-    "engineering": "NOT STARTED",
-    "research": "NOT STARTED",
+    "dependencies": [
+      "No real distribution shift cohort or production validation"
+    ],
+    "commands": [
+      "python -m scripts.v39_evidence"
+    ],
+    "changes": [
+      "ai/evaluation/v39/development.json"
+    ],
+    "tests": [
+      "D:/MedTwinAI-v3/clean4/Scripts/python.exe -m scripts.v34_offline SelfTest"
+    ],
+    "observed": "Line-normalized evidence check and clean offline synthetic run passed",
+    "statistics": "Line-normalized evidence check and clean offline synthetic run passed",
+    "evidence": [
+      "ai/evaluation/v39/development.json"
+    ],
+    "limitations": [
+      "No real distribution shift cohort or production validation"
+    ],
+    "commits": [
+      "40ea3fd"
+    ],
+    "engineering": "PARTIAL",
+    "research": "PARTIAL",
     "independent": "BLOCKED",
     "human": "BLOCKED"
   },
@@ -2523,21 +2691,35 @@
     "phase": 78,
     "version": "4",
     "objective": "FINAL 28-MODEL ARTIFACT AUDIT",
-    "status": "NOT STARTED",
+    "status": "COMPLETED",
     "previous": "90effe9",
-    "hypothesis": null,
+    "hypothesis": "FINAL 28-MODEL ARTIFACT AUDIT under the preserved research gates",
     "criteria": "V4_MASTER_SPECIFICATION.md phase 78",
-    "dependencies": [],
-    "commands": [],
-    "changes": [],
-    "tests": [],
-    "observed": null,
-    "statistics": null,
-    "evidence": [],
-    "limitations": [],
-    "commits": [],
-    "engineering": "NOT STARTED",
-    "research": "NOT STARTED",
+    "dependencies": [
+      "No new eligible confirmation cohort"
+    ],
+    "commands": [
+      "python -m scripts.v3_audit --originals and python -m scripts.v39_evidence"
+    ],
+    "changes": [
+      "docs/V4_MODEL_RESULTS.md"
+    ],
+    "tests": [
+      "python -m scripts.v3_audit --originals and python -m scripts.v39_evidence"
+    ],
+    "observed": "28 hashes, retained independent counts 0/14/14",
+    "statistics": "28 hashes, retained independent counts 0/14/14",
+    "evidence": [
+      "docs/V4_MODEL_RESULTS.md"
+    ],
+    "limitations": [
+      "No new eligible confirmation cohort"
+    ],
+    "commits": [
+      "40ea3fd"
+    ],
+    "engineering": "COMPLETED",
+    "research": "PARTIAL",
     "independent": "BLOCKED",
     "human": "BLOCKED"
   },
@@ -2545,21 +2727,35 @@
     "phase": 79,
     "version": "4",
     "objective": "FINAL ORIGINAL-VERSUS-CANDIDATE COMPARISONS",
-    "status": "NOT STARTED",
+    "status": "COMPLETED",
     "previous": "90effe9",
-    "hypothesis": null,
+    "hypothesis": "FINAL ORIGINAL-VERSUS-CANDIDATE COMPARISONS under the preserved research gates",
     "criteria": "V4_MASTER_SPECIFICATION.md phase 79",
-    "dependencies": [],
-    "commands": [],
-    "changes": [],
-    "tests": [],
-    "observed": null,
-    "statistics": null,
-    "evidence": [],
-    "limitations": [],
-    "commits": [],
-    "engineering": "NOT STARTED",
-    "research": "NOT STARTED",
+    "dependencies": [
+      "No new eligible confirmation cohort"
+    ],
+    "commands": [
+      "python -m scripts.v3_audit --originals and python -m scripts.v39_evidence"
+    ],
+    "changes": [
+      "docs/V4_MODEL_RESULTS.md"
+    ],
+    "tests": [
+      "python -m scripts.v3_audit --originals and python -m scripts.v39_evidence"
+    ],
+    "observed": "28 hashes, retained independent counts 0/14/14",
+    "statistics": "28 hashes, retained independent counts 0/14/14",
+    "evidence": [
+      "docs/V4_MODEL_RESULTS.md"
+    ],
+    "limitations": [
+      "No new eligible confirmation cohort"
+    ],
+    "commits": [
+      "40ea3fd"
+    ],
+    "engineering": "COMPLETED",
+    "research": "PARTIAL",
     "independent": "BLOCKED",
     "human": "BLOCKED"
   },
@@ -2567,21 +2763,29 @@
     "phase": 80,
     "version": "4",
     "objective": "FINAL INDEPENDENT EVALUATION",
-    "status": "NOT STARTED",
+    "status": "BLOCKED",
     "previous": "90effe9",
-    "hypothesis": null,
+    "hypothesis": "FINAL INDEPENDENT EVALUATION under the preserved research gates",
     "criteria": "V4_MASTER_SPECIFICATION.md phase 80",
-    "dependencies": [],
+    "dependencies": [
+      "No new eligible confirmation cohort"
+    ],
     "commands": [],
     "changes": [],
     "tests": [],
-    "observed": null,
+    "observed": "No new eligible evaluation for this objective. No new eligible confirmation cohort",
     "statistics": null,
-    "evidence": [],
-    "limitations": [],
-    "commits": [],
-    "engineering": "NOT STARTED",
-    "research": "NOT STARTED",
+    "evidence": [
+      "docs/V4_MODEL_RESULTS.md"
+    ],
+    "limitations": [
+      "No new eligible confirmation cohort"
+    ],
+    "commits": [
+      "40ea3fd"
+    ],
+    "engineering": "BLOCKED",
+    "research": "BLOCKED",
     "independent": "BLOCKED",
     "human": "BLOCKED"
   },
@@ -2589,21 +2793,35 @@
     "phase": 81,
     "version": "4",
     "objective": "PATIENT-LEVEL STATISTICAL EVALUATION",
-    "status": "NOT STARTED",
+    "status": "PARTIAL",
     "previous": "90effe9",
-    "hypothesis": null,
+    "hypothesis": "PATIENT-LEVEL STATISTICAL EVALUATION under the preserved research gates",
     "criteria": "V4_MASTER_SPECIFICATION.md phase 81",
-    "dependencies": [],
-    "commands": [],
-    "changes": [],
-    "tests": [],
-    "observed": null,
-    "statistics": null,
-    "evidence": [],
-    "limitations": [],
-    "commits": [],
-    "engineering": "NOT STARTED",
-    "research": "NOT STARTED",
+    "dependencies": [
+      "No new eligible confirmation cohort"
+    ],
+    "commands": [
+      "python -m scripts.v3_audit --originals and python -m scripts.v39_evidence"
+    ],
+    "changes": [
+      "docs/V4_MODEL_RESULTS.md"
+    ],
+    "tests": [
+      "python -m scripts.v3_audit --originals and python -m scripts.v39_evidence"
+    ],
+    "observed": "28 hashes, retained independent counts 0/14/14",
+    "statistics": "28 hashes, retained independent counts 0/14/14",
+    "evidence": [
+      "docs/V4_MODEL_RESULTS.md"
+    ],
+    "limitations": [
+      "No new eligible confirmation cohort"
+    ],
+    "commits": [
+      "40ea3fd"
+    ],
+    "engineering": "PARTIAL",
+    "research": "PARTIAL",
     "independent": "BLOCKED",
     "human": "BLOCKED"
   },
@@ -2611,21 +2829,35 @@
     "phase": 82,
     "version": "4",
     "objective": "CONFIDENCE INTERVALS AND SIGNIFICANCE",
-    "status": "NOT STARTED",
+    "status": "PARTIAL",
     "previous": "90effe9",
-    "hypothesis": null,
+    "hypothesis": "CONFIDENCE INTERVALS AND SIGNIFICANCE under the preserved research gates",
     "criteria": "V4_MASTER_SPECIFICATION.md phase 82",
-    "dependencies": [],
-    "commands": [],
-    "changes": [],
-    "tests": [],
-    "observed": null,
-    "statistics": null,
-    "evidence": [],
-    "limitations": [],
-    "commits": [],
-    "engineering": "NOT STARTED",
-    "research": "NOT STARTED",
+    "dependencies": [
+      "No new eligible confirmation cohort"
+    ],
+    "commands": [
+      "python -m scripts.v3_audit --originals and python -m scripts.v39_evidence"
+    ],
+    "changes": [
+      "docs/V4_MODEL_RESULTS.md"
+    ],
+    "tests": [
+      "python -m scripts.v3_audit --originals and python -m scripts.v39_evidence"
+    ],
+    "observed": "28 hashes, retained independent counts 0/14/14",
+    "statistics": "28 hashes, retained independent counts 0/14/14",
+    "evidence": [
+      "docs/V4_MODEL_RESULTS.md"
+    ],
+    "limitations": [
+      "No new eligible confirmation cohort"
+    ],
+    "commits": [
+      "40ea3fd"
+    ],
+    "engineering": "PARTIAL",
+    "research": "PARTIAL",
     "independent": "BLOCKED",
     "human": "BLOCKED"
   },
@@ -2633,21 +2865,35 @@
     "phase": 83,
     "version": "4",
     "objective": "FINAL ABLATION AND ROBUSTNESS",
-    "status": "NOT STARTED",
+    "status": "PARTIAL",
     "previous": "90effe9",
-    "hypothesis": null,
+    "hypothesis": "FINAL ABLATION AND ROBUSTNESS under the preserved research gates",
     "criteria": "V4_MASTER_SPECIFICATION.md phase 83",
-    "dependencies": [],
-    "commands": [],
-    "changes": [],
-    "tests": [],
-    "observed": null,
-    "statistics": null,
-    "evidence": [],
-    "limitations": [],
-    "commits": [],
-    "engineering": "NOT STARTED",
-    "research": "NOT STARTED",
+    "dependencies": [
+      "No new eligible confirmation cohort"
+    ],
+    "commands": [
+      "python -m scripts.v3_audit --originals and python -m scripts.v39_evidence"
+    ],
+    "changes": [
+      "docs/V4_MODEL_RESULTS.md"
+    ],
+    "tests": [
+      "python -m scripts.v3_audit --originals and python -m scripts.v39_evidence"
+    ],
+    "observed": "28 hashes, retained independent counts 0/14/14",
+    "statistics": "28 hashes, retained independent counts 0/14/14",
+    "evidence": [
+      "docs/V4_MODEL_RESULTS.md"
+    ],
+    "limitations": [
+      "No new eligible confirmation cohort"
+    ],
+    "commits": [
+      "40ea3fd"
+    ],
+    "engineering": "PARTIAL",
+    "research": "PARTIAL",
     "independent": "BLOCKED",
     "human": "BLOCKED"
   },
@@ -2655,21 +2901,35 @@
     "phase": 84,
     "version": "4",
     "objective": "FINAL MODEL VIABILITY CLASSIFICATION",
-    "status": "NOT STARTED",
+    "status": "COMPLETED",
     "previous": "90effe9",
-    "hypothesis": null,
+    "hypothesis": "FINAL MODEL VIABILITY CLASSIFICATION under the preserved research gates",
     "criteria": "V4_MASTER_SPECIFICATION.md phase 84",
-    "dependencies": [],
-    "commands": [],
-    "changes": [],
-    "tests": [],
-    "observed": null,
-    "statistics": null,
-    "evidence": [],
-    "limitations": [],
-    "commits": [],
-    "engineering": "NOT STARTED",
-    "research": "NOT STARTED",
+    "dependencies": [
+      "No new eligible confirmation cohort"
+    ],
+    "commands": [
+      "python -m scripts.v3_audit --originals and python -m scripts.v39_evidence"
+    ],
+    "changes": [
+      "docs/V4_MODEL_RESULTS.md"
+    ],
+    "tests": [
+      "python -m scripts.v3_audit --originals and python -m scripts.v39_evidence"
+    ],
+    "observed": "28 hashes, retained independent counts 0/14/14",
+    "statistics": "28 hashes, retained independent counts 0/14/14",
+    "evidence": [
+      "docs/V4_MODEL_RESULTS.md"
+    ],
+    "limitations": [
+      "No new eligible confirmation cohort"
+    ],
+    "commits": [
+      "40ea3fd"
+    ],
+    "engineering": "COMPLETED",
+    "research": "PARTIAL",
     "independent": "BLOCKED",
     "human": "BLOCKED"
   },
@@ -2677,21 +2937,35 @@
     "phase": 85,
     "version": "4",
     "objective": "SCIENTIFIC EVIDENCE CONSISTENCY",
-    "status": "NOT STARTED",
+    "status": "PARTIAL",
     "previous": "90effe9",
-    "hypothesis": null,
+    "hypothesis": "SCIENTIFIC EVIDENCE CONSISTENCY under the preserved research gates",
     "criteria": "V4_MASTER_SPECIFICATION.md phase 85",
-    "dependencies": [],
-    "commands": [],
-    "changes": [],
-    "tests": [],
-    "observed": null,
-    "statistics": null,
-    "evidence": [],
-    "limitations": [],
-    "commits": [],
-    "engineering": "NOT STARTED",
-    "research": "NOT STARTED",
+    "dependencies": [
+      "No new eligible confirmation cohort"
+    ],
+    "commands": [
+      "python -m scripts.v3_audit --originals and python -m scripts.v39_evidence"
+    ],
+    "changes": [
+      "docs/V4_MODEL_RESULTS.md"
+    ],
+    "tests": [
+      "python -m scripts.v3_audit --originals and python -m scripts.v39_evidence"
+    ],
+    "observed": "28 hashes, retained independent counts 0/14/14",
+    "statistics": "28 hashes, retained independent counts 0/14/14",
+    "evidence": [
+      "docs/V4_MODEL_RESULTS.md"
+    ],
+    "limitations": [
+      "No new eligible confirmation cohort"
+    ],
+    "commits": [
+      "40ea3fd"
+    ],
+    "engineering": "PARTIAL",
+    "research": "PARTIAL",
     "independent": "BLOCKED",
     "human": "BLOCKED"
   },
@@ -2699,21 +2973,29 @@
     "phase": 86,
     "version": "4",
     "objective": "INDEPENDENT HUMAN RESEARCH REVIEW",
-    "status": "NOT STARTED",
+    "status": "BLOCKED",
     "previous": "90effe9",
-    "hypothesis": null,
+    "hypothesis": "INDEPENDENT HUMAN RESEARCH REVIEW under the preserved research gates",
     "criteria": "V4_MASTER_SPECIFICATION.md phase 86",
-    "dependencies": [],
+    "dependencies": [
+      "Independent human review required"
+    ],
     "commands": [],
     "changes": [],
     "tests": [],
-    "observed": null,
+    "observed": "Human review pending. Only automated critique available.",
     "statistics": null,
-    "evidence": [],
-    "limitations": [],
-    "commits": [],
-    "engineering": "NOT STARTED",
-    "research": "NOT STARTED",
+    "evidence": [
+      "paper/v4/REVIEW.md"
+    ],
+    "limitations": [
+      "Independent human review required"
+    ],
+    "commits": [
+      "b20afc9"
+    ],
+    "engineering": "BLOCKED",
+    "research": "BLOCKED",
     "independent": "BLOCKED",
     "human": "BLOCKED"
   },
@@ -2721,21 +3003,35 @@
     "phase": 87,
     "version": "4",
     "objective": "FINAL SOFTWARE QUALITY VERIFICATION",
-    "status": "NOT STARTED",
+    "status": "PARTIAL",
     "previous": "90effe9",
-    "hypothesis": null,
+    "hypothesis": "FINAL SOFTWARE QUALITY VERIFICATION under the preserved research gates",
     "criteria": "V4_MASTER_SPECIFICATION.md phase 87",
-    "dependencies": [],
-    "commands": [],
-    "changes": [],
-    "tests": [],
-    "observed": null,
-    "statistics": null,
-    "evidence": [],
-    "limitations": [],
-    "commits": [],
-    "engineering": "NOT STARTED",
-    "research": "NOT STARTED",
+    "dependencies": [
+      "Check head CI for database and deployment-environment tests"
+    ],
+    "commands": [
+      "scripts/v3_demo.ps1 and targeted pytest commands in docs/V4_TEST_RESULTS.md"
+    ],
+    "changes": [
+      "docs/V4_TEST_RESULTS.md"
+    ],
+    "tests": [
+      "scripts/v3_demo.ps1 and targeted pytest commands in docs/V4_TEST_RESULTS.md"
+    ],
+    "observed": "59 passed, 1 skipped. Optional 13 passed. Six browser passes",
+    "statistics": "59 passed, 1 skipped. Optional 13 passed. Six browser passes",
+    "evidence": [
+      "docs/V4_TEST_RESULTS.md"
+    ],
+    "limitations": [
+      "Check head CI for database and deployment-environment tests"
+    ],
+    "commits": [
+      "aed3f28"
+    ],
+    "engineering": "PARTIAL",
+    "research": "PARTIAL",
     "independent": "BLOCKED",
     "human": "BLOCKED"
   },
@@ -2743,21 +3039,35 @@
     "phase": 88,
     "version": "4",
     "objective": "FINAL IEEE MANUSCRIPT",
-    "status": "NOT STARTED",
+    "status": "COMPLETED",
     "previous": "90effe9",
-    "hypothesis": null,
+    "hypothesis": "FINAL IEEE MANUSCRIPT under the preserved research gates",
     "criteria": "V4_MASTER_SPECIFICATION.md phase 88",
-    "dependencies": [],
-    "commands": [],
-    "changes": [],
-    "tests": [],
-    "observed": null,
-    "statistics": null,
-    "evidence": [],
-    "limitations": [],
-    "commits": [],
-    "engineering": "NOT STARTED",
-    "research": "NOT STARTED",
+    "dependencies": [
+      "Independent human review required"
+    ],
+    "commands": [
+      "pdflatex main.tex, bibtex main, pdflatex twice"
+    ],
+    "changes": [
+      "paper/v4/REVIEW.md"
+    ],
+    "tests": [
+      "pdflatex main.tex, bibtex main, pdflatex twice"
+    ],
+    "observed": "7 pages, 18 references. Internal critique only",
+    "statistics": "7 pages, 18 references. Internal critique only",
+    "evidence": [
+      "paper/v4/REVIEW.md"
+    ],
+    "limitations": [
+      "Independent human review required"
+    ],
+    "commits": [
+      "b20afc9"
+    ],
+    "engineering": "COMPLETED",
+    "research": "PARTIAL",
     "independent": "BLOCKED",
     "human": "BLOCKED"
   },
@@ -2765,21 +3075,35 @@
     "phase": 89,
     "version": "4",
     "objective": "FINAL B.TECH PROJECT DELIVERABLES",
-    "status": "NOT STARTED",
+    "status": "COMPLETED",
     "previous": "90effe9",
-    "hypothesis": null,
+    "hypothesis": "FINAL B.TECH PROJECT DELIVERABLES under the preserved research gates",
     "criteria": "V4_MASTER_SPECIFICATION.md phase 89",
-    "dependencies": [],
-    "commands": [],
-    "changes": [],
-    "tests": [],
-    "observed": null,
-    "statistics": null,
-    "evidence": [],
-    "limitations": [],
-    "commits": [],
-    "engineering": "NOT STARTED",
-    "research": "NOT STARTED",
+    "dependencies": [
+      "Institutional formatting and signatures not supplied"
+    ],
+    "commands": [
+      "Word and PowerPoint PDF export and rendered inspection"
+    ],
+    "changes": [
+      "docs/v4/defense/report.pdf"
+    ],
+    "tests": [
+      "Word and PowerPoint PDF export and rendered inspection"
+    ],
+    "observed": "19 report pages, 20 editable slides with notes and 120 viva entries",
+    "statistics": "19 report pages, 20 editable slides with notes and 120 viva entries",
+    "evidence": [
+      "docs/v4/defense/report.pdf"
+    ],
+    "limitations": [
+      "Institutional formatting and signatures not supplied"
+    ],
+    "commits": [
+      "b20afc9"
+    ],
+    "engineering": "COMPLETED",
+    "research": "PARTIAL",
     "independent": "BLOCKED",
     "human": "BLOCKED"
   },
@@ -2787,21 +3111,35 @@
     "phase": 90,
     "version": "4",
     "objective": "FINAL V4.0 RESEARCH EDITION AUDIT",
-    "status": "NOT STARTED",
+    "status": "PARTIAL",
     "previous": "90effe9",
-    "hypothesis": null,
+    "hypothesis": "FINAL V4.0 RESEARCH EDITION AUDIT under the preserved research gates",
     "criteria": "V4_MASTER_SPECIFICATION.md phase 90",
-    "dependencies": [],
-    "commands": [],
-    "changes": [],
-    "tests": [],
-    "observed": null,
-    "statistics": null,
-    "evidence": [],
-    "limitations": [],
-    "commits": [],
-    "engineering": "NOT STARTED",
-    "research": "NOT STARTED",
+    "dependencies": [
+      "No new eligible confirmation cohort"
+    ],
+    "commands": [
+      "python -m scripts.v3_audit --originals and python -m scripts.v39_evidence"
+    ],
+    "changes": [
+      "docs/V4_MODEL_RESULTS.md"
+    ],
+    "tests": [
+      "python -m scripts.v3_audit --originals and python -m scripts.v39_evidence"
+    ],
+    "observed": "28 hashes, retained independent counts 0/14/14",
+    "statistics": "28 hashes, retained independent counts 0/14/14",
+    "evidence": [
+      "docs/V4_MODEL_RESULTS.md"
+    ],
+    "limitations": [
+      "No new eligible confirmation cohort"
+    ],
+    "commits": [
+      "40ea3fd"
+    ],
+    "engineering": "PARTIAL",
+    "research": "PARTIAL",
     "independent": "BLOCKED",
     "human": "BLOCKED"
   }

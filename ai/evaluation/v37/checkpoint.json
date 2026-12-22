@@ -262,17 +262,11 @@
     "dependencies": [
       "12 synthetic trajectories only. No linked multimodal outcomes"
     ],
-    "commands": [
-      "python -m scripts.v37_forecast"
-    ],
-    "changes": [
-      "ai/evaluation/v37/forecast.json"
-    ],
-    "tests": [
-      "python -m scripts.v37_forecast"
-    ],
-    "observed": "Median increment loses at all four horizons. State checks passed",
-    "statistics": "Median increment loses at all four horizons. State checks passed",
+    "commands": [],
+    "changes": [],
+    "tests": [],
+    "observed": "No new eligible evaluation for this objective. 12 synthetic trajectories only. No linked multimodal outcomes",
+    "statistics": null,
     "evidence": [
       "ai/evaluation/v37/forecast.json"
     ],
@@ -406,17 +400,11 @@
     "dependencies": [
       "12 synthetic trajectories only. No linked multimodal outcomes"
     ],
-    "commands": [
-      "python -m scripts.v37_forecast"
-    ],
-    "changes": [
-      "ai/evaluation/v37/forecast.json"
-    ],
-    "tests": [
-      "python -m scripts.v37_forecast"
-    ],
-    "observed": "Median increment loses at all four horizons. State checks passed",
-    "statistics": "Median increment loses at all four horizons. State checks passed",
+    "commands": [],
+    "changes": [],
+    "tests": [],
+    "observed": "No new eligible evaluation for this objective. 12 synthetic trajectories only. No linked multimodal outcomes",
+    "statistics": null,
     "evidence": [
       "ai/evaluation/v37/forecast.json"
     ],

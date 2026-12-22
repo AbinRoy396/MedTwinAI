@@ -183,35 +183,35 @@
     "phase": 6,
     "version": "34",
     "objective": "ORIGINAL PNEUMONIA MODEL EVALUATION",
-    "status": "BLOCKED",
+    "status": "PARTIAL",
     "previous": "90effe9",
     "hypothesis": "ORIGINAL PNEUMONIA MODEL EVALUATION under the preserved research gates",
     "criteria": "V4_MASTER_SPECIFICATION.md phase 6",
     "dependencies": [
-      "Identities, endpoint and frozen model scores require custodian"
+      "No real outcome evaluation"
     ],
     "commands": [
-      "Invoke-V34VinDrEvaluation.ps1 -Stage SelfTest"
+      "python -m scripts.v34_batch"
     ],
     "changes": [
-      "docs/V34_VINDR_OFFLINE_GUIDE.md"
+      "scripts/v34_batch.py"
     ],
     "tests": [
-      "Invoke-V34VinDrEvaluation.ps1 -Stage SelfTest"
+      "python -m scripts.v34_batch"
     ],
-    "observed": "Eight synthetic stages passed. 500 test fixtures",
-    "statistics": "Eight synthetic stages passed. 500 test fixtures",
+    "observed": "Three locked models, 32 synthetic cases passed batch parity",
+    "statistics": "Three locked models, 32 synthetic cases passed batch parity",
     "evidence": [
-      "docs/V34_VINDR_OFFLINE_GUIDE.md"
+      "scripts/v34_batch.py"
     ],
     "limitations": [
-      "Identities, endpoint and frozen model scores require custodian"
+      "No real outcome evaluation"
     ],
     "commits": [
-      "1002265"
+      "81a7434"
     ],
-    "engineering": "BLOCKED",
-    "research": "BLOCKED",
+    "engineering": "PARTIAL",
+    "research": "PARTIAL",
     "independent": "BLOCKED",
     "human": "BLOCKED"
   },
@@ -219,35 +219,35 @@
     "phase": 7,
     "version": "34",
     "objective": "PNEUMONIA CANDIDATE COMPARISON",
-    "status": "BLOCKED",
+    "status": "PARTIAL",
     "previous": "90effe9",
     "hypothesis": "PNEUMONIA CANDIDATE COMPARISON under the preserved research gates",
     "criteria": "V4_MASTER_SPECIFICATION.md phase 7",
     "dependencies": [
-      "Identities, endpoint and frozen model scores require custodian"
+      "No real outcome evaluation"
     ],
     "commands": [
-      "Invoke-V34VinDrEvaluation.ps1 -Stage SelfTest"
+      "python -m scripts.v34_batch"
     ],
     "changes": [
-      "docs/V34_VINDR_OFFLINE_GUIDE.md"
+      "scripts/v34_batch.py"
     ],
     "tests": [
-      "Invoke-V34VinDrEvaluation.ps1 -Stage SelfTest"
+      "python -m scripts.v34_batch"
     ],
-    "observed": "Eight synthetic stages passed. 500 test fixtures",
-    "statistics": "Eight synthetic stages passed. 500 test fixtures",
+    "observed": "Three locked models, 32 synthetic cases passed batch parity",
+    "statistics": "Three locked models, 32 synthetic cases passed batch parity",
     "evidence": [
-      "docs/V34_VINDR_OFFLINE_GUIDE.md"
+      "scripts/v34_batch.py"
     ],
     "limitations": [
-      "Identities, endpoint and frozen model scores require custodian"
+      "No real outcome evaluation"
     ],
     "commits": [
-      "1002265"
+      "81a7434"
     ],
-    "engineering": "BLOCKED",
-    "research": "BLOCKED",
+    "engineering": "PARTIAL",
+    "research": "PARTIAL",
     "independent": "BLOCKED",
     "human": "BLOCKED"
   },
@@ -332,27 +332,27 @@
     "hypothesis": "CANDIDATE FREEZING under the preserved research gates",
     "criteria": "V4_MASTER_SPECIFICATION.md phase 10",
     "dependencies": [
-      "No real outcomes"
+      "No real outcome evaluation"
     ],
     "commands": [
-      "Invoke-V34VinDrEvaluation.ps1 -Stage SelfTest"
+      "python -m scripts.v34_batch"
     ],
     "changes": [
-      "scripts/v34_offline.py"
+      "scripts/v34_batch.py"
     ],
     "tests": [
-      "Invoke-V34VinDrEvaluation.ps1 -Stage SelfTest"
+      "python -m scripts.v34_batch"
     ],
-    "observed": "Frozen protocol and repeated attempt tested",
-    "statistics": "Frozen protocol and repeated attempt tested",
+    "observed": "Three locked models, 32 synthetic cases passed batch parity",
+    "statistics": "Three locked models, 32 synthetic cases passed batch parity",
     "evidence": [
-      "scripts/v34_offline.py"
+      "scripts/v34_batch.py"
     ],
     "limitations": [
-      "No real outcomes"
+      "No real outcome evaluation"
     ],
     "commits": [
-      "1002265"
+      "81a7434"
     ],
     "engineering": "PARTIAL",
     "research": "PARTIAL",
@@ -368,27 +368,27 @@
     "hypothesis": "STATISTICAL COMPARISON under the preserved research gates",
     "criteria": "V4_MASTER_SPECIFICATION.md phase 11",
     "dependencies": [
-      "No real outcomes"
+      "No real outcome evaluation"
     ],
     "commands": [
-      "Invoke-V34VinDrEvaluation.ps1 -Stage SelfTest"
+      "python -m scripts.v34_batch"
     ],
     "changes": [
-      "scripts/v34_offline.py"
+      "scripts/v34_batch.py"
     ],
     "tests": [
-      "Invoke-V34VinDrEvaluation.ps1 -Stage SelfTest"
+      "python -m scripts.v34_batch"
     ],
-    "observed": "Frozen protocol and repeated attempt tested",
-    "statistics": "Frozen protocol and repeated attempt tested",
+    "observed": "Three locked models, 32 synthetic cases passed batch parity",
+    "statistics": "Three locked models, 32 synthetic cases passed batch parity",
     "evidence": [
-      "scripts/v34_offline.py"
+      "scripts/v34_batch.py"
     ],
     "limitations": [
-      "No real outcomes"
+      "No real outcome evaluation"
     ],
     "commits": [
-      "1002265"
+      "81a7434"
     ],
     "engineering": "PARTIAL",
     "research": "PARTIAL",
@@ -404,27 +404,27 @@
     "hypothesis": "BACKEND INFERENCE VERIFICATION under the preserved research gates",
     "criteria": "V4_MASTER_SPECIFICATION.md phase 12",
     "dependencies": [
-      "No new promotion"
+      "No real outcome evaluation"
     ],
     "commands": [
-      "python -m scripts.v3_audit --originals and python -m scripts.v33_audit"
+      "python -m scripts.v34_batch"
     ],
     "changes": [
-      "ai/evaluation/v33/decisions.json"
+      "scripts/v34_batch.py"
     ],
     "tests": [
-      "python -m scripts.v3_audit --originals and python -m scripts.v33_audit"
+      "python -m scripts.v34_batch"
     ],
-    "observed": "28 hashes match and previous aggregate checks passed",
-    "statistics": "28 hashes match and previous aggregate checks passed",
+    "observed": "Three locked models, 32 synthetic cases passed batch parity",
+    "statistics": "Three locked models, 32 synthetic cases passed batch parity",
     "evidence": [
-      "ai/evaluation/v33/decisions.json"
+      "scripts/v34_batch.py"
     ],
     "limitations": [
-      "No new promotion"
+      "No real outcome evaluation"
     ],
     "commits": [
-      "36e80e5"
+      "81a7434"
     ],
     "engineering": "PARTIAL",
     "research": "PARTIAL",

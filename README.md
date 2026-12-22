@@ -1,5 +1,11 @@
 # MedTwinAI
 
+## V4.0 research edition
+
+[Findings](docs/V4_FINAL_REPORT.md) · [90 phases](docs/V4_MASTER_EXECUTION_TRACKER.md) · [28 models](docs/V4_MODEL_RESULTS.md) · [Reproduction](docs/V4_REPRODUCIBILITY.md) · [Synthetic demonstration](docs/V4_DEMONSTRATION_GUIDE.md) · [Paper](paper/v4/main.pdf) · [Defense](docs/v4/defense/defense.pptx)
+
+All original artifacts are preserved. The separate mortality study improved ranking but missed the prediction-set coverage target. No independent PASS or approved replacement. ECG diagnosis, learned medication decisions and deployment remain withheld. [Offline imaging instructions for authorized custodians](docs/V34_VINDR_OFFLINE_GUIDE.md).
+
 ## V3.1 model recovery study
 
 [Findings and limits](docs/V31_FINAL_REPORT.md) · [28 original models](docs/V31_MODEL_RESULTS.md) · [Development experiments](docs/V31_CANDIDATE_COMPARISONS.md) · [Temporal replication](docs/V31_INDEPENDENT_VALIDATION.md) · [Manuscript](paper/v31/main.pdf) · [Defense](docs/v31/defense.pptx)

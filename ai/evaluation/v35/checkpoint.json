@@ -190,19 +190,13 @@
     "dependencies": [
       "Other endpoints lack new compatible and linked sources"
     ],
-    "commands": [
-      "python -m scripts.v35_horizon"
-    ],
-    "changes": [
-      "ai/evaluation/v35/horizon.json"
-    ],
-    "tests": [
-      "python -m scripts.v35_horizon"
-    ],
-    "observed": "UCI 519 mortality eligibility only. 43 early censored",
-    "statistics": "UCI 519 mortality eligibility only. 43 early censored",
+    "commands": [],
+    "changes": [],
+    "tests": [],
+    "observed": "No new eligible evaluation for this objective. Other endpoints lack new compatible and linked sources",
+    "statistics": null,
     "evidence": [
-      "ai/evaluation/v35/horizon.json"
+      "docs/V4_MODEL_CARDS.md"
     ],
     "limitations": [
       "Other endpoints lack new compatible and linked sources"
@@ -226,19 +220,13 @@
     "dependencies": [
       "Other endpoints lack new compatible and linked sources"
     ],
-    "commands": [
-      "python -m scripts.v35_horizon"
-    ],
-    "changes": [
-      "ai/evaluation/v35/horizon.json"
-    ],
-    "tests": [
-      "python -m scripts.v35_horizon"
-    ],
-    "observed": "UCI 519 mortality eligibility only. 43 early censored",
-    "statistics": "UCI 519 mortality eligibility only. 43 early censored",
+    "commands": [],
+    "changes": [],
+    "tests": [],
+    "observed": "No new eligible evaluation for this objective. Other endpoints lack new compatible and linked sources",
+    "statistics": null,
     "evidence": [
-      "ai/evaluation/v35/horizon.json"
+      "docs/V4_MODEL_CARDS.md"
     ],
     "limitations": [
       "Other endpoints lack new compatible and linked sources"
@@ -262,19 +250,13 @@
     "dependencies": [
       "Other endpoints lack new compatible and linked sources"
     ],
-    "commands": [
-      "python -m scripts.v35_horizon"
-    ],
-    "changes": [
-      "ai/evaluation/v35/horizon.json"
-    ],
-    "tests": [
-      "python -m scripts.v35_horizon"
-    ],
-    "observed": "UCI 519 mortality eligibility only. 43 early censored",
-    "statistics": "UCI 519 mortality eligibility only. 43 early censored",
+    "commands": [],
+    "changes": [],
+    "tests": [],
+    "observed": "No new eligible evaluation for this objective. Other endpoints lack new compatible and linked sources",
+    "statistics": null,
     "evidence": [
-      "ai/evaluation/v35/horizon.json"
+      "docs/V4_MODEL_CARDS.md"
     ],
     "limitations": [
       "Other endpoints lack new compatible and linked sources"
@@ -298,19 +280,13 @@
     "dependencies": [
       "Other endpoints lack new compatible and linked sources"
     ],
-    "commands": [
-      "python -m scripts.v35_horizon"
-    ],
-    "changes": [
-      "ai/evaluation/v35/horizon.json"
-    ],
-    "tests": [
-      "python -m scripts.v35_horizon"
-    ],
-    "observed": "UCI 519 mortality eligibility only. 43 early censored",
-    "statistics": "UCI 519 mortality eligibility only. 43 early censored",
+    "commands": [],
+    "changes": [],
+    "tests": [],
+    "observed": "No new eligible evaluation for this objective. Other endpoints lack new compatible and linked sources",
+    "statistics": null,
     "evidence": [
-      "ai/evaluation/v35/horizon.json"
+      "docs/V4_MODEL_CARDS.md"
     ],
     "limitations": [
       "Other endpoints lack new compatible and linked sources"
@@ -334,19 +310,13 @@
     "dependencies": [
       "Other endpoints lack new compatible and linked sources"
     ],
-    "commands": [
-      "python -m scripts.v35_horizon"
-    ],
-    "changes": [
-      "ai/evaluation/v35/horizon.json"
-    ],
-    "tests": [
-      "python -m scripts.v35_horizon"
-    ],
-    "observed": "UCI 519 mortality eligibility only. 43 early censored",
-    "statistics": "UCI 519 mortality eligibility only. 43 early censored",
+    "commands": [],
+    "changes": [],
+    "tests": [],
+    "observed": "No new eligible evaluation for this objective. Other endpoints lack new compatible and linked sources",
+    "statistics": null,
     "evidence": [
-      "ai/evaluation/v35/horizon.json"
+      "docs/V4_MODEL_CARDS.md"
     ],
     "limitations": [
       "Other endpoints lack new compatible and linked sources"
@@ -370,19 +340,13 @@
     "dependencies": [
       "Other endpoints lack new compatible and linked sources"
     ],
-    "commands": [
-      "python -m scripts.v35_horizon"
-    ],
-    "changes": [
-      "ai/evaluation/v35/horizon.json"
-    ],
-    "tests": [
-      "python -m scripts.v35_horizon"
-    ],
-    "observed": "UCI 519 mortality eligibility only. 43 early censored",
-    "statistics": "UCI 519 mortality eligibility only. 43 early censored",
+    "commands": [],
+    "changes": [],
+    "tests": [],
+    "observed": "No new eligible evaluation for this objective. Other endpoints lack new compatible and linked sources",
+    "statistics": null,
     "evidence": [
-      "ai/evaluation/v35/horizon.json"
+      "docs/V4_MODEL_CARDS.md"
     ],
     "limitations": [
       "Other endpoints lack new compatible and linked sources"
@@ -406,19 +370,13 @@
     "dependencies": [
       "Other endpoints lack new compatible and linked sources"
     ],
-    "commands": [
-      "python -m scripts.v35_horizon"
-    ],
-    "changes": [
-      "ai/evaluation/v35/horizon.json"
-    ],
-    "tests": [
-      "python -m scripts.v35_horizon"
-    ],
-    "observed": "UCI 519 mortality eligibility only. 43 early censored",
-    "statistics": "UCI 519 mortality eligibility only. 43 early censored",
+    "commands": [],
+    "changes": [],
+    "tests": [],
+    "observed": "No new eligible evaluation for this objective. Other endpoints lack new compatible and linked sources",
+    "statistics": null,
     "evidence": [
-      "ai/evaluation/v35/horizon.json"
+      "docs/V4_MODEL_CARDS.md"
     ],
     "limitations": [
       "Other endpoints lack new compatible and linked sources"
@@ -442,19 +400,13 @@
     "dependencies": [
       "Other endpoints lack new compatible and linked sources"
     ],
-    "commands": [
-      "python -m scripts.v35_horizon"
-    ],
-    "changes": [
-      "ai/evaluation/v35/horizon.json"
-    ],
-    "tests": [
-      "python -m scripts.v35_horizon"
-    ],
-    "observed": "UCI 519 mortality eligibility only. 43 early censored",
-    "statistics": "UCI 519 mortality eligibility only. 43 early censored",
+    "commands": [],
+    "changes": [],
+    "tests": [],
+    "observed": "No new eligible evaluation for this objective. Other endpoints lack new compatible and linked sources",
+    "statistics": null,
     "evidence": [
-      "ai/evaluation/v35/horizon.json"
+      "docs/V4_MODEL_CARDS.md"
     ],
     "limitations": [
       "Other endpoints lack new compatible and linked sources"

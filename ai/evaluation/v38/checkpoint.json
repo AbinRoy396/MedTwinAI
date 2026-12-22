@@ -75,21 +75,35 @@
     "phase": 55,
     "version": "38",
     "objective": "IMAGING EXPLAINABILITY",
-    "status": "NOT STARTED",
+    "status": "COMPLETED",
     "previous": "90effe9",
-    "hypothesis": null,
+    "hypothesis": "IMAGING EXPLAINABILITY under the preserved research gates",
     "criteria": "V4_MASTER_SPECIFICATION.md phase 55",
-    "dependencies": [],
-    "commands": [],
-    "changes": [],
-    "tests": [],
-    "observed": null,
-    "statistics": null,
-    "evidence": [],
-    "limitations": [],
-    "commits": [],
-    "engineering": "NOT STARTED",
-    "research": "NOT STARTED",
+    "dependencies": [
+      "Synthetic evidence only"
+    ],
+    "commands": [
+      "python -m scripts.v38_stability"
+    ],
+    "changes": [
+      "ai/evaluation/v38/stability.json"
+    ],
+    "tests": [
+      "python -m scripts.v38_stability"
+    ],
+    "observed": "Synthetic CPU attribution and GPU parity. No threshold flips",
+    "statistics": "Synthetic CPU attribution and GPU parity. No threshold flips",
+    "evidence": [
+      "ai/evaluation/v38/stability.json"
+    ],
+    "limitations": [
+      "Synthetic evidence only"
+    ],
+    "commits": [
+      "c3281b8"
+    ],
+    "engineering": "COMPLETED",
+    "research": "PARTIAL",
     "independent": "BLOCKED",
     "human": "BLOCKED"
   },
@@ -97,21 +111,35 @@
     "phase": 56,
     "version": "38",
     "objective": "ECG EXPLAINABILITY",
-    "status": "NOT STARTED",
+    "status": "COMPLETED",
     "previous": "90effe9",
-    "hypothesis": null,
+    "hypothesis": "ECG EXPLAINABILITY under the preserved research gates",
     "criteria": "V4_MASTER_SPECIFICATION.md phase 56",
-    "dependencies": [],
-    "commands": [],
-    "changes": [],
-    "tests": [],
-    "observed": null,
-    "statistics": null,
-    "evidence": [],
-    "limitations": [],
-    "commits": [],
-    "engineering": "NOT STARTED",
-    "research": "NOT STARTED",
+    "dependencies": [
+      "Synthetic evidence only"
+    ],
+    "commands": [
+      "python -m scripts.v38_stability"
+    ],
+    "changes": [
+      "ai/evaluation/v38/stability.json"
+    ],
+    "tests": [
+      "python -m scripts.v38_stability"
+    ],
+    "observed": "Synthetic CPU attribution and GPU parity. No threshold flips",
+    "statistics": "Synthetic CPU attribution and GPU parity. No threshold flips",
+    "evidence": [
+      "ai/evaluation/v38/stability.json"
+    ],
+    "limitations": [
+      "Synthetic evidence only"
+    ],
+    "commits": [
+      "c3281b8"
+    ],
+    "engineering": "COMPLETED",
+    "research": "PARTIAL",
     "independent": "BLOCKED",
     "human": "BLOCKED"
   },
@@ -119,21 +147,35 @@
     "phase": 57,
     "version": "38",
     "objective": "EXPLANATION QUALITY",
-    "status": "NOT STARTED",
+    "status": "PARTIAL",
     "previous": "90effe9",
-    "hypothesis": null,
+    "hypothesis": "EXPLANATION QUALITY under the preserved research gates",
     "criteria": "V4_MASTER_SPECIFICATION.md phase 57",
-    "dependencies": [],
-    "commands": [],
-    "changes": [],
-    "tests": [],
-    "observed": null,
-    "statistics": null,
-    "evidence": [],
-    "limitations": [],
-    "commits": [],
-    "engineering": "NOT STARTED",
-    "research": "NOT STARTED",
+    "dependencies": [
+      "Synthetic evidence only"
+    ],
+    "commands": [
+      "python -m scripts.v38_stability"
+    ],
+    "changes": [
+      "ai/evaluation/v38/stability.json"
+    ],
+    "tests": [
+      "python -m scripts.v38_stability"
+    ],
+    "observed": "Synthetic CPU attribution and GPU parity. No threshold flips",
+    "statistics": "Synthetic CPU attribution and GPU parity. No threshold flips",
+    "evidence": [
+      "ai/evaluation/v38/stability.json"
+    ],
+    "limitations": [
+      "Synthetic evidence only"
+    ],
+    "commits": [
+      "c3281b8"
+    ],
+    "engineering": "PARTIAL",
+    "research": "PARTIAL",
     "independent": "BLOCKED",
     "human": "BLOCKED"
   },
@@ -321,21 +363,35 @@
     "phase": 63,
     "version": "38",
     "objective": "MODEL AND DATA DRIFT",
-    "status": "NOT STARTED",
+    "status": "PARTIAL",
     "previous": "90effe9",
-    "hypothesis": null,
+    "hypothesis": "MODEL AND DATA DRIFT under the preserved research gates",
     "criteria": "V4_MASTER_SPECIFICATION.md phase 63",
-    "dependencies": [],
-    "commands": [],
-    "changes": [],
-    "tests": [],
-    "observed": null,
-    "statistics": null,
-    "evidence": [],
-    "limitations": [],
-    "commits": [],
-    "engineering": "NOT STARTED",
-    "research": "NOT STARTED",
+    "dependencies": [
+      "No real distribution shift cohort or production validation"
+    ],
+    "commands": [
+      "python -m scripts.v39_evidence"
+    ],
+    "changes": [
+      "ai/evaluation/v39/development.json"
+    ],
+    "tests": [
+      "python -m scripts.v39_evidence"
+    ],
+    "observed": "Line-normalized evidence check and clean offline synthetic run passed",
+    "statistics": "Line-normalized evidence check and clean offline synthetic run passed",
+    "evidence": [
+      "ai/evaluation/v39/development.json"
+    ],
+    "limitations": [
+      "No real distribution shift cohort or production validation"
+    ],
+    "commits": [
+      "40ea3fd"
+    ],
+    "engineering": "PARTIAL",
+    "research": "PARTIAL",
     "independent": "BLOCKED",
     "human": "BLOCKED"
   },
@@ -343,21 +399,35 @@
     "phase": 64,
     "version": "38",
     "objective": "AI SAFETY AND FAIL-CLOSED INFERENCE",
-    "status": "NOT STARTED",
+    "status": "PARTIAL",
     "previous": "90effe9",
-    "hypothesis": null,
+    "hypothesis": "AI SAFETY AND FAIL-CLOSED INFERENCE under the preserved research gates",
     "criteria": "V4_MASTER_SPECIFICATION.md phase 64",
-    "dependencies": [],
-    "commands": [],
-    "changes": [],
-    "tests": [],
-    "observed": null,
-    "statistics": null,
-    "evidence": [],
-    "limitations": [],
-    "commits": [],
-    "engineering": "NOT STARTED",
-    "research": "NOT STARTED",
+    "dependencies": [
+      "Check head CI for database and deployment-environment tests"
+    ],
+    "commands": [
+      "scripts/v3_demo.ps1 and targeted pytest commands in docs/V4_TEST_RESULTS.md"
+    ],
+    "changes": [
+      "docs/V4_TEST_RESULTS.md"
+    ],
+    "tests": [
+      "scripts/v3_demo.ps1 and targeted pytest commands in docs/V4_TEST_RESULTS.md"
+    ],
+    "observed": "59 passed, 1 skipped. Optional 13 passed. Six browser passes",
+    "statistics": "59 passed, 1 skipped. Optional 13 passed. Six browser passes",
+    "evidence": [
+      "docs/V4_TEST_RESULTS.md"
+    ],
+    "limitations": [
+      "Check head CI for database and deployment-environment tests"
+    ],
+    "commits": [
+      "aed3f28"
+    ],
+    "engineering": "PARTIAL",
+    "research": "PARTIAL",
     "independent": "BLOCKED",
     "human": "BLOCKED"
   }

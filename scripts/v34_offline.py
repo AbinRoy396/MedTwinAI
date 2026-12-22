@@ -11,11 +11,13 @@ import numpy as np
 from scripts.v24_vindr import manifest
 from scripts.v25_transfer import LOCK, evaluate, oriented, read_bundle
 from scripts.v31_integrity import checked
+from scripts.v34_batch import infer
 
 REPO=Path(__file__).resolve().parents[1]
 EXPECTED=(9130,7728,1397)
 GATES=("authorization","linkage_verified","reference_verified","transform_verified",
-       "duplicate_review","training_exclusion_verified","population_verified","scores_verified")
+       "duplicate_review","training_exclusion_verified","population_verified","scoring_contract_verified",
+       "no_prior_attempt","exclusions_adjudicated")
 
 
 def require(ok, category):
@@ -64,6 +66,7 @@ def read(folder,name):
 def run(stage,root,out,models,protocol,evidence,open_outcomes=False,*,expected=EXPECTED,lock=LOCK):
     for path in (root,out,protocol,evidence):
         require(path.is_absolute() and path.resolve()==path and ".." not in path.parts,"path")
+    require(not out.is_relative_to(root) and not (root/"evaluation.started").exists(),"prior scope")
     if (root/"vindr-pcxr-1.0.0").is_dir():
         root=root/"vindr-pcxr-1.0.0"
     require(root.resolve()==root and root.is_dir() and out.is_dir() and not (
@@ -119,23 +122,26 @@ def run(stage,root,out,models,protocol,evidence,open_outcomes=False,*,expected=E
     require(all(type(x) is str and x.strip()==x and x for x in ids+previous+images)
             and len(set(ids))==len(ids) and len(set(images))==len(images)
             and not set(ids).intersection(previous),"overlap")
-    require(all(set(r)=={"subject","image","scores"} and set(r["scores"])==set(lock)
-            and all(type(v) in (int,float) and 0<=v<=1 for v in r["scores"].values()) for r in roster),"scores")
+    require(all(set(r)=={"subject","image"} for r in roster) and not set(images).intersection(ids),"identity")
     if stage=="Eligibility":
         return {"eligible":len(ids)}
     quality=read(out,"quality.json")
     require(set(images)<=set(quality["accepted"]) and len(images)>=489,"quality")
     frozen={k:digest(checked(out,k)) for k in ("quality.json","integrity.json","protocol.json","eligibility.json")}
     frozen["code"]=[digest(Path(__file__).with_name(n+".py")) for n in
-                    ("v34_offline","v25_transfer","v24_vindr","v170_stats","v167_policy")]
+                    ("v34_offline","v34_batch","v25_transfer","v24_vindr","v170_stats","v167_policy",
+                     "v170_cnn","phase19_imaging")]
     if stage=="Freeze":
         store(out,"freeze.json",frozen)
         return {"frozen":True}
     require(stage=="Evaluate" and open_outcomes and read(out,"freeze.json")==frozen,"explicit release")
     store(out,"attempt.json",frozen)
+    predictions=infer(root,out,entries,test,images)
+    require(len(predictions)==len(roster),"incomplete replay")
     reviews=read(out,"reviews.json")
     require(set(reviews)==set(images),"reference roster")
-    rows=[dict(r,review=reviews[r["image"]]["review"],reference=reviews[r["image"]]["reference"]) for r in roster]
+    rows=[dict(r,scores=s,review=reviews[r["image"]]["review"],reference=reviews[r["image"]]["reference"])
+          for r,s in zip(roster,predictions,strict=True)]
     bundle=dict(lock=lock,eligible=rows,previous_subjects=previous,screened=len(test),
                 **{k:True for k in GATES})
     result=evaluate(bundle)

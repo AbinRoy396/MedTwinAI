@@ -25,9 +25,9 @@ foreach ($stage in 'Preflight','Integrity','Quality') {
 }
 ```
 
-No raw annotation ingestion. Check rejected counts and confirm the PA, orientation, padding, window, signedness and square-image constraints. The frozen transform uses rescaling, .5 and 99.5 percentiles, polarity correction and Lanczos 28×28. Any unsupported conversion needs prospective review. Model owners must supply matching original bytes as artifact-16, artifact-25 and artifact-cnn, validate their exact preprocessing, class order and score generation privately and provide locked scores without labels. No fitting, threshold change or automatic model loading here.
+No raw annotation ingestion. Check rejected counts and confirm the PA, orientation, padding, window, signedness and square-image constraints. The frozen transform uses rescaling, .5 and 99.5 percentiles, polarity correction and Lanczos 28×28. Any unsupported conversion needs prospective review. Model owners must supply matching original bytes as artifact-16, artifact-25 and artifact-cnn, validate their exact preprocessing, class order and score generation privately using synthetic inputs. Evaluate loads only these pinned artifacts after reserving the attempt. It computes predictions in CPU batches before opening references. Install compatible CPU PyTorch, scikit-learn, joblib and threadpoolctl in the approved environment.
 
-Prepare eligibility.json according to scripts/v34_fixture.py. Require each GATES flag independently attested, previous_subjects covering every exposed subject, roster of unique authorized subject keys with image SHA-256 and three scores. Never invent linkage. Require a documented exclusion decision for every omitted image before signing. Preserve private keys locally. Proceed only with external approval and an unused confirmation cohort.
+Prepare eligibility.json according to scripts/v34_fixture.py. Require each GATES flag independently attested, previous_subjects covering every exposed subject, roster of unique authorized subject keys with image SHA-256 only. Never invent linkage. Require a documented exclusion decision for every omitted image before signing. Preserve private keys locally. Proceed only with external approval and an unused confirmation cohort.
 
 ```powershell
 foreach ($stage in 'Eligibility','Freeze') {

@@ -59,7 +59,7 @@ def run_fixture():
             path.write_bytes(k.encode())
             lock[k]=dict(v,sha256=digest(path))
         store(out,"protocol.json",lock)
-        roster=[dict(subject=f"s{i}",image=digest(p),scores={k:(i%10)/10 for k in lock})
+        roster=[dict(subject=f"s{i}",image=digest(p))
                 for i,p in enumerate(files[1:])]
         store(out,"eligibility.json",dict(roster=roster,previous_subjects=["prior"],**dict.fromkeys(GATES,True)))
 
@@ -76,7 +76,8 @@ def run_fixture():
             assert not (out/"attempt.json").exists()
         store(out,"reviews.json",{r["image"]:dict(review=f"review{i}",reference=
               "pneumonia" if i<150 else "verified_absent") for i,r in enumerate(roster)})
-        with patch("scripts.v25_transfer.LOCK",lock):
+        scores=[{k:(i%10)/10 for k in lock} for i in range(len(roster))]
+        with patch("scripts.v25_transfer.LOCK",lock),patch("scripts.v34_offline.infer",return_value=scores):
             stage("Evaluate",True)
             assert stage("Aggregate")["aggregate_verified"]
             try:

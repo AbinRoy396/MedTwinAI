@@ -2,6 +2,14 @@
 
 The researcher reports 9,130 verified entries. This session used synthetic fixtures only. [PhysioNet](https://physionet.org/content/vindr-pcxr/1.0.0/) describes pediatric PA imaging in Vietnam, ages under ten, radiologist findings and diseases. The collection section names PTOPH, the background mentions three sites and the de-identification process removes patient identifiers. Neither image IDs nor unmarked findings prove distinct patients or verified negatives. Both model 16 (threshold .73) and 25 (.50) remain blocked. The historical CNN (.34) is a comparator only.
 
+## Sample size check before opening outcomes
+
+The [PediCXR publication](https://pmc.ncbi.nlm.nih.gov/articles/PMC10133237/) reports at most one study per patient and one instance per study. This supports within-release uniqueness. It cannot exclude overlap with the original training populations.
+
+The published distribution lists 89 test images under the specific Pneumonia label. Even if all 89 pass quality checks, that definition falls 50 positives short of the frozen minimum of 139. Keep Evaluate closed for that mapping. The separate bronchopneumonia category cannot simply be added. Do not pool partitions or change the definition to meet the minimum.
+
+Before reserving an attempt, obtain independent confirmation that the intended endpoint, explicit negatives, population and exclusions match the protocol, with at least 139 eligible positive and 350 eligible negative patients. If infeasible, preserve the split and seek a compatible independent cohort. File integrity and the Quality stage alone do not satisfy these requirements.
+
 Unsent request to the custodians
 
 > Can you clarify contributing sites, repeat examinations, split grouping and how verified patient separation can be established without re-identification? How were pneumonia negatives and discordant reads adjudicated, and can a custodian verify exclusion against training cohorts?

@@ -67,8 +67,29 @@ def run_fixture():
             return run(name,data.parent,out,"16,25,cnn",out/"protocol.json",out/"eligibility.json",
                        allow,expected=(501,1,500),lock=lock)
 
-        for name in ["Preflight","Integrity","Eligibility","Quality","Freeze"]:
+        for folder in (data, data.parent):
+            marker = folder / "evaluation.started"
+            marker.touch()
+            for supplied in (data, data.parent):
+                try:
+                    run("Preflight", supplied, out, "16,25,cnn", out/"protocol.json",
+                        out/"eligibility.json", expected=(501,1,500), lock=lock)
+                    raise AssertionError("prior attempt overlooked")
+                except Gate as exc:
+                    assert str(exc) == "prior scope"
+            marker.unlink()
+        for name in ["Preflight","Integrity","Quality"]:
             stage(name)
+        saved = (out/"quality.json").read_bytes()
+        (out/"quality.json").write_text('{"accepted":[]}')
+        try:
+            stage("Eligibility")
+            raise AssertionError("unqualified roster")
+        except Gate as exc:
+            assert str(exc) == "quality"
+        (out/"quality.json").write_bytes(saved)
+        assert stage("Eligibility")["eligible"] == 500
+        stage("Freeze")
         try:
             stage("Evaluate")
             raise AssertionError("implicit opening")

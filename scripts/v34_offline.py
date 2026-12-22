@@ -69,6 +69,12 @@ def run(stage,root,out,models,protocol,evidence,open_outcomes=False,*,expected=E
     require(not out.is_relative_to(root) and not (root/"evaluation.started").exists(),"prior scope")
     if (root/"vindr-pcxr-1.0.0").is_dir():
         root=root/"vindr-pcxr-1.0.0"
+    scopes = [root]
+    if root.name.lower() == "vindr-pcxr-1.0.0":
+        scopes.append(root.parent)
+    for scope in scopes:
+        marker = scope / "evaluation.started"
+        require(not marker.exists() and not marker.is_symlink(), "prior scope")
     require(root.resolve()==root and root.is_dir() and out.is_dir() and not (
         out.is_relative_to(root) or root.is_relative_to(out) or out.is_relative_to(REPO)
         or root.is_relative_to(REPO)),"isolation")
@@ -123,10 +129,10 @@ def run(stage,root,out,models,protocol,evidence,open_outcomes=False,*,expected=E
             and len(set(ids))==len(ids) and len(set(images))==len(images)
             and not set(ids).intersection(previous),"overlap")
     require(all(set(r)=={"subject","image"} for r in roster) and not set(images).intersection(ids),"identity")
-    if stage=="Eligibility":
-        return {"eligible":len(ids)}
     quality=read(out,"quality.json")
     require(set(images)<=set(quality["accepted"]) and len(images)>=489,"quality")
+    if stage=="Eligibility":
+        return {"eligible":len(ids)}
     frozen={k:digest(checked(out,k)) for k in ("quality.json","integrity.json","protocol.json","eligibility.json")}
     frozen["code"]=[digest(Path(__file__).with_name(n+".py")) for n in
                     ("v34_offline","v34_batch","v25_transfer","v24_vindr","v170_stats","v167_policy",

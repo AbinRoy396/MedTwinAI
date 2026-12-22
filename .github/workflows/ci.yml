@@ -20,7 +20,7 @@ jobs:
           node-version: 22
       - name: Verify public research evidence and edition files
         run: |
-          python3 -m scripts.v33_audit
+          python3 -m scripts.v39_evidence
           python3 -m unittest scripts.test_v32_lock
       - run: npm audit --prefix frontend --audit-level=high
       - name: Audit direct demo dependencies

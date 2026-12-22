@@ -1,0 +1,470 @@
+[
+  {
+    "phase": 40,
+    "version": "37",
+    "objective": "LONGITUDINAL PATIENT STATE",
+    "status": "PARTIAL",
+    "previous": "90effe9",
+    "hypothesis": "LONGITUDINAL PATIENT STATE under the preserved research gates",
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 40",
+    "dependencies": [
+      "12 synthetic trajectories only. No linked multimodal outcomes"
+    ],
+    "commands": [
+      "python -m scripts.v37_forecast"
+    ],
+    "changes": [
+      "ai/evaluation/v37/forecast.json"
+    ],
+    "tests": [
+      "python -m scripts.v37_forecast"
+    ],
+    "observed": "Median increment loses at all four horizons. State checks passed",
+    "statistics": "Median increment loses at all four horizons. State checks passed",
+    "evidence": [
+      "ai/evaluation/v37/forecast.json"
+    ],
+    "limitations": [
+      "12 synthetic trajectories only. No linked multimodal outcomes"
+    ],
+    "commits": [
+      "aed3f28"
+    ],
+    "engineering": "PARTIAL",
+    "research": "PARTIAL",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  },
+  {
+    "phase": 41,
+    "version": "37",
+    "objective": "TIME-AWARE FEATURES",
+    "status": "PARTIAL",
+    "previous": "90effe9",
+    "hypothesis": "TIME-AWARE FEATURES under the preserved research gates",
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 41",
+    "dependencies": [
+      "12 synthetic trajectories only. No linked multimodal outcomes"
+    ],
+    "commands": [
+      "python -m scripts.v37_forecast"
+    ],
+    "changes": [
+      "ai/evaluation/v37/forecast.json"
+    ],
+    "tests": [
+      "python -m scripts.v37_forecast"
+    ],
+    "observed": "Median increment loses at all four horizons. State checks passed",
+    "statistics": "Median increment loses at all four horizons. State checks passed",
+    "evidence": [
+      "ai/evaluation/v37/forecast.json"
+    ],
+    "limitations": [
+      "12 synthetic trajectories only. No linked multimodal outcomes"
+    ],
+    "commits": [
+      "aed3f28"
+    ],
+    "engineering": "PARTIAL",
+    "research": "PARTIAL",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  },
+  {
+    "phase": 42,
+    "version": "37",
+    "objective": "DYNAMIC PATIENT-STATE UPDATES",
+    "status": "PARTIAL",
+    "previous": "90effe9",
+    "hypothesis": "DYNAMIC PATIENT-STATE UPDATES under the preserved research gates",
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 42",
+    "dependencies": [
+      "12 synthetic trajectories only. No linked multimodal outcomes"
+    ],
+    "commands": [
+      "python -m scripts.v37_forecast"
+    ],
+    "changes": [
+      "ai/evaluation/v37/forecast.json"
+    ],
+    "tests": [
+      "python -m scripts.v37_forecast"
+    ],
+    "observed": "Median increment loses at all four horizons. State checks passed",
+    "statistics": "Median increment loses at all four horizons. State checks passed",
+    "evidence": [
+      "ai/evaluation/v37/forecast.json"
+    ],
+    "limitations": [
+      "12 synthetic trajectories only. No linked multimodal outcomes"
+    ],
+    "commits": [
+      "aed3f28"
+    ],
+    "engineering": "PARTIAL",
+    "research": "PARTIAL",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  },
+  {
+    "phase": 43,
+    "version": "37",
+    "objective": "MEASUREMENT RELIABILITY",
+    "status": "PARTIAL",
+    "previous": "90effe9",
+    "hypothesis": "MEASUREMENT RELIABILITY under the preserved research gates",
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 43",
+    "dependencies": [
+      "12 synthetic trajectories only. No linked multimodal outcomes"
+    ],
+    "commands": [
+      "python -m scripts.v37_forecast"
+    ],
+    "changes": [
+      "ai/evaluation/v37/forecast.json"
+    ],
+    "tests": [
+      "python -m scripts.v37_forecast"
+    ],
+    "observed": "Median increment loses at all four horizons. State checks passed",
+    "statistics": "Median increment loses at all four horizons. State checks passed",
+    "evidence": [
+      "ai/evaluation/v37/forecast.json"
+    ],
+    "limitations": [
+      "12 synthetic trajectories only. No linked multimodal outcomes"
+    ],
+    "commits": [
+      "aed3f28"
+    ],
+    "engineering": "PARTIAL",
+    "research": "PARTIAL",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  },
+  {
+    "phase": 44,
+    "version": "37",
+    "objective": "PATIENT-SPECIFIC BASELINES",
+    "status": "PARTIAL",
+    "previous": "90effe9",
+    "hypothesis": "PATIENT-SPECIFIC BASELINES under the preserved research gates",
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 44",
+    "dependencies": [
+      "12 synthetic trajectories only. No linked multimodal outcomes"
+    ],
+    "commands": [
+      "python -m scripts.v37_forecast"
+    ],
+    "changes": [
+      "ai/evaluation/v37/forecast.json"
+    ],
+    "tests": [
+      "python -m scripts.v37_forecast"
+    ],
+    "observed": "Median increment loses at all four horizons. State checks passed",
+    "statistics": "Median increment loses at all four horizons. State checks passed",
+    "evidence": [
+      "ai/evaluation/v37/forecast.json"
+    ],
+    "limitations": [
+      "12 synthetic trajectories only. No linked multimodal outcomes"
+    ],
+    "commits": [
+      "aed3f28"
+    ],
+    "engineering": "PARTIAL",
+    "research": "PARTIAL",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  },
+  {
+    "phase": 45,
+    "version": "37",
+    "objective": "MULTI-HORIZON FORECASTING",
+    "status": "COMPLETED",
+    "previous": "90effe9",
+    "hypothesis": "MULTI-HORIZON FORECASTING under the preserved research gates",
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 45",
+    "dependencies": [
+      "12 synthetic trajectories only. No linked multimodal outcomes"
+    ],
+    "commands": [
+      "python -m scripts.v37_forecast"
+    ],
+    "changes": [
+      "ai/evaluation/v37/forecast.json"
+    ],
+    "tests": [
+      "python -m scripts.v37_forecast"
+    ],
+    "observed": "Median increment loses at all four horizons. State checks passed",
+    "statistics": "Median increment loses at all four horizons. State checks passed",
+    "evidence": [
+      "ai/evaluation/v37/forecast.json"
+    ],
+    "limitations": [
+      "12 synthetic trajectories only. No linked multimodal outcomes"
+    ],
+    "commits": [
+      "aed3f28"
+    ],
+    "engineering": "COMPLETED",
+    "research": "PARTIAL",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  },
+  {
+    "phase": 46,
+    "version": "37",
+    "objective": "STATE-SPACE ALGORITHMS",
+    "status": "PARTIAL",
+    "previous": "90effe9",
+    "hypothesis": "STATE-SPACE ALGORITHMS under the preserved research gates",
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 46",
+    "dependencies": [
+      "12 synthetic trajectories only. No linked multimodal outcomes"
+    ],
+    "commands": [
+      "python -m scripts.v37_forecast"
+    ],
+    "changes": [
+      "ai/evaluation/v37/forecast.json"
+    ],
+    "tests": [
+      "python -m scripts.v37_forecast"
+    ],
+    "observed": "Median increment loses at all four horizons. State checks passed",
+    "statistics": "Median increment loses at all four horizons. State checks passed",
+    "evidence": [
+      "ai/evaluation/v37/forecast.json"
+    ],
+    "limitations": [
+      "12 synthetic trajectories only. No linked multimodal outcomes"
+    ],
+    "commits": [
+      "aed3f28"
+    ],
+    "engineering": "PARTIAL",
+    "research": "PARTIAL",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  },
+  {
+    "phase": 47,
+    "version": "37",
+    "objective": "TEMPORAL NEURAL NETWORKS",
+    "status": "BLOCKED",
+    "previous": "90effe9",
+    "hypothesis": "TEMPORAL NEURAL NETWORKS under the preserved research gates",
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 47",
+    "dependencies": [
+      "12 synthetic trajectories only. No linked multimodal outcomes"
+    ],
+    "commands": [
+      "python -m scripts.v37_forecast"
+    ],
+    "changes": [
+      "ai/evaluation/v37/forecast.json"
+    ],
+    "tests": [
+      "python -m scripts.v37_forecast"
+    ],
+    "observed": "Median increment loses at all four horizons. State checks passed",
+    "statistics": "Median increment loses at all four horizons. State checks passed",
+    "evidence": [
+      "ai/evaluation/v37/forecast.json"
+    ],
+    "limitations": [
+      "12 synthetic trajectories only. No linked multimodal outcomes"
+    ],
+    "commits": [
+      "aed3f28"
+    ],
+    "engineering": "BLOCKED",
+    "research": "BLOCKED",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  },
+  {
+    "phase": 48,
+    "version": "37",
+    "objective": "SCENARIO SENSITIVITY ANALYSIS",
+    "status": "PARTIAL",
+    "previous": "90effe9",
+    "hypothesis": "SCENARIO SENSITIVITY ANALYSIS under the preserved research gates",
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 48",
+    "dependencies": [
+      "12 synthetic trajectories only. No linked multimodal outcomes"
+    ],
+    "commands": [
+      "python -m scripts.v37_forecast"
+    ],
+    "changes": [
+      "ai/evaluation/v37/forecast.json"
+    ],
+    "tests": [
+      "python -m scripts.v37_forecast"
+    ],
+    "observed": "Median increment loses at all four horizons. State checks passed",
+    "statistics": "Median increment loses at all four horizons. State checks passed",
+    "evidence": [
+      "ai/evaluation/v37/forecast.json"
+    ],
+    "limitations": [
+      "12 synthetic trajectories only. No linked multimodal outcomes"
+    ],
+    "commits": [
+      "aed3f28"
+    ],
+    "engineering": "PARTIAL",
+    "research": "PARTIAL",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  },
+  {
+    "phase": 49,
+    "version": "37",
+    "objective": "MULTIMODAL FEATURE ENCODERS",
+    "status": "PARTIAL",
+    "previous": "90effe9",
+    "hypothesis": "MULTIMODAL FEATURE ENCODERS under the preserved research gates",
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 49",
+    "dependencies": [
+      "12 synthetic trajectories only. No linked multimodal outcomes"
+    ],
+    "commands": [
+      "python -m scripts.v37_forecast"
+    ],
+    "changes": [
+      "ai/evaluation/v37/forecast.json"
+    ],
+    "tests": [
+      "python -m scripts.v37_forecast"
+    ],
+    "observed": "Median increment loses at all four horizons. State checks passed",
+    "statistics": "Median increment loses at all four horizons. State checks passed",
+    "evidence": [
+      "ai/evaluation/v37/forecast.json"
+    ],
+    "limitations": [
+      "12 synthetic trajectories only. No linked multimodal outcomes"
+    ],
+    "commits": [
+      "aed3f28"
+    ],
+    "engineering": "PARTIAL",
+    "research": "PARTIAL",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  },
+  {
+    "phase": 50,
+    "version": "37",
+    "objective": "PATIENT AND ENCOUNTER LINKAGE",
+    "status": "PARTIAL",
+    "previous": "90effe9",
+    "hypothesis": "PATIENT AND ENCOUNTER LINKAGE under the preserved research gates",
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 50",
+    "dependencies": [
+      "12 synthetic trajectories only. No linked multimodal outcomes"
+    ],
+    "commands": [
+      "python -m scripts.v37_forecast"
+    ],
+    "changes": [
+      "ai/evaluation/v37/forecast.json"
+    ],
+    "tests": [
+      "python -m scripts.v37_forecast"
+    ],
+    "observed": "Median increment loses at all four horizons. State checks passed",
+    "statistics": "Median increment loses at all four horizons. State checks passed",
+    "evidence": [
+      "ai/evaluation/v37/forecast.json"
+    ],
+    "limitations": [
+      "12 synthetic trajectories only. No linked multimodal outcomes"
+    ],
+    "commits": [
+      "aed3f28"
+    ],
+    "engineering": "PARTIAL",
+    "research": "PARTIAL",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  },
+  {
+    "phase": 51,
+    "version": "37",
+    "objective": "MULTIMODAL FUSION",
+    "status": "BLOCKED",
+    "previous": "90effe9",
+    "hypothesis": "MULTIMODAL FUSION under the preserved research gates",
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 51",
+    "dependencies": [
+      "12 synthetic trajectories only. No linked multimodal outcomes"
+    ],
+    "commands": [
+      "python -m scripts.v37_forecast"
+    ],
+    "changes": [
+      "ai/evaluation/v37/forecast.json"
+    ],
+    "tests": [
+      "python -m scripts.v37_forecast"
+    ],
+    "observed": "Median increment loses at all four horizons. State checks passed",
+    "statistics": "Median increment loses at all four horizons. State checks passed",
+    "evidence": [
+      "ai/evaluation/v37/forecast.json"
+    ],
+    "limitations": [
+      "12 synthetic trajectories only. No linked multimodal outcomes"
+    ],
+    "commits": [
+      "aed3f28"
+    ],
+    "engineering": "BLOCKED",
+    "research": "BLOCKED",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  },
+  {
+    "phase": 52,
+    "version": "37",
+    "objective": "DIGITAL TWIN EVALUATION",
+    "status": "COMPLETED",
+    "previous": "90effe9",
+    "hypothesis": "DIGITAL TWIN EVALUATION under the preserved research gates",
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 52",
+    "dependencies": [
+      "12 synthetic trajectories only. No linked multimodal outcomes"
+    ],
+    "commands": [
+      "python -m scripts.v37_forecast"
+    ],
+    "changes": [
+      "ai/evaluation/v37/forecast.json"
+    ],
+    "tests": [
+      "python -m scripts.v37_forecast"
+    ],
+    "observed": "Median increment loses at all four horizons. State checks passed",
+    "statistics": "Median increment loses at all four horizons. State checks passed",
+    "evidence": [
+      "ai/evaluation/v37/forecast.json"
+    ],
+    "limitations": [
+      "12 synthetic trajectories only. No linked multimodal outcomes"
+    ],
+    "commits": [
+      "aed3f28"
+    ],
+    "engineering": "COMPLETED",
+    "research": "PARTIAL",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  }
+]

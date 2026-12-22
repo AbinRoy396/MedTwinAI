@@ -1,0 +1,470 @@
+[
+  {
+    "phase": 27,
+    "version": "36",
+    "objective": "REPRODUCIBLE TRAINING FRAMEWORK",
+    "status": "PARTIAL",
+    "previous": "90effe9",
+    "hypothesis": "REPRODUCIBLE TRAINING FRAMEWORK under the preserved research gates",
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 27",
+    "dependencies": [
+      "Separate development endpoint. No new independent cohorts"
+    ],
+    "commands": [
+      "python -m scripts.v36_compare"
+    ],
+    "changes": [
+      "ai/evaluation/v36/mortality.json"
+    ],
+    "tests": [
+      "python -m scripts.v36_compare"
+    ],
+    "observed": "Grouped logistic comparison only. Delta AUROC .078, no follow-up",
+    "statistics": "Grouped logistic comparison only. Delta AUROC .078, no follow-up",
+    "evidence": [
+      "ai/evaluation/v36/mortality.json"
+    ],
+    "limitations": [
+      "Separate development endpoint. No new independent cohorts"
+    ],
+    "commits": [
+      "526651e"
+    ],
+    "engineering": "PARTIAL",
+    "research": "PARTIAL",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  },
+  {
+    "phase": 28,
+    "version": "36",
+    "objective": "FEATURE ENGINEERING AND SELECTION",
+    "status": "PARTIAL",
+    "previous": "90effe9",
+    "hypothesis": "FEATURE ENGINEERING AND SELECTION under the preserved research gates",
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 28",
+    "dependencies": [
+      "Separate development endpoint. No new independent cohorts"
+    ],
+    "commands": [
+      "python -m scripts.v36_compare"
+    ],
+    "changes": [
+      "ai/evaluation/v36/mortality.json"
+    ],
+    "tests": [
+      "python -m scripts.v36_compare"
+    ],
+    "observed": "Grouped logistic comparison only. Delta AUROC .078, no follow-up",
+    "statistics": "Grouped logistic comparison only. Delta AUROC .078, no follow-up",
+    "evidence": [
+      "ai/evaluation/v36/mortality.json"
+    ],
+    "limitations": [
+      "Separate development endpoint. No new independent cohorts"
+    ],
+    "commits": [
+      "526651e"
+    ],
+    "engineering": "PARTIAL",
+    "research": "PARTIAL",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  },
+  {
+    "phase": 29,
+    "version": "36",
+    "objective": "NESTED MODEL EVALUATION",
+    "status": "COMPLETED",
+    "previous": "90effe9",
+    "hypothesis": "NESTED MODEL EVALUATION under the preserved research gates",
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 29",
+    "dependencies": [
+      "Separate development endpoint. No new independent cohorts"
+    ],
+    "commands": [
+      "python -m scripts.v36_compare"
+    ],
+    "changes": [
+      "ai/evaluation/v36/mortality.json"
+    ],
+    "tests": [
+      "python -m scripts.v36_compare"
+    ],
+    "observed": "Grouped logistic comparison only. Delta AUROC .078, no follow-up",
+    "statistics": "Grouped logistic comparison only. Delta AUROC .078, no follow-up",
+    "evidence": [
+      "ai/evaluation/v36/mortality.json"
+    ],
+    "limitations": [
+      "Separate development endpoint. No new independent cohorts"
+    ],
+    "commits": [
+      "526651e"
+    ],
+    "engineering": "COMPLETED",
+    "research": "PARTIAL",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  },
+  {
+    "phase": 30,
+    "version": "36",
+    "objective": "IMBALANCE AND COST-SENSITIVE LEARNING",
+    "status": "PARTIAL",
+    "previous": "90effe9",
+    "hypothesis": "IMBALANCE AND COST-SENSITIVE LEARNING under the preserved research gates",
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 30",
+    "dependencies": [
+      "Separate development endpoint. No new independent cohorts"
+    ],
+    "commands": [
+      "python -m scripts.v36_compare"
+    ],
+    "changes": [
+      "ai/evaluation/v36/mortality.json"
+    ],
+    "tests": [
+      "python -m scripts.v36_compare"
+    ],
+    "observed": "Grouped logistic comparison only. Delta AUROC .078, no follow-up",
+    "statistics": "Grouped logistic comparison only. Delta AUROC .078, no follow-up",
+    "evidence": [
+      "ai/evaluation/v36/mortality.json"
+    ],
+    "limitations": [
+      "Separate development endpoint. No new independent cohorts"
+    ],
+    "commits": [
+      "526651e"
+    ],
+    "engineering": "PARTIAL",
+    "research": "PARTIAL",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  },
+  {
+    "phase": 31,
+    "version": "36",
+    "objective": "BOUNDED HYPERPARAMETER OPTIMIZATION",
+    "status": "COMPLETED",
+    "previous": "90effe9",
+    "hypothesis": "BOUNDED HYPERPARAMETER OPTIMIZATION under the preserved research gates",
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 31",
+    "dependencies": [
+      "Separate development endpoint. No new independent cohorts"
+    ],
+    "commands": [
+      "python -m scripts.v36_compare"
+    ],
+    "changes": [
+      "ai/evaluation/v36/mortality.json"
+    ],
+    "tests": [
+      "python -m scripts.v36_compare"
+    ],
+    "observed": "Grouped logistic comparison only. Delta AUROC .078, no follow-up",
+    "statistics": "Grouped logistic comparison only. Delta AUROC .078, no follow-up",
+    "evidence": [
+      "ai/evaluation/v36/mortality.json"
+    ],
+    "limitations": [
+      "Separate development endpoint. No new independent cohorts"
+    ],
+    "commits": [
+      "526651e"
+    ],
+    "engineering": "COMPLETED",
+    "research": "PARTIAL",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  },
+  {
+    "phase": 32,
+    "version": "36",
+    "objective": "ADVANCED TABULAR TRAINING",
+    "status": "PARTIAL",
+    "previous": "90effe9",
+    "hypothesis": "ADVANCED TABULAR TRAINING under the preserved research gates",
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 32",
+    "dependencies": [
+      "Separate development endpoint. No new independent cohorts"
+    ],
+    "commands": [
+      "python -m scripts.v36_compare"
+    ],
+    "changes": [
+      "ai/evaluation/v36/mortality.json"
+    ],
+    "tests": [
+      "python -m scripts.v36_compare"
+    ],
+    "observed": "Grouped logistic comparison only. Delta AUROC .078, no follow-up",
+    "statistics": "Grouped logistic comparison only. Delta AUROC .078, no follow-up",
+    "evidence": [
+      "ai/evaluation/v36/mortality.json"
+    ],
+    "limitations": [
+      "Separate development endpoint. No new independent cohorts"
+    ],
+    "commits": [
+      "526651e"
+    ],
+    "engineering": "PARTIAL",
+    "research": "PARTIAL",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  },
+  {
+    "phase": 33,
+    "version": "36",
+    "objective": "ECG DEEP LEARNING",
+    "status": "BLOCKED",
+    "previous": "90effe9",
+    "hypothesis": "ECG DEEP LEARNING under the preserved research gates",
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 33",
+    "dependencies": [
+      "Separate development endpoint. No new independent cohorts"
+    ],
+    "commands": [
+      "python -m scripts.v36_compare"
+    ],
+    "changes": [
+      "ai/evaluation/v36/mortality.json"
+    ],
+    "tests": [
+      "python -m scripts.v36_compare"
+    ],
+    "observed": "Grouped logistic comparison only. Delta AUROC .078, no follow-up",
+    "statistics": "Grouped logistic comparison only. Delta AUROC .078, no follow-up",
+    "evidence": [
+      "ai/evaluation/v36/mortality.json"
+    ],
+    "limitations": [
+      "Separate development endpoint. No new independent cohorts"
+    ],
+    "commits": [
+      "526651e"
+    ],
+    "engineering": "BLOCKED",
+    "research": "BLOCKED",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  },
+  {
+    "phase": 34,
+    "version": "36",
+    "objective": "MEDICAL IMAGING TRANSFER LEARNING",
+    "status": "BLOCKED",
+    "previous": "90effe9",
+    "hypothesis": "MEDICAL IMAGING TRANSFER LEARNING under the preserved research gates",
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 34",
+    "dependencies": [
+      "Separate development endpoint. No new independent cohorts"
+    ],
+    "commands": [
+      "python -m scripts.v36_compare"
+    ],
+    "changes": [
+      "ai/evaluation/v36/mortality.json"
+    ],
+    "tests": [
+      "python -m scripts.v36_compare"
+    ],
+    "observed": "Grouped logistic comparison only. Delta AUROC .078, no follow-up",
+    "statistics": "Grouped logistic comparison only. Delta AUROC .078, no follow-up",
+    "evidence": [
+      "ai/evaluation/v36/mortality.json"
+    ],
+    "limitations": [
+      "Separate development endpoint. No new independent cohorts"
+    ],
+    "commits": [
+      "526651e"
+    ],
+    "engineering": "BLOCKED",
+    "research": "BLOCKED",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  },
+  {
+    "phase": 35,
+    "version": "36",
+    "objective": "SEPSIS TEMPORAL MODELING",
+    "status": "BLOCKED",
+    "previous": "90effe9",
+    "hypothesis": "SEPSIS TEMPORAL MODELING under the preserved research gates",
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 35",
+    "dependencies": [
+      "Separate development endpoint. No new independent cohorts"
+    ],
+    "commands": [
+      "python -m scripts.v36_compare"
+    ],
+    "changes": [
+      "ai/evaluation/v36/mortality.json"
+    ],
+    "tests": [
+      "python -m scripts.v36_compare"
+    ],
+    "observed": "Grouped logistic comparison only. Delta AUROC .078, no follow-up",
+    "statistics": "Grouped logistic comparison only. Delta AUROC .078, no follow-up",
+    "evidence": [
+      "ai/evaluation/v36/mortality.json"
+    ],
+    "limitations": [
+      "Separate development endpoint. No new independent cohorts"
+    ],
+    "commits": [
+      "526651e"
+    ],
+    "engineering": "BLOCKED",
+    "research": "BLOCKED",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  },
+  {
+    "phase": 36,
+    "version": "36",
+    "objective": "SURVIVAL ANALYSIS",
+    "status": "PARTIAL",
+    "previous": "90effe9",
+    "hypothesis": "SURVIVAL ANALYSIS under the preserved research gates",
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 36",
+    "dependencies": [
+      "Separate development endpoint. No new independent cohorts"
+    ],
+    "commands": [
+      "python -m scripts.v36_compare"
+    ],
+    "changes": [
+      "ai/evaluation/v36/mortality.json"
+    ],
+    "tests": [
+      "python -m scripts.v36_compare"
+    ],
+    "observed": "Grouped logistic comparison only. Delta AUROC .078, no follow-up",
+    "statistics": "Grouped logistic comparison only. Delta AUROC .078, no follow-up",
+    "evidence": [
+      "ai/evaluation/v36/mortality.json"
+    ],
+    "limitations": [
+      "Separate development endpoint. No new independent cohorts"
+    ],
+    "commits": [
+      "526651e"
+    ],
+    "engineering": "PARTIAL",
+    "research": "PARTIAL",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  },
+  {
+    "phase": 37,
+    "version": "36",
+    "objective": "ENSEMBLE LEARNING",
+    "status": "BLOCKED",
+    "previous": "90effe9",
+    "hypothesis": "ENSEMBLE LEARNING under the preserved research gates",
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 37",
+    "dependencies": [
+      "Separate development endpoint. No new independent cohorts"
+    ],
+    "commands": [
+      "python -m scripts.v36_compare"
+    ],
+    "changes": [
+      "ai/evaluation/v36/mortality.json"
+    ],
+    "tests": [
+      "python -m scripts.v36_compare"
+    ],
+    "observed": "Grouped logistic comparison only. Delta AUROC .078, no follow-up",
+    "statistics": "Grouped logistic comparison only. Delta AUROC .078, no follow-up",
+    "evidence": [
+      "ai/evaluation/v36/mortality.json"
+    ],
+    "limitations": [
+      "Separate development endpoint. No new independent cohorts"
+    ],
+    "commits": [
+      "526651e"
+    ],
+    "engineering": "BLOCKED",
+    "research": "BLOCKED",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  },
+  {
+    "phase": 38,
+    "version": "36",
+    "objective": "CALIBRATION AND OPERATING POINTS",
+    "status": "PARTIAL",
+    "previous": "90effe9",
+    "hypothesis": "CALIBRATION AND OPERATING POINTS under the preserved research gates",
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 38",
+    "dependencies": [
+      "Separate development endpoint. No new independent cohorts"
+    ],
+    "commands": [
+      "python -m scripts.v36_compare"
+    ],
+    "changes": [
+      "ai/evaluation/v36/mortality.json"
+    ],
+    "tests": [
+      "python -m scripts.v36_compare"
+    ],
+    "observed": "Grouped logistic comparison only. Delta AUROC .078, no follow-up",
+    "statistics": "Grouped logistic comparison only. Delta AUROC .078, no follow-up",
+    "evidence": [
+      "ai/evaluation/v36/mortality.json"
+    ],
+    "limitations": [
+      "Separate development endpoint. No new independent cohorts"
+    ],
+    "commits": [
+      "526651e"
+    ],
+    "engineering": "PARTIAL",
+    "research": "PARTIAL",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  },
+  {
+    "phase": 39,
+    "version": "36",
+    "objective": "FINAL DEVELOPMENT CANDIDATE SELECTION",
+    "status": "COMPLETED",
+    "previous": "90effe9",
+    "hypothesis": "FINAL DEVELOPMENT CANDIDATE SELECTION under the preserved research gates",
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 39",
+    "dependencies": [
+      "Separate development endpoint. No new independent cohorts"
+    ],
+    "commands": [
+      "python -m scripts.v36_compare"
+    ],
+    "changes": [
+      "ai/evaluation/v36/mortality.json"
+    ],
+    "tests": [
+      "python -m scripts.v36_compare"
+    ],
+    "observed": "Grouped logistic comparison only. Delta AUROC .078, no follow-up",
+    "statistics": "Grouped logistic comparison only. Delta AUROC .078, no follow-up",
+    "evidence": [
+      "ai/evaluation/v36/mortality.json"
+    ],
+    "limitations": [
+      "Separate development endpoint. No new independent cohorts"
+    ],
+    "commits": [
+      "526651e"
+    ],
+    "engineering": "COMPLETED",
+    "research": "PARTIAL",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  }
+]

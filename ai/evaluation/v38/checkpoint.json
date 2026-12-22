@@ -1,0 +1,364 @@
+[
+  {
+    "phase": 53,
+    "version": "38",
+    "objective": "TABULAR EXPLAINABILITY",
+    "status": "PARTIAL",
+    "previous": "90effe9",
+    "hypothesis": "TABULAR EXPLAINABILITY under the preserved research gates",
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 53",
+    "dependencies": [
+      "No site generalization"
+    ],
+    "commands": [
+      "python -m scripts.v36_compare"
+    ],
+    "changes": [
+      "ai/evaluation/v38/reliability.json"
+    ],
+    "tests": [
+      "python -m scripts.v36_compare"
+    ],
+    "observed": "Coverage .867. Six out-of-range profiles. 32 positives withheld",
+    "statistics": "Coverage .867. Six out-of-range profiles. 32 positives withheld",
+    "evidence": [
+      "ai/evaluation/v38/reliability.json"
+    ],
+    "limitations": [
+      "No site generalization"
+    ],
+    "commits": [
+      "526651e"
+    ],
+    "engineering": "PARTIAL",
+    "research": "PARTIAL",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  },
+  {
+    "phase": 54,
+    "version": "38",
+    "objective": "FEATURE ABLATION",
+    "status": "PARTIAL",
+    "previous": "90effe9",
+    "hypothesis": "FEATURE ABLATION under the preserved research gates",
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 54",
+    "dependencies": [
+      "No site generalization"
+    ],
+    "commands": [
+      "python -m scripts.v36_compare"
+    ],
+    "changes": [
+      "ai/evaluation/v38/reliability.json"
+    ],
+    "tests": [
+      "python -m scripts.v36_compare"
+    ],
+    "observed": "Coverage .867. Six out-of-range profiles. 32 positives withheld",
+    "statistics": "Coverage .867. Six out-of-range profiles. 32 positives withheld",
+    "evidence": [
+      "ai/evaluation/v38/reliability.json"
+    ],
+    "limitations": [
+      "No site generalization"
+    ],
+    "commits": [
+      "526651e"
+    ],
+    "engineering": "PARTIAL",
+    "research": "PARTIAL",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  },
+  {
+    "phase": 55,
+    "version": "38",
+    "objective": "IMAGING EXPLAINABILITY",
+    "status": "NOT STARTED",
+    "previous": "90effe9",
+    "hypothesis": null,
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 55",
+    "dependencies": [],
+    "commands": [],
+    "changes": [],
+    "tests": [],
+    "observed": null,
+    "statistics": null,
+    "evidence": [],
+    "limitations": [],
+    "commits": [],
+    "engineering": "NOT STARTED",
+    "research": "NOT STARTED",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  },
+  {
+    "phase": 56,
+    "version": "38",
+    "objective": "ECG EXPLAINABILITY",
+    "status": "NOT STARTED",
+    "previous": "90effe9",
+    "hypothesis": null,
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 56",
+    "dependencies": [],
+    "commands": [],
+    "changes": [],
+    "tests": [],
+    "observed": null,
+    "statistics": null,
+    "evidence": [],
+    "limitations": [],
+    "commits": [],
+    "engineering": "NOT STARTED",
+    "research": "NOT STARTED",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  },
+  {
+    "phase": 57,
+    "version": "38",
+    "objective": "EXPLANATION QUALITY",
+    "status": "NOT STARTED",
+    "previous": "90effe9",
+    "hypothesis": null,
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 57",
+    "dependencies": [],
+    "commands": [],
+    "changes": [],
+    "tests": [],
+    "observed": null,
+    "statistics": null,
+    "evidence": [],
+    "limitations": [],
+    "commits": [],
+    "engineering": "NOT STARTED",
+    "research": "NOT STARTED",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  },
+  {
+    "phase": 58,
+    "version": "38",
+    "objective": "PROBABILITY RELIABILITY",
+    "status": "PARTIAL",
+    "previous": "90effe9",
+    "hypothesis": "PROBABILITY RELIABILITY under the preserved research gates",
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 58",
+    "dependencies": [
+      "No site generalization"
+    ],
+    "commands": [
+      "python -m scripts.v36_compare"
+    ],
+    "changes": [
+      "ai/evaluation/v38/reliability.json"
+    ],
+    "tests": [
+      "python -m scripts.v36_compare"
+    ],
+    "observed": "Coverage .867. Six out-of-range profiles. 32 positives withheld",
+    "statistics": "Coverage .867. Six out-of-range profiles. 32 positives withheld",
+    "evidence": [
+      "ai/evaluation/v38/reliability.json"
+    ],
+    "limitations": [
+      "No site generalization"
+    ],
+    "commits": [
+      "526651e"
+    ],
+    "engineering": "PARTIAL",
+    "research": "PARTIAL",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  },
+  {
+    "phase": 59,
+    "version": "38",
+    "objective": "CONFORMAL PREDICTION",
+    "status": "COMPLETED",
+    "previous": "90effe9",
+    "hypothesis": "CONFORMAL PREDICTION under the preserved research gates",
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 59",
+    "dependencies": [
+      "No site generalization"
+    ],
+    "commands": [
+      "python -m scripts.v36_compare"
+    ],
+    "changes": [
+      "ai/evaluation/v38/reliability.json"
+    ],
+    "tests": [
+      "python -m scripts.v36_compare"
+    ],
+    "observed": "Coverage .867. Six out-of-range profiles. 32 positives withheld",
+    "statistics": "Coverage .867. Six out-of-range profiles. 32 positives withheld",
+    "evidence": [
+      "ai/evaluation/v38/reliability.json"
+    ],
+    "limitations": [
+      "No site generalization"
+    ],
+    "commits": [
+      "526651e"
+    ],
+    "engineering": "COMPLETED",
+    "research": "PARTIAL",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  },
+  {
+    "phase": 60,
+    "version": "38",
+    "objective": "OUT-OF-DISTRIBUTION DETECTION",
+    "status": "PARTIAL",
+    "previous": "90effe9",
+    "hypothesis": "OUT-OF-DISTRIBUTION DETECTION under the preserved research gates",
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 60",
+    "dependencies": [
+      "No site generalization"
+    ],
+    "commands": [
+      "python -m scripts.v36_compare"
+    ],
+    "changes": [
+      "ai/evaluation/v38/reliability.json"
+    ],
+    "tests": [
+      "python -m scripts.v36_compare"
+    ],
+    "observed": "Coverage .867. Six out-of-range profiles. 32 positives withheld",
+    "statistics": "Coverage .867. Six out-of-range profiles. 32 positives withheld",
+    "evidence": [
+      "ai/evaluation/v38/reliability.json"
+    ],
+    "limitations": [
+      "No site generalization"
+    ],
+    "commits": [
+      "526651e"
+    ],
+    "engineering": "PARTIAL",
+    "research": "PARTIAL",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  },
+  {
+    "phase": 61,
+    "version": "38",
+    "objective": "SELECTIVE PREDICTION",
+    "status": "COMPLETED",
+    "previous": "90effe9",
+    "hypothesis": "SELECTIVE PREDICTION under the preserved research gates",
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 61",
+    "dependencies": [
+      "No site generalization"
+    ],
+    "commands": [
+      "python -m scripts.v36_compare"
+    ],
+    "changes": [
+      "ai/evaluation/v38/reliability.json"
+    ],
+    "tests": [
+      "python -m scripts.v36_compare"
+    ],
+    "observed": "Coverage .867. Six out-of-range profiles. 32 positives withheld",
+    "statistics": "Coverage .867. Six out-of-range profiles. 32 positives withheld",
+    "evidence": [
+      "ai/evaluation/v38/reliability.json"
+    ],
+    "limitations": [
+      "No site generalization"
+    ],
+    "commits": [
+      "526651e"
+    ],
+    "engineering": "COMPLETED",
+    "research": "PARTIAL",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  },
+  {
+    "phase": 62,
+    "version": "38",
+    "objective": "SUBGROUP RELIABILITY",
+    "status": "PARTIAL",
+    "previous": "90effe9",
+    "hypothesis": "SUBGROUP RELIABILITY under the preserved research gates",
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 62",
+    "dependencies": [
+      "No site generalization"
+    ],
+    "commands": [
+      "python -m scripts.v36_compare"
+    ],
+    "changes": [
+      "ai/evaluation/v38/reliability.json"
+    ],
+    "tests": [
+      "python -m scripts.v36_compare"
+    ],
+    "observed": "Coverage .867. Six out-of-range profiles. 32 positives withheld",
+    "statistics": "Coverage .867. Six out-of-range profiles. 32 positives withheld",
+    "evidence": [
+      "ai/evaluation/v38/reliability.json"
+    ],
+    "limitations": [
+      "No site generalization"
+    ],
+    "commits": [
+      "526651e"
+    ],
+    "engineering": "PARTIAL",
+    "research": "PARTIAL",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  },
+  {
+    "phase": 63,
+    "version": "38",
+    "objective": "MODEL AND DATA DRIFT",
+    "status": "NOT STARTED",
+    "previous": "90effe9",
+    "hypothesis": null,
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 63",
+    "dependencies": [],
+    "commands": [],
+    "changes": [],
+    "tests": [],
+    "observed": null,
+    "statistics": null,
+    "evidence": [],
+    "limitations": [],
+    "commits": [],
+    "engineering": "NOT STARTED",
+    "research": "NOT STARTED",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  },
+  {
+    "phase": 64,
+    "version": "38",
+    "objective": "AI SAFETY AND FAIL-CLOSED INFERENCE",
+    "status": "NOT STARTED",
+    "previous": "90effe9",
+    "hypothesis": null,
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 64",
+    "dependencies": [],
+    "commands": [],
+    "changes": [],
+    "tests": [],
+    "observed": null,
+    "statistics": null,
+    "evidence": [],
+    "limitations": [],
+    "commits": [],
+    "engineering": "NOT STARTED",
+    "research": "NOT STARTED",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  }
+]

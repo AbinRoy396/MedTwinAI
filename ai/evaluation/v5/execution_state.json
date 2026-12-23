@@ -1,0 +1,302 @@
+[
+  {
+    "id": 1,
+    "objective": "Repository synchronization",
+    "status": "PENDING"
+  },
+  {
+    "id": 2,
+    "objective": "Complete dependency recovery",
+    "status": "PENDING"
+  },
+  {
+    "id": 3,
+    "objective": "Complete 28-model inventory",
+    "status": "PENDING"
+  },
+  {
+    "id": 4,
+    "objective": "Technical inference recovery",
+    "status": "PENDING"
+  },
+  {
+    "id": 5,
+    "objective": "Backend defect elimination",
+    "status": "PENDING"
+  },
+  {
+    "id": 6,
+    "objective": "Automated regression recovery",
+    "status": "PENDING"
+  },
+  {
+    "id": 7,
+    "objective": "Engineering baseline",
+    "status": "PENDING"
+  },
+  {
+    "id": 8,
+    "objective": "Dataset audit",
+    "status": "PENDING"
+  },
+  {
+    "id": 9,
+    "objective": "Unified training framework",
+    "status": "PENDING"
+  },
+  {
+    "id": 10,
+    "objective": "Chronic kidney disease",
+    "status": "PENDING"
+  },
+  {
+    "id": 11,
+    "objective": "Diabetes",
+    "status": "PENDING"
+  },
+  {
+    "id": 12,
+    "objective": "Heart disease",
+    "status": "PENDING"
+  },
+  {
+    "id": 13,
+    "objective": "Liver disease",
+    "status": "PENDING"
+  },
+  {
+    "id": 14,
+    "objective": "Stroke",
+    "status": "PENDING"
+  },
+  {
+    "id": 15,
+    "objective": "Sepsis",
+    "status": "PENDING"
+  },
+  {
+    "id": 16,
+    "objective": "Statistical evaluation",
+    "status": "PENDING"
+  },
+  {
+    "id": 17,
+    "objective": "VinDr-PCXR integration",
+    "status": "PENDING"
+  },
+  {
+    "id": 18,
+    "objective": "Medical image preprocessing",
+    "status": "PENDING"
+  },
+  {
+    "id": 19,
+    "objective": "Pneumonia model recovery",
+    "status": "PENDING"
+  },
+  {
+    "id": 20,
+    "objective": "ECG signal processing",
+    "status": "PENDING"
+  },
+  {
+    "id": 21,
+    "objective": "ECG model improvement",
+    "status": "PENDING"
+  },
+  {
+    "id": 22,
+    "objective": "Imaging and ECG explainability",
+    "status": "PENDING"
+  },
+  {
+    "id": 23,
+    "objective": "Unified patient state",
+    "status": "PENDING"
+  },
+  {
+    "id": 24,
+    "objective": "Longitudinal state management",
+    "status": "PENDING"
+  },
+  {
+    "id": 25,
+    "objective": "Patient-specific baselines",
+    "status": "PENDING"
+  },
+  {
+    "id": 26,
+    "objective": "Digital twin forecasting",
+    "status": "PENDING"
+  },
+  {
+    "id": 27,
+    "objective": "Research scenario simulation",
+    "status": "PENDING"
+  },
+  {
+    "id": 28,
+    "objective": "Multimodal evidence integration",
+    "status": "PENDING"
+  },
+  {
+    "id": 29,
+    "objective": "Digital twin uncertainty",
+    "status": "PENDING"
+  },
+  {
+    "id": 30,
+    "objective": "Medication evidence reconstruction",
+    "status": "PENDING"
+  },
+  {
+    "id": 31,
+    "objective": "Medication safety engine",
+    "status": "PENDING"
+  },
+  {
+    "id": 32,
+    "objective": "Tabular explainability",
+    "status": "PENDING"
+  },
+  {
+    "id": 33,
+    "objective": "Calibration and confidence",
+    "status": "PENDING"
+  },
+  {
+    "id": 34,
+    "objective": "Out-of-distribution detection",
+    "status": "PENDING"
+  },
+  {
+    "id": 35,
+    "objective": "Selective prediction",
+    "status": "PENDING"
+  },
+  {
+    "id": 36,
+    "objective": "Data and model drift",
+    "status": "PENDING"
+  },
+  {
+    "id": 37,
+    "objective": "Centralized model management",
+    "status": "PENDING"
+  },
+  {
+    "id": 38,
+    "objective": "Inference orchestration",
+    "status": "PENDING"
+  },
+  {
+    "id": 39,
+    "objective": "GPU engineering",
+    "status": "PENDING"
+  },
+  {
+    "id": 40,
+    "objective": "Experiment tracking",
+    "status": "PENDING"
+  },
+  {
+    "id": 41,
+    "objective": "API completion",
+    "status": "PENDING"
+  },
+  {
+    "id": 42,
+    "objective": "Database engineering",
+    "status": "PENDING"
+  },
+  {
+    "id": 43,
+    "objective": "Performance optimization",
+    "status": "PENDING"
+  },
+  {
+    "id": 44,
+    "objective": "Defensive security review",
+    "status": "PENDING"
+  },
+  {
+    "id": 45,
+    "objective": "Input robustness",
+    "status": "PENDING"
+  },
+  {
+    "id": 46,
+    "objective": "Automated ML tests",
+    "status": "PENDING"
+  },
+  {
+    "id": 47,
+    "objective": "Unit and integration testing",
+    "status": "PENDING"
+  },
+  {
+    "id": 48,
+    "objective": "Coverage analysis",
+    "status": "PENDING"
+  },
+  {
+    "id": 49,
+    "objective": "Clean environment reproduction",
+    "status": "PENDING"
+  },
+  {
+    "id": 50,
+    "objective": "Continuous integration",
+    "status": "PENDING"
+  },
+  {
+    "id": 51,
+    "objective": "Original model evaluation",
+    "status": "PENDING"
+  },
+  {
+    "id": 52,
+    "objective": "Replacement candidate selection",
+    "status": "PENDING"
+  },
+  {
+    "id": 53,
+    "objective": "Independent dataset discovery",
+    "status": "PENDING"
+  },
+  {
+    "id": 54,
+    "objective": "Independent evaluation",
+    "status": "PENDING"
+  },
+  {
+    "id": 55,
+    "objective": "Complete application integration",
+    "status": "PENDING"
+  },
+  {
+    "id": 56,
+    "objective": "Remove incomplete functionality",
+    "status": "PENDING"
+  },
+  {
+    "id": 57,
+    "objective": "One-command local startup",
+    "status": "PENDING"
+  },
+  {
+    "id": 58,
+    "objective": "Final synthetic demonstration",
+    "status": "PENDING"
+  },
+  {
+    "id": 59,
+    "objective": "Code quality and maintenance",
+    "status": "PENDING"
+  },
+  {
+    "id": 60,
+    "objective": "Final engineering audit",
+    "status": "PENDING"
+  }
+]

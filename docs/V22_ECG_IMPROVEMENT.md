@@ -1,0 +1,2 @@
+# ECG stress test
+[400 reused PTB-XL subjects](../ai/evaluation/v22/ecg.json). Binary challenger at the locked cutoff missed 45 and produced 32 false positives. Zeroing channel four before preprocessing increased false positives to 183 with 196 flips. Zeroing the last second changed 29 calls. These diagnostic probes bypass quality selection offline. Reject incomplete signals and validate abstention on new devices before considering any change. No five-label inference or clinical interpretation. Diagnosis WITHHELD.

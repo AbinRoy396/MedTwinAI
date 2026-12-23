@@ -1,0 +1,488 @@
+{
+  "1": {
+    "hypotheses": "C H",
+    "failed": {
+      "https://archive.ics.uci.edu/static/public/336/data.csv": [
+        "specificity",
+        "auroc",
+        "no PR lift"
+      ]
+    },
+    "threshold": 0.5,
+    "panels": {
+      "1": {
+        "prevalence": 0.625,
+        "sensitivity": 0.992,
+        "specificity": 0.0,
+        "auroc": 0.32697333333333334,
+        "auprc": 0.5105034173735828,
+        "brier": 0.2867312931212647,
+        "ece_10_bins": 0.21347931319075894,
+        "n": 400,
+        "fn": 2,
+        "fp": 150
+      }
+    },
+    "next": "External CKD panel"
+  },
+  "3": {
+    "hypotheses": "F H",
+    "failed": {
+      "CheXpert v1.0": [
+        "Atelectasis/specificity",
+        "Atelectasis/auroc",
+        "Atelectasis/no PR lift",
+        "Cardiomegaly/sensitivity",
+        "Cardiomegaly/auroc",
+        "Consolidation/sensitivity",
+        "Consolidation/auroc",
+        "Edema/sensitivity",
+        "Edema/auroc",
+        "Pleural Effusion/specificity",
+        "Pleural Effusion/auroc",
+        "Pleural Effusion/no PR lift",
+        "Pneumonia/specificity",
+        "Pneumonia/auroc",
+        "Pneumothorax/sensitivity",
+        "Pneumothorax/auroc",
+        "Pneumothorax/no PR lift"
+      ]
+    },
+    "threshold": 0.5,
+    "panels": {
+      "3_Atelectasis": {
+        "prevalence": 0.3418803418803419,
+        "sensitivity": 1.0,
+        "specificity": 0.0,
+        "auroc": 0.4017857142857143,
+        "auprc": 0.2784192030429834,
+        "brier": 0.3557319283556931,
+        "ece_10_bins": 0.35982829306879616,
+        "n": 234,
+        "fn": 0,
+        "fp": 154
+      },
+      "3_Cardiomegaly": {
+        "prevalence": 0.2905982905982906,
+        "sensitivity": 0.0,
+        "specificity": 1.0,
+        "auroc": 0.593905031892275,
+        "auprc": 0.3728245729720216,
+        "brier": 0.23908626324660634,
+        "ece_10_bins": 0.18246193510344905,
+        "n": 234,
+        "fn": 68,
+        "fp": 0
+      },
+      "3_Consolidation": {
+        "prevalence": 0.14102564102564102,
+        "sensitivity": 0.0,
+        "specificity": 1.0,
+        "auroc": 0.6081712648876828,
+        "auprc": 0.22782368550395876,
+        "brier": 0.22082783561501296,
+        "ece_10_bins": 0.31613584206654477,
+        "n": 234,
+        "fn": 33,
+        "fp": 0
+      },
+      "3_Edema": {
+        "prevalence": 0.19230769230769232,
+        "sensitivity": 0.0,
+        "specificity": 1.0,
+        "auroc": 0.618694885361552,
+        "auprc": 0.25890017156790607,
+        "brier": 0.22467297392325392,
+        "ece_10_bins": 0.2642062556030404,
+        "n": 234,
+        "fn": 45,
+        "fp": 0
+      },
+      "3_Pleural Effusion": {
+        "prevalence": 0.2863247863247863,
+        "sensitivity": 1.0,
+        "specificity": 0.0,
+        "auroc": 0.3458754133523997,
+        "auprc": 0.2196417549529672,
+        "brier": 0.2621171930238476,
+        "ece_10_bins": 0.23922338139297616,
+        "n": 234,
+        "fn": 0,
+        "fp": 167
+      },
+      "3_Pneumonia": {
+        "prevalence": 0.03418803418803419,
+        "sensitivity": 1.0,
+        "specificity": 0.0,
+        "auroc": 0.4922566371681416,
+        "auprc": 0.039065282024675865,
+        "brier": 0.3703719067085087,
+        "ece_10_bins": 0.5808142097587259,
+        "n": 234,
+        "fn": 0,
+        "fp": 226
+      },
+      "3_Pneumothorax": {
+        "prevalence": 0.03418803418803419,
+        "sensitivity": 0.0,
+        "specificity": 1.0,
+        "auroc": 0.27101769911504425,
+        "auprc": 0.02484198430107852,
+        "brier": 0.2150725931066732,
+        "ece_10_bins": 0.4265390631989536,
+        "n": 234,
+        "fn": 8,
+        "fp": 0
+      }
+    },
+    "next": "Secure labeled training images"
+  },
+  "4": {
+    "hypotheses": "C H",
+    "failed": {
+      "https://openml.org/data/v1/download/37/diabetes.arff": [
+        "specificity",
+        "auroc",
+        "no PR lift"
+      ]
+    },
+    "threshold": 0.5,
+    "panels": {
+      "4": {
+        "prevalence": 0.3489583333333333,
+        "sensitivity": 1.0,
+        "specificity": 0.0,
+        "auroc": 0.5355522388059701,
+        "auprc": 0.3369079191153148,
+        "brier": 0.5494224531549005,
+        "ece_10_bins": 0.5695039746034024,
+        "n": 768,
+        "fn": 0,
+        "fp": 500
+      }
+    },
+    "next": "Separate Pima panel"
+  },
+  "9": {
+    "hypotheses": "B C H",
+    "failed": {
+      "UCI45 switzerland": [
+        "sensitivity",
+        "specificity",
+        "auroc"
+      ],
+      "UCI45 va": [
+        "sensitivity",
+        "auroc"
+      ]
+    },
+    "threshold": 0.5,
+    "panels": {
+      "9_switzerland": {
+        "prevalence": 0.9349593495934959,
+        "sensitivity": 0.6434782608695652,
+        "specificity": 0.5,
+        "auroc": 0.7315217391304348,
+        "auprc": 0.9760333756506568,
+        "brier": 0.23036224986790432,
+        "ece_10_bins": 0.3227267176203048,
+        "n": 123,
+        "fn": 41,
+        "fp": 4
+      },
+      "9_va": {
+        "prevalence": 0.7424242424242424,
+        "sensitivity": 0.6326530612244898,
+        "specificity": 0.7254901960784313,
+        "auroc": 0.7308256635987729,
+        "auprc": 0.8420696970920408,
+        "brier": 0.23837057032789521,
+        "ece_10_bins": 0.23222100660200587,
+        "n": 198,
+        "fn": 54,
+        "fp": 14
+      }
+    },
+    "next": "New keyed cardiac site"
+  },
+  "10": {
+    "hypotheses": "C H",
+    "failed": {
+      "https://archive.ics.uci.edu/static/public/225/data.csv": [
+        "sensitivity",
+        "auroc"
+      ]
+    },
+    "threshold": 0.5,
+    "panels": {
+      "10": {
+        "prevalence": 0.7135506003430532,
+        "sensitivity": 0.0,
+        "specificity": 1.0,
+        "auroc": 0.6121315062183326,
+        "auprc": 0.7723762449098781,
+        "brier": 0.3673385405046508,
+        "ece_10_bins": 0.41009681701231265,
+        "n": 583,
+        "fn": 416,
+        "fp": 0
+      }
+    },
+    "next": "Verify ILPD labs and targets"
+  },
+  "11": {
+    "hypotheses": "C E",
+    "failed": {
+      "https://archive.ics.uci.edu/static/public/225/data.csv": [
+        "sensitivity"
+      ]
+    },
+    "threshold": 0.7449999999999999,
+    "panels": {
+      "11": {
+        "prevalence": 0.7132867132867133,
+        "sensitivity": 0.5784313725490197,
+        "specificity": 0.9024390243902439,
+        "auroc": 0.7520325203252033,
+        "auprc": 0.9069389406428957,
+        "brier": 0.17301800172029394,
+        "ece_10_bins": 0.0939437564921001,
+        "n": 143,
+        "fn": 43,
+        "fp": 4
+      }
+    },
+    "next": "Improve recall on development data"
+  },
+  "19": {
+    "hypotheses": "B C H",
+    "failed": {
+      "UCI45 switzerland": [
+        "sensitivity",
+        "specificity",
+        "auroc"
+      ],
+      "UCI45 va": [
+        "sensitivity",
+        "auroc"
+      ]
+    },
+    "threshold": 0.5,
+    "panels": {
+      "19_switzerland": {
+        "prevalence": 0.9349593495934959,
+        "sensitivity": 0.591304347826087,
+        "specificity": 0.5,
+        "auroc": 0.6739130434782609,
+        "auprc": 0.9678344384992068,
+        "brier": 0.2616035235642327,
+        "ece_10_bins": 0.36751446743821997,
+        "n": 123,
+        "fn": 47,
+        "fp": 4
+      },
+      "19_va": {
+        "prevalence": 0.7424242424242424,
+        "sensitivity": 0.4897959183673469,
+        "specificity": 0.803921568627451,
+        "auroc": 0.7108176603974923,
+        "auprc": 0.8436715585248311,
+        "brier": 0.29747038417888083,
+        "ece_10_bins": 0.31967632725096645,
+        "n": 198,
+        "fn": 75,
+        "fp": 10
+      }
+    },
+    "next": "Refit without full-data imputation"
+  },
+  "20": {
+    "hypotheses": "C H",
+    "failed": {
+      "PhysioNet 2019 B": [
+        "sensitivity",
+        "specificity",
+        "auroc"
+      ]
+    },
+    "threshold": 0.015,
+    "panels": {
+      "20": {
+        "prevalence": 0.005331302361005331,
+        "sensitivity": 0.42857142857142855,
+        "specificity": 0.8185298621745789,
+        "auroc": 0.7193174360096259,
+        "auprc": 0.014116952915385375,
+        "brier": 0.005324207692106091,
+        "ece_10_bins": 0.005525137425222453,
+        "n": 1313,
+        "fn": 4,
+        "fp": 237
+      }
+    },
+    "next": "Reduce missed events and alarms"
+  },
+  "21": {
+    "hypotheses": "E H",
+    "failed": {
+      "NHANES 2015-16": [
+        "specificity"
+      ],
+      "NHANES 2007-08": [
+        "specificity"
+      ],
+      "NHANES 2005-06": [
+        "specificity"
+      ]
+    },
+    "threshold": 0.03,
+    "panels": {
+      "21": {
+        "prevalence": 0.04147880973850315,
+        "sensitivity": 0.782608695652174,
+        "specificity": 0.6171213546566322,
+        "auroc": 0.7513190723546975,
+        "auprc": 0.09832801635056738,
+        "brier": 0.03885962861240877,
+        "ece_10_bins": 0.008040799364527056,
+        "n": 1109,
+        "fn": 10,
+        "fp": 407
+      }
+    },
+    "next": "Reduce historical false positives"
+  },
+  "23": {
+    "hypotheses": "C E I",
+    "failed": {
+      "UCI Early Stage Diabetes Risk Prediction": [
+        "specificity"
+      ]
+    },
+    "threshold": 0.14999999999999997,
+    "panels": {
+      "23": {
+        "prevalence": 0.638095238095238,
+        "sensitivity": 0.9552238805970149,
+        "specificity": 0.6052631578947368,
+        "auroc": 0.9579732914375491,
+        "auprc": 0.9799574890021853,
+        "brier": 0.08107352812612512,
+        "ece_10_bins": 0.11909170801574134,
+        "n": 105,
+        "fn": 3,
+        "fp": 15
+      }
+    },
+    "next": "Verify repeated profiles"
+  },
+  "25": {
+    "hypotheses": "E H I",
+    "failed": {
+      "PneumoniaMNIST 28": [
+        "specificity"
+      ]
+    },
+    "threshold": 0.5,
+    "panels": {
+      "25": {
+        "prevalence": 0.5924276169265034,
+        "sensitivity": 0.9661654135338346,
+        "specificity": 0.644808743169399,
+        "auroc": 0.9146020789679116,
+        "auprc": 0.9040053659981195,
+        "brier": 0.13041919093601856,
+        "ece_10_bins": 0.12332737270067498,
+        "n": 449,
+        "fn": 9,
+        "fp": 65
+      }
+    },
+    "next": "Independent radiograph panel"
+  },
+  "26": {
+    "hypotheses": "E H",
+    "failed": {
+      "PTB-XL 1.0.3": [
+        "sensitivity",
+        "auroc"
+      ],
+      "PTB-XL 1.0.3 new": [
+        "sensitivity",
+        "auroc"
+      ]
+    },
+    "threshold": 0.5,
+    "panels": {
+      "26": {
+        "prevalence": 0.5,
+        "sensitivity": 0.5833333333333334,
+        "specificity": 0.8333333333333334,
+        "auroc": 0.78125,
+        "auprc": 0.7830593865087293,
+        "brier": 0.22670303229412184,
+        "ece_10_bins": 0.16380560460189977,
+        "n": 48,
+        "fn": 10,
+        "fp": 4
+      }
+    },
+    "next": "Validate noise and misses"
+  },
+  "27": {
+    "hypotheses": "C H",
+    "failed": {
+      "PhysioNet 2019 hours <=48": [
+        "sensitivity",
+        "specificity",
+        "auroc"
+      ]
+    },
+    "threshold": 0.6099507782063838,
+    "panels": {
+      "27": {
+        "prevalence": 0.01109789932619897,
+        "sensitivity": 0.36428571428571427,
+        "specificity": 0.8537074148296593,
+        "auroc": 0.6379410249069568,
+        "auprc": 0.04584185949191925,
+        "brier": 0.2137073088910072,
+        "ece_10_bins": 0.4204790322704582,
+        "n": 12615,
+        "fn": 89,
+        "fp": 1825
+      }
+    },
+    "next": "Reduce hourly false alarms"
+  },
+  "28": {
+    "hypotheses": "E H",
+    "failed": {
+      "NHANES 2017-18": [
+        "sensitivity"
+      ],
+      "NHANES 2007-08": [
+        "sensitivity"
+      ],
+      "NHANES 2005-06": [
+        "sensitivity"
+      ]
+    },
+    "threshold": 0.6898679783160517,
+    "panels": {
+      "28": {
+        "prevalence": 0.03184713375796178,
+        "sensitivity": 0.36,
+        "specificity": 0.8644736842105263,
+        "auroc": 0.8156578947368421,
+        "auprc": 0.10401419707054316,
+        "brier": 0.19209524475834372,
+        "ece_10_bins": 0.3466339816587928,
+        "n": 785,
+        "fn": 16,
+        "fp": 103
+      }
+    },
+    "next": "Reduce missed historical cases"
+  }
+}

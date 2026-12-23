@@ -179,6 +179,9 @@ def grant_scope_for_request(method: str, path: str) -> str | None:
         return "medications:manage"
     if method == "POST" and path == "/digital-twin/{patient_id}/experimental-ecg":
         return "clinical_records:amend"
+    ecg_reviews = "/digital-twin/{patient_id}/experimental-ecg/{analysis_id}/reviews"
+    if path == ecg_reviews:
+        return "clinical_records:amend" if method == "POST" else "records:read"
     if path.startswith("/digital-twin/{patient_id}/experimental-"):
         return "records:read"
     if path == "/v2/patients/{patient_id}/research/heart-benchmark":

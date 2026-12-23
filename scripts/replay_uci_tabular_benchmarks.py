@@ -1,5 +1,8 @@
 """Replay fixed public tabular releases without fitting or changing artifacts."""
+import argparse
 import json
+from pathlib import Path
+from functools import partial
 
 from sklearn.metrics import (accuracy_score, average_precision_score, brier_score_loss,
                              confusion_matrix, f1_score, precision_score, roc_auc_score)
@@ -43,13 +46,24 @@ def benchmark(name, loader, model, expected):
     return output
 
 
-def main():
+def main(diabetes_path=None, ckd_path=None, liver_path=None, output=None):
     metrics = json.loads((MODEL_ROOT / "public_disease_metrics.json").read_text(encoding="utf-8"))
-    print(json.dumps([benchmark(name, loader, model(), metrics[name]) for name, loader, model in (
-        ("diabetes", diabetes, DiabetesModel), ("ckd", kidney, CKDModel),
-        ("liver_disease", liver, LiverDiseaseModel),
-    )], indent=2))
+    results = [benchmark(name, partial(loader, local=Path(local)) if local else loader, model(), metrics[name])
+        for name, loader, model, local in (
+        ("diabetes", diabetes, DiabetesModel, diabetes_path), ("ckd", kidney, CKDModel, ckd_path),
+        ("liver_disease", liver, LiverDiseaseModel, liver_path),
+    )]
+    text = json.dumps(results, indent=2)
+    if output:
+        Path(output).write_text(text + "\n", encoding="utf-8")
+    print(text)
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--diabetes", type=Path)
+    parser.add_argument("--ckd", type=Path)
+    parser.add_argument("--liver", type=Path)
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args()
+    main(args.diabetes, args.ckd, args.liver, args.output)

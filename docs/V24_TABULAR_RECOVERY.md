@@ -1,0 +1,3 @@
+# Grouped development
+
+Compare mean imputation plus indicators against median without flags, with nested score calibration. Two changes together prevent unique causal attribution. CKD Brier .0073 to .0052 and heart .1251 to .1211 each gained two correct calls (paired p .5). Neither establishes site transfer. Diabetes missed two additional positives despite identical accuracy. Liver specificity .0737 to .1158 still inadequate with three additional misses. Require lab units, collection process and endpoint review. [Intervals](../ai/evaluation/v24/) use available grouping keys. Identical profiles alone cannot guarantee subject separation.

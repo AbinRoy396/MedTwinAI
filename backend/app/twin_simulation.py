@@ -1,7 +1,8 @@
 """Patient-scoped research runs. The input snapshot is the digital twin vital series."""
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from hashlib import sha256
 import json
+from statistics import mean, stdev
 from typing import Callable, Literal
 from uuid import UUID, uuid4
 
@@ -9,7 +10,7 @@ from fastapi import APIRouter, FastAPI, HTTPException, Query, Request
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import text
 
-from ai.digital_twin.medical_history import chart_measurements
+from ai.digital_twin.medical_history import chart_measurements, utc
 from ai.digital_twin.models import VitalSign
 from . import postgres_store, workspace
 from .twin_forecast import egfr_series, forecast_egfr
@@ -19,7 +20,7 @@ Indicator = Literal["egfr", "glucose", "hba1c", "blood_pressure_systolic", "ldl_
                     "alt", "ast", "bilirubin", "oxygen_saturation", "respiratory_rate"]
 NOTICE = ("This scenario modifies mathematical trend assumptions only. It does not estimate "
           "treatment effects or predict individual clinical outcomes.")
-VERSION = "median_pairwise_slope/1.2"
+VERSION = "median_pairwise_slope/1.4"
 BASE = "/digital-twin/{patient_id}/experimental-simulation"
 
 
@@ -48,7 +49,89 @@ class Projection(BaseModel):
     points: list[Point]
 
 
+class PersonalBaseline(BaseModel):
+    """Descriptive within-profile variability. No reference range or clinical score."""
+    prior_count: int
+    prior_mean: float
+    prior_sd: float
+    latest_change: float
+    recent_three_mean: float
+    previous_gap_days: float
+    measurement_error: None = None
+    diagnostic_approval: Literal[False] = False
+
+
+def personal_baseline(series):
+    if len(series) < 4:
+        return None
+    stamps = [utc(t) for t, _ in series]
+    gaps = [(b - a).total_seconds() / 86400 for a, b in zip(stamps, stamps[1:])]
+    if min(gaps) < 1:
+        return None
+    prior = [v for _, v in series[:-1]]
+    center = mean(prior)
+    return PersonalBaseline(prior_count=len(prior), prior_mean=center, prior_sd=stdev(prior),
+                            latest_change=series[-1][1] - center,
+                            recent_three_mean=mean(v for _, v in series[-3:]),
+                            previous_gap_days=gaps[-1])
+
+
+class Evidence(BaseModel):
+    personal_baseline: PersonalBaseline | None = None
+    invalid_measurements: int | None = None
+    cutoff: datetime
+    days_since_reading: int | None = None
+    horizon_elapsed: bool | None = None
+    unavailable_at_cutoff: int
+    observed_span_days: int
+    longest_gap_days: int
+    horizon_exceeds_history: bool
+    calibrated: Literal[False] = False
+
+
+class TimelineEntry(BaseModel):
+    date: date
+    category: str
+
+
+def snapshot_events(chart, patient_id: str, cutoff: datetime) -> list[TimelineEntry]:
+    if chart.patient.patient_id != patient_id:
+        raise HTTPException(409, "Timeline identity mismatch")
+    entries = []
+    for event in chart.clinical_events:
+        if utc(event.recorded_at) <= cutoff and utc(event.occurred_at) <= cutoff:
+            entries.append(TimelineEntry(date=utc(event.occurred_at).date(),
+                                         category=event.event_type.value))
+    for med in chart.patient.current_medications:
+        if utc(med.recorded_at) > cutoff:
+            continue
+        for label, stamp in (("medication_start", med.started_at), ("medication_stop", med.stopped_at)):
+            if stamp and utc(stamp) <= cutoff:
+                entries.append(TimelineEntry(date=utc(stamp).date(), category=label))
+    return sorted(entries, key=lambda item: (item.date, item.category), reverse=True)[:30]
+
+
+class SnapshotSources(BaseModel):
+    version: Literal["chart/1"] = "chart/1"
+    measurement_days: int
+    medication_records: int
+    research_events: int
+    waveform_link: Literal["unverified"] = "unverified"
+    image_link: Literal["unverified"] = "unverified"
+
+
+def snapshot_sources(history: list[Reading], entries: list[TimelineEntry]) -> SnapshotSources:
+    return SnapshotSources(
+        measurement_days=len({utc(item.measured_at).date() for item in history}),
+        medication_records=sum(item.category.startswith("medication_") for item in entries),
+        research_events=sum(item.category == "prediction" for item in entries),
+    )
+
+
 class Result(BaseModel):
+    sources: SnapshotSources | None = None
+    timeline: list[TimelineEntry] | None = None
+    evidence: Evidence | None = None  # Earlier snapshots had no recorded cutoff.
     status: Literal["experimental", "insufficient_data"]
     unit: str
     history: list[Reading]
@@ -74,9 +157,18 @@ class Run(Summary):
     fingerprint: str
 
 
-def simulate(measurements: list[VitalSign], settings: Settings) -> Result:
+def simulate(measurements: list[VitalSign], settings: Settings, *, cutoff: datetime | None = None) -> Result:
     key = settings.indicator
     relevant = [m for m in measurements if m.vital_type.value == key]
+    total = len(relevant)
+    if cutoff is not None:
+        if cutoff.utcoffset() is None:
+            raise ValueError("A timezone-aware cutoff is required")
+        relevant = [m for m in relevant if all(isinstance(t, datetime) and t.utcoffset() is not None
+                    and utc(t) <= cutoff for t in (m.measured_at, m.recorded_at))]
+    available = len(relevant)
+    relevant = [m for m in relevant if type(m.value) in (int, float) and isinstance(m.unit, str)
+                and (cutoff is None or utc(m.measured_at) <= utc(m.recorded_at))]
     renal = key == "egfr"
     series = egfr_series(relevant) if renal else indicator_series(relevant, key)
     unit = "mL/min/1.73 m²" if renal else INDICATORS[key]["units"][0]
@@ -94,9 +186,23 @@ def simulate(measurements: list[VitalSign], settings: Settings) -> Result:
     baseline, reason = project(1.)
     alternative = baseline if reason else project(settings.slope_multiplier)[0]
     delta = None if reason else round(alternative.points[-1].estimate - baseline.points[-1].estimate, 2)
+    evidence = None
+    if cutoff is not None:
+        times = [utc(t) for t, _ in series]
+        span = (times[-1] - times[0]).days if times else 0
+        evidence = Evidence(cutoff=utc(cutoff), unavailable_at_cutoff=total-available,
+                            invalid_measurements=available-len(series),
+                            personal_baseline=personal_baseline(series),
+                            days_since_reading=(utc(cutoff)-times[-1]).days if times else None,
+                            horizon_elapsed=(baseline.points[-1].date <= utc(cutoff).date()
+                                             if baseline.points else None),
+                            observed_span_days=span,
+                            longest_gap_days=max(((b-a).days for a, b in zip(times, times[1:])), default=0),
+                            horizon_exceeds_history=settings.horizon_days > span)
     return Result(status="insufficient_data" if reason else "experimental", reason=reason, unit=unit,
+                  evidence=evidence,
                   history=[Reading(measured_at=t, value=v) for t, v in series],
-                  excluded=len(relevant)-len(series), baseline=baseline, alternative=alternative,
+                  excluded=total-len(series), baseline=baseline, alternative=alternative,
                   difference=delta, direction=None if reason else
                   "higher" if delta > 0 else "lower" if delta < 0 else "unchanged")
 
@@ -109,7 +215,12 @@ def mount_simulations(app: FastAPI, actor: Callable, timeline: Callable) -> None
     def create(patient_id: str, request: Request, payload: Settings) -> Run:
         with postgres_store.workspace_transaction(True, patient_id) as conn:
             username = actor(request, patient_id, roles)
-            result = simulate(chart_measurements(timeline(patient_id)), payload)
+            chart = timeline(patient_id)
+            cutoff = datetime.now(timezone.utc)
+            entries = snapshot_events(chart, patient_id, cutoff)
+            result = simulate(chart_measurements(chart), payload, cutoff=cutoff)
+            result.timeline = entries
+            result.sources = snapshot_sources(result.history, entries)
             fingerprint = sha256(json.dumps([payload.indicator, result.unit,
                 [r.model_dump(mode="json") for r in result.history]], sort_keys=True).encode()).hexdigest()
             row = conn.execute(text("""INSERT INTO medtwin_twin_simulations

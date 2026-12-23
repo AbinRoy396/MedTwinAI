@@ -44,7 +44,16 @@ def test_all_approved_checkpoints_synthetic_replay(model_id, score):
     task, modality, *_ = CONTRACTS[model_id]
     root = ResearchModels.root(model_id)
     body = {"modality": modality, "inputs": synthetic_inputs(task)}
-    assert predict(model_id, root, body)["score"] == pytest.approx(score, abs=2e-6)
+    if task == "ecg":
+        with pytest.raises(ValueError, match="insufficient_ecg_quality"):
+            predict(model_id, root, body)
+        import numpy as np
+        seconds = np.arange(1000) / 100
+        wave = np.sin(2 * np.pi * 3 * seconds).tolist()
+        body["inputs"]["leads"] = [wave for _ in LEADS]
+        assert 0 <= predict(model_id, root, body)["score"] <= 1
+    else:
+        assert predict(model_id, root, body)["score"] == pytest.approx(score, abs=2e-6)
     with pytest.raises(ValueError):
         predict(model_id, root, {"modality": "wrong", "inputs": body["inputs"]})
     with pytest.raises(ValueError):

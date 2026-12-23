@@ -1,0 +1,2 @@
+# Original artifacts
+[28 decisions and checksums](V22_MODEL_RESULTS.md). All matched. Prior execution probes covered 28 including synthetic cases. Technical 25 pass and 3 blocked. Adapters support two additional probability mappings only. Numerical 6 pass, 14 fail and 8 blocked. Independent 0 pass, 14 fail and 14 blocked. These failures retain adverse benchmark findings even where independence is uncertain.

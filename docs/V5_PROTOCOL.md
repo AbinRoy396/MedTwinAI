@@ -1,0 +1,8 @@
+# Development decisions before scoring
+
+V4.1 baseline 13714e8. Preserve all original contracts, V3.2 exclusions and v167_policy gates. Do not select an independent winner from these studies.
+
+1. Compare penalized logistic and shallow histogram boosting with L2 regularization on identical grouped folds. Select by inner Brier score. Choose the cutoff maximizing the smaller margin above the task sensitivity and specificity requirements, using only inner out-of-fold predictions. This tests whether simultaneous margins prevent recall collapse. Evaluate five outer folds. Exclude renal workup fields except recorded background and blood pressure. Prior-stroke classification only. For coronary disease use the same seven harmonized fields, outer site exclusion and worst training-site margins. No advance unless all applicable original screens pass. Require independent replication before accepting any candidate.
+2. Evaluate an exponentially smoothed level, previous-three mean, persistence and ridge trend at 7, 30, 60, 90 and 180 days on new synthetic daily histories with drift, oscillations and incomplete recording. Split by profile for 90% absolute residual intervals. Require lower MAE than persistence on every horizon and observed coverage at least .90 before further investigation.
+3. On exposed GRU development scores test a trailing two-of-three vote with six-hour cooldown. Reject fewer detections or any delayed previously detected stay.
+4. Compare the previous binary ECG reference and image classifier on new synthetic perturbations only where the model contract is pinned. Stress is engineering evidence. No clinical interpretation.

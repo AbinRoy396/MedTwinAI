@@ -1,0 +1,470 @@
+[
+  {
+    "phase": 65,
+    "version": "39",
+    "objective": "CENTRALIZED TRAINING PIPELINES",
+    "status": "PARTIAL",
+    "previous": "90effe9",
+    "hypothesis": "CENTRALIZED TRAINING PIPELINES under the preserved research gates",
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 65",
+    "dependencies": [
+      "No real distribution shift cohort or production validation"
+    ],
+    "commands": [
+      "python -m scripts.v39_evidence"
+    ],
+    "changes": [
+      "ai/evaluation/v39/development.json"
+    ],
+    "tests": [
+      "python -m scripts.v39_evidence"
+    ],
+    "observed": "Line-normalized evidence check and clean offline synthetic run passed",
+    "statistics": "Line-normalized evidence check and clean offline synthetic run passed",
+    "evidence": [
+      "ai/evaluation/v39/development.json"
+    ],
+    "limitations": [
+      "No real distribution shift cohort or production validation"
+    ],
+    "commits": [
+      "40ea3fd"
+    ],
+    "engineering": "PARTIAL",
+    "research": "PARTIAL",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  },
+  {
+    "phase": 66,
+    "version": "39",
+    "objective": "DATASET AND MODEL VERSIONING",
+    "status": "COMPLETED",
+    "previous": "90effe9",
+    "hypothesis": "DATASET AND MODEL VERSIONING under the preserved research gates",
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 66",
+    "dependencies": [
+      "No real distribution shift cohort or production validation"
+    ],
+    "commands": [
+      "python -m scripts.v39_evidence"
+    ],
+    "changes": [
+      "ai/evaluation/v39/development.json"
+    ],
+    "tests": [
+      "python -m scripts.v39_evidence"
+    ],
+    "observed": "Line-normalized evidence check and clean offline synthetic run passed",
+    "statistics": "Line-normalized evidence check and clean offline synthetic run passed",
+    "evidence": [
+      "ai/evaluation/v39/development.json"
+    ],
+    "limitations": [
+      "No real distribution shift cohort or production validation"
+    ],
+    "commits": [
+      "40ea3fd"
+    ],
+    "engineering": "COMPLETED",
+    "research": "PARTIAL",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  },
+  {
+    "phase": 67,
+    "version": "39",
+    "objective": "AUTOMATED EXPERIMENT TRACKING",
+    "status": "PARTIAL",
+    "previous": "90effe9",
+    "hypothesis": "AUTOMATED EXPERIMENT TRACKING under the preserved research gates",
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 67",
+    "dependencies": [
+      "No real distribution shift cohort or production validation"
+    ],
+    "commands": [
+      "python -m scripts.v39_evidence"
+    ],
+    "changes": [
+      "ai/evaluation/v39/development.json"
+    ],
+    "tests": [
+      "python -m scripts.v39_evidence"
+    ],
+    "observed": "Line-normalized evidence check and clean offline synthetic run passed",
+    "statistics": "Line-normalized evidence check and clean offline synthetic run passed",
+    "evidence": [
+      "ai/evaluation/v39/development.json"
+    ],
+    "limitations": [
+      "No real distribution shift cohort or production validation"
+    ],
+    "commits": [
+      "40ea3fd"
+    ],
+    "engineering": "PARTIAL",
+    "research": "PARTIAL",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  },
+  {
+    "phase": 68,
+    "version": "39",
+    "objective": "MODEL ARTIFACT MANAGEMENT",
+    "status": "PARTIAL",
+    "previous": "90effe9",
+    "hypothesis": "MODEL ARTIFACT MANAGEMENT under the preserved research gates",
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 68",
+    "dependencies": [
+      "No real distribution shift cohort or production validation"
+    ],
+    "commands": [
+      "python -m scripts.v39_evidence"
+    ],
+    "changes": [
+      "ai/evaluation/v39/development.json"
+    ],
+    "tests": [
+      "python -m scripts.v39_evidence"
+    ],
+    "observed": "Line-normalized evidence check and clean offline synthetic run passed",
+    "statistics": "Line-normalized evidence check and clean offline synthetic run passed",
+    "evidence": [
+      "ai/evaluation/v39/development.json"
+    ],
+    "limitations": [
+      "No real distribution shift cohort or production validation"
+    ],
+    "commits": [
+      "40ea3fd"
+    ],
+    "engineering": "PARTIAL",
+    "research": "PARTIAL",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  },
+  {
+    "phase": 69,
+    "version": "39",
+    "objective": "ENVIRONMENT REPRODUCIBILITY",
+    "status": "PARTIAL",
+    "previous": "90effe9",
+    "hypothesis": "ENVIRONMENT REPRODUCIBILITY under the preserved research gates",
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 69",
+    "dependencies": [
+      "No real distribution shift cohort or production validation"
+    ],
+    "commands": [
+      "python -m scripts.v39_evidence"
+    ],
+    "changes": [
+      "ai/evaluation/v39/development.json"
+    ],
+    "tests": [
+      "python -m scripts.v39_evidence"
+    ],
+    "observed": "Line-normalized evidence check and clean offline synthetic run passed",
+    "statistics": "Line-normalized evidence check and clean offline synthetic run passed",
+    "evidence": [
+      "ai/evaluation/v39/development.json"
+    ],
+    "limitations": [
+      "No real distribution shift cohort or production validation"
+    ],
+    "commits": [
+      "40ea3fd"
+    ],
+    "engineering": "PARTIAL",
+    "research": "PARTIAL",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  },
+  {
+    "phase": 70,
+    "version": "39",
+    "objective": "GPU OPTIMIZATION",
+    "status": "PARTIAL",
+    "previous": "90effe9",
+    "hypothesis": "GPU OPTIMIZATION under the preserved research gates",
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 70",
+    "dependencies": [
+      "Synthetic evidence only"
+    ],
+    "commands": [
+      "python -m scripts.v38_stability"
+    ],
+    "changes": [
+      "ai/evaluation/v38/stability.json"
+    ],
+    "tests": [
+      "python -m scripts.v38_stability"
+    ],
+    "observed": "Synthetic CPU attribution and GPU parity. No threshold flips",
+    "statistics": "Synthetic CPU attribution and GPU parity. No threshold flips",
+    "evidence": [
+      "ai/evaluation/v38/stability.json"
+    ],
+    "limitations": [
+      "Synthetic evidence only"
+    ],
+    "commits": [
+      "c3281b8"
+    ],
+    "engineering": "PARTIAL",
+    "research": "PARTIAL",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  },
+  {
+    "phase": 71,
+    "version": "39",
+    "objective": "CPU/GPU CONSISTENCY",
+    "status": "COMPLETED",
+    "previous": "90effe9",
+    "hypothesis": "CPU/GPU CONSISTENCY under the preserved research gates",
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 71",
+    "dependencies": [
+      "Synthetic evidence only"
+    ],
+    "commands": [
+      "python -m scripts.v38_stability"
+    ],
+    "changes": [
+      "ai/evaluation/v38/stability.json"
+    ],
+    "tests": [
+      "python -m scripts.v38_stability"
+    ],
+    "observed": "Synthetic CPU attribution and GPU parity. No threshold flips",
+    "statistics": "Synthetic CPU attribution and GPU parity. No threshold flips",
+    "evidence": [
+      "ai/evaluation/v38/stability.json"
+    ],
+    "limitations": [
+      "Synthetic evidence only"
+    ],
+    "commits": [
+      "c3281b8"
+    ],
+    "engineering": "COMPLETED",
+    "research": "PARTIAL",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  },
+  {
+    "phase": 72,
+    "version": "39",
+    "objective": "BATCH INFERENCE OPTIMIZATION",
+    "status": "PARTIAL",
+    "previous": "90effe9",
+    "hypothesis": "BATCH INFERENCE OPTIMIZATION under the preserved research gates",
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 72",
+    "dependencies": [
+      "Synthetic evidence only"
+    ],
+    "commands": [
+      "python -m scripts.v38_stability"
+    ],
+    "changes": [
+      "ai/evaluation/v38/stability.json"
+    ],
+    "tests": [
+      "python -m scripts.v38_stability"
+    ],
+    "observed": "Synthetic CPU attribution and GPU parity. No threshold flips",
+    "statistics": "Synthetic CPU attribution and GPU parity. No threshold flips",
+    "evidence": [
+      "ai/evaluation/v38/stability.json"
+    ],
+    "limitations": [
+      "Synthetic evidence only"
+    ],
+    "commits": [
+      "c3281b8"
+    ],
+    "engineering": "PARTIAL",
+    "research": "PARTIAL",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  },
+  {
+    "phase": 73,
+    "version": "39",
+    "objective": "MODEL LOADING AND CACHING",
+    "status": "PARTIAL",
+    "previous": "90effe9",
+    "hypothesis": "MODEL LOADING AND CACHING under the preserved research gates",
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 73",
+    "dependencies": [
+      "Check head CI for database and deployment-environment tests"
+    ],
+    "commands": [
+      "scripts/v3_demo.ps1 and targeted pytest commands in docs/V4_TEST_RESULTS.md"
+    ],
+    "changes": [
+      "docs/V4_TEST_RESULTS.md"
+    ],
+    "tests": [
+      "scripts/v3_demo.ps1 and targeted pytest commands in docs/V4_TEST_RESULTS.md"
+    ],
+    "observed": "59 passed, 1 skipped. Optional 13 passed. Six browser passes",
+    "statistics": "59 passed, 1 skipped. Optional 13 passed. Six browser passes",
+    "evidence": [
+      "docs/V4_TEST_RESULTS.md"
+    ],
+    "limitations": [
+      "Check head CI for database and deployment-environment tests"
+    ],
+    "commits": [
+      "aed3f28"
+    ],
+    "engineering": "PARTIAL",
+    "research": "PARTIAL",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  },
+  {
+    "phase": 74,
+    "version": "39",
+    "objective": "BACKEND API RELIABILITY AND SECURITY",
+    "status": "PARTIAL",
+    "previous": "90effe9",
+    "hypothesis": "BACKEND API RELIABILITY AND SECURITY under the preserved research gates",
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 74",
+    "dependencies": [
+      "Check head CI for database and deployment-environment tests"
+    ],
+    "commands": [
+      "scripts/v3_demo.ps1 and targeted pytest commands in docs/V4_TEST_RESULTS.md"
+    ],
+    "changes": [
+      "docs/V4_TEST_RESULTS.md"
+    ],
+    "tests": [
+      "scripts/v3_demo.ps1 and targeted pytest commands in docs/V4_TEST_RESULTS.md"
+    ],
+    "observed": "59 passed, 1 skipped. Optional 13 passed. Six browser passes",
+    "statistics": "59 passed, 1 skipped. Optional 13 passed. Six browser passes",
+    "evidence": [
+      "docs/V4_TEST_RESULTS.md"
+    ],
+    "limitations": [
+      "Check head CI for database and deployment-environment tests"
+    ],
+    "commits": [
+      "aed3f28"
+    ],
+    "engineering": "PARTIAL",
+    "research": "PARTIAL",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  },
+  {
+    "phase": 75,
+    "version": "39",
+    "objective": "AUTOMATED ML REGRESSION TESTING",
+    "status": "COMPLETED",
+    "previous": "90effe9",
+    "hypothesis": "AUTOMATED ML REGRESSION TESTING under the preserved research gates",
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 75",
+    "dependencies": [
+      "No real distribution shift cohort or production validation"
+    ],
+    "commands": [
+      "python -m scripts.v39_evidence"
+    ],
+    "changes": [
+      "ai/evaluation/v39/development.json"
+    ],
+    "tests": [
+      "python -m scripts.v39_evidence"
+    ],
+    "observed": "Line-normalized evidence check and clean offline synthetic run passed",
+    "statistics": "Line-normalized evidence check and clean offline synthetic run passed",
+    "evidence": [
+      "ai/evaluation/v39/development.json"
+    ],
+    "limitations": [
+      "No real distribution shift cohort or production validation"
+    ],
+    "commits": [
+      "40ea3fd"
+    ],
+    "engineering": "COMPLETED",
+    "research": "PARTIAL",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  },
+  {
+    "phase": 76,
+    "version": "39",
+    "objective": "DATABASE INTEGRITY AND RECOVERY",
+    "status": "PARTIAL",
+    "previous": "90effe9",
+    "hypothesis": "DATABASE INTEGRITY AND RECOVERY under the preserved research gates",
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 76",
+    "dependencies": [
+      "Check head CI for database and deployment-environment tests"
+    ],
+    "commands": [
+      "GitHub Actions"
+    ],
+    "changes": [
+      "docs/V4_TEST_RESULTS.md"
+    ],
+    "tests": [
+      ".github/workflows/ci.yml"
+    ],
+    "observed": "See head CI migration, retention and restore jobs",
+    "statistics": "59 passed, 1 skipped. Optional 13 passed. Six browser passes",
+    "evidence": [
+      "docs/V4_TEST_RESULTS.md"
+    ],
+    "limitations": [
+      "Check head CI for database and deployment-environment tests"
+    ],
+    "commits": [
+      "aed3f28"
+    ],
+    "engineering": "PARTIAL",
+    "research": "PARTIAL",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  },
+  {
+    "phase": 77,
+    "version": "39",
+    "objective": "CLEAN-ENVIRONMENT REPRODUCIBILITY",
+    "status": "PARTIAL",
+    "previous": "90effe9",
+    "hypothesis": "CLEAN-ENVIRONMENT REPRODUCIBILITY under the preserved research gates",
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 77",
+    "dependencies": [
+      "No real distribution shift cohort or production validation"
+    ],
+    "commands": [
+      "python -m scripts.v39_evidence"
+    ],
+    "changes": [
+      "ai/evaluation/v39/development.json"
+    ],
+    "tests": [
+      "D:/MedTwinAI-v3/clean4/Scripts/python.exe -m scripts.v34_offline SelfTest"
+    ],
+    "observed": "Line-normalized evidence check and clean offline synthetic run passed",
+    "statistics": "Line-normalized evidence check and clean offline synthetic run passed",
+    "evidence": [
+      "ai/evaluation/v39/development.json"
+    ],
+    "limitations": [
+      "No real distribution shift cohort or production validation"
+    ],
+    "commits": [
+      "40ea3fd"
+    ],
+    "engineering": "PARTIAL",
+    "research": "PARTIAL",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  }
+]

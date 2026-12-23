@@ -46,7 +46,7 @@ from app.state_store import (
 )
 from ai.medication.medication_module import MedicationAssessmentInput as MedicationAssessmentServiceInput
 from ai.medication.medication_module import analyze_medication_assessment, recorded_allergy_matches as _recorded_allergy_matches
-from ai.medication.medication_ml import predict_medication_intelligence
+from ai.medication.verified_inference import MedicationEvidenceError, predict_medication_intelligence
 from ai.ehr.ingestion import EHRIngestionPipeline, parse_encounter_date
 
 from ai.diseases.models import (
@@ -161,6 +161,8 @@ app.add_middleware(
 
 @app.exception_handler(RequestValidationError)
 async def safe_validation_error(_: Request, exception: RequestValidationError):
+    if _.scope.get("route") and _.scope["route"].path.startswith("/digital-twin/{patient_id}/experimental-v15"):
+        return JSONResponse({"status":"validation_failure","detail":"Invalid research scenario."},status_code=422)
     if _.scope.get("route") and _.scope["route"].path.startswith("/digital-twin/{patient_id}/experimental-medication-screen"):
         return JSONResponse({"detail": "Invalid medication screen request."}, status_code=422)
     errors = [{key: error[key] for key in ("type", "loc", "msg")} for error in exception.errors()[:30]]
@@ -622,7 +624,9 @@ pneumonia_model = PneumoniaModel(); stroke_model = StrokeRiskModel(); sepsis_mod
 
 ecg_model = ECGModel(model_path=MODEL_ROOT / "ecg_model_ptbxl.pt") if IMAGING_AVAILABLE else None
 cxr_model = ChestXrayModel(model_path=MODEL_ROOT / "cxr_model_chexpert.pt") if IMAGING_AVAILABLE else None
-fusion_model = MultimodalFusionModel(model_path=MODEL_ROOT / "fusion_model_gbdt.joblib") if IMAGING_AVAILABLE else None
+# No independently linked outcomes for this artifact. Keep offline replay
+# separate from API startup, even when optional imaging libraries are installed.
+fusion_model = None
 report_summarizer = ReportSummarizer() if IMAGING_AVAILABLE else None
 ecg_report_summarizer = ECGReportSummarizer() if IMAGING_AVAILABLE else None
 radiology_report_summarizer = RadiologyReportSummarizer() if IMAGING_AVAILABLE else None
@@ -1200,8 +1204,10 @@ mount_safety(app, _phase11_actor)
 from .twin_simulation import mount_simulations
 from .ecg_api import mount_ecg
 from .medication_screen_api import mount_medication_screen
+from .benchmark_api import mount_benchmarks
 mount_ecg(app, _phase11_actor)
 mount_medication_screen(app, _phase11_actor)
+mount_benchmarks(app, _phase11_actor)
 mount_simulations(app, _phase11_actor, lambda patient: _convert_to_digital_twin(patient))
 
 
@@ -3191,7 +3197,14 @@ def medication_intelligence(payload: MedicationIntelligenceInput):
             labs=labs, vitals=labs, egfr=egfr, hepatic_impairment=hepatic,
             weight_kg=timeline.patient.weight_kg, previous_response=None,
         )
-    model_prediction = predict_medication_intelligence(baseline_payload)
+    try:
+        model_prediction = predict_medication_intelligence(baseline_payload)
+    except MedicationEvidenceError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="Medication model output withheld due to incomplete or invalid evidence. "
+                   "Rule-based assessment remains separate.",
+        ) from exc
 
     if assessment.contraindications or assessment.recorded_allergy_matches or assessment.interactions:
         recommendation = "Review the catalog findings with a clinician before making a medication decision."

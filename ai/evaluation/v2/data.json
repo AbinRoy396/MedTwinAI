@@ -1,0 +1,860 @@
+{
+  "qualifiers": {
+    "2": {
+      "source": {
+        "patient_ids": false,
+        "previously_examined": true,
+        "partitions": {
+          "train": {
+            "n": 300,
+            "duplicates": 0,
+            "ordered_profile_digest": "f6598f988c5825c4381aed2805ce0ebdd23f48ccf4a17ff9cff23f1ab187bdac"
+          },
+          "test": {
+            "n": 100,
+            "duplicates": 0,
+            "ordered_profile_digest": "a9989b0dd8b476db53d82ed19fa05d46b76a0d631ee8a4436f077a872ae65d68"
+          }
+        },
+        "intersections": {
+          "train_test": 0
+        },
+        "source_duplicates": 0,
+        "dataset": "https://archive.ics.uci.edu/static/public/336/data.csv",
+        "sha256": "0eeea8d17f5ad8792d854999d6ddf1602ec4e116616f6ccdfdaef0ba8109e694"
+      },
+      "artifact": "52a10f1174ae71be55fcc886a99b23976a14fc7f19de62a9c49aad57cda47b1d",
+      "features": [
+        "age",
+        "bp",
+        "sg",
+        "al",
+        "su",
+        "rbc",
+        "pc",
+        "pcc",
+        "ba",
+        "bgr",
+        "bu",
+        "sc",
+        "sod",
+        "pot",
+        "hemo",
+        "pcv",
+        "wc",
+        "rc",
+        "htn",
+        "dm",
+        "cad",
+        "appet",
+        "pe",
+        "ane"
+      ],
+      "labels": [
+        0,
+        1
+      ],
+      "threshold": 0.4699999999999999,
+      "replayed_decisions": "f5b0bb819c766caa90f68d51eda935dcb055b53806ceff4493874435f91d430d",
+      "observation_count": 100,
+      "external": "BLOCKED",
+      "performance": "PASS",
+      "evidence": "v170 replay"
+    },
+    "5": {
+      "source": {
+        "patient_ids": false,
+        "previously_examined": true,
+        "partitions": {
+          "train": {
+            "n": 576,
+            "duplicates": 0,
+            "ordered_profile_digest": "3dd27ff7c037124869eece4cf41c82b4bb373317254b27af90ebb1b0c86c26ad"
+          },
+          "test": {
+            "n": 192,
+            "duplicates": 0,
+            "ordered_profile_digest": "0244632ae793d640fcedb97541ecb24f5e87cfe8b9f83a9757ea4c70ae61eee4"
+          }
+        },
+        "intersections": {
+          "train_test": 0
+        },
+        "source_duplicates": 0,
+        "dataset": "https://openml.org/data/v1/download/37/diabetes.arff",
+        "sha256": "4eddd5b2b64679e8888348e306520a393d6a28e1ddc9643cfb76fc5d912d6d40"
+      },
+      "artifact": "b72caa8b0d95457018660d960ea22732eb941d090e6897ac194c9e85eb6d48c4",
+      "features": [
+        "pregnancies",
+        "glucose",
+        "blood_pressure",
+        "skin_thickness",
+        "insulin",
+        "bmi",
+        "diabetes_pedigree",
+        "age"
+      ],
+      "labels": [
+        0,
+        1
+      ],
+      "threshold": 0.29,
+      "replayed_decisions": "e81817b190351030e8458f858336f75ba252dffd11cf46f7b3899a6e2173319e",
+      "observation_count": 192,
+      "external": "BLOCKED",
+      "performance": "PASS",
+      "evidence": "v170 replay"
+    },
+    "8": {
+      "source": {
+        "patient_ids": false,
+        "previously_examined": true,
+        "partitions": {
+          "train": {
+            "n": 303,
+            "duplicates": 0,
+            "ordered_profile_digest": "8bcfbe8c9d8ce8db7ba35b5804f7d3c341643c70fb0be1b9c8fd75509978f2f3"
+          },
+          "test": {
+            "n": 293,
+            "duplicates": 1,
+            "ordered_profile_digest": "db3cdc75c83904f10bc2f76b71cf3816783bbde9d04c923132e2cb2c22568024"
+          }
+        },
+        "intersections": {
+          "train_test": 0
+        },
+        "excluded": 1,
+        "dataset": "https://archive.ics.uci.edu/ml/machine-learning-databases/heart-disease/processed.hungarian.data",
+        "sha256": "d1ad108f785768cd3d7e82dc522e6f5a61eea93cccfb3a46ee8076f73fc3d796"
+      },
+      "artifact": "afe78eea95333794b9b278a63020839b1ab09478838fffe0b190cb645aaa5006",
+      "features": [
+        "age",
+        "sex",
+        "cp",
+        "trestbps",
+        "chol",
+        "fbs",
+        "restecg"
+      ],
+      "labels": [
+        0,
+        1
+      ],
+      "threshold": 0.4749999999999999,
+      "replayed_decisions": "0798efc504e6f525d51a623c15d96709e19569e80de23f929e996e5004d6d2dd",
+      "observation_count": 293,
+      "external": "BLOCKED",
+      "performance": "PASS",
+      "evidence": "v170 replay"
+    },
+    "16": {
+      "source": {
+        "patient_ids": false,
+        "previously_examined": true,
+        "partitions": {
+          "train": {
+            "n": 4708,
+            "duplicates": 18,
+            "ordered_profile_digest": "26d586580313f094b17f98fe94d60c7f783bace91ac17f24c58d8a15317a4f1f"
+          },
+          "val": {
+            "n": 524,
+            "duplicates": 0,
+            "ordered_profile_digest": "ee29c68625a3049584e4aa2dc4a99502510eb913909627bb8a2a97366e6323fb"
+          },
+          "test": {
+            "n": 624,
+            "duplicates": 3,
+            "ordered_profile_digest": "d9ee874b109b16443ee8cd3418b2f4e2c287a9f29803269b92c3bcf7934e4bcc"
+          }
+        },
+        "intersections": {
+          "train_val": 8,
+          "train_test": 0,
+          "val_test": 0
+        },
+        "dataset": "PneumoniaMNIST 28",
+        "sha256": "e1792d3f03751cb101e99f19a63b3c1941436c988665f47853417b05be250cd8"
+      },
+      "artifact": "4236c5fc612e0e292e68a16a2daa66b7806a8dfec43cd1c42b08c043b6de3249",
+      "features": "28x28 grayscale, row-major flatten /255",
+      "labels": [
+        0,
+        1
+      ],
+      "threshold": 0.73,
+      "replayed_decisions": "2093c44fa3c4a04c18fc8a489d172f3e325ad07abeb95b8675943defdfbeca02",
+      "observation_count": 624,
+      "external": "BLOCKED",
+      "performance": "PASS",
+      "evidence": "v170 replay"
+    },
+    "22": {
+      "source": {
+        "patient_ids": false,
+        "previously_examined": true,
+        "partitions": {
+          "train": {
+            "n": 200,
+            "duplicates": 0,
+            "ordered_profile_digest": "fd881a5e1a90b5b181a2018fe3913ee2b425cdc619ca42463b814c52ab30d52c"
+          },
+          "val": {
+            "n": 100,
+            "duplicates": 0,
+            "ordered_profile_digest": "08358c1130c22be513471fa35d3703099f30ce538fa5713bc1f2cb0dd552b168"
+          },
+          "test": {
+            "n": 100,
+            "duplicates": 0,
+            "ordered_profile_digest": "06fd77e71d7134017577934611c7c84369120290e4769c5732da54132d09ff41"
+          }
+        },
+        "intersections": {
+          "train_val": 0,
+          "train_test": 0,
+          "val_test": 0
+        },
+        "dataset": "UCI Chronic Kidney Disease",
+        "sha256": "0eeea8d17f5ad8792d854999d6ddf1602ec4e116616f6ccdfdaef0ba8109e694"
+      },
+      "artifact": "a05e4a646262e61a8c10aa28ca03d9ac6b86f44ceb2966fe5a1614351b67d7f5",
+      "features": [
+        "age",
+        "bp",
+        "sg",
+        "al",
+        "su",
+        "rbc",
+        "pc",
+        "pcc",
+        "ba",
+        "bgr",
+        "bu",
+        "sc",
+        "sod",
+        "pot",
+        "hemo",
+        "pcv",
+        "wc",
+        "rc",
+        "htn",
+        "dm",
+        "cad",
+        "appet",
+        "pe",
+        "ane"
+      ],
+      "labels": [
+        0,
+        1
+      ],
+      "threshold": 0.42999999999999994,
+      "replayed_decisions": "ff348b88b033df3f80b446f778ceaa72507bd1c26b05eeea881f71473ec517d0",
+      "observation_count": 100,
+      "external": "BLOCKED",
+      "performance": "PASS",
+      "evidence": "v170 replay"
+    },
+    "24": {
+      "source": {
+        "patient_ids": false,
+        "previously_examined": true,
+        "partitions": {
+          "train": {
+            "n": 284,
+            "duplicates": 0,
+            "ordered_profile_digest": "56bc69d1214d65edb51a1b63210920e33b3660f66d4244d25b9d69a2bf1b1ba8"
+          },
+          "val": {
+            "n": 143,
+            "duplicates": 0,
+            "ordered_profile_digest": "9ccb5227a8c13aa932a12be20220dfdc530c379d2dde3d5790bb67a0a5491f56"
+          },
+          "test": {
+            "n": 143,
+            "duplicates": 0,
+            "ordered_profile_digest": "cebabcf4c7f1712efa785576457304347f0b1148c08c8a94f7fe2d8c40e74ec3"
+          }
+        },
+        "intersections": {
+          "train_val": 0,
+          "train_test": 0,
+          "val_test": 0
+        },
+        "dataset": "UCI Indian Liver Patient Dataset",
+        "sha256": "dbb065e6bf2b226b6d9c04f066ddc0b45173861dfb3a4df83f3710d3927ef5de"
+      },
+      "artifact": "a98361b63a409eb85efa7c9be42ec5db66d99c2c2cf67360f054d8b362b7fcbe",
+      "features": [
+        "age",
+        "gender",
+        "total_bilirubin",
+        "direct_bilirubin",
+        "alkaline_phosphotase",
+        "sgpt",
+        "sgot",
+        "total_proteins",
+        "albumin",
+        "ag_ratio"
+      ],
+      "labels": [
+        0,
+        1
+      ],
+      "threshold": 0.4499999999999999,
+      "replayed_decisions": "968c86981ce5c0ff45bc914dc7fe69c9d344424a1f3f02f1cbb9a92b26fb5154",
+      "observation_count": 143,
+      "external": "BLOCKED",
+      "performance": "PASS",
+      "evidence": "v170 replay"
+    }
+  },
+  "registry": {
+    "basis": "Previously scored v1.6.9 panels and v1.7.0 replications",
+    "warning": "Not an exhaustive training-data exposure inventory. All listed sources are previously examined and cannot be untouched confirmation cohorts.",
+    "datasets": [
+      {
+        "dataset": "CheXpert v1.0",
+        "model_ids": [
+          3
+        ],
+        "previously_scored": true,
+        "untouched_confirmation_eligible": false,
+        "patient_identity_verified_for_all": false,
+        "identity_limitations": [
+          3
+        ],
+        "observed_panel_sizes": [
+          234
+        ]
+      },
+      {
+        "dataset": "NHANES 2003-04",
+        "model_ids": [
+          21,
+          28
+        ],
+        "previously_scored": true,
+        "untouched_confirmation_eligible": false,
+        "patient_identity_verified_for_all": false,
+        "identity_limitations": [
+          21,
+          28
+        ],
+        "observed_panel_sizes": [
+          4353,
+          4353
+        ]
+      },
+      {
+        "dataset": "NHANES 2005-06",
+        "model_ids": [
+          21,
+          28
+        ],
+        "previously_scored": true,
+        "untouched_confirmation_eligible": false,
+        "patient_identity_verified_for_all": false,
+        "identity_limitations": [
+          21,
+          28
+        ],
+        "observed_panel_sizes": [
+          4452,
+          4452
+        ]
+      },
+      {
+        "dataset": "NHANES 2007-08",
+        "model_ids": [
+          21,
+          28
+        ],
+        "previously_scored": true,
+        "untouched_confirmation_eligible": false,
+        "patient_identity_verified_for_all": false,
+        "identity_limitations": [
+          21,
+          28
+        ],
+        "observed_panel_sizes": [
+          5689,
+          5689
+        ]
+      },
+      {
+        "dataset": "NHANES 2015-16",
+        "model_ids": [
+          21
+        ],
+        "previously_scored": true,
+        "untouched_confirmation_eligible": false,
+        "patient_identity_verified_for_all": false,
+        "identity_limitations": [
+          21
+        ],
+        "observed_panel_sizes": [
+          1109
+        ]
+      },
+      {
+        "dataset": "NHANES 2017-18",
+        "model_ids": [
+          28
+        ],
+        "previously_scored": true,
+        "untouched_confirmation_eligible": false,
+        "patient_identity_verified_for_all": false,
+        "identity_limitations": [
+          28
+        ],
+        "observed_panel_sizes": [
+          785
+        ]
+      },
+      {
+        "dataset": "PTB-XL 1.0.3",
+        "model_ids": [
+          26
+        ],
+        "previously_scored": true,
+        "untouched_confirmation_eligible": false,
+        "patient_identity_verified_for_all": false,
+        "identity_limitations": [
+          26
+        ],
+        "observed_panel_sizes": [
+          48
+        ]
+      },
+      {
+        "dataset": "PTB-XL 1.0.3 fold 10",
+        "model_ids": [
+          26
+        ],
+        "previously_scored": true,
+        "untouched_confirmation_eligible": false,
+        "patient_identity_verified_for_all": false,
+        "identity_limitations": [
+          26
+        ],
+        "observed_panel_sizes": [
+          400
+        ]
+      },
+      {
+        "dataset": "PTB-XL 1.0.3 new",
+        "model_ids": [
+          26
+        ],
+        "previously_scored": true,
+        "untouched_confirmation_eligible": false,
+        "patient_identity_verified_for_all": false,
+        "identity_limitations": [
+          26
+        ],
+        "observed_panel_sizes": [
+          192
+        ]
+      },
+      {
+        "dataset": "PhysioNet 2019 B",
+        "model_ids": [
+          20
+        ],
+        "previously_scored": true,
+        "untouched_confirmation_eligible": false,
+        "patient_identity_verified_for_all": false,
+        "identity_limitations": [
+          20
+        ],
+        "observed_panel_sizes": [
+          1313
+        ]
+      },
+      {
+        "dataset": "PhysioNet 2019 hours <=48",
+        "model_ids": [
+          27
+        ],
+        "previously_scored": true,
+        "untouched_confirmation_eligible": false,
+        "patient_identity_verified_for_all": false,
+        "identity_limitations": [
+          27
+        ],
+        "observed_panel_sizes": [
+          12615
+        ]
+      },
+      {
+        "dataset": "PneumoniaMNIST 28",
+        "model_ids": [
+          16,
+          25
+        ],
+        "previously_scored": true,
+        "untouched_confirmation_eligible": false,
+        "patient_identity_verified_for_all": false,
+        "identity_limitations": [
+          16,
+          25
+        ],
+        "observed_panel_sizes": [
+          624,
+          449
+        ]
+      },
+      {
+        "dataset": "UCI Chronic Kidney Disease",
+        "model_ids": [
+          22
+        ],
+        "previously_scored": true,
+        "untouched_confirmation_eligible": false,
+        "patient_identity_verified_for_all": false,
+        "identity_limitations": [
+          22
+        ],
+        "observed_panel_sizes": [
+          100
+        ]
+      },
+      {
+        "dataset": "UCI Early Stage Diabetes Risk Prediction",
+        "model_ids": [
+          23
+        ],
+        "previously_scored": true,
+        "untouched_confirmation_eligible": false,
+        "patient_identity_verified_for_all": false,
+        "identity_limitations": [
+          23
+        ],
+        "observed_panel_sizes": [
+          105
+        ]
+      },
+      {
+        "dataset": "UCI Indian Liver Patient Dataset",
+        "model_ids": [
+          24
+        ],
+        "previously_scored": true,
+        "untouched_confirmation_eligible": false,
+        "patient_identity_verified_for_all": false,
+        "identity_limitations": [
+          24
+        ],
+        "observed_panel_sizes": [
+          143
+        ]
+      },
+      {
+        "dataset": "UCI45 switzerland",
+        "model_ids": [
+          9,
+          19
+        ],
+        "previously_scored": true,
+        "untouched_confirmation_eligible": false,
+        "patient_identity_verified_for_all": false,
+        "identity_limitations": [
+          9,
+          19
+        ],
+        "observed_panel_sizes": [
+          123,
+          123
+        ]
+      },
+      {
+        "dataset": "UCI45 va",
+        "model_ids": [
+          9,
+          19
+        ],
+        "previously_scored": true,
+        "untouched_confirmation_eligible": false,
+        "patient_identity_verified_for_all": false,
+        "identity_limitations": [
+          9,
+          19
+        ],
+        "observed_panel_sizes": [
+          198,
+          198
+        ]
+      },
+      {
+        "dataset": "https://archive.ics.uci.edu/ml/machine-learning-databases/heart-disease/processed.hungarian.data",
+        "model_ids": [
+          8
+        ],
+        "previously_scored": true,
+        "untouched_confirmation_eligible": false,
+        "patient_identity_verified_for_all": false,
+        "identity_limitations": [
+          8
+        ],
+        "observed_panel_sizes": [
+          293
+        ]
+      },
+      {
+        "dataset": "https://archive.ics.uci.edu/static/public/225/data.csv",
+        "model_ids": [
+          10,
+          11
+        ],
+        "previously_scored": true,
+        "untouched_confirmation_eligible": false,
+        "patient_identity_verified_for_all": false,
+        "identity_limitations": [
+          10,
+          11
+        ],
+        "observed_panel_sizes": [
+          583,
+          143
+        ]
+      },
+      {
+        "dataset": "https://archive.ics.uci.edu/static/public/336/data.csv",
+        "model_ids": [
+          1,
+          2
+        ],
+        "previously_scored": true,
+        "untouched_confirmation_eligible": false,
+        "patient_identity_verified_for_all": false,
+        "identity_limitations": [
+          1,
+          2
+        ],
+        "observed_panel_sizes": [
+          400,
+          100
+        ]
+      },
+      {
+        "dataset": "https://openml.org/data/v1/download/37/diabetes.arff",
+        "model_ids": [
+          4,
+          5
+        ],
+        "previously_scored": true,
+        "untouched_confirmation_eligible": false,
+        "patient_identity_verified_for_all": false,
+        "identity_limitations": [
+          4,
+          5
+        ],
+        "observed_panel_sizes": [
+          768,
+          192
+        ]
+      }
+    ]
+  },
+  "source_hash_groups": {
+    "0eeea8d17f5ad8792d854999d6ddf1602ec4e116616f6ccdfdaef0ba8109e694": [
+      "1",
+      "2",
+      "22"
+    ],
+    "f56893bde2141ef2958a8a676179268738a41c69bbb189135c645e7ae882d20b": [
+      "3"
+    ],
+    "4eddd5b2b64679e8888348e306520a393d6a28e1ddc9643cfb76fc5d912d6d40": [
+      "4",
+      "5"
+    ],
+    "93807d9db86faa9b4f41339f02913f57f951bf69570e966522b9276cd65ed610": [
+      "6",
+      "26"
+    ],
+    "d1ad108f785768cd3d7e82dc522e6f5a61eea93cccfb3a46ee8076f73fc3d796": [
+      "8"
+    ],
+    "a74b7efa387bc9d108d7d0115d831fe9b414b29ae7124f331b622b4efa0427c8": [
+      "9"
+    ],
+    "e185aa7d493f97bcc19c257587aad16c7ad5226b5ec61facf75c7acfc9b33c92": [
+      "9",
+      "19"
+    ],
+    "dbb065e6bf2b226b6d9c04f066ddc0b45173861dfb3a4df83f3710d3927ef5de": [
+      "10",
+      "11",
+      "24"
+    ],
+    "e1792d3f03751cb101e99f19a63b3c1941436c988665f47853417b05be250cd8": [
+      "16",
+      "25"
+    ],
+    "f6bf14c5d2e939feccd78750da2542f131b78d80355ccf35f29554b1f03fcb97": [
+      "23"
+    ],
+    "fa58af96230e1e01c32a565efe40ca99dc77dba53666b072742350da494399ec": [
+      "27"
+    ],
+    "0f18b4c8ac3ed4ef1f784ef31dd89a31aece8914762fc4d71503dccd4e1b3da7": [
+      "28"
+    ]
+  },
+  "shared_manifest_only": {
+    "20,21": "dbf7aa9397868bfd5c00ec435f7a791991068b84fd5a16cf379b0e3e3d0a207e"
+  },
+  "prior_evidence_files": {
+    "ai/evaluation/v163_full_revalidation/artifact_checksums.json": "0e5ec9c7347bbca93b26ba8e919eeee66b28c8d057f2894b73face0cf5fc6865",
+    "ai/evaluation/v163_full_revalidation/calibration_results.json": "a6d08ae94d7bea9e0f15ea53d658cea3dfd9e65a814add67a8915eed33580f0b",
+    "ai/evaluation/v163_full_revalidation/confusion_matrices.json": "9e2089f87a8b46fcf76e7dc0863947286527fa3a528c539c5c98a1dbb380472f",
+    "ai/evaluation/v163_full_revalidation/dataset_provenance.json": "78b6ff966bcf375f8fad065e99d6d9c21324784677c01e468ffe4d33bf500282",
+    "ai/evaluation/v163_full_revalidation/fresh_evaluation_results.json": "c0245c3766bfe465e9956e44b51645a258bb3fab6808d0e92568e675c007ed32",
+    "ai/evaluation/v163_full_revalidation/model_improvement_experiments.json": "207e2ba53f8ad1f61fb9009b77918a351e38a44217a0ec1de7ea7a374060aa04",
+    "ai/evaluation/v163_full_revalidation/model_inventory.json": "f40aca688cc309dbf2067dd6f606b94b7296a0d75b4890e56220fecc271558f9",
+    "ai/evaluation/v163_full_revalidation/patient_overlap_checks.json": "9507c12dca3e4c3fbf505c38e7ba368e688d8bf2de7ccaa27cf86fe74d12d618",
+    "ai/evaluation/v163_full_revalidation/reproducibility_manifest.json": "00c830239666be1fc2b92a7ddb5bf9fccb5bd34702134898c63e1bf925a118ef",
+    "ai/evaluation/v164/ecg.json": "7e6959be753840cac12fe8278ff4b8dc6005d0ca8e6ba1636a0b33c6210a1608",
+    "ai/evaluation/v164/recovery.json": "e561c787671c58ae6ae7a16e01006567d6264b794b07c13c784b2e6d35a93656",
+    "ai/evaluation/v164/reproducibility.json": "927479af8ef4e17e64b617b61359137144f584a0d4cf82ad4c1ef2dd3a72c8ae",
+    "ai/evaluation/v164/stroke.json": "06e63c412325663fdb355d4fc8d6a161bac8690462799988483403ad726f9067",
+    "ai/evaluation/v165/candidates.json": "74b68794a8412d0a79fab96c4a11ddbfffe4532601ea23a8809d99d1b5192552",
+    "ai/evaluation/v165/inventory.json": "44f6e8536892c39f6ce03c694a8e851b59ee3e35b6cf8da04ed09ce0acefefc1",
+    "ai/evaluation/v165/manifest.json": "0adb2188c6ff77302967c974125af56ea8680c0233e6c0cada9635ee58bce5c1",
+    "ai/evaluation/v166/baseline_checksums.json": "0e5ec9c7347bbca93b26ba8e919eeee66b28c8d057f2894b73face0cf5fc6865",
+    "ai/evaluation/v166/blocker_resolution.json": "3ebed859ac6ca28ea25a77a9815bd660d029365323a930d73ad836ae0b424b07",
+    "ai/evaluation/v166/dependency_security.json": "29912d4d0fbd4aa814e599f17fa28808352ec89ddc04fe1549c9b1da3cbb4949",
+    "ai/evaluation/v166/ecg_late_arrivals.json": "c551d9441c62b7cc2a2b30e36e39d014eda746967bdb4dd5e5ff493ab537abfb",
+    "ai/evaluation/v166/ecg_robustness.json": "3cdbb63f579b49746c9d0d4a6df32024c45cc6a83e63532b23fbccc436eff3cd",
+    "ai/evaluation/v166/external_validation.json": "1ccaa209f1a5f5ffc384574f8d69b8a4083f443b9dd0341494ffc1c5bf8b4a69",
+    "ai/evaluation/v166/fresh_model_results.json": "0bde0af47f7f2a4a4450b183f3daa902b49c6edb213e095bfaf9f5a45130796a",
+    "ai/evaluation/v166/medication_fusion_evidence.json": "0815ab02c550060cb82003c5682d71097df5b2bcb7022fc5ef107570cdcb1041",
+    "ai/evaluation/v166/model_inventory.json": "f40aca688cc309dbf2067dd6f606b94b7296a0d75b4890e56220fecc271558f9",
+    "ai/evaluation/v166/model_recovery_experiments.json": "4db56bcc14ac0a198c6e066ea0d19170f4db417540749a11f2426b7c64c59e40",
+    "ai/evaluation/v166/reproducibility_manifest.json": "6f7308a8bed197968adebdffc4102c8f277e6892a0925eb2c30fa701b2eaee10",
+    "ai/evaluation/v166/risk_register.json": "8481cdcdfd63f91e77867d8271b2710280921803141945a1d013ef84d3385c74",
+    "ai/evaluation/v166/stroke_sepsis_validation.json": "9d0f5b87a87a9ccb7d5e78a7419acb3c4769079705d4e127bd9ca9972fb440b6",
+    "ai/evaluation/v167/additional_ecg.json": "bbc59dec25387ea4dc9eae7c8da58ab52d8e6f8ffac86a39da309d9703cc760b",
+    "ai/evaluation/v167/artifact_checksums.json": "0e5ec9c7347bbca93b26ba8e919eeee66b28c8d057f2894b73face0cf5fc6865",
+    "ai/evaluation/v167/cxr_stress.json": "deda47c407629ed06c5931e1bbc4663ea7bbeb2bb5599a67cb866d9ce3f4d523",
+    "ai/evaluation/v167/decisions.json": "9dc7e356e8e20b965152d013dba6fa2e2124cca8f8ec23184570b257ff0ae2b1",
+    "ai/evaluation/v167/external_validation.json": "33a6dc99eaff0e55740bf4c4cd5687b9edfd43795b8bd262b6937b32656af836",
+    "ai/evaluation/v167/fresh_evaluation_results.json": "0deea33997cec1d8951c0d9bbb44c9457f41b233a07f2e2b792b5e4874756452",
+    "ai/evaluation/v167/model_inventory.json": "f40aca688cc309dbf2067dd6f606b94b7296a0d75b4890e56220fecc271558f9",
+    "ai/evaluation/v167/model_recovery_experiments.json": "24ee352b0a73d07e33e37e28493d1c9a11fdfda2b4a8743b961752575769fda7",
+    "ai/evaluation/v167/prior_stroke.json": "a57222876827e61a28ea9d55161ee593c3c590896f4c00bfc5f5d58f9f28b3d2",
+    "ai/evaluation/v167/reproducibility_manifest.json": "60a014e84154247664d674a07c3ab9428bc370c978e64e91c26a840e77d13266",
+    "ai/evaluation/v168/artifact_checksums.json": "0e5ec9c7347bbca93b26ba8e919eeee66b28c8d057f2894b73face0cf5fc6865",
+    "ai/evaluation/v168/candidate_decision.json": "6dde5168f53cab2a7553b10eb4c76c774a31c4f05f74741a24dd82c38a06b3d3",
+    "ai/evaluation/v168/confirmation.json": "a264dd69ab431ee4764101181b22ca54f5759f2c39284eaa41099a5c2d66690f",
+    "ai/evaluation/v168/dataset_provenance.json": "fa5bbdc2cf07e20b7ed83683044350d8872e72c301938b341179d5bbd658bf6f",
+    "ai/evaluation/v168/decisions.json": "1db094280fa6fb91ae3fe7ba7860d4a0b44720b47d53eb09128ba9bb9295822d",
+    "ai/evaluation/v168/development_thresholds.json": "47316f5127cd43e4d22af82c9cade39c47d4df56a3792f8bbcee85a182c16f8f",
+    "ai/evaluation/v168/ecg_lock.json": "8962deb556bb30ed261ad356b5eb21b24a08badd9297f2e85fbaa5108a2d2c15",
+    "ai/evaluation/v168/exposed_sites.json": "c626b02792462f26c8eff3b9e5008b93a96b8573119b638fc3b8a6dee5756420",
+    "ai/evaluation/v168/fresh_evaluation_results.json": "aef21ab8ab8e946061e0a974f64e7281723f2ebf61ef8cdfd64a69cd5689a8a4",
+    "ai/evaluation/v168/new_ecg.json": "f5de58d63c69f996850ab10a1168495558284e0c94b7a298299cf172c537a261",
+    "ai/evaluation/v168/prior_stroke.json": "c0c1d0b75cfc14bf86e4ba0d910efe263a3b543aa4455ed7bbca8180ef16b52c",
+    "ai/evaluation/v168/replacement_experiments.json": "0cf415b6fcf8f13673c098d5a746122fd0e067c3c4efd38c811dfcdf2a980a35",
+    "ai/evaluation/v168/reproducibility_manifest.json": "1ae93bfe667b41ecabf5d548d42e46eaa030e53604d94204436d3d6552fe9d1d",
+    "ai/evaluation/v168/security.json": "d4eba0d8692cc8b20838b6fdf6ebb91c1327b0b3e3bea01d432e2ab6976b933b",
+    "ai/evaluation/v168/stroke_selection.json": "86ce7e0828e8e76efab3db6dbe13c2e08af4d6bd6ee7b53ee51048845f7a810f",
+    "ai/evaluation/v169/artifact_checksums.json": "0e5ec9c7347bbca93b26ba8e919eeee66b28c8d057f2894b73face0cf5fc6865",
+    "ai/evaluation/v169/cxr_stress.json": "44bc7a8c7e05257ec1172a9c4fd8c26a7504901c60140e572e20a8623824eaee",
+    "ai/evaluation/v169/dataset_provenance.json": "fa5bbdc2cf07e20b7ed83683044350d8872e72c301938b341179d5bbd658bf6f",
+    "ai/evaluation/v169/decisions.json": "7d9c7c94cebf25bc0e17d4f929cf9953df0ad7955217869ae499de14309783a1",
+    "ai/evaluation/v169/ecg_external.json": "082eefa9435b663c37b24d3790a25385486610b19f3280b0a6476368f43d123b",
+    "ai/evaluation/v169/ecg_replication.json": "07f5cf42812c0281a8f9fe08d4f80dcd8663f07a6b40bbe12236d5e6d15bc4f2",
+    "ai/evaluation/v169/environment.json": "a35bc49092a64d98a0443fe41fb6b82e446fcebe18eda44f488a0b45b80b2bcb",
+    "ai/evaluation/v169/exposed_heart.json": "402e4e4407a2158a6c905a9a229a33ea543656f94ea281f4bed5ea6617a20c77",
+    "ai/evaluation/v169/fresh_evaluation_results.json": "7550db34d940a01b5ece5b9b8a9e7acdb0c5f528d5460f2cd1fe7b3b3c7d81a3",
+    "ai/evaluation/v169/heart_transfer.json": "943a9837561a03b0987945eead3e98b6ea4b92c6cd33b4682b17263888a98866",
+    "ai/evaluation/v169/integrity_Linux.json": "2a45e91f64e9c543fb05c9e4d2c7cc69dab70119242b247097b8e6fd1c736cd7",
+    "ai/evaluation/v169/integrity_Windows.json": "b9ba32db6ac6d14ac978acf04214e48a3eb34ffe78fb18523f854335e291598e",
+    "ai/evaluation/v169/linux_audit.json": "284d5572938b7e2261a8f0807134bb85f087a3fc3526719c9f0a0f5b6b4abf6d",
+    "ai/evaluation/v169/operating_points.json": "4dfc6a8e3963d3305370c24115ff886293668609c1c2c9d5c9e13bb4f4a8e638",
+    "ai/evaluation/v169/prior_stroke.json": "aee3c9d615c325f84eef7a9dfb1d2e7ee0bab01adf02d1aa7398d9e83ae1f18e",
+    "ai/evaluation/v169/profile_trials.json": "739281e70b2de23dc2ced3be44d7ca44f65c0fff29b94ac5a0e2939872c200ca",
+    "ai/evaluation/v169/reproducibility_manifest.json": "106611ac3a751503ea66704dbfd9ce11fad5fdf2e0c25de374c85c1b0643caaa",
+    "ai/evaluation/v169/selection.json": "89a869b588b9eea7327b057133d30a0ae9ad0a404ebf1fa99e30e1552d8cd24e",
+    "ai/evaluation/v169/sepsis.json": "a28032346a8cc2cb6c908412db570c37760f05102fcf561b76630132d6f9c0b9",
+    "ai/evaluation/v169/source_search.json": "4ef0fef25682943236b7eb847adebf6384c2cb62db5643865a77f4c973c09938",
+    "ai/evaluation/v170/baseline.json": "2ef77a9ec912b7b3a10731dfe71067faf82d7387bb629bf902d25002edaa562e",
+    "ai/evaluation/v170/cnn.json": "fd12120dcedb1086c037af5fcd9f0807b50932e6f4f262fa07d0fc2f2073ecb8",
+    "ai/evaluation/v170/ecg.json": "9658bee73cad15376f46934e3e3993520af43b6007402c4c450c65f85e83e004",
+    "ai/evaluation/v170/gru.json": "72732e244eefe48dff8520330de80aa18263a9e19a3db5fe5bf9a9af39727a86",
+    "ai/evaluation/v170/nested.json": "c0340dab532c46a36e592097d3cbfbb1c17a453ae9c2fe97a51af7e0611f936b",
+    "ai/evaluation/v170/nested_statistics.json": "c085b4a61b3f2dc3eb16c6c7d18eebcf614d02f8c72e0d94ce05faf49e5ac625",
+    "ai/evaluation/v170/paired23.json": "83cc3debf68120c3c472bb1f600c4c67ffe6684564ccd0a54ec70e6632a149b9",
+    "ai/evaluation/v170/prior_stroke.json": "2b64daac540d6368802464e939f8fbc5b58dc90bf4ad1a719abe41f08811e24d",
+    "ai/evaluation/v170/replay.json": "9eba37e9606767d22c5e23b52d25f29a3229b10b561c784f158745a964c51947",
+    "ai/evaluation/v170/replication_statistics.json": "22f968f4f99fd7e5d8f8051bfada271bbdcf060bdc4c3c9efdce0d96f9597bcb",
+    "ai/evaluation/v170/statistics.json": "e83f3d11400763e99566e16b3b918facebc8a940fa3733cc0222cf4010a07e36"
+  },
+  "required_documents": {
+    "6": [
+      "training_exclusions",
+      "lead_order",
+      "sampling_rate",
+      "scp_adjudication"
+    ],
+    "7": [
+      "aligned_ecg",
+      "aligned_cxr",
+      "aligned_tabular",
+      "modality_mask",
+      "reference_outcome"
+    ],
+    "12": [
+      "dose",
+      "exposure_start",
+      "denominator",
+      "event_or_control",
+      "severity_review"
+    ],
+    "13": [
+      "drug_pair",
+      "coexposure_start",
+      "coexposure_end",
+      "independent_severity"
+    ],
+    "14": [
+      "treatment_start",
+      "dose",
+      "baseline",
+      "response",
+      "followup",
+      "censoring"
+    ],
+    "15": [
+      "presentation_time",
+      "presentation_features",
+      "reference_pneumonia"
+    ],
+    "17": [
+      "observation_window",
+      "availability_times",
+      "verified_onset_definition",
+      "prediction_horizon",
+      "followup"
+    ],
+    "18": [
+      "stroke_free_baseline",
+      "incident_event_review",
+      "followup",
+      "censoring",
+      "prediction_horizon"
+    ]
+  },
+  "near_duplicate_right_images": {
+    "train_val": 0,
+    "train_test": 0,
+    "val_test": 0
+  }
+}

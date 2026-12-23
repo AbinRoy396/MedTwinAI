@@ -1,0 +1,14 @@
+{
+  "16": {
+    "sha256": "4236c5fc612e0e292e68a16a2daa66b7806a8dfec43cd1c42b08c043b6de3249",
+    "threshold": 0.73
+  },
+  "25": {
+    "sha256": "6621f59fcb3c8719ad990bf1d3652e26cb203a78e6897a65f76da658ed82690d",
+    "threshold": 0.5
+  },
+  "cnn": {
+    "sha256": "a83461217c2e3d9cdb659c957df16c8b8faba5d3c2186f98b7bf42eb7319bacf",
+    "threshold": 0.34
+  }
+}

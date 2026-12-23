@@ -1,0 +1,19 @@
+# Verification
+
+Local Windows suite moved from 848 passed and 121 skipped at 69.1% to 864 passed, 121 skipped, 42 warnings in 77.45 seconds. Statements 6906/9848 (70.13%). Research routes 29% to 95%, drift 98%, longitudinal 94%, research state 91%, simulation 86%. [Machine receipt](../ai/evaluation/v5/test_summary.json) includes exact reasons. 88 skips need disposable PostgreSQL, others include authenticated storage, POSIX isolation, OCR, optional artifacts, PyTorch and DICOM. Docker unavailable locally.
+
+~~~powershell
+$env:MEDTWIN_STORAGE='json'
+$env:MEDTWIN_STATE_FILE="$env:TEMP/fixture-$([guid]::NewGuid()).json"
+python -m coverage run --source=backend/app -m pytest backend/tests -q -rs --disable-warnings
+python -m coverage json
+python -m scripts.v5_evidence
+~~~
+
+Coverage 7.10.7 in a separate tool directory. Optional offline replay, torch artifacts, V33, V24 and V25 transfer selections passed 41 tests. Fresh Python 3.12 demo dependencies passed pip check. Initial clean service and simulation subset passed 24 with one skip. Two native demo startup smoke runs passed. Separate runs overlap. Synthetic offline SelfTest passed. Hosted CI uses Linux Compose for migrations, authenticated tests, backup and restore and browser checks. Verify each revision separately on [PR #8](https://github.com/AbinRoy396/MedTwinAI/pull/8/checks).
+
+## Experiment reproduction
+
+Use a separate checkout with absent V5 output files for generation. Keep tracked receipts intact. Inspect local path constants before use. ML modules require existing approved development environments and previous inputs. Windows runs used D:/MedTwinAI-v2/env for study, candidate and temporal, D:/MedTwinAI-v21/gpu for stress. Execute python -m scripts.v5_study then scripts.v5_candidate and scripts.v5_temporal with the same module syntax. Set CUBLAS_WORKSPACE_CONFIG to :4096:8 before scripts.v5_stress. Use scripts.v5_source for the public archive. The default evidence command only checks aggregates. python -m scripts.v3_audit --originals verified 28 hashes locally.
+
+[Hosted run at 0b01a20](https://github.com/AbinRoy396/MedTwinAI/actions/runs/51250596561) passed the application job including startup probes, migration, restore, 88 PostgreSQL checks, one isolated check, 865 backend passes with 120 skips, eight browser passes and 123 authenticated passes with three skips. Suites overlap. Both evidence jobs failed on Windows separators in Linux paths. The correction stores forward slashes and checks portability before filesystem lookup.

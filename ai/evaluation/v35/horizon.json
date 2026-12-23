@@ -1,0 +1,10 @@
+{
+  "sha256": "f0739603e2f9573ffc7d509573cbf9bcb4cc889e4eea0f35a75bec68fc9163d7",
+  "n": 299,
+  "known": 256,
+  "early_censored": 43,
+  "deaths": 69,
+  "km_survival": 0.7626795340593714,
+  "groups": 250,
+  "independent": false
+}

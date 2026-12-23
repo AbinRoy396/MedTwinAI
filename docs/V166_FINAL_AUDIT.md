@@ -1,0 +1,9 @@
+# Research decision
+
+All 28 original artifacts verified. 14 research passes, six failures, eight blockers and zero execution errors. Twenty have usable benchmark evidence including the geographically separate heart panels. Nine reached 80% on the primary benchmark basis. No candidate is authorized. The fresh release ECG probe remains exploratory. The two contaminated Cleveland reconstructions document failure and are excluded from the accuracy table in favor of paired geographic comparisons.
+
+The [blocker file](../ai/evaluation/v166/blocker_resolution.json) binds each blocker to its artifact, contract and recovery attempts. Git history did not produce a release-linked ECG split. Patient-linked data require authorized access, such as the [MIMIC credentialing process](https://mimic.mit.edu/docs/faq/how-to-get-access.html), plus task-specific evidence. No credentialed data were accessed. No new medication adjudication or matched multimodal outcomes were available. Static pneumonia requires matched presentation features. Keep release stroke and sepsis blocked.
+
+Fresh NHANES replay evaluates historical status. Incident risk needs verified stroke-free baseline, dated incident events and censoring. The [sepsis replay](../ai/evaluation/v166/stroke_sepsis_validation.json) uses challenge labels, with a separate explicitly historical simulation of 605 false alerts over 12,615 hours. Neither provides verified clinical onset or prospective lead time. Require site-separated timestamped adjudication, six-hour event-free landmarks, delay and alert burden analysis before reassessment.
+
+Independent clinical review, quality adjudication, fully patched dependency compatibility, external cohorts, ethics and institutional authorization remain outstanding. Research only. No merge, tag, rollout or clinical approval.

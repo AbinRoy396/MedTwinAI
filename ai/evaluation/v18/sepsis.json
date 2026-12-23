@@ -1,0 +1,110 @@
+{
+  "dataset": "fa58af96230e1e01c32a565efe40ca99dc77dba53666b072742350da494399ec",
+  "split": "8007ba1c08361b25fde7ac1db62f4337520434917d3082eef29d8e46b3c8d509",
+  "sites": {
+    "A": {
+      "hourly": {
+        "accuracy": 0.8003172085646313,
+        "balanced_accuracy": 0.5498445969515134,
+        "sensitivity": 0.2926829268292683,
+        "specificity": 0.8070062670737587,
+        "precision": 0.019591836734693877,
+        "f1": 0.036725325172149964,
+        "auroc": 0.5658415084873972,
+        "auprc": 0.03604795113756212,
+        "brier": 0.24074069967617967,
+        "ece_10_bins": 0.4474023155774694,
+        "threshold": 0.6099507782063838,
+        "confusion_tn_fp_fn_tp": [
+          5022,
+          1201,
+          58,
+          24
+        ],
+        "sample_count": 6305,
+        "positive_count": 82,
+        "negative_count": 6223,
+        "fp": 1201,
+        "fn": 58,
+        "prevalence": 0.013005551149881047,
+        "majority": 0.986994448850119,
+        "mean_probability": 0.4604078667273504,
+        "negative_class": {
+          "recall": 0.8070062670737587,
+          "precision": 0.9885826771653543,
+          "f1": 0.8886136423958241
+        },
+        "score_range": [
+          0.00729188473817061,
+          0.9866505641758383
+        ],
+        "accuracy_ci95": [
+          0.7644757065665918,
+          0.8316903598516583
+        ],
+        "uncertainty_unit": "subject"
+      },
+      "positive_stays": 9,
+      "detected_stays": 4,
+      "alert_count": 375,
+      "false_alerts": 370,
+      "false_per_patient_day": 1.408406026962728,
+      "alert_precision": 0.013333333333333334,
+      "event_sensitivity": 0.4444444444444444,
+      "median_hours_after_first_positive_label": 2.5,
+      "clinical_lead_time": null
+    },
+    "B": {
+      "hourly": {
+        "accuracy": 0.8961965134706814,
+        "balanced_accuracy": 0.6828545899794825,
+        "sensitivity": 0.46551724137931033,
+        "specificity": 0.9001919385796545,
+        "precision": 0.041474654377880185,
+        "f1": 0.076163610719323,
+        "auroc": 0.7128739493017406,
+        "auprc": 0.08794946120370722,
+        "brier": 0.18669533917618736,
+        "ece_10_bins": 0.3935770827854013,
+        "threshold": 0.6099507782063838,
+        "confusion_tn_fp_fn_tp": [
+          5628,
+          624,
+          31,
+          27
+        ],
+        "sample_count": 6310,
+        "positive_count": 58,
+        "negative_count": 6252,
+        "fp": 624,
+        "fn": 31,
+        "prevalence": 0.00919175911251981,
+        "majority": 0.9908082408874802,
+        "mean_probability": 0.40276884189792117,
+        "negative_class": {
+          "recall": 0.9001919385796545,
+          "precision": 0.9945220003534193,
+          "f1": 0.9450088153807404
+        },
+        "score_range": [
+          0.018649567097030924,
+          0.9685537270341755
+        ],
+        "accuracy_ci95": [
+          0.8725637390379234,
+          0.9177843407004029
+        ],
+        "uncertainty_unit": "subject"
+      },
+      "positive_stays": 6,
+      "detected_stays": 6,
+      "alert_count": 243,
+      "false_alerts": 235,
+      "false_per_patient_day": 0.8938193343898574,
+      "alert_precision": 0.03292181069958848,
+      "event_sensitivity": 1.0,
+      "median_hours_after_first_positive_label": 4.0,
+      "clinical_lead_time": null
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "original": {
+    "0": {
+      "alerts": 1876,
+      "false": 1825,
+      "hits": 13,
+      "false_per_day": 3.4720570749108206
+    },
+    "6": {
+      "alerts": 618,
+      "false": 605,
+      "hits": 10,
+      "false_per_day": 1.151010701545779
+    },
+    "12": {
+      "alerts": 424,
+      "false": 416,
+      "hits": 8,
+      "false_per_day": 0.7914387633769322
+    }
+  },
+  "gru": {
+    "0": {
+      "alerts": 4741,
+      "false": 4654,
+      "hits": 12,
+      "false_per_day": 8.85422116527943
+    },
+    "6": {
+      "alerts": 1066,
+      "false": 1050,
+      "hits": 12,
+      "false_per_day": 1.9976218787158144
+    },
+    "12": {
+      "alerts": 700,
+      "false": 689,
+      "hits": 11,
+      "false_per_day": 1.310820451843044
+    }
+  }
+}

@@ -1,0 +1,420 @@
+{
+  "liver": {
+    "source": "dbb065e6bf2b226b6d9c04f066ddc0b45173861dfb3a4df83f3710d3927ef5de",
+    "features": [
+      "age",
+      "gender",
+      "total_bilirubin",
+      "direct_bilirubin",
+      "alkaline_phosphotase",
+      "sgpt",
+      "sgot",
+      "total_proteins",
+      "albumin",
+      "ag_ratio"
+    ],
+    "missing": {
+      "accuracy": 0.7089783281733746,
+      "sensitivity": 0.9956140350877193,
+      "specificity": 0.021052631578947368,
+      "balanced_accuracy": 0.5083333333333333,
+      "precision": 0.709375,
+      "f1": 0.8284671532846716,
+      "macro_f1": 0.43464173990764193,
+      "auroc": 0.4659741458910434,
+      "auprc": 0.6904440111205301,
+      "brier": 0.24966380755561562,
+      "ece_10_bins": 0.20838050267875396,
+      "n": 323,
+      "positives": 228,
+      "fn": 1,
+      "fp": 93
+    },
+    "folds": [
+      65,
+      65,
+      64,
+      65,
+      64
+    ],
+    "baseline": {
+      "accuracy": 0.6377708978328174,
+      "sensitivity": 0.5833333333333334,
+      "specificity": 0.7684210526315789,
+      "balanced_accuracy": 0.6758771929824561,
+      "precision": 0.8580645161290322,
+      "f1": 0.6945169712793734,
+      "macro_f1": 0.6248250255636411,
+      "auroc": 0.7271006463527239,
+      "auprc": 0.8766792780861503,
+      "brier": 0.21260922243993133,
+      "ece_10_bins": 0.1690120770183766,
+      "n": 323,
+      "positives": 228,
+      "fn": 95,
+      "fp": 22
+    },
+    "permutation": {
+      "accuracy": 0.541795665634675,
+      "sensitivity": 0.5614035087719298,
+      "specificity": 0.49473684210526314,
+      "balanced_accuracy": 0.5280701754385965,
+      "precision": 0.7272727272727273,
+      "f1": 0.6336633663366337,
+      "macro_f1": 0.5110465592013747,
+      "auroc": 0.5453831948291782,
+      "auprc": 0.7260742761507231,
+      "brier": 0.2549070056221306,
+      "ece_10_bins": 0.2110149000719254,
+      "n": 323,
+      "positives": 228,
+      "fn": 100,
+      "fp": 48
+    },
+    "log": {
+      "accuracy": 0.6470588235294118,
+      "sensitivity": 0.6096491228070176,
+      "specificity": 0.7368421052631579,
+      "balanced_accuracy": 0.6732456140350878,
+      "precision": 0.8475609756097561,
+      "f1": 0.7091836734693877,
+      "macro_f1": 0.6301823879157962,
+      "auroc": 0.7263619575253925,
+      "auprc": 0.8729555492712853,
+      "brier": 0.21172623134065144,
+      "ece_10_bins": 0.1612256036923666,
+      "n": 323,
+      "positives": 228,
+      "fn": 89,
+      "fp": 25
+    },
+    "omit_bilirubin": {
+      "accuracy": 0.6222910216718266,
+      "sensitivity": 0.5877192982456141,
+      "specificity": 0.7052631578947368,
+      "balanced_accuracy": 0.6464912280701754,
+      "precision": 0.8271604938271605,
+      "f1": 0.6871794871794872,
+      "macro_f1": 0.6053084935897436,
+      "auroc": 0.716528162511542,
+      "auprc": 0.8660381005570783,
+      "brier": 0.21677945272104385,
+      "ece_10_bins": 0.17668062893524555,
+      "n": 323,
+      "positives": 228,
+      "fn": 94,
+      "fp": 28
+    }
+  },
+  "ckd": {
+    "source": "0eeea8d17f5ad8792d854999d6ddf1602ec4e116616f6ccdfdaef0ba8109e694",
+    "features": [
+      "age",
+      "bp",
+      "sg",
+      "al",
+      "su",
+      "rbc",
+      "pc",
+      "pcc",
+      "ba",
+      "bgr",
+      "bu",
+      "sc",
+      "sod",
+      "pot",
+      "hemo",
+      "pcv",
+      "wc",
+      "rc",
+      "htn",
+      "dm",
+      "cad",
+      "appet",
+      "pe",
+      "ane"
+    ],
+    "missing": {
+      "accuracy": 0.8209606986899564,
+      "sensitivity": 0.7862068965517242,
+      "specificity": 0.8809523809523809,
+      "balanced_accuracy": 0.8335796387520525,
+      "precision": 0.9193548387096774,
+      "f1": 0.8475836431226765,
+      "macro_f1": 0.8153262130957297,
+      "auroc": 0.8530377668308703,
+      "auprc": 0.9212255409907114,
+      "brier": 0.14056211648823588,
+      "ece_10_bins": 0.0971533656249524,
+      "n": 229,
+      "positives": 145,
+      "fn": 31,
+      "fp": 10
+    },
+    "folds": [
+      46,
+      45,
+      46,
+      46,
+      46
+    ],
+    "baseline": {
+      "accuracy": 0.9956331877729258,
+      "sensitivity": 0.993103448275862,
+      "specificity": 1.0,
+      "balanced_accuracy": 0.996551724137931,
+      "precision": 1.0,
+      "f1": 0.9965397923875432,
+      "macro_f1": 0.9953113163121148,
+      "auroc": 1.0,
+      "auprc": 1.0,
+      "brier": 0.008170258348788614,
+      "ece_10_bins": 0.03878143121242072,
+      "n": 229,
+      "positives": 145,
+      "fn": 1,
+      "fp": 0
+    },
+    "permutation": {
+      "accuracy": 0.44541484716157204,
+      "sensitivity": 0.4482758620689655,
+      "specificity": 0.44047619047619047,
+      "balanced_accuracy": 0.444376026272578,
+      "precision": 0.5803571428571429,
+      "f1": 0.5058365758754864,
+      "macro_f1": 0.4369978899277929,
+      "auroc": 0.44113300492610835,
+      "auprc": 0.5995218035227541,
+      "brier": 0.30779538803023254,
+      "ece_10_bins": 0.24678179139482134,
+      "n": 229,
+      "positives": 145,
+      "fn": 80,
+      "fp": 47
+    },
+    "without_key_labs": {
+      "accuracy": 0.9912663755458515,
+      "sensitivity": 0.9862068965517241,
+      "specificity": 1.0,
+      "balanced_accuracy": 0.993103448275862,
+      "precision": 1.0,
+      "f1": 0.9930555555555556,
+      "macro_f1": 0.9906454248366013,
+      "auroc": 0.9997536945812808,
+      "auprc": 0.9998586069386137,
+      "brier": 0.013239338935607421,
+      "ece_10_bins": 0.04331385394226179,
+      "n": 229,
+      "positives": 145,
+      "fn": 2,
+      "fp": 0
+    }
+  },
+  "ecg": {
+    "hash": "d96dda77c27cde4e2aef0bee72a2a33bf224bd9d41276a803bb336f91361479f",
+    "missed": 45,
+    "rejected_misses": 1,
+    "MI": {
+      "total": 87,
+      "missed": 18
+    },
+    "STTC": {
+      "total": 98,
+      "missed": 11
+    },
+    "CD": {
+      "total": 79,
+      "missed": 14
+    },
+    "HYP": {
+      "total": 44,
+      "missed": 6
+    },
+    "clean": {
+      "metrics": {
+        "accuracy": 0.8075,
+        "sensitivity": 0.7926267281105991,
+        "specificity": 0.825136612021858,
+        "balanced_accuracy": 0.8088816700662285,
+        "precision": 0.8431372549019608,
+        "f1": 0.8171021377672208,
+        "macro_f1": 0.806967955427146,
+        "auroc": 0.8907607463926872,
+        "auprc": 0.9171580767241182,
+        "brier": 0.14305159548885263,
+        "ece_10_bins": 0.08484629851934561,
+        "n": 400,
+        "positives": 217,
+        "fn": 45,
+        "fp": 32
+      },
+      "retained": 386,
+      "rejected_positives": 14
+    },
+    "missing_first": {
+      "metrics": {
+        "accuracy": 0.515,
+        "sensitivity": 0.10599078341013825,
+        "specificity": 1.0,
+        "balanced_accuracy": 0.5529953917050692,
+        "precision": 1.0,
+        "f1": 0.19166666666666668,
+        "macro_f1": 0.4226190476190476,
+        "auroc": 0.7997280350532598,
+        "auprc": 0.8558298144906857,
+        "brier": 0.46045961382529366,
+        "ece_10_bins": 0.4848498361646041,
+        "n": 400,
+        "positives": 217,
+        "fn": 194,
+        "fp": 0
+      },
+      "retained": 0,
+      "rejected_positives": 217
+    },
+    "noise": {
+      "metrics": {
+        "accuracy": 0.735,
+        "sensitivity": 0.880184331797235,
+        "specificity": 0.5628415300546448,
+        "balanced_accuracy": 0.7215129309259398,
+        "precision": 0.7047970479704797,
+        "f1": 0.7827868852459017,
+        "macro_f1": 0.7215216477511559,
+        "auroc": 0.8402205937901337,
+        "auprc": 0.8765741357549471,
+        "brier": 0.1624032040595004,
+        "ece_10_bins": 0.04261499723302451,
+        "n": 400,
+        "positives": 217,
+        "fn": 26,
+        "fp": 80
+      },
+      "retained": 0,
+      "rejected_positives": 217
+    },
+    "gain": {
+      "metrics": {
+        "accuracy": 0.8075,
+        "sensitivity": 0.7926267281105991,
+        "specificity": 0.825136612021858,
+        "balanced_accuracy": 0.8088816700662285,
+        "precision": 0.8431372549019608,
+        "f1": 0.8171021377672208,
+        "macro_f1": 0.806967955427146,
+        "auroc": 0.8907607463926872,
+        "auprc": 0.9171580767241182,
+        "brier": 0.1430515935716357,
+        "ece_10_bins": 0.08484629635935788,
+        "n": 400,
+        "positives": 217,
+        "fn": 45,
+        "fp": 32
+      },
+      "retained": 366,
+      "rejected_positives": 31
+    },
+    "mcnemar": 6.550370792480047e-05
+  },
+  "cnn_risk": {
+    "slope": 1.1425794380737913,
+    "intercept": -2.6027503646347094,
+    "threshold": 0.34,
+    "0": {
+      "retained": 449,
+      "errors": 115,
+      "rejected_positive": 0
+    },
+    "0.05": {
+      "retained": 442,
+      "errors": 112,
+      "rejected_positive": 0
+    },
+    "0.1": {
+      "retained": 426,
+      "errors": 105,
+      "rejected_positive": 1
+    },
+    "0.2": {
+      "retained": 404,
+      "errors": 95,
+      "rejected_positive": 2
+    }
+  },
+  "gru_risk": {
+    "slope": 0.9038028446370044,
+    "intercept": -2.5644894254194908,
+    "threshold": 0.094,
+    "0": {
+      "retained": 12615,
+      "errors": 4707,
+      "rejected_positive": 0
+    },
+    "0.05": {
+      "retained": 2039,
+      "errors": 1981,
+      "rejected_positive": 85
+    },
+    "0.1": {
+      "retained": 864,
+      "errors": 834,
+      "rejected_positive": 110
+    },
+    "0.2": {
+      "retained": 325,
+      "errors": 312,
+      "rejected_positive": 127
+    }
+  },
+  "surveycandidate_risk": {
+    "slope": 0.9518858477580742,
+    "intercept": -3.26945078509007,
+    "threshold": 0.56,
+    "0": {
+      "retained": 4353,
+      "errors": 1065,
+      "rejected_positive": 0
+    },
+    "0.05": {
+      "retained": 3994,
+      "errors": 877,
+      "rejected_positive": 17
+    },
+    "0.1": {
+      "retained": 3645,
+      "errors": 700,
+      "rejected_positive": 31
+    },
+    "0.2": {
+      "retained": 2906,
+      "errors": 342,
+      "rejected_positive": 75
+    }
+  },
+  "replication_risk": {
+    "slope": 1.004664082657497,
+    "intercept": 0.6564017767325561,
+    "threshold": 0.34,
+    "0": {
+      "retained": 400,
+      "errors": 77,
+      "rejected_positive": 0
+    },
+    "0.05": {
+      "retained": 370,
+      "errors": 63,
+      "rejected_positive": 16
+    },
+    "0.1": {
+      "retained": 336,
+      "errors": 50,
+      "rejected_positive": 29
+    },
+    "0.2": {
+      "retained": 278,
+      "errors": 29,
+      "rejected_positive": 56
+    }
+  },
+  "seconds": 40.03099999995902
+}

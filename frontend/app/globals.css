@@ -4,3 +4,13 @@
 
 * { box-sizing: border-box; }
 body { margin: 0; }
+:focus-visible { outline: 3px solid #22d3ee; outline-offset: 3px; }
+input, select, textarea { max-width: 100%; }
+@media (max-width: 480px) {
+  main { overflow-wrap: anywhere; }
+  main button, main summary { min-height: 44px; }
+  main input, main select, main textarea { font-size: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

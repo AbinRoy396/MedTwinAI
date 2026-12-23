@@ -9,14 +9,23 @@ from pydantic import ValidationError
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 
-from app import workspace
+from app import patient_access, workspace
 from app.database import engine
 from app.ecg_signal import Upload, analyze, decode, preview, synthetic
+from app.ecg_api import ReviewInput
 from app.main import app
 from app.postgres_store import migrate
 from app.seed_safety import seed
 
 DEMO = dict(format="synthetic", recorded_at="2025-06-01T10:00:00Z", lead="II", sampling_hz=250, unit="mV")
+
+
+def test_ecg_review_routes_are_explicitly_authorized_and_scoped():
+    base = "/digital-twin/{patient_id}/experimental-ecg/{analysis_id}/reviews"
+    assert ("GET", base) in workspace.CLINICIAN_ROUTES
+    assert ("POST", base) in workspace.CLINICIAN_ROUTES
+    assert patient_access.grant_scope_for_request("GET", base) == "records:read"
+    assert patient_access.grant_scope_for_request("POST", base) == "clinical_records:amend"
 
 
 def csv_payload():
@@ -67,6 +76,26 @@ def test_segment_loss():
     x, _ = synthetic(250)
     x[1000:1250] = 0
     assert analyze(x,250)["quality"] == "insufficient"
+
+
+@pytest.mark.parametrize("frequency,reason", [(.2,"wander"), (50,"power-line"),
+                                               (60,"power-line"), (42,"noise")])
+def test_interference_abstains(frequency,reason):
+    x,_ = synthetic(250,10)
+    x += .7*np.sin(2*np.pi*frequency*np.arange(len(x))/250)
+    result = analyze(x,250)
+    assert reason in result["reason"]
+    assert not result["peaks"] and result["measurements"] is None
+
+
+def test_motion_gain_and_lead_loss():
+    from ai.ecg_quality import quality_issue
+    x,_ = synthetic(250,10)
+    assert analyze(1.2*x,250)["quality"] == "usable"
+    assert analyze(.01*x,250)["measurements"] is None
+    assert quality_issue(np.tile(x,(11,1)),250,12)
+    x[500:750] *= 8
+    assert analyze(x,250)["measurements"] is None
 
 
 def test_ecg_migration(postgres_schema):
@@ -140,11 +169,68 @@ def test_ecg_permissions_and_storage():
             saved = url+"/"+data["analysis_id"]
             assert client.get(saved).json() == data
             assert client.get(saved+"/classification").json()["status"] == "withheld"
+            assert client.get(saved+"/reviews").json() == []
+            assert other.get(saved+"/reviews").status_code == 403
+            assert patient.post(saved+"/reviews",json={"disposition":"reviewed","notes":"Not authorized"}).status_code == 403
+            assert client.post(saved+"/reviews",json={"disposition":"reviewed","notes":""}).status_code == 422
+            review = client.post(saved+"/reviews",json={
+                "disposition":"reviewed","notes":"Measurements inspected; diagnosis withheld."})
+            assert review.status_code == 201
+            assert review.json()["reviewed_by"] == reviewer
+            assert review.json()["purpose"] == "research_annotation"
+            assert review.json()["diagnostic_approval"] is False
+            assert client.get(saved+"/reviews?offset=1").json() == []
+            assert review.json()["disposition"] == "reviewed"
+            assert len(client.get(saved+"/reviews").json()) == 1
+            assert client.post(saved.replace(pid,pid2)+"/reviews",json={
+                "disposition":"reviewed","notes":"Wrong patient"}).status_code == 404
+            assert other.get(saved+"/reviews").status_code == 403
+
             assert client.get(saved.replace(pid,pid2)).status_code == 404
             assert other.get(saved).status_code == 403
         assert len(client.get(url+"?limit=2&offset=1").json()) == 2
         assert client.get(url+"?limit=51").status_code == 422
+        flat = csv_payload()
+        flat["waveform_b64"] = base64.b64encode(
+            ("sample,value\n"+"".join(f"{i},0\n" for i in range(2500))).encode()
+        ).decode()
+        poor = client.post(url,json=flat).json()
+        assert poor["result"]["quality"] == "insufficient"
+        route = url+"/"+poor["analysis_id"]+"/reviews"
+        assert client.post(route,json={"disposition":"reviewed","notes":"Invalid"}).status_code == 422
+        assert client.post(route,json={"disposition":"uninterpretable","notes":"Flat signal"}).status_code == 201
+        assert client.get(route.removesuffix("reviews")+"classification").json()["status"] == "withheld"
         with engine.connect() as conn:
+            for statement in ("UPDATE medtwin_ecg_reviews SET notes='edited'", "DELETE FROM medtwin_ecg_reviews"):
+                with pytest.raises(IntegrityError), conn.begin_nested():
+                    conn.execute(text(statement+" WHERE review_id=:id"),dict(id=review.json()["review_id"]))
+            with pytest.raises(IntegrityError), conn.begin_nested():
+                conn.execute(text("""INSERT INTO medtwin_ecg_reviews
+                    SELECT gen_random_uuid(),:other,analysis_id,reviewed_by,disposition,notes,created_at
+                    FROM medtwin_ecg_reviews WHERE review_id=:id"""),
+                    dict(other=pid2,id=review.json()["review_id"]))
+            assert conn.execute(text("""SELECT count(*) FROM medtwin_access_audit WHERE patient_id=:p
+                AND username=:u AND action LIKE 'POST %experimental-ecg%/reviews' AND status=201"""),
+                dict(p=pid,u=reviewer)).scalar_one() == 4
             assert conn.execute(text("""SELECT count(*) FROM medtwin_access_audit WHERE patient_id=:p
                 AND username=:u AND action LIKE 'POST %experimental-ecg' AND status=201"""),
-                dict(p=pid,u=reviewer)).scalar_one() == 3
+                dict(p=pid,u=reviewer)).scalar_one() == 4
+
+
+@pytest.mark.parametrize("payload", [
+    {"disposition":"approved","notes":"No AI validation"},
+    {"disposition":"reviewed","notes":"Rejected","diagnostic_approval":True},
+    {"disposition":"reviewed","notes":"   "},
+    {"disposition":"reviewed","notes":"x"*2001},
+    {"disposition":"reviewed","notes":"okay","diagnosis":"normal"},
+])
+def test_ecg_review_input_rejects_unsupported_or_empty_annotations(payload):
+    with pytest.raises(ValidationError):
+        ReviewInput.model_validate(payload)
+
+
+def test_ecg_review_input_accepts_supported_disposition():
+    for disposition in ("reviewed","needs_follow_up","uninterpretable"):
+        assert ReviewInput.model_validate({
+            "disposition":disposition,"notes":"Measurement reviewed, no diagnosis."
+        }).disposition == disposition

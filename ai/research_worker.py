@@ -8,6 +8,7 @@ from pathlib import Path
 import stat
 import sys
 
+from ai.research_binary_contract import checked_threshold
 from ai.research_inputs import CONTRACTS, features_for, validate_inputs
 from ai.research_registry import load_research_registry
 
@@ -33,9 +34,43 @@ def artifact_bytes(root, filename, expected):
     return BytesIO(data)
 
 
+def unique_fields(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("ambiguous_input")
+        result[key] = value
+    return result
+
+
+def binary_score(scores):
+    import numpy as np
+
+    values = np.asarray(scores)
+    if (values.shape != (1, 2) or values.dtype.kind not in "fiu"
+            or not np.all((values >= 0) & (values <= 1))
+            or not math.isclose(float(values.sum()), 1., abs_tol=1e-6)):
+        raise ValueError("invalid_model_output")
+    return float(values[0, 1])
+
+
+def single_logit_score(output):
+    """Reject invalid logits before sigmoid can turn infinity into certainty."""
+    import torch
+    if (not isinstance(output, torch.Tensor) or not output.is_floating_point()
+            or tuple(output.shape) not in ((1,), (1, 1)) or not torch.isfinite(output).all()):
+        raise ValueError("invalid_neural_output")
+    return output.sigmoid().item()
+
+
 def predict(model_id, root, body):
     task, _, _, columns = CONTRACTS[model_id]
     values = validate_inputs(model_id, body)
+    if task == "ecg":
+        from ai.ecg_quality import quality_issue
+
+        if quality_issue(values.leads, 100, 12):
+            raise ValueError("insufficient_ecg_quality")
     artifact = load_research_registry()["models"][model_id]["artifact"]
     raw = artifact_bytes(root, artifact["filename"], artifact["sha256"])
     if task in {"ecg", "cxr"}:
@@ -53,7 +88,7 @@ def predict(model_id, root, body):
         else:
             inputs = torch.tensor(values.pixels, dtype=torch.float32).reshape(1, 1, 28, 28) / 255
         with torch.inference_mode():
-            score = model(inputs).sigmoid().item()
+            score = single_logit_score(model(inputs))
         threshold = .5
     else:
         import joblib
@@ -67,14 +102,16 @@ def predict(model_id, root, body):
         if payload.get("missingness_only", False):
             raise ValueError("checkpoint_contract_mismatch")
         model = payload.get("estimator", payload.get("model"))
-        if tuple(model.classes_) != (0, 1) or model.n_features_in_ != len(columns):
+        if hasattr(model, "steps") and hasattr(model[-1], "n_jobs"):
+            model[-1].n_jobs = 1
+        threshold = checked_threshold(model.classes_, payload["threshold"])
+        if model.n_features_in_ != len(columns):
             raise ValueError("checkpoint_contract_mismatch")
         if task != "sepsis_research_v1" and tuple(model.feature_names_in_) != columns:
             raise ValueError("checkpoint_contract_mismatch")
         with threadpool_limits(limits=1):
             scores = model.predict_proba(features_for(task, values, columns))
-        score = float(scores[0, 1])
-        threshold = float(payload["threshold"])
+        score = binary_score(scores)
     if not (math.isfinite(score) and 0 <= score <= 1 and math.isfinite(threshold) and 0 <= threshold <= 1):
         raise ValueError("invalid_model_output")
     return {"score": score, "positive_class": bool(score >= threshold), "threshold": threshold}
@@ -87,7 +124,7 @@ if __name__ == "__main__":
             raise ValueError("bounded_input_exceeded")
         # Validate before reading checkpoint bytes.
         try:
-            body = json.loads(content)
+            body = json.loads(content, object_pairs_hook=unique_fields)
             validate_inputs(sys.argv[1], body)
         except (ValueError, TypeError, KeyError):
             print('{"error":"invalid_input"}')

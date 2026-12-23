@@ -1,0 +1,98 @@
+{
+  "local": {
+    "passed": 864,
+    "skipped": 121,
+    "warnings": 42,
+    "seconds": 77.45,
+    "skip_reasons": {
+      "Requires a disposable loopback PostgreSQL 16 server (MEDTWIN_DOCUMENT_TEST_DATABASE_URL)": 88,
+      "Requires opt-in non-root Linux deployment verification with Bubblewrap and disposable PostgreSQL 16": 4,
+      "Requires authenticated PostgreSQL": 1,
+      "Authenticated PostgreSQL required": 3,
+      "Requires authenticated PostgreSQL workspace": 4,
+      "Requires non-root Linux Tesseract and PostgreSQL": 1,
+      "could not import 'torch': No module named 'torch'": 3,
+      "Requires explicit trusted artifact roots and offline ML dependencies": 7,
+      "Requires non-root POSIX with local OCR": 1,
+      "Requires opt-in non-root Linux and isolated PDF workers": 1,
+      "Requires POSIX FIFO": 1,
+      "Opt in on a migrated synthetic workspace after building Next.js": 1,
+      "Requires migrated synthetic PostgreSQL workspace": 1,
+      "Requires authenticated synthetic PostgreSQL": 1,
+      "could not import 'pydicom': No module named 'pydicom'": 1,
+      "Requires the authenticated PostgreSQL workspace": 3
+    }
+  },
+  "optional": {
+    "passed": 41,
+    "skipped": 0,
+    "warnings": 19,
+    "seconds": 10.79,
+    "skip_reasons": {}
+  },
+  "clean": {
+    "passed": 24,
+    "skipped": 1,
+    "warnings": 26,
+    "seconds": 27.87,
+    "skip_reasons": {}
+  },
+  "coverage": {
+    "covered_lines": 6906,
+    "num_statements": 9848,
+    "percent_covered": 70.12591389114542,
+    "percent_covered_display": "70",
+    "missing_lines": 2942,
+    "excluded_lines": 65
+  },
+  "modules": {
+    "research_drift.py": {
+      "covered_lines": 50,
+      "num_statements": 51,
+      "percent_covered": 98.03921568627452,
+      "percent_covered_display": "98",
+      "missing_lines": 1,
+      "excluded_lines": 0
+    },
+    "research_longitudinal.py": {
+      "covered_lines": 101,
+      "num_statements": 108,
+      "percent_covered": 93.51851851851852,
+      "percent_covered_display": "94",
+      "missing_lines": 7,
+      "excluded_lines": 0
+    },
+    "research_routes.py": {
+      "covered_lines": 138,
+      "num_statements": 146,
+      "percent_covered": 94.52054794520548,
+      "percent_covered_display": "95",
+      "missing_lines": 8,
+      "excluded_lines": 0
+    },
+    "research_state.py": {
+      "covered_lines": 30,
+      "num_statements": 33,
+      "percent_covered": 90.9090909090909,
+      "percent_covered_display": "91",
+      "missing_lines": 3,
+      "excluded_lines": 0
+    },
+    "safety_rules.py": {
+      "covered_lines": 176,
+      "num_statements": 186,
+      "percent_covered": 94.6236559139785,
+      "percent_covered_display": "95",
+      "missing_lines": 10,
+      "excluded_lines": 0
+    },
+    "twin_simulation.py": {
+      "covered_lines": 151,
+      "num_statements": 176,
+      "percent_covered": 85.79545454545455,
+      "percent_covered_display": "86",
+      "missing_lines": 25,
+      "excluded_lines": 0
+    }
+  }
+}

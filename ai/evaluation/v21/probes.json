@@ -1,0 +1,121 @@
+{
+  "7": {
+    "adapter": null,
+    "classes": [
+      0,
+      1
+    ],
+    "display_order": [
+      0,
+      1
+    ],
+    "same_order": true,
+    "width": 1293,
+    "finite": true,
+    "repeated": true,
+    "synthetic_only": true
+  },
+  "12": {
+    "adapter": "ALIGNED",
+    "classes": [
+      "high",
+      "low",
+      "moderate"
+    ],
+    "display_order": [
+      "low",
+      "moderate",
+      "high"
+    ],
+    "same_order": false,
+    "width": 40,
+    "finite": true,
+    "repeated": true,
+    "synthetic_only": true
+  },
+  "13": {
+    "adapter": "WITHHELD",
+    "classes": [
+      "major",
+      "moderate",
+      "none"
+    ],
+    "display_order": [
+      "none",
+      "minor",
+      "moderate",
+      "major"
+    ],
+    "same_order": false,
+    "width": 17,
+    "finite": true,
+    "repeated": true,
+    "synthetic_only": true
+  },
+  "14": {
+    "adapter": "ALIGNED",
+    "classes": [
+      "limited_or_no_response",
+      "respond_well",
+      "worsening_or_intolerance"
+    ],
+    "display_order": [
+      "respond_well",
+      "limited_or_no_response",
+      "worsening_or_intolerance"
+    ],
+    "same_order": false,
+    "width": 40,
+    "finite": true,
+    "repeated": true,
+    "synthetic_only": true
+  },
+  "15": {
+    "adapter": null,
+    "classes": [
+      0,
+      1
+    ],
+    "display_order": [
+      0,
+      1
+    ],
+    "same_order": true,
+    "width": 10,
+    "finite": true,
+    "repeated": true,
+    "synthetic_only": true
+  },
+  "17": {
+    "adapter": null,
+    "classes": [
+      0,
+      1
+    ],
+    "display_order": [
+      0,
+      1
+    ],
+    "same_order": true,
+    "width": 10,
+    "finite": true,
+    "repeated": true,
+    "synthetic_only": true
+  },
+  "18": {
+    "adapter": null,
+    "classes": [
+      0,
+      1
+    ],
+    "display_order": [
+      0,
+      1
+    ],
+    "same_order": true,
+    "width": 10,
+    "finite": true,
+    "repeated": true,
+    "synthetic_only": true
+  }
+}

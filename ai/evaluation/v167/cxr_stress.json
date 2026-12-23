@@ -1,0 +1,323 @@
+{
+  "dataset": "CheXpert v1.0",
+  "dataset_sha256": "f56893bde2141ef2958a8a676179268738a41c69bbb189135c645e7ae882d20b",
+  "split": "reused valid",
+  "subjects": 200,
+  "checks": {
+    "subject_overlap": 0
+  },
+  "metrics": {
+    "accuracy": 0.572039072039072,
+    "balanced_accuracy": 0.5,
+    "sensitivity": 0.42857142857142855,
+    "specificity": 0.5714285714285714,
+    "precision": null,
+    "f1": 0.14583608097988843,
+    "auroc": 0.47694664380817914,
+    "auprc": 0.20314247895940657,
+    "brier": 0.26971565929421926,
+    "ece_10_bins": 0.33848553612118665,
+    "majority": 0.8113553113553114,
+    "per_label": {
+      "Atelectasis": {
+        "accuracy": 0.3418803418803419,
+        "balanced_accuracy": 0.5,
+        "sensitivity": 1.0,
+        "specificity": 0.0,
+        "precision": 0.3418803418803419,
+        "f1": 0.5095541401273885,
+        "auroc": 0.4012175324675325,
+        "auprc": 0.27846962826766336,
+        "brier": 0.35584181631608996,
+        "ece_10_bins": 0.360041797415823,
+        "threshold": 0.5,
+        "confusion_tn_fp_fn_tp": [
+          0,
+          154,
+          0,
+          80
+        ],
+        "sample_count": 234,
+        "positive_count": 80,
+        "negative_count": 154,
+        "fp": 154,
+        "fn": 0,
+        "prevalence": 0.3418803418803419,
+        "majority": 0.6581196581196581,
+        "mean_probability": 0.7019221392961649,
+        "negative_class": {
+          "recall": 0.0,
+          "precision": null,
+          "f1": 0.0
+        },
+        "score_range": [
+          0.6836140155792236,
+          0.7332407236099243
+        ],
+        "accuracy_ci95": [
+          0.27497983870967746,
+          0.41429582480192284
+        ],
+        "uncertainty_unit": "subject"
+      },
+      "Cardiomegaly": {
+        "accuracy": 0.7094017094017094,
+        "balanced_accuracy": 0.5,
+        "sensitivity": 0.0,
+        "specificity": 1.0,
+        "precision": null,
+        "f1": 0.0,
+        "auroc": 0.5926204819277108,
+        "auprc": 0.3689323307912966,
+        "brier": 0.23907642208284294,
+        "ece_10_bins": 0.18241792446018285,
+        "threshold": 0.5,
+        "confusion_tn_fp_fn_tp": [
+          166,
+          0,
+          68,
+          0
+        ],
+        "sample_count": 234,
+        "positive_count": 68,
+        "negative_count": 166,
+        "fp": 0,
+        "fn": 68,
+        "prevalence": 0.2905982905982906,
+        "majority": 0.7094017094017093,
+        "mean_probability": 0.47301621505847347,
+        "negative_class": {
+          "recall": 1.0,
+          "precision": 0.7094017094017094,
+          "f1": 0.83
+        },
+        "score_range": [
+          0.464348703622818,
+          0.4785207211971283
+        ],
+        "accuracy_ci95": [
+          0.6418453436229012,
+          0.7695721187025535
+        ],
+        "uncertainty_unit": "subject"
+      },
+      "Consolidation": {
+        "accuracy": 0.8589743589743589,
+        "balanced_accuracy": 0.5,
+        "sensitivity": 0.0,
+        "specificity": 1.0,
+        "precision": null,
+        "f1": 0.0,
+        "auroc": 0.6048545153022764,
+        "auprc": 0.22530391692855584,
+        "brier": 0.2208175561711792,
+        "ece_10_bins": 0.3161073794477006,
+        "threshold": 0.5,
+        "confusion_tn_fp_fn_tp": [
+          201,
+          0,
+          33,
+          0
+        ],
+        "sample_count": 234,
+        "positive_count": 33,
+        "negative_count": 201,
+        "fp": 0,
+        "fn": 33,
+        "prevalence": 0.14102564102564102,
+        "majority": 0.858974358974359,
+        "mean_probability": 0.45713302047334164,
+        "negative_class": {
+          "recall": 1.0,
+          "precision": 0.8589743589743589,
+          "f1": 0.9241379310344827
+        },
+        "score_range": [
+          0.44951337575912476,
+          0.46486592292785645
+        ],
+        "accuracy_ci95": [
+          0.8122270742358079,
+          0.9037656903765691
+        ],
+        "uncertainty_unit": "subject"
+      },
+      "Edema": {
+        "accuracy": 0.8076923076923077,
+        "balanced_accuracy": 0.5,
+        "sensitivity": 0.0,
+        "specificity": 1.0,
+        "precision": null,
+        "f1": 0.0,
+        "auroc": 0.6211640211640211,
+        "auprc": 0.2611389260651255,
+        "brier": 0.22463255953883046,
+        "ece_10_bins": 0.26414214469428754,
+        "threshold": 0.5,
+        "confusion_tn_fp_fn_tp": [
+          189,
+          0,
+          45,
+          0
+        ],
+        "sample_count": 234,
+        "positive_count": 45,
+        "negative_count": 189,
+        "fp": 0,
+        "fn": 45,
+        "prevalence": 0.19230769230769232,
+        "majority": 0.8076923076923077,
+        "mean_probability": 0.4564498370019799,
+        "negative_class": {
+          "recall": 1.0,
+          "precision": 0.8076923076923077,
+          "f1": 0.8936170212765957
+        },
+        "score_range": [
+          0.44490846991539,
+          0.4697783291339874
+        ],
+        "accuracy_ci95": [
+          0.748898678414097,
+          0.858987603305785
+        ],
+        "uncertainty_unit": "subject"
+      },
+      "Pleural Effusion": {
+        "accuracy": 0.2863247863247863,
+        "balanced_accuracy": 0.5,
+        "sensitivity": 1.0,
+        "specificity": 0.0,
+        "precision": 0.2863247863247863,
+        "f1": 0.44518272425249167,
+        "auroc": 0.3477522566806685,
+        "auprc": 0.22383914846786462,
+        "brier": 0.26213028466421295,
+        "ece_10_bins": 0.2392765303962251,
+        "threshold": 0.5,
+        "confusion_tn_fp_fn_tp": [
+          0,
+          167,
+          0,
+          67
+        ],
+        "sample_count": 234,
+        "positive_count": 67,
+        "negative_count": 167,
+        "fp": 167,
+        "fn": 0,
+        "prevalence": 0.2863247863247863,
+        "majority": 0.7136752136752137,
+        "mean_probability": 0.5256013167210114,
+        "negative_class": {
+          "recall": 0.0,
+          "precision": null,
+          "f1": 0.0
+        },
+        "score_range": [
+          0.5193715691566467,
+          0.5341781973838806
+        ],
+        "accuracy_ci95": [
+          0.22688088055735114,
+          0.35196925410685215
+        ],
+        "uncertainty_unit": "subject"
+      },
+      "Pneumonia": {
+        "accuracy": 0.03418803418803419,
+        "balanced_accuracy": 0.5,
+        "sensitivity": 1.0,
+        "specificity": 0.0,
+        "precision": 0.03418803418803419,
+        "f1": 0.06611570247933884,
+        "auroc": 0.4950221238938053,
+        "auprc": 0.039319363994005055,
+        "brier": 0.3704541062853055,
+        "ece_10_bins": 0.5808905312138745,
+        "threshold": 0.5,
+        "confusion_tn_fp_fn_tp": [
+          0,
+          226,
+          0,
+          8
+        ],
+        "sample_count": 234,
+        "positive_count": 8,
+        "negative_count": 226,
+        "fp": 226,
+        "fn": 0,
+        "prevalence": 0.03418803418803419,
+        "majority": 0.9658119658119658,
+        "mean_probability": 0.6150785654019086,
+        "negative_class": {
+          "recall": 0.0,
+          "precision": null,
+          "f1": 0.0
+        },
+        "score_range": [
+          0.6024556159973145,
+          0.6263357400894165
+        ],
+        "accuracy_ci95": [
+          0.012656898202318903,
+          0.05884230287859823
+        ],
+        "uncertainty_unit": "subject"
+      },
+      "Pneumothorax": {
+        "accuracy": 0.9658119658119658,
+        "balanced_accuracy": 0.5,
+        "sensitivity": 0.0,
+        "specificity": 1.0,
+        "precision": null,
+        "f1": 0.0,
+        "auroc": 0.27599557522123896,
+        "auprc": 0.024994038201335153,
+        "brier": 0.2150568700010735,
+        "ece_10_bins": 0.42652244522021365,
+        "threshold": 0.5,
+        "confusion_tn_fp_fn_tp": [
+          226,
+          0,
+          8,
+          0
+        ],
+        "sample_count": 234,
+        "positive_count": 8,
+        "negative_count": 226,
+        "fp": 0,
+        "fn": 8,
+        "prevalence": 0.03418803418803419,
+        "majority": 0.9658119658119658,
+        "mean_probability": 0.46071047940824783,
+        "negative_class": {
+          "recall": 1.0,
+          "precision": 0.9658119658119658,
+          "f1": 0.9826086956521739
+        },
+        "score_range": [
+          0.45380690693855286,
+          0.4665338099002838
+        ],
+        "accuracy_ci95": [
+          0.9330543933054394,
+          0.9915629468778137
+        ],
+        "uncertainty_unit": "subject"
+      }
+    },
+    "sample_count": 234,
+    "threshold": 0.5,
+    "exact_match": 0.0,
+    "fp": 547,
+    "fn": 154,
+    "accuracy_ci95": [
+      0.5537901912901912,
+      0.588746470920384
+    ]
+  },
+  "prediction_sha256": "42bd0ef81bb212934caebeb75b7aee774be4e80f1842b6c124eb505c26f73927",
+  "parent": "55e4e4bb6c8a63e30301f2a6fe175e97ce37cca0d813f8cf2a231f6c0ebcf1ef",
+  "transform": "PIL autocontrast after resize"
+}

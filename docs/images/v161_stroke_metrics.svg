@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="340" viewBox="0 0 760 340">
+<rect width="100%" height="100%" fill="white"/>
+<text x="380" y="30" text-anchor="middle" font-family="Arial" font-size="20">Stroke holdout metrics (same 1,109 subjects)</text>
+<text x="220" y="75" text-anchor="middle" font-family="Arial" font-size="17">Accuracy</text>
+<line x1="100" y1="280" x2="350" y2="280" stroke="#444"/>
+<rect x="145" y="170.8" width="62" height="109.2" fill="#2563eb"/>
+<text x="176" y="160.8" text-anchor="middle" font-family="Arial" font-size="14">62.4%</text>
+<text x="176" y="302" text-anchor="middle" font-family="Arial" font-size="13">Original</text>
+<rect x="255" y="150.0" width="62" height="130.0" fill="#dc2626"/>
+<text x="286" y="140.0" text-anchor="middle" font-family="Arial" font-size="14">74.3%</text>
+<text x="286" y="302" text-anchor="middle" font-family="Arial" font-size="13">Candidate</text>
+<text x="560" y="75" text-anchor="middle" font-family="Arial" font-size="17">Sensitivity</text>
+<line x1="440" y1="280" x2="690" y2="280" stroke="#444"/>
+<rect x="485" y="143.0" width="62" height="137.0" fill="#2563eb"/>
+<text x="516" y="133.0" text-anchor="middle" font-family="Arial" font-size="14">78.3%</text>
+<text x="516" y="302" text-anchor="middle" font-family="Arial" font-size="13">Original</text>
+<rect x="595" y="165.9" width="62" height="114.1" fill="#dc2626"/>
+<text x="626" y="155.9" text-anchor="middle" font-family="Arial" font-size="14">65.2%</text>
+<text x="626" y="302" text-anchor="middle" font-family="Arial" font-size="13">Candidate</text>
+<text x="380" y="330" text-anchor="middle" font-family="Arial" font-size="12">Positive test cases: 46; candidate improves accuracy but loses sensitivity</text>
+</svg>

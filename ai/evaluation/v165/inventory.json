@@ -1,0 +1,254 @@
+[
+  {
+    "row": 1,
+    "id": "release:ckd_model.joblib",
+    "artifact": "191f54e1b754282035c3286d3453ebf9f4139ac6a3790f5584941a6f676e3a64",
+    "status": "FAIL",
+    "use": "Offline research only \u2014 ckd. No patient care.",
+    "diagnostic_approval": false,
+    "clinical_deployment": false
+  },
+  {
+    "row": 2,
+    "id": "release:ckd_public.joblib",
+    "artifact": "52a10f1174ae71be55fcc886a99b23976a14fc7f19de62a9c49aad57cda47b1d",
+    "status": "PASS",
+    "use": "Offline research only \u2014 ckd. No patient care.",
+    "diagnostic_approval": false,
+    "clinical_deployment": false
+  },
+  {
+    "row": 3,
+    "id": "release:cxr_model_chexpert.pt",
+    "artifact": "55e4e4bb6c8a63e30301f2a6fe175e97ce37cca0d813f8cf2a231f6c0ebcf1ef",
+    "status": "FAIL",
+    "use": "Offline research only \u2014 chest X-ray. No patient care.",
+    "diagnostic_approval": false,
+    "clinical_deployment": false
+  },
+  {
+    "row": 4,
+    "id": "release:diabetes_model.joblib",
+    "artifact": "1559a7497248cac58785938cc6aeee7985158187c64c04b3daf501c6cc64a9ac",
+    "status": "FAIL",
+    "use": "Offline research only \u2014 diabetes. No patient care.",
+    "diagnostic_approval": false,
+    "clinical_deployment": false
+  },
+  {
+    "row": 5,
+    "id": "release:diabetes_public.joblib",
+    "artifact": "b72caa8b0d95457018660d960ea22732eb941d090e6897ac194c9e85eb6d48c4",
+    "status": "PASS",
+    "use": "Offline research only \u2014 diabetes. No patient care.",
+    "diagnostic_approval": false,
+    "clinical_deployment": false
+  },
+  {
+    "row": 6,
+    "id": "release:ecg_model_ptbxl.pt",
+    "artifact": "3ecaca395849c4467f098fcec2c8d85785175068f4d05197474b94f8b7a9517e",
+    "status": "BLOCKED",
+    "use": "Offline research only \u2014 five diagnostic superclass ECG probe. No patient care.",
+    "diagnostic_approval": false,
+    "clinical_deployment": false
+  },
+  {
+    "row": 7,
+    "id": "release:fusion_model_gbdt.joblib",
+    "artifact": "ceec7cc29317c1eb7a39780f9b8428c7aafafe1426f6a0ad85af553c8616143d",
+    "status": "BLOCKED",
+    "use": "Offline research only \u2014 multimodal fusion. No patient care.",
+    "diagnostic_approval": false,
+    "clinical_deployment": false
+  },
+  {
+    "row": 8,
+    "id": "release:heart_disease_benchmark.joblib",
+    "artifact": "afe78eea95333794b9b278a63020839b1ab09478838fffe0b190cb645aaa5006",
+    "status": "PASS",
+    "use": "Offline research only \u2014 heart disease. No patient care.",
+    "diagnostic_approval": false,
+    "clinical_deployment": false
+  },
+  {
+    "row": 9,
+    "id": "release:heart_disease_model.joblib",
+    "artifact": "0662f93dc3a4eba1e2fceab5269ecad6ac1abadb90d6a10d94f9cf3bffd1af8a",
+    "status": "FAIL",
+    "use": "Offline research only \u2014 heart disease. No patient care.",
+    "diagnostic_approval": false,
+    "clinical_deployment": false
+  },
+  {
+    "row": 10,
+    "id": "release:liver_disease_model.joblib",
+    "artifact": "03e8315d7bcf9e2813286ea67128f291fad9dafb3389260de451fc5b70d71972",
+    "status": "FAIL",
+    "use": "Offline research only \u2014 liver disease. No patient care.",
+    "diagnostic_approval": false,
+    "clinical_deployment": false
+  },
+  {
+    "row": 11,
+    "id": "release:liver_disease_public.joblib",
+    "artifact": "57dcad52713688f7fcd8eb811a4a14aeb43a70a5fad1a87b6854aa9346d7f801",
+    "status": "PASS",
+    "use": "Offline research only \u2014 liver disease. No patient care.",
+    "diagnostic_approval": false,
+    "clinical_deployment": false
+  },
+  {
+    "row": 12,
+    "id": "release:medication_adr_model.joblib",
+    "artifact": "c389a7418e6d87ebc9d100684db0471837c28db9eac9c88c05830fae44b00576",
+    "status": "BLOCKED",
+    "use": "Offline research only \u2014 medication ADR. No patient care.",
+    "diagnostic_approval": false,
+    "clinical_deployment": false
+  },
+  {
+    "row": 13,
+    "id": "release:medication_ddi_model.joblib",
+    "artifact": "ec2b685f4a1288cf24d1cf0b2f4478b5e7fde438c0f0e53b87c187df66806331",
+    "status": "BLOCKED",
+    "use": "Offline research only \u2014 medication DDI. No patient care.",
+    "diagnostic_approval": false,
+    "clinical_deployment": false
+  },
+  {
+    "row": 14,
+    "id": "release:medication_outcome_model.joblib",
+    "artifact": "c0d9123b63ec40a40535a546bdc0ae5a4f512e9d1b916ec40e1cac470f4eb615",
+    "status": "BLOCKED",
+    "use": "Offline research only \u2014 medication outcome. No patient care.",
+    "diagnostic_approval": false,
+    "clinical_deployment": false
+  },
+  {
+    "row": 15,
+    "id": "release:pneumonia_model.joblib",
+    "artifact": "a6548f06043b4b2d3be36d6e868657f690d8ee537f2195ab7a0ad562d17e9fa7",
+    "status": "BLOCKED",
+    "use": "Offline research only \u2014 pneumonia. No patient care.",
+    "diagnostic_approval": false,
+    "clinical_deployment": false
+  },
+  {
+    "row": 16,
+    "id": "release:pneumonia_public.joblib",
+    "artifact": "4236c5fc612e0e292e68a16a2daa66b7806a8dfec43cd1c42b08c043b6de3249",
+    "status": "PASS",
+    "use": "Offline research only \u2014 pneumonia. No patient care.",
+    "diagnostic_approval": false,
+    "clinical_deployment": false
+  },
+  {
+    "row": 17,
+    "id": "release:sepsis_model.joblib",
+    "artifact": "fdf4648051ee0f44dc318ca422bbc96a659d6f5f423489e7d56ac6b2782cec2a",
+    "status": "BLOCKED",
+    "use": "Offline research only \u2014 synthetic static label. No patient care.",
+    "diagnostic_approval": false,
+    "clinical_deployment": false
+  },
+  {
+    "row": 18,
+    "id": "release:stroke_model.joblib",
+    "artifact": "23f1bd1ec4a8073c1adc89968a5523c74b43058cbe8947a48e49e814d4c7cd3a",
+    "status": "BLOCKED",
+    "use": "Offline research only \u2014 synthetic score without verified endpoint. No patient care.",
+    "diagnostic_approval": false,
+    "clinical_deployment": false
+  },
+  {
+    "row": 19,
+    "id": "release:tabular_model_hgb.joblib",
+    "artifact": "9440d41ae089514b249126e72dd501c73d97604aa2962b97bfa23d7ec1888b53",
+    "status": "FAIL",
+    "use": "Offline research only \u2014 Cleveland coronary disease status. No patient care.",
+    "diagnostic_approval": false,
+    "clinical_deployment": false
+  },
+  {
+    "row": 20,
+    "id": "research-v15:sepsis",
+    "artifact": "269edbfdd5b34e9bcdd7ce8426192c8af31d3f5bf8eaec10f7b840b92604101d",
+    "status": "PASS",
+    "use": "Offline research only \u2014 sepsis next-12-hour event classification. No patient care.",
+    "diagnostic_approval": false,
+    "clinical_deployment": false
+  },
+  {
+    "row": 21,
+    "id": "research-v15:stroke",
+    "artifact": "4d3cefc823ac72f48c0d480cb8ee97ada5edcc58bfbd8995b530e2dba0e60c68",
+    "status": "PASS",
+    "use": "Offline research only \u2014 cross-sectional historical stroke status. No patient care.",
+    "diagnostic_approval": false,
+    "clinical_deployment": false
+  },
+  {
+    "row": 22,
+    "id": "research:phase22-ckd-extratrees",
+    "artifact": "a05e4a646262e61a8c10aa28ca03d9ac6b86f44ceb2966fe5a1614351b67d7f5",
+    "status": "PASS",
+    "use": "Offline research only \u2014 ckd. No patient care.",
+    "diagnostic_approval": false,
+    "clinical_deployment": false
+  },
+  {
+    "row": 23,
+    "id": "research:phase22-diabetes-529-extratrees",
+    "artifact": "53cf4f1582f9e21161267f0aa0d661d51bd324497af04135427f10939c26d87b",
+    "status": "PASS",
+    "use": "Offline research only \u2014 diabetes_529. No patient care.",
+    "diagnostic_approval": false,
+    "clinical_deployment": false
+  },
+  {
+    "row": 24,
+    "id": "research:phase22-ilpd-extratrees",
+    "artifact": "a98361b63a409eb85efa7c9be42ec5db66d99c2c2cf67360f054d8b362b7fcbe",
+    "status": "PASS",
+    "use": "Offline research only \u2014 liver. No patient care.",
+    "diagnostic_approval": false,
+    "clinical_deployment": false
+  },
+  {
+    "row": 25,
+    "id": "research:phase22-pneumoniamnist-cxr",
+    "artifact": "6621f59fcb3c8719ad990bf1d3652e26cb203a78e6897a65f76da658ed82690d",
+    "status": "PASS",
+    "use": "Offline research only \u2014 cxr. No patient care.",
+    "diagnostic_approval": false,
+    "clinical_deployment": false
+  },
+  {
+    "row": 26,
+    "id": "research:phase22-ptbxl-ecg",
+    "artifact": "fc6badf8e5720e83c84fe9f4c440e90f87b8e70ede4be4274e375a1a416bb9ef",
+    "status": "PASS",
+    "use": "Offline research only \u2014 binary ECG abnormality. No patient care.",
+    "diagnostic_approval": false,
+    "clinical_deployment": false
+  },
+  {
+    "row": 27,
+    "id": "research:sepsis_research_v1",
+    "artifact": "f2864d6444255b7196709e445881b2f2a3893e39e4bdb65b0030c20bfacf151f",
+    "status": "PASS",
+    "use": "Offline research only \u2014 hourly_sepsis_label_classification. No patient care.",
+    "diagnostic_approval": false,
+    "clinical_deployment": false
+  },
+  {
+    "row": 28,
+    "id": "research:stroke_status_research_v1",
+    "artifact": "16c02cb8eabf376e45b0a5e941818dc2cb8ce57273c742ebe30b1125668234cd",
+    "status": "PASS",
+    "use": "Offline research only \u2014 prior_stroke_status_classification. No patient care.",
+    "diagnostic_approval": false,
+    "clinical_deployment": false
+  }
+]

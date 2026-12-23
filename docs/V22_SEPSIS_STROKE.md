@@ -1,0 +1,4 @@
+# Event timing and missed cases
+[360 exposed stays](../ai/evaluation/v22/temporal.json). Count a hit only for an emitted alert within a labeled positive hour. Reset spacing per stay. At 0, 6 and 12 hours minimum separation original 27 hits 13, 10 and 8 of 15 positive stays with 3.47, 1.15 and .79 false alerts per patient-day. GRU hits 12, 12 and 11 with 8.85, 2.00 and 1.31. Label alignment checks do not independently verify stay identifiers. No early-warning benefit established. Obtain adjudicated onset times and lock a horizon separately for release 20.
+
+Doubling weight for younger positive prior-stroke cases reduced under-60 misses from 20 to 17 but increased false positives from 205 to 312. Older misses rose from 7 to 8. Reject this operating point. Obtain incident events after verified baseline dates before developing prospective risk.

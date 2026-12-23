@@ -1,0 +1,27 @@
+{
+  "baseline": "3816565",
+  "hashes": 28,
+  "order": [
+    "pass",
+    "fail",
+    "blocked"
+  ],
+  "technical": [
+    25,
+    0,
+    3
+  ],
+  "numerical": [
+    6,
+    14,
+    8
+  ],
+  "independent": [
+    0,
+    14,
+    14
+  ],
+  "promoted": 0,
+  "vindr": "personal access reported, environment pending",
+  "clinical": false
+}

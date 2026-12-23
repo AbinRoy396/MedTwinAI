@@ -1,0 +1,267 @@
+[
+  {
+    "name": "v164_ckd.joblib",
+    "artifact": "98f874aaf075f765e7167ac5c7569c0b6216836fc5f839514ea15780f74c99bc",
+    "parents": [
+      1
+    ],
+    "scope": "development",
+    "clinical_deployment": false,
+    "diagnostic_approval": false,
+    "decision": "hold",
+    "missing": [
+      "intended_use",
+      "dataset",
+      "locked_protocol",
+      "independent_test",
+      "statistical_review",
+      "clinical_review",
+      "safety_review",
+      "privacy_review",
+      "regulatory_review",
+      "organizational_authorization",
+      "rollback_test"
+    ]
+  },
+  {
+    "name": "v164_diabetes.joblib",
+    "artifact": "bd148f2905c9d3778ee042c13746508e54a14d7f2fbe7684b6e825664a819e66",
+    "parents": [
+      4
+    ],
+    "scope": "development",
+    "clinical_deployment": false,
+    "diagnostic_approval": false,
+    "decision": "hold",
+    "missing": [
+      "intended_use",
+      "dataset",
+      "locked_protocol",
+      "independent_test",
+      "statistical_review",
+      "clinical_review",
+      "safety_review",
+      "privacy_review",
+      "regulatory_review",
+      "organizational_authorization",
+      "rollback_test"
+    ]
+  },
+  {
+    "name": "v164_diabetes_balanced.joblib",
+    "artifact": "2dbb594a919b2a73e261fe25e6b9c7b00a60022dda44e8c582bcc01d184fe192",
+    "parents": [
+      4
+    ],
+    "scope": "development",
+    "clinical_deployment": false,
+    "diagnostic_approval": false,
+    "decision": "hold",
+    "missing": [
+      "intended_use",
+      "dataset",
+      "locked_protocol",
+      "independent_test",
+      "statistical_review",
+      "clinical_review",
+      "safety_review",
+      "privacy_review",
+      "regulatory_review",
+      "organizational_authorization",
+      "rollback_test"
+    ]
+  },
+  {
+    "name": "v164_liver.joblib",
+    "artifact": "dbe260331e9d9005d6f2e6532b48c62523770fd9c151c9bb15b432372fd59675",
+    "parents": [
+      10
+    ],
+    "scope": "development",
+    "clinical_deployment": false,
+    "diagnostic_approval": false,
+    "decision": "hold",
+    "missing": [
+      "intended_use",
+      "dataset",
+      "locked_protocol",
+      "independent_test",
+      "statistical_review",
+      "clinical_review",
+      "safety_review",
+      "privacy_review",
+      "regulatory_review",
+      "organizational_authorization",
+      "rollback_test"
+    ]
+  },
+  {
+    "name": "v164_liver_balanced.joblib",
+    "artifact": "7143bcb7795dfa083688999f29c91ba727916337fe8fcb98658b5da08ba9134d",
+    "parents": [
+      10
+    ],
+    "scope": "development",
+    "clinical_deployment": false,
+    "diagnostic_approval": false,
+    "decision": "hold",
+    "missing": [
+      "intended_use",
+      "dataset",
+      "locked_protocol",
+      "independent_test",
+      "statistical_review",
+      "clinical_review",
+      "safety_review",
+      "privacy_review",
+      "regulatory_review",
+      "organizational_authorization",
+      "rollback_test"
+    ]
+  },
+  {
+    "name": "v164_heart.joblib",
+    "artifact": "3da76e91e64bac83059253b93588c41afb3269ac633c1493c9ac3a085360a9ee",
+    "parents": [
+      9
+    ],
+    "scope": "site replay",
+    "clinical_deployment": false,
+    "diagnostic_approval": false,
+    "decision": "hold",
+    "missing": [
+      "intended_use",
+      "dataset",
+      "locked_protocol",
+      "independent_test",
+      "statistical_review",
+      "clinical_review",
+      "safety_review",
+      "privacy_review",
+      "regulatory_review",
+      "organizational_authorization",
+      "rollback_test"
+    ]
+  },
+  {
+    "name": "v164_hgb.joblib",
+    "artifact": "66f15fecd605f9f529cba64543f5f4547ededdf63da90c18d3161b82db8d6f22",
+    "parents": [
+      19
+    ],
+    "scope": "site replay",
+    "clinical_deployment": false,
+    "diagnostic_approval": false,
+    "decision": "hold",
+    "missing": [
+      "intended_use",
+      "dataset",
+      "locked_protocol",
+      "independent_test",
+      "statistical_review",
+      "clinical_review",
+      "safety_review",
+      "privacy_review",
+      "regulatory_review",
+      "organizational_authorization",
+      "rollback_test"
+    ]
+  },
+  {
+    "name": "v17_ckd.joblib",
+    "artifact": "285265c00168e6d6d19498ced08195ab6f3160265ec0f910a1a524c8249aaf1b",
+    "parents": [
+      1
+    ],
+    "scope": "nested development",
+    "clinical_deployment": false,
+    "diagnostic_approval": false,
+    "decision": "hold",
+    "missing": [
+      "intended_use",
+      "dataset",
+      "locked_protocol",
+      "independent_test",
+      "statistical_review",
+      "clinical_review",
+      "safety_review",
+      "privacy_review",
+      "regulatory_review",
+      "organizational_authorization",
+      "rollback_test"
+    ]
+  },
+  {
+    "name": "v17_diabetes.joblib",
+    "artifact": "faff403e105c81c438a9bdcaf66717af9ec108ba861b1e1732875e27ef675f00",
+    "parents": [
+      4
+    ],
+    "scope": "nested development",
+    "clinical_deployment": false,
+    "diagnostic_approval": false,
+    "decision": "hold",
+    "missing": [
+      "intended_use",
+      "dataset",
+      "locked_protocol",
+      "independent_test",
+      "statistical_review",
+      "clinical_review",
+      "safety_review",
+      "privacy_review",
+      "regulatory_review",
+      "organizational_authorization",
+      "rollback_test"
+    ]
+  },
+  {
+    "name": "v17_liver.joblib",
+    "artifact": "310e7ad014e0bf1cfd74337eed44a8c4908c7b11de61193b47770dddcf4a4716",
+    "parents": [
+      10
+    ],
+    "scope": "nested development",
+    "clinical_deployment": false,
+    "diagnostic_approval": false,
+    "decision": "hold",
+    "missing": [
+      "intended_use",
+      "dataset",
+      "locked_protocol",
+      "independent_test",
+      "statistical_review",
+      "clinical_review",
+      "safety_review",
+      "privacy_review",
+      "regulatory_review",
+      "organizational_authorization",
+      "rollback_test"
+    ]
+  },
+  {
+    "name": "v17_heart.joblib",
+    "artifact": "45959749fbf3a206e837b9c056a13d20b706bd1a561c5fc0043dc74fb51d653b",
+    "parents": [
+      9,
+      19
+    ],
+    "scope": "nested development",
+    "clinical_deployment": false,
+    "diagnostic_approval": false,
+    "decision": "hold",
+    "missing": [
+      "intended_use",
+      "dataset",
+      "locked_protocol",
+      "independent_test",
+      "statistical_review",
+      "clinical_review",
+      "safety_review",
+      "privacy_review",
+      "regulatory_review",
+      "organizational_authorization",
+      "rollback_test"
+    ]
+  }
+]

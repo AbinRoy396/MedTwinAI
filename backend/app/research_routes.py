@@ -127,7 +127,7 @@ class ResearchModels:
             raise DocumentServiceError("research_timeout") from None
         except DocumentServiceError:
             raise
-        except (OSError, subprocess.SubprocessError, ValueError):
+        except (OSError, subprocess.SubprocessError, ValueError, RecursionError):
             raise DocumentServiceError("research_unavailable") from None
         finally:
             _EXECUTION.release()

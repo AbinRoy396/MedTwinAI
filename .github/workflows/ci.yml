@@ -20,7 +20,7 @@ jobs:
           node-version: 22
       - name: Verify public research evidence and edition files
         run: |
-          python3 -m scripts.v39_evidence
+          python3 -m scripts.v5_evidence
           python3 -m unittest scripts.test_v32_lock
       - run: npm audit --prefix frontend --audit-level=high
       - name: Audit direct demo dependencies
@@ -70,6 +70,9 @@ jobs:
       - name: Exercise ECG retention and transaction rollback
         run: docker compose exec -T db psql -v ON_ERROR_STOP=1 -U medtwinai -d medtwinai < backend/tests/retention.sql
       - run: docker compose up --build --wait
+      - name: Verify both loopback services with the startup utility
+        shell: pwsh
+        run: ./scripts/Start-MedTwinAI.ps1 -Mode Check
       - run: docker compose exec -T backend python - < scripts/check_container_isolation.py
       - name: Test isolated PostgreSQL schemas and concurrent writers
         run: bash scripts/v3_postgres_ci.sh

@@ -2,301 +2,721 @@
   {
     "id": 1,
     "objective": "Repository synchronization",
-    "status": "PENDING"
+    "status": "COMPLETED",
+    "version": "4.2",
+    "baseline": "13714e8",
+    "category": "A",
+    "observed": "13714e8 fast-forward preserved local work",
+    "remaining": "",
+    "evidence": "docs/V41_ENGINEERING.md",
+    "criteria": "13714e8 fast-forward preserved local work"
   },
   {
     "id": 2,
     "objective": "Complete dependency recovery",
-    "status": "PENDING"
+    "status": "PARTIAL",
+    "version": "4.2",
+    "baseline": "13714e8",
+    "category": "A",
+    "observed": "Pins replayed on Python 3.12",
+    "remaining": "reproduce optional Linux stack",
+    "evidence": "ai\\evaluation\\v5\\test_summary.json",
+    "criteria": "reproduce optional Linux stack"
   },
   {
     "id": 3,
     "objective": "Complete 28-model inventory",
-    "status": "PENDING"
+    "status": "COMPLETED",
+    "version": "4.2",
+    "baseline": "13714e8",
+    "category": "A",
+    "observed": "All original digests matched",
+    "remaining": "",
+    "evidence": "ai\\evaluation\\v5\\model_registry.json",
+    "criteria": "All original digests matched"
   },
   {
     "id": 4,
     "objective": "Technical inference recovery",
-    "status": "PENDING"
+    "status": "PARTIAL",
+    "version": "4.2",
+    "baseline": "13714e8",
+    "category": "D",
+    "observed": "25 executable contracts",
+    "remaining": "recover three incompatible contracts with provenance",
+    "evidence": "ai\\evaluation\\v5\\model_registry.json",
+    "criteria": "recover three incompatible contracts with provenance"
   },
   {
     "id": 5,
     "objective": "Backend defect elimination",
-    "status": "PENDING"
+    "status": "PARTIAL",
+    "version": "4.2",
+    "baseline": "13714e8",
+    "category": "A",
+    "observed": "Nested worker reply fails closed",
+    "remaining": "broader fault injection",
+    "evidence": "ai\\evaluation\\v5\\test_summary.json",
+    "criteria": "broader fault injection"
   },
   {
     "id": 6,
     "objective": "Automated regression recovery",
-    "status": "PENDING"
+    "status": "PARTIAL",
+    "version": "4.2",
+    "baseline": "13714e8",
+    "category": "A",
+    "observed": "Local suite and optional replay",
+    "remaining": "check hosted isolation runs",
+    "evidence": "ai\\evaluation\\v5\\test_summary.json",
+    "criteria": "check hosted isolation runs"
   },
   {
     "id": 7,
     "objective": "Engineering baseline",
-    "status": "PENDING"
+    "status": "COMPLETED",
+    "version": "4.2",
+    "baseline": "13714e8",
+    "category": "A",
+    "observed": "Baseline 848 passed with 121 skips and 69.1% coverage",
+    "remaining": "",
+    "evidence": "ai\\evaluation\\v5\\test_summary.json",
+    "criteria": "Baseline 848 passed with 121 skips and 69.1% coverage"
   },
   {
     "id": 8,
     "objective": "Dataset audit",
-    "status": "PENDING"
+    "status": "PARTIAL",
+    "version": "4.3",
+    "baseline": "13714e8",
+    "category": "D",
+    "observed": "Public coronary headers audited",
+    "remaining": "obtain compatible mapped inputs",
+    "evidence": "docs/V5_DATASET_REGISTER.md",
+    "criteria": "obtain compatible mapped inputs"
   },
   {
     "id": 9,
     "objective": "Unified training framework",
-    "status": "PENDING"
+    "status": "PARTIAL",
+    "version": "4.3",
+    "baseline": "13714e8",
+    "category": "B",
+    "observed": "Fold-local learner and threshold selection",
+    "remaining": "extend beyond four endpoints",
+    "evidence": "ai\\evaluation\\v5\\experiment_results.json",
+    "criteria": "extend beyond four endpoints"
   },
   {
     "id": 10,
     "objective": "Chronic kidney disease",
-    "status": "PENDING"
+    "status": "PARTIAL",
+    "version": "4.3",
+    "baseline": "13714e8",
+    "category": "D",
+    "observed": "Background-only grouped renal screen failed",
+    "remaining": "verify external renal panel",
+    "evidence": "ai\\evaluation\\v5\\experiment_results.json",
+    "criteria": "verify external renal panel"
   },
   {
     "id": 11,
     "objective": "Diabetes",
-    "status": "PENDING"
+    "status": "PARTIAL",
+    "version": "4.3",
+    "baseline": "13714e8",
+    "category": "D",
+    "observed": "Diabetes point screen met",
+    "remaining": "validate frozen model on new subjects",
+    "evidence": "ai\\evaluation\\v5\\experiment_results.json",
+    "criteria": "validate frozen model on new subjects"
   },
   {
     "id": 12,
     "objective": "Heart disease",
-    "status": "PENDING"
+    "status": "PARTIAL",
+    "version": "4.3",
+    "baseline": "13714e8",
+    "category": "D",
+    "observed": "Four site exclusions failed",
+    "remaining": "independent harmonized coronary cohort",
+    "evidence": "ai\\evaluation\\v5\\experiment_results.json",
+    "criteria": "independent harmonized coronary cohort"
   },
   {
     "id": 13,
     "objective": "Liver disease",
-    "status": "PENDING"
+    "status": "PARTIAL",
+    "version": "4.3",
+    "baseline": "13714e8",
+    "category": "D",
+    "observed": "Liver margin failed",
+    "remaining": "verify assay units and endpoint",
+    "evidence": "ai\\evaluation\\v5\\experiment_results.json",
+    "criteria": "verify assay units and endpoint"
   },
   {
     "id": 14,
     "objective": "Stroke",
-    "status": "PENDING"
+    "status": "PARTIAL",
+    "version": "4.3",
+    "baseline": "13714e8",
+    "category": "D",
+    "observed": "Retrospective status only",
+    "remaining": "obtain dated incident outcomes",
+    "evidence": "ai\\evaluation\\v5\\experiment_results.json",
+    "criteria": "obtain dated incident outcomes"
   },
   {
     "id": 15,
     "objective": "Sepsis",
-    "status": "PENDING"
+    "status": "PARTIAL",
+    "version": "4.3",
+    "baseline": "13714e8",
+    "category": "D",
+    "observed": "Causal alert vote rejected",
+    "remaining": "obtain timestamped external stays",
+    "evidence": "ai\\evaluation\\v5\\experiment_results.json",
+    "criteria": "obtain timestamped external stays"
   },
   {
     "id": 16,
     "objective": "Statistical evaluation",
-    "status": "PENDING"
+    "status": "PARTIAL",
+    "version": "4.3",
+    "baseline": "13714e8",
+    "category": "B",
+    "observed": "Decision errors and probability metrics separated",
+    "remaining": "paired subject intervals for new cohorts",
+    "evidence": "ai\\evaluation\\v5\\experiment_results.json",
+    "criteria": "paired subject intervals for new cohorts"
   },
   {
     "id": 17,
     "objective": "VinDr-PCXR integration",
-    "status": "PENDING"
+    "status": "PARTIAL",
+    "version": "4.4",
+    "baseline": "13714e8",
+    "category": "D",
+    "observed": "Synthetic guard verified",
+    "remaining": "larger approved adjudicated endpoint sample",
+    "evidence": "docs/V5_DATASET_REGISTER.md",
+    "criteria": "larger approved adjudicated endpoint sample"
   },
   {
     "id": 18,
     "objective": "Medical image preprocessing",
-    "status": "PENDING"
+    "status": "PARTIAL",
+    "version": "4.4",
+    "baseline": "13714e8",
+    "category": "B",
+    "observed": "Contrast stress quantified",
+    "remaining": "measure acquisition differences",
+    "evidence": "ai\\evaluation\\v5\\stress.json",
+    "criteria": "measure acquisition differences"
   },
   {
     "id": 19,
     "objective": "Pneumonia model recovery",
-    "status": "PENDING"
+    "status": "PARTIAL",
+    "version": "4.4",
+    "baseline": "13714e8",
+    "category": "D",
+    "observed": "More misses under gamma change",
+    "remaining": "matched radiographs and outcomes",
+    "evidence": "ai\\evaluation\\v5\\stress.json",
+    "criteria": "matched radiographs and outcomes"
   },
   {
     "id": 20,
     "objective": "ECG signal processing",
-    "status": "PENDING"
+    "status": "PARTIAL",
+    "version": "4.4",
+    "baseline": "13714e8",
+    "category": "B",
+    "observed": "Channel order sensitivity measured",
+    "remaining": "test real device variation",
+    "evidence": "ai\\evaluation\\v5\\stress.json",
+    "criteria": "test real device variation"
   },
   {
     "id": 21,
     "objective": "ECG model improvement",
-    "status": "PENDING"
+    "status": "PARTIAL",
+    "version": "4.4",
+    "baseline": "13714e8",
+    "category": "D",
+    "observed": "Binary reference unstable",
+    "remaining": "recover five-label training exclusions",
+    "evidence": "ai\\evaluation\\v5\\stress.json",
+    "criteria": "recover five-label training exclusions"
   },
   {
     "id": 22,
     "objective": "Imaging and ECG explainability",
-    "status": "PENDING"
+    "status": "PARTIAL",
+    "version": "4.4",
+    "baseline": "13714e8",
+    "category": "E",
+    "observed": "Decision flips measured",
+    "remaining": "blinded localization and explanation review",
+    "evidence": "ai\\evaluation\\v5\\stress.json",
+    "criteria": "blinded localization and explanation review"
   },
   {
     "id": 23,
     "objective": "Unified patient state",
-    "status": "PENDING"
+    "status": "PARTIAL",
+    "version": "4.5",
+    "baseline": "13714e8",
+    "category": "A",
+    "observed": "Scoped snapshots",
+    "remaining": "verify cross-modality identity against linked encounters",
+    "evidence": "docs/V5_DIGITAL_TWIN.md",
+    "criteria": "verify cross-modality identity against linked encounters"
   },
   {
     "id": 24,
     "objective": "Longitudinal state management",
-    "status": "PENDING"
+    "status": "PARTIAL",
+    "version": "4.5",
+    "baseline": "13714e8",
+    "category": "A",
+    "observed": "Invalid dates distinguished",
+    "remaining": "verify concurrent ingestion",
+    "evidence": "docs/V5_DIGITAL_TWIN.md",
+    "criteria": "verify concurrent ingestion"
   },
   {
     "id": 25,
     "objective": "Patient-specific baselines",
-    "status": "PENDING"
+    "status": "COMPLETED",
+    "version": "4.5",
+    "baseline": "13714e8",
+    "category": "A",
+    "observed": "Prior-only baseline persisted and tested in simulation 1.4",
+    "remaining": "",
+    "evidence": "docs/V5_DIGITAL_TWIN.md",
+    "criteria": "Prior-only baseline persisted and tested in simulation 1.4"
   },
   {
     "id": 26,
     "objective": "Digital twin forecasting",
-    "status": "PENDING"
+    "status": "PARTIAL",
+    "version": "4.5",
+    "baseline": "13714e8",
+    "category": "B",
+    "observed": "Five horizons tested",
+    "remaining": "beat persistence with calibrated coverage",
+    "evidence": "ai\\evaluation\\v5\\experiment_results.json",
+    "criteria": "beat persistence with calibrated coverage"
   },
   {
     "id": 27,
     "objective": "Research scenario simulation",
-    "status": "PENDING"
+    "status": "PARTIAL",
+    "version": "4.5",
+    "baseline": "13714e8",
+    "category": "B",
+    "observed": "Existing scenarios retained",
+    "remaining": "test external trajectories",
+    "evidence": "docs/V5_DIGITAL_TWIN.md",
+    "criteria": "test external trajectories"
   },
   {
     "id": 28,
     "objective": "Multimodal evidence integration",
-    "status": "PENDING"
+    "status": "BLOCKED",
+    "version": "4.5",
+    "baseline": "13714e8",
+    "category": "D",
+    "observed": "No new linked encounters",
+    "remaining": "aligned modalities and reference outcomes",
+    "evidence": "docs/V5_DIGITAL_TWIN.md",
+    "criteria": "aligned modalities and reference outcomes"
   },
   {
     "id": 29,
     "objective": "Digital twin uncertainty",
-    "status": "PENDING"
+    "status": "PARTIAL",
+    "version": "4.5",
+    "baseline": "13714e8",
+    "category": "B",
+    "observed": "Held-out synthetic coverage measured",
+    "remaining": "verify external coverage",
+    "evidence": "ai\\evaluation\\v5\\experiment_results.json",
+    "criteria": "verify external coverage"
   },
   {
     "id": 30,
     "objective": "Medication evidence reconstruction",
-    "status": "PENDING"
+    "status": "BLOCKED",
+    "version": "4.6",
+    "baseline": "13714e8",
+    "category": "D",
+    "observed": "Exposure evidence missing",
+    "remaining": "adjudicated dose and follow-up data",
+    "evidence": "docs/V5_SECURITY_AND_RELIABILITY.md",
+    "criteria": "adjudicated dose and follow-up data"
   },
   {
     "id": 31,
     "objective": "Medication safety engine",
-    "status": "PENDING"
+    "status": "PARTIAL",
+    "version": "4.6",
+    "baseline": "13714e8",
+    "category": "E",
+    "observed": "Rule boundaries retained",
+    "remaining": "independent medication review",
+    "evidence": "docs/V5_SECURITY_AND_RELIABILITY.md",
+    "criteria": "independent medication review"
   },
   {
     "id": 32,
     "objective": "Tabular explainability",
-    "status": "PENDING"
+    "status": "PARTIAL",
+    "version": "4.6",
+    "baseline": "13714e8",
+    "category": "B",
+    "observed": "Prior explanations retained",
+    "remaining": "verify stability on new refit",
+    "evidence": "docs/V4_EXPLAINABILITY.md",
+    "criteria": "verify stability on new refit"
   },
   {
     "id": 33,
     "objective": "Calibration and confidence",
-    "status": "PENDING"
+    "status": "PARTIAL",
+    "version": "4.6",
+    "baseline": "13714e8",
+    "category": "B",
+    "observed": "Brier and binned ECE recorded",
+    "remaining": "validate calibration on new subjects",
+    "evidence": "ai\\evaluation\\v5\\experiment_results.json",
+    "criteria": "validate calibration on new subjects"
   },
   {
     "id": 34,
     "objective": "Out-of-distribution detection",
-    "status": "PENDING"
+    "status": "PARTIAL",
+    "version": "4.6",
+    "baseline": "13714e8",
+    "category": "D",
+    "observed": "Existing drift checks",
+    "remaining": "site shift challenge set",
+    "evidence": "docs/V5_SECURITY_AND_RELIABILITY.md",
+    "criteria": "site shift challenge set"
   },
   {
     "id": 35,
     "objective": "Selective prediction",
-    "status": "PENDING"
+    "status": "PARTIAL",
+    "version": "4.6",
+    "baseline": "13714e8",
+    "category": "D",
+    "observed": "Prior abstention policy retained",
+    "remaining": "measure risk at locked coverage",
+    "evidence": "docs/V5_SECURITY_AND_RELIABILITY.md",
+    "criteria": "measure risk at locked coverage"
   },
   {
     "id": 36,
     "objective": "Data and model drift",
-    "status": "PENDING"
+    "status": "PARTIAL",
+    "version": "4.6",
+    "baseline": "13714e8",
+    "category": "B",
+    "observed": "V4.1 drift checks retained",
+    "remaining": "prospective alarm verification",
+    "evidence": "docs/V5_SECURITY_AND_RELIABILITY.md",
+    "criteria": "prospective alarm verification"
   },
   {
     "id": 37,
     "objective": "Centralized model management",
-    "status": "PENDING"
+    "status": "PARTIAL",
+    "version": "4.7",
+    "baseline": "13714e8",
+    "category": "A",
+    "observed": "Hash and decision checks linked to CI",
+    "remaining": "enforce full registry at runtime",
+    "evidence": "ai\\evaluation\\v5\\model_registry.json",
+    "criteria": "enforce full registry at runtime"
   },
   {
     "id": 38,
     "objective": "Inference orchestration",
-    "status": "PENDING"
+    "status": "PARTIAL",
+    "version": "4.7",
+    "baseline": "13714e8",
+    "category": "A",
+    "observed": "Malformed response handling tested",
+    "remaining": "prolonged worker failure tests",
+    "evidence": "ai\\evaluation\\v5\\test_summary.json",
+    "criteria": "prolonged worker failure tests"
   },
   {
     "id": 39,
     "objective": "GPU engineering",
-    "status": "PENDING"
+    "status": "PARTIAL",
+    "version": "4.7",
+    "baseline": "13714e8",
+    "category": "C",
+    "observed": "CUDA parity measured",
+    "remaining": "larger device and sustained load test",
+    "evidence": "ai\\evaluation\\v5\\stress.json",
+    "criteria": "larger device and sustained load test"
   },
   {
     "id": 40,
     "objective": "Experiment tracking",
-    "status": "PENDING"
+    "status": "PARTIAL",
+    "version": "4.7",
+    "baseline": "13714e8",
+    "category": "A",
+    "observed": "Locked protocol and write-once summaries",
+    "remaining": "portable private replay paths",
+    "evidence": "ai\\evaluation\\v5\\experiment_results.json",
+    "criteria": "portable private replay paths"
   },
   {
     "id": 41,
     "objective": "API completion",
-    "status": "PENDING"
+    "status": "PARTIAL",
+    "version": "4.7",
+    "baseline": "13714e8",
+    "category": "A",
+    "observed": "Scoped research API tested",
+    "remaining": "verify all workspace routes",
+    "evidence": "ai\\evaluation\\v5\\test_summary.json",
+    "criteria": "verify all workspace routes"
   },
   {
     "id": 42,
     "objective": "Database engineering",
-    "status": "PENDING"
+    "status": "PARTIAL",
+    "version": "4.7",
+    "baseline": "13714e8",
+    "category": "A",
+    "observed": "Existing snapshot storage reused",
+    "remaining": "hosted migration and restore verification",
+    "evidence": "docs/V5_DIGITAL_TWIN.md",
+    "criteria": "hosted migration and restore verification"
   },
   {
     "id": 43,
     "objective": "Performance optimization",
-    "status": "PENDING"
+    "status": "PARTIAL",
+    "version": "4.7",
+    "baseline": "13714e8",
+    "category": "C",
+    "observed": "Per-batch timings recorded",
+    "remaining": "sustained concurrent latency measurements",
+    "evidence": "ai\\evaluation\\v5\\stress.json",
+    "criteria": "sustained concurrent latency measurements"
   },
   {
     "id": 44,
     "objective": "Defensive security review",
-    "status": "PENDING"
+    "status": "PARTIAL",
+    "version": "4.8",
+    "baseline": "13714e8",
+    "category": "A",
+    "observed": "Route isolation and dependency checks",
+    "remaining": "independent security audit",
+    "evidence": "docs/V5_SECURITY_AND_RELIABILITY.md",
+    "criteria": "independent security audit"
   },
   {
     "id": 45,
     "objective": "Input robustness",
-    "status": "PENDING"
+    "status": "PARTIAL",
+    "version": "4.8",
+    "baseline": "13714e8",
+    "category": "A",
+    "observed": "Nested JSON and timestamp tests",
+    "remaining": "broader payload fuzzing",
+    "evidence": "ai\\evaluation\\v5\\test_summary.json",
+    "criteria": "broader payload fuzzing"
   },
   {
     "id": 46,
     "objective": "Automated ML tests",
-    "status": "PENDING"
+    "status": "PARTIAL",
+    "version": "4.8",
+    "baseline": "13714e8",
+    "category": "A",
+    "observed": "Synthetic artifact tests",
+    "remaining": "all optional runtime combinations",
+    "evidence": "ai\\evaluation\\v5\\test_summary.json",
+    "criteria": "all optional runtime combinations"
   },
   {
     "id": 47,
     "objective": "Unit and integration testing",
-    "status": "PENDING"
+    "status": "PARTIAL",
+    "version": "4.8",
+    "baseline": "13714e8",
+    "category": "A",
+    "observed": "Local regressions verified",
+    "remaining": "hosted database and browser jobs",
+    "evidence": "ai\\evaluation\\v5\\test_summary.json",
+    "criteria": "hosted database and browser jobs"
   },
   {
     "id": 48,
     "objective": "Coverage analysis",
-    "status": "PENDING"
+    "status": "COMPLETED",
+    "version": "4.8",
+    "baseline": "13714e8",
+    "category": "A",
+    "observed": "Coverage and missing lines recorded in aggregate",
+    "remaining": "",
+    "evidence": "ai\\evaluation\\v5\\test_summary.json",
+    "criteria": "Coverage and missing lines recorded in aggregate"
   },
   {
     "id": 49,
     "objective": "Clean environment reproduction",
-    "status": "PENDING"
+    "status": "PARTIAL",
+    "version": "4.8",
+    "baseline": "13714e8",
+    "category": "A",
+    "observed": "Fresh demo started",
+    "remaining": "clean Docker Desktop workspace run",
+    "evidence": "docs/V5_INSTALLATION.md",
+    "criteria": "clean Docker Desktop workspace run"
   },
   {
     "id": 50,
     "objective": "Continuous integration",
-    "status": "PENDING"
+    "status": "PARTIAL",
+    "version": "4.8",
+    "baseline": "13714e8",
+    "category": "A",
+    "observed": "CI evidence and health probes added",
+    "remaining": "verify both final runs",
+    "evidence": "ai\\evaluation\\v5\\test_summary.json",
+    "criteria": "verify both final runs"
   },
   {
     "id": 51,
     "objective": "Original model evaluation",
-    "status": "PENDING"
+    "status": "PARTIAL",
+    "version": "4.9",
+    "baseline": "13714e8",
+    "category": "D",
+    "observed": "All 28 reconciled",
+    "remaining": "untouched compatible evaluations",
+    "evidence": "ai\\evaluation\\v5\\model_registry.json",
+    "criteria": "untouched compatible evaluations"
   },
   {
     "id": 52,
     "objective": "Replacement candidate selection",
-    "status": "PENDING"
+    "status": "PARTIAL",
+    "version": "4.9",
+    "baseline": "13714e8",
+    "category": "B",
+    "observed": "No replacement accepted",
+    "remaining": "replicate diabetes tradeoff independently",
+    "evidence": "ai\\evaluation\\v5\\experiment_results.json",
+    "criteria": "replicate diabetes tradeoff independently"
   },
   {
     "id": 53,
     "objective": "Independent dataset discovery",
-    "status": "PENDING"
+    "status": "PARTIAL",
+    "version": "4.9",
+    "baseline": "13714e8",
+    "category": "D",
+    "observed": "UCI 412 rejected",
+    "remaining": "obtain equivalent feature definitions",
+    "evidence": "docs/V5_DATASET_REGISTER.md",
+    "criteria": "obtain equivalent feature definitions"
   },
   {
     "id": 54,
     "objective": "Independent evaluation",
-    "status": "PENDING"
+    "status": "BLOCKED",
+    "version": "4.9",
+    "baseline": "13714e8",
+    "category": "D",
+    "observed": "No eligible new test set",
+    "remaining": "lock and evaluate independent cohorts",
+    "evidence": "ai\\evaluation\\v5\\model_registry.json",
+    "criteria": "lock and evaluate independent cohorts"
   },
   {
     "id": 55,
     "objective": "Complete application integration",
-    "status": "PENDING"
+    "status": "PARTIAL",
+    "version": "4.9",
+    "baseline": "13714e8",
+    "category": "A",
+    "observed": "Demo healthy",
+    "remaining": "complete authenticated end-to-end verification",
+    "evidence": "docs/V5_INSTALLATION.md",
+    "criteria": "complete authenticated end-to-end verification"
   },
   {
     "id": 56,
     "objective": "Remove incomplete functionality",
-    "status": "PENDING"
+    "status": "PARTIAL",
+    "version": "4.9",
+    "baseline": "13714e8",
+    "category": "A",
+    "observed": "Disabled paths preserved",
+    "remaining": "audit unsupported UI entry points",
+    "evidence": "docs/V5_SECURITY_AND_RELIABILITY.md",
+    "criteria": "audit unsupported UI entry points"
   },
   {
     "id": 57,
     "objective": "One-command local startup",
-    "status": "PENDING"
+    "status": "PARTIAL",
+    "version": "5.0",
+    "baseline": "13714e8",
+    "category": "A",
+    "observed": "Foreground demo tested",
+    "remaining": "clean Windows Compose verification",
+    "evidence": "docs/V5_INSTALLATION.md",
+    "criteria": "clean Windows Compose verification"
   },
   {
     "id": 58,
     "objective": "Final synthetic demonstration",
-    "status": "PENDING"
+    "status": "PARTIAL",
+    "version": "5.0",
+    "baseline": "13714e8",
+    "category": "A",
+    "observed": "Two demo health checks",
+    "remaining": "full guided workflow verification",
+    "evidence": "docs/V5_INSTALLATION.md",
+    "criteria": "full guided workflow verification"
   },
   {
     "id": 59,
     "objective": "Code quality and maintenance",
-    "status": "PENDING"
+    "status": "PARTIAL",
+    "version": "5.0",
+    "baseline": "13714e8",
+    "category": "A",
+    "observed": "Reproducible aggregate checks",
+    "remaining": "remove machine-specific research paths",
+    "evidence": "ai\\evaluation\\v5\\test_summary.json",
+    "criteria": "remove machine-specific research paths"
   },
   {
     "id": 60,
     "objective": "Final engineering audit",
-    "status": "PENDING"
+    "status": "PARTIAL",
+    "version": "5.0",
+    "baseline": "13714e8",
+    "category": "E",
+    "observed": "Internal reconciliation",
+    "remaining": "independent engineering review",
+    "evidence": "ai\\evaluation\\v5\\test_summary.json",
+    "criteria": "independent engineering review"
   }
 ]

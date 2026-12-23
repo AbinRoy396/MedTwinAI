@@ -1,0 +1,5 @@
+# Evidence required to advance
+
+Use the [per-model next action](V5_MODEL_RESULTS.md) before acquiring anything. Register permissions, label dictionary, sampling unit, site and period. Compare stable subjects and recordings against training and all selection sets. Unknown overlap blocks promotion. Freeze model, transforms, cutoffs and endpoints before one independent run.
+
+Priority is replication of diabetes with verified exclusions. Kidney and liver require aligned panels. Coronary needs site-specific mappings. Stroke needs incident outcomes after index. Sepsis needs onset times, pre-onset predictors and patient-day denominators. Imaging needs sufficient positives under the locked reference definition. ECG needs original training exclusions, lead order and independent five-label reads. Medication requires adjudication with exposure timing and response follow-up. Fusion requires linked encounters. Human review remains outstanding. See [phase dependencies](V5_MASTER_EXECUTION_TRACKER.md).

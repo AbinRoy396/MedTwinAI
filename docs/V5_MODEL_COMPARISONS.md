@@ -1,0 +1,19 @@
+# Development comparisons
+
+Read with the [28 original rows](V5_MODEL_RESULTS.md) and [protocol](V5_PROTOCOL.md). No change to any original. Rows below describe procedures on exposed data. All other tasks retain the previous research comparison. Different predictors, cohorts and thresholds prevent claims of paired benefit. Five grouped outer folds with four inner folds select logistic or shallow boosting by Brier. Heart rows hold out each named site and remove matching profiles. Patient identity remains unverified. Use decisions for errors and continuous scores for ranking and calibration. Per-task files contain confusion counts and interval details where available.
+
+
+Task | N | Accuracy | Sens | Spec | Precision | F1 | ROC | AP | Brier | ECE | FN | FP | Failed screens
+--- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | ---
+ckd | 229 | 0.7948 | 0.7931 | 0.7976 | 0.8712 | 0.8303 | 0.8856 | 0.9466 | 0.1208 | 0.0967 | 30 | 17 | sensitivity, specificity
+liver | 323 | 0.6347 | 0.6798 | 0.5263 | 0.775 | 0.7243 | 0.705 | 0.8705 | 0.1868 | 0.058 | 73 | 45 | sensitivity, specificity, auroc
+stroke | 3283 | 0.7109 | 0.7311 | 0.7102 | 0.0867 | 0.1549 | 0.779 | 0.0939 | 0.0338 | 0.0034 | 32 | 917 | sensitivity, specificity
+diabetes | 576 | 0.7413 | 0.806 | 0.7067 | 0.5956 | 0.685 | 0.8316 | 0.7089 | 0.1557 | 0.0282 | 39 | 110 | None (development)
+cleveland | 303 | 0.7393 | 0.6043 | 0.8537 | 0.7778 | 0.6802 | 0.8247 | 0.7858 | 0.1754 | 0.0644 | 55 | 24 | sensitivity
+hungarian | 294 | 0.7789 | 0.6132 | 0.8723 | 0.7303 | 0.6667 | 0.8451 | 0.7334 | 0.159 | 0.1104 | 41 | 24 | sensitivity
+switzerland | 123 | 0.7642 | 0.7739 | 0.625 | 0.9674 | 0.8599 | 0.7511 | 0.9679 | 0.1308 | 0.2436 | 26 | 3 | specificity
+va | 200 | 0.725 | 0.8389 | 0.3922 | 0.8013 | 0.8197 | 0.6961 | 0.8563 | 0.178 | 0.0835 | 24 | 31 | specificity, auroc
+
+Only diabetes cleared point screens. Compared with the earlier constrained procedure, misses fell from 45 to 39 while false positives rose from 90 to 110. Separate logistic refit on 576 profiles, cutoff 0.2829000178628916, retained offline for research only. See candidate.json for digest and synthetic replay. No performance assigned to the refit. Renal workup exclusions change the task. Stroke concerns prior status only.
+
+On exposed sepsis stays the trailing vote reduced alerts from 994 to 925 (1.87 to 1.74 per day), with 12/15 detected in each arm and 11 delayed or lost. Reject under timing rule. Binary ECG channel swap flipped 73/1447 decisions (FN 193 to 192, FP 94 to 112). Gamma 2 flipped 27/393 image decisions (FN 14 to 36, FP 6 to 3). Neither perturbation supports promotion. No valid new independent confidence interval or superiority test.

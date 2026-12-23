@@ -24,7 +24,7 @@ def test_receipts(path):
         require(match is not None and "FAILED " not in data,name)
         reasons=Counter()
         for n,why in re.findall(r"SKIPPED \[(\d+)\] .*?:\d+: (.*)",data):
-            reasons[why]+=int(n)
+            reasons[why.strip()]+=int(n)
         if name=="tests-final":
             require(sum(reasons.values())==int(match[2]),"skip count")
         return dict(passed=int(match[1]),skipped=int(match[2] or 0),warnings=int(match[3] or 0),
@@ -82,7 +82,20 @@ def main():
         require(read(name)==result,name)
     if args.candidate:
         require(hashlib.sha256(args.candidate.read_bytes()).hexdigest()==read("candidate")["sha256"],"refit")
-    require([r["id"] for r in read("execution_state")]==list(range(1,61)),"phase count")
+    phases=read("execution_state")
+    require([r["id"] for r in phases]==list(range(1,61)),"phase count")
+    for r in phases:
+        require(r["status"] in {"COMPLETED","PARTIAL","BLOCKED"} and r["criteria"].strip()
+                and r["observed"].strip() and (ROOT/r["evidence"]).is_file(),"phase evidence")
+        require(bool(r["remaining"])==(r["status"]!="COMPLETED"),"open work")
+    blockers=read("blockers")
+    require(blockers["current"]==[r for r in phases if r["remaining"]],"remaining phases")
+    previous=read("../v4/execution_state")
+    require(len(previous)==len(blockers["historical"])==90,"historical coverage")
+    for old,new in zip(previous,blockers["historical"]):
+        require(all(new[k]==v for k,v in old.items()),"historical record changed")
+    local=read("test_summary")["local"]
+    require(sum(local["skip_reasons"].values())==local["skipped"],"skips")
     print("V5 registry, experiment summaries and development gates match")
 
 

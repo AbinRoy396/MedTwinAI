@@ -1,0 +1,28 @@
+# Scoped longitudinal simulation
+
+8d7c919 adds version 1.4 summaries across ten indicators to existing patient snapshots. Prior values determine the reference mean and spread. Change and recent observations are descriptive. Missing or invalid timestamps are distinguished from usable history. Legacy snapshots remain readable. No migration or new treatment recommendation. See backend/tests/test_twin_simulation.py.
+
+Synthetic daily profiles only, seed 510. Calibrate absolute residual radii on 100 profiles, measure on 100 others. No method won at every horizon with at least 90% coverage. Keep scenario displays separate from forecasts.
+
+Days | Method | MAE | RMSE | Bias | Radius | Coverage
+--- | --- | --- | --- | --- | --- | ---
+7 | last | 1.585 | 2.075 | 0.164 | 3.17 | 0.85
+7 | recent | 1.498 | 1.882 | -0.088 | 2.985 | 0.88
+7 | ema | 1.594 | 2.003 | -0.06 | 3.2 | 0.9
+7 | ridge | 3.145 | 3.664 | -0.053 | 5.536 | 0.9
+30 | last | 3.319 | 3.828 | 0.564 | 6.543 | 0.93
+30 | recent | 3.317 | 3.788 | 0.312 | 6.491 | 0.97
+30 | ema | 3.492 | 3.976 | 0.34 | 6.557 | 0.94
+30 | ridge | 6.108 | 6.821 | 0.593 | 10.293 | 0.93
+60 | last | 5.165 | 5.89 | 1.162 | 10.082 | 0.97
+60 | recent | 5.111 | 5.858 | 0.91 | 10.422 | 0.98
+60 | ema | 5.204 | 5.917 | 0.938 | 9.999 | 0.97
+60 | ridge | 9.328 | 10.329 | 1.512 | 15.928 | 0.99
+90 | last | 5.051 | 5.844 | 1.212 | 9.029 | 0.92
+90 | recent | 4.949 | 5.685 | 0.961 | 8.791 | 0.91
+90 | ema | 4.829 | 5.568 | 0.988 | 8.584 | 0.88
+90 | ridge | 9.487 | 10.621 | 1.883 | 14.803 | 0.88
+180 | last | 4.962 | 6.05 | 0.888 | 9.303 | 0.91
+180 | recent | 4.988 | 6.142 | 0.636 | 8.648 | 0.83
+180 | ema | 5.146 | 6.3 | 0.664 | 9.178 | 0.86
+180 | ridge | 15.349 | 17.131 | 2.52 | 23.703 | 0.87

@@ -1,5 +1,11 @@
 # MedTwinAI
 
+## V5 research checkpoint
+
+[Windows startup](docs/V5_INSTALLATION.md) · [Engineering status](docs/V5_FINAL_REPORT.md) · [Model evidence](docs/V5_MODEL_RESULTS.md) · [Phase tracker](docs/V5_MASTER_EXECUTION_TRACKER.md)
+
+Synthetic demonstration and controlled research only. No candidate has clinical authorization.
+
 ## V4.0 research edition
 
 [Findings](docs/V4_FINAL_REPORT.md) · [90 phases](docs/V4_MASTER_EXECUTION_TRACKER.md) · [28 models](docs/V4_MODEL_RESULTS.md) · [Reproduction](docs/V4_REPRODUCIBILITY.md) · [Synthetic demonstration](docs/V4_DEMONSTRATION_GUIDE.md) · [Paper](paper/v4/main.pdf) · [Defense](docs/v4/defense/defense.pptx)

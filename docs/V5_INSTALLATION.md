@@ -1,0 +1,25 @@
+# Windows startup
+
+From the repository root with Python 3.12, Node 22 and npm. Use an unused virtual environment. Ports 3000 and 8000 must be free.
+
+~~~powershell
+py -3.12 -m venv .venv-v5
+.\.venv-v5\Scripts\python.exe -m pip install -r backend\requirements-v5-windows.txt
+.\.venv-v5\Scripts\python.exe -m pip check
+npm.cmd ci --prefix frontend
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Start-MedTwinAI.ps1 -Mode Demo -Python .\.venv-v5\Scripts\python.exe
+~~~
+
+Open http://127.0.0.1:3000. The demo rebuilds Next, uses CPU, loopback only, temporary JSON and no login. Synthetic inputs only. Ctrl+C stops both children. Append -SmokeTest to check readiness and exit. Free occupied ports yourself, never kill unknown listeners. Build dependencies must be installed before startup.
+
+## Persistent local research workspace
+
+Use Docker Desktop with Compose v2. Follow [workspace setup](V4_INSTALLATION.md). Create .env from .env.example only if absent. Use a unique local password matching the database URL. Keep secrets untracked. Back up existing volumes before migration. Use a disposable synthetic workspace first.
+
+~~~powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Start-MedTwinAI.ps1 -Mode Workspace
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Start-MedTwinAI.ps1 -Mode Check
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Start-MedTwinAI.ps1 -Mode Stop
+~~~
+
+Workspace validates Compose, waits for db, runs migrations and starts services. Stop preserves volumes. On failure inspect docker compose ps locally. Avoid sharing raw logs. Windows Docker Desktop startup remains unverified here.

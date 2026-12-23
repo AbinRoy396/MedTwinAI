@@ -38,6 +38,8 @@ def image(path):
     import pydicom
     try:
         ds=pydicom.dcmread(path)
+        if getattr(ds, "Modality", None) not in ("CR", "DX"):
+            return "modality"
         if ds.BitsAllocated not in (8,16) or not 8<=ds.BitsStored<=ds.BitsAllocated or (
                 ds.HighBit!=ds.BitsStored-1 or ds.PixelRepresentation not in (0,1)):
             return "encoding"
@@ -64,6 +66,10 @@ def read(folder,name):
 
 
 def run(stage,root,out,models,protocol,evidence,open_outcomes=False,*,expected=EXPECTED,lock=LOCK):
+    # PediCXR v1.0.0, published distribution. Do not consume the locked attempt for an
+    # underpowered endpoint, even when all custodian flags are present.
+    if stage in ("Eligibility", "Freeze", "Evaluate") and (expected == EXPECTED or lock == LOCK):
+        raise Gate("specific pneumonia test positives 89 below required 139")
     for path in (root,out,protocol,evidence):
         require(path.is_absolute() and path.resolve()==path and ".." not in path.parts,"path")
     require(not out.is_relative_to(root) and not (root/"evaluation.started").exists(),"prior scope")

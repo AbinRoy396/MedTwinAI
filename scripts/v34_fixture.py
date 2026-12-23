@@ -17,7 +17,7 @@ def fixture(path,pixels,**changes):
     ds=FileDataset(str(path),{},file_meta=meta,preamble=bytes(128))
     for k,v in dict(Rows=32,Columns=32,BitsAllocated=16,BitsStored=16,HighBit=15,
                     PixelRepresentation=0,PhotometricInterpretation="MONOCHROME2",
-                    ViewPosition="PA",SamplesPerPixel=1,PatientOrientation=["L","F"],
+                    Modality="DX",ViewPosition="PA",SamplesPerPixel=1,PatientOrientation=["L","F"],
                     BurnedInAnnotation="NO").items():
         setattr(ds,k,v)
     for k,v in changes.items():
@@ -38,6 +38,15 @@ def run_fixture():
         p=data/"train/a.dcm"
         p.write_bytes(b"bad")
         assert image(p)=="decode"
+        fixture(p,x,Modality="CT")
+        assert image(p)=="modality"
+        for name in ("Eligibility", "Freeze", "Evaluate"):
+            try:
+                run(name, data, out, "16,25,cnn", out/"protocol.json", out/"eligibility.json", name=="Evaluate")
+                raise AssertionError("underpowered confirmation")
+            except Gate as e:
+                assert "89 below required 139" in str(e)
+                assert not (out/"attempt.json").exists()
         fixture(p,x*0)
         assert image(p)=="range"
         fixture(p,x,ViewPosition="AP")

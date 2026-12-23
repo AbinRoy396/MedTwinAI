@@ -52,7 +52,10 @@ def test_quadratic_work_limit(indicator):
 def populate(patient_id):
     with postgres_store.workspace_transaction(True, patient_id):
         timeline = main._convert_to_digital_twin(patient_id)
-        timeline.vital_signs.extend(readings())
+        rows = readings()
+        for row in rows:
+            row.recorded_at = row.measured_at
+        timeline.vital_signs.extend(rows)
         main._save_twin(timeline)
 
 
@@ -92,6 +95,7 @@ def test_runs():
         assert clinician.post(path+"indicator-forecast", json={"indicator":"alt"}).status_code == 200
         run = clinician.post(url, json={"indicator":"egfr","slope_multiplier":1.5}).json()
         assert run["output"]["direction"] == "lower"
+        assert run["output"]["evidence"]["personal_baseline"]["prior_mean"] == 87
         saved = url+"/"+run["simulation_id"]
         assert clinician.get(saved).json() == run
         assert clinician.get(saved.replace(pid,second)).status_code == 404
@@ -126,6 +130,34 @@ def test_simulation_availability_and_replay():
     assert withheld.status == "insufficient_data" and not withheld.alternative.points
     with pytest.raises(ValueError):
         simulate(rows, opts, cutoff=cutoff.replace(tzinfo=None))
+
+
+@pytest.mark.parametrize("indicator,unit", [("egfr", "mL/min/1.73m2"), ("glucose", "mg/dL")])
+def test_personal_baseline_is_time_scoped(indicator, unit):
+    rows = readings()
+    for row in rows:
+        row.recorded_at = row.measured_at
+        row.vital_type = VitalType(indicator)
+        row.unit = unit
+    cfg = Settings(indicator=indicator)
+    cutoff = rows[-1].measured_at
+    clean = simulate(rows, cfg, cutoff=cutoff)
+    base = clean.evidence.personal_baseline
+    assert (base.prior_mean, base.prior_sd, base.latest_change) == (87, 3, -6)
+    assert base.recent_three_mean == 84 and base.previous_gap_days == 30
+    assert base.measurement_error is None and base.diagnostic_approval is False
+    assert simulate(rows[:3], cfg, cutoff=cutoff).evidence.personal_baseline is None
+    assert simulate(rows + rows, cfg, cutoff=cutoff).evidence.personal_baseline is None
+    from dataclasses import replace
+    bad = [replace(rows[0], value=True), replace(rows[0], unit="wrong"),
+           replace(rows[1], recorded_at=rows[0].measured_at),
+           replace(rows[1], recorded_at=cutoff+timedelta(days=1)),
+           replace(rows[1], recorded_at=cutoff.replace(tzinfo=None))]
+    replay = simulate(rows + bad, cfg, cutoff=cutoff)
+    assert replay.evidence.invalid_measurements == 3
+    assert replay.evidence.unavailable_at_cutoff == 2
+    assert replay.evidence.personal_baseline == base
+    assert replay.baseline == clean.baseline
 
 
 def test_legacy_snapshot_has_unknown_cutoff():

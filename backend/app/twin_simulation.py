@@ -2,6 +2,7 @@
 from datetime import date, datetime, timezone
 from hashlib import sha256
 import json
+from statistics import mean, stdev
 from typing import Callable, Literal
 from uuid import UUID, uuid4
 
@@ -19,7 +20,7 @@ Indicator = Literal["egfr", "glucose", "hba1c", "blood_pressure_systolic", "ldl_
                     "alt", "ast", "bilirubin", "oxygen_saturation", "respiratory_rate"]
 NOTICE = ("This scenario modifies mathematical trend assumptions only. It does not estimate "
           "treatment effects or predict individual clinical outcomes.")
-VERSION = "median_pairwise_slope/1.3"
+VERSION = "median_pairwise_slope/1.4"
 BASE = "/digital-twin/{patient_id}/experimental-simulation"
 
 
@@ -48,7 +49,36 @@ class Projection(BaseModel):
     points: list[Point]
 
 
+class PersonalBaseline(BaseModel):
+    """Descriptive within-profile variability. No reference range or clinical score."""
+    prior_count: int
+    prior_mean: float
+    prior_sd: float
+    latest_change: float
+    recent_three_mean: float
+    previous_gap_days: float
+    measurement_error: None = None
+    diagnostic_approval: Literal[False] = False
+
+
+def personal_baseline(series):
+    if len(series) < 4:
+        return None
+    stamps = [utc(t) for t, _ in series]
+    gaps = [(b - a).total_seconds() / 86400 for a, b in zip(stamps, stamps[1:])]
+    if min(gaps) < 1:
+        return None
+    prior = [v for _, v in series[:-1]]
+    center = mean(prior)
+    return PersonalBaseline(prior_count=len(prior), prior_mean=center, prior_sd=stdev(prior),
+                            latest_change=series[-1][1] - center,
+                            recent_three_mean=mean(v for _, v in series[-3:]),
+                            previous_gap_days=gaps[-1])
+
+
 class Evidence(BaseModel):
+    personal_baseline: PersonalBaseline | None = None
+    invalid_measurements: int | None = None
     cutoff: datetime
     days_since_reading: int | None = None
     horizon_elapsed: bool | None = None
@@ -134,7 +164,11 @@ def simulate(measurements: list[VitalSign], settings: Settings, *, cutoff: datet
     if cutoff is not None:
         if cutoff.utcoffset() is None:
             raise ValueError("A timezone-aware cutoff is required")
-        relevant = [m for m in relevant if utc(m.measured_at) <= cutoff and utc(m.recorded_at) <= cutoff]
+        relevant = [m for m in relevant if all(isinstance(t, datetime) and t.utcoffset() is not None
+                    and utc(t) <= cutoff for t in (m.measured_at, m.recorded_at))]
+    available = len(relevant)
+    relevant = [m for m in relevant if type(m.value) in (int, float) and isinstance(m.unit, str)
+                and (cutoff is None or utc(m.measured_at) <= utc(m.recorded_at))]
     renal = key == "egfr"
     series = egfr_series(relevant) if renal else indicator_series(relevant, key)
     unit = "mL/min/1.73 m²" if renal else INDICATORS[key]["units"][0]
@@ -156,7 +190,9 @@ def simulate(measurements: list[VitalSign], settings: Settings, *, cutoff: datet
     if cutoff is not None:
         times = [utc(t) for t, _ in series]
         span = (times[-1] - times[0]).days if times else 0
-        evidence = Evidence(cutoff=utc(cutoff), unavailable_at_cutoff=total-len(relevant),
+        evidence = Evidence(cutoff=utc(cutoff), unavailable_at_cutoff=total-available,
+                            invalid_measurements=available-len(series),
+                            personal_baseline=personal_baseline(series),
                             days_since_reading=(utc(cutoff)-times[-1]).days if times else None,
                             horizon_elapsed=(baseline.points[-1].date <= utc(cutoff).date()
                                              if baseline.points else None),

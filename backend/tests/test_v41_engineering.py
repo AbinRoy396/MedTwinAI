@@ -68,3 +68,15 @@ def test_monitoring_rejects_bad_windows(rows):
 
     with pytest.raises(ValueError):
         compare_windows([({"x": 0}, .5, 1)], rows, features=["x"])
+
+
+@pytest.mark.parametrize(("classes", "threshold"), [
+    ((False, True), .5), ((1, 0), .5), ((0, 1, 2), .5), ((0, 1), True),
+    ((0, 1), "0.5"), ((0, 1), float("nan")), ((0, 1), float("inf")), ((0, 1), -1),
+])
+def test_checkpoint_metadata(classes, threshold):
+    from ai.research_binary_contract import checked_threshold
+
+    with pytest.raises(ValueError):
+        checked_threshold(classes, threshold)
+    assert checked_threshold((0, 1), .25) == .25

@@ -8,6 +8,7 @@ from pathlib import Path
 import stat
 import sys
 
+from ai.research_binary_contract import checked_threshold
 from ai.research_inputs import CONTRACTS, features_for, validate_inputs
 from ai.research_registry import load_research_registry
 
@@ -103,14 +104,14 @@ def predict(model_id, root, body):
         model = payload.get("estimator", payload.get("model"))
         if hasattr(model, "steps") and hasattr(model[-1], "n_jobs"):
             model[-1].n_jobs = 1
-        if tuple(model.classes_) != (0, 1) or model.n_features_in_ != len(columns):
+        threshold = checked_threshold(model.classes_, payload["threshold"])
+        if model.n_features_in_ != len(columns):
             raise ValueError("checkpoint_contract_mismatch")
         if task != "sepsis_research_v1" and tuple(model.feature_names_in_) != columns:
             raise ValueError("checkpoint_contract_mismatch")
         with threadpool_limits(limits=1):
             scores = model.predict_proba(features_for(task, values, columns))
         score = binary_score(scores)
-        threshold = float(payload["threshold"])
     if not (math.isfinite(score) and 0 <= score <= 1 and math.isfinite(threshold) and 0 <= threshold <= 1):
         raise ValueError("invalid_model_output")
     return {"score": score, "positive_class": bool(score >= threshold), "threshold": threshold}

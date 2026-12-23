@@ -7,6 +7,7 @@ The V4 tracker remains the historical baseline. This checkpoint covers the follo
 | 41–43 | Shared eGFR history cutoff for the filter and trend, observation age, gaps, rolling mean, replay and invalid input checks | Broader modalities, provenance and versioned corrections |
 | 44 | Synthetic single-profile baseline, sample variability and change from prior mean | Real longitudinal validation |
 | 63 | Binary model monitoring of feature and prediction distributions, missingness, observed prevalence, calibration bias and Brier score | Representative reference cohorts and prospective monitoring |
+| 64 | Offline worker rejects boolean labels, reversed classes and coerced thresholds before tabular inference | Independent model validation remains separate |
 | 85, 87 | CI compares model identity, algorithm family, three decision columns and route to the frozen registry, with digest format and uniqueness checks | Independent review of figures and research claims |
 
 ## Reproduce from the repository root

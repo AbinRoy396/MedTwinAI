@@ -65,8 +65,8 @@ def split_guard(partitions):
     return len(seen)
 
 
-def local_level(points, cutoff: datetime):
-    """Random-walk filter with fixed relative process noise per elapsed month."""
+def _history(points, cutoff: datetime):
+    """Use one observation window for the filter, baseline and trend."""
     if cutoff.utcoffset() is None:
         raise ValueError("cutoff requires offset")
     rows=[]
@@ -77,13 +77,43 @@ def local_level(points, cutoff: datetime):
             continue
         if p.recorded_at>cutoff or p.measured_at>cutoff:
             continue
-        if p.recorded_at<p.measured_at or isinstance(p.value, bool) or not isfinite(p.value):
+        if p.recorded_at<p.measured_at or isinstance(p.value, bool) or not isinstance(p.value, (int, float)) or not isfinite(p.value):
             raise ValueError("invalid observation")
-        if p.vital_type.value!="egfr" or p.unit.lower().replace(" ","") not in (
+        if getattr(p.vital_type, "value", None)!="egfr" or not isinstance(p.unit, str) or p.unit.lower().replace(" ","") not in (
                 "ml/min/1.73m2","ml/min/1.73m²") or not 0<=p.value<=200:
             raise ValueError("incompatible measurement")
         rows.append((p.measured_at.astimezone(timezone.utc),p.value))
-    rows.sort()
+    return sorted(rows)
+
+
+def baseline_at(points, cutoff):
+    """Offline eGFR summary for one authorized profile. Exclude latest from baseline."""
+    from statistics import mean, stdev
+
+    rows = _history(points, cutoff)
+    if len(rows) < 4 or len({t.date() for t, _ in rows}) != len(rows):
+        return None
+    latest, value = rows[-1]
+    prior = [v for _, v in rows[:-1]]
+    gaps = [(b[0] - a[0]).total_seconds() / 86400 for a, b in zip(rows, rows[1:])]
+    if min(gaps) < 1:
+        return None
+    average = mean(prior)
+    return dict(prior_count=len(prior), baseline_mean=average, baseline_sd=stdev(prior),
+                change_from_baseline=value - average, latest=latest,
+                age_days=(cutoff.astimezone(timezone.utc) - latest).total_seconds() / 86400,
+                previous_gap_days=gaps[-1], max_gap_days=max(gaps),
+                recent_three_mean=mean(v for _, v in rows[-3:]),
+                research_only=True, diagnostic_approval=False)
+
+
+def local_level(points, cutoff: datetime):
+    """Random-walk filter with fixed relative process noise per elapsed month."""
+    rows = _history(points, cutoff)
+    return _filter(rows)
+
+
+def _filter(rows):
     if len(rows)<3 or len({t.date() for t,_ in rows})!=len(rows):
         return None
     last,level=rows[0]
@@ -102,13 +132,11 @@ def damped_trend(points, cutoff, days):
     """Synthetic benchmark only. Require a current observation and three dates."""
     if type(days) is not int or days not in (30, 90):
         raise ValueError("unsupported horizon")
-    points = list(points)
-    state = local_level(points, cutoff)
+    rows = _history(points, cutoff)
+    state = _filter(rows)
     if not state or state["latest"] != cutoff:
         return None
-    history = sorted((p.measured_at.astimezone(timezone.utc), p.value) for p in points
-                     if p.measured_at and p.recorded_at and p.measured_at.utcoffset() is not None
-                     and p.recorded_at.utcoffset() is not None and p.recorded_at <= cutoff)[-5:]
+    history = rows[-5:]
     elapsed = (history[-1][0] - history[0][0]).total_seconds()/86400
     if elapsed < 30:
         return None

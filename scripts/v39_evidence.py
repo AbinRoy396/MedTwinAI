@@ -29,6 +29,8 @@ def hashes():
 
 def audit():
     run()
+    from scripts.v41_registry import check
+    check()
     phases=read(A/"v4/execution_state.json")
     require([r["phase"] for r in phases]==list(range(1,91)),"phase coverage")
     for r in phases:

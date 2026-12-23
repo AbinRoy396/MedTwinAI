@@ -3515,7 +3515,7 @@
       "category": "A",
       "observed": "Pins replayed on Python 3.12",
       "remaining": "reproduce optional Linux stack",
-      "evidence": "ai\\evaluation\\v5\\test_summary.json",
+      "evidence": "ai/evaluation/v5/test_summary.json",
       "criteria": "reproduce optional Linux stack"
     },
     {
@@ -3527,7 +3527,7 @@
       "category": "D",
       "observed": "25 executable contracts",
       "remaining": "recover three incompatible contracts with provenance",
-      "evidence": "ai\\evaluation\\v5\\model_registry.json",
+      "evidence": "ai/evaluation/v5/model_registry.json",
       "criteria": "recover three incompatible contracts with provenance"
     },
     {
@@ -3539,7 +3539,7 @@
       "category": "A",
       "observed": "Nested worker reply fails closed",
       "remaining": "broader fault injection",
-      "evidence": "ai\\evaluation\\v5\\test_summary.json",
+      "evidence": "ai/evaluation/v5/test_summary.json",
       "criteria": "broader fault injection"
     },
     {
@@ -3551,7 +3551,7 @@
       "category": "A",
       "observed": "Local suite and optional replay",
       "remaining": "check hosted isolation runs",
-      "evidence": "ai\\evaluation\\v5\\test_summary.json",
+      "evidence": "ai/evaluation/v5/test_summary.json",
       "criteria": "check hosted isolation runs"
     },
     {
@@ -3575,7 +3575,7 @@
       "category": "B",
       "observed": "Fold-local learner and threshold selection",
       "remaining": "extend beyond four endpoints",
-      "evidence": "ai\\evaluation\\v5\\experiment_results.json",
+      "evidence": "ai/evaluation/v5/experiment_results.json",
       "criteria": "extend beyond four endpoints"
     },
     {
@@ -3587,7 +3587,7 @@
       "category": "D",
       "observed": "Background-only grouped renal screen failed",
       "remaining": "verify external renal panel",
-      "evidence": "ai\\evaluation\\v5\\experiment_results.json",
+      "evidence": "ai/evaluation/v5/experiment_results.json",
       "criteria": "verify external renal panel"
     },
     {
@@ -3599,7 +3599,7 @@
       "category": "D",
       "observed": "Diabetes point screen met",
       "remaining": "validate frozen model on new subjects",
-      "evidence": "ai\\evaluation\\v5\\experiment_results.json",
+      "evidence": "ai/evaluation/v5/experiment_results.json",
       "criteria": "validate frozen model on new subjects"
     },
     {
@@ -3611,7 +3611,7 @@
       "category": "D",
       "observed": "Four site exclusions failed",
       "remaining": "independent harmonized coronary cohort",
-      "evidence": "ai\\evaluation\\v5\\experiment_results.json",
+      "evidence": "ai/evaluation/v5/experiment_results.json",
       "criteria": "independent harmonized coronary cohort"
     },
     {
@@ -3623,7 +3623,7 @@
       "category": "D",
       "observed": "Liver margin failed",
       "remaining": "verify assay units and endpoint",
-      "evidence": "ai\\evaluation\\v5\\experiment_results.json",
+      "evidence": "ai/evaluation/v5/experiment_results.json",
       "criteria": "verify assay units and endpoint"
     },
     {
@@ -3635,7 +3635,7 @@
       "category": "D",
       "observed": "Retrospective status only",
       "remaining": "obtain dated incident outcomes",
-      "evidence": "ai\\evaluation\\v5\\experiment_results.json",
+      "evidence": "ai/evaluation/v5/experiment_results.json",
       "criteria": "obtain dated incident outcomes"
     },
     {
@@ -3647,7 +3647,7 @@
       "category": "D",
       "observed": "Causal alert vote rejected",
       "remaining": "obtain timestamped external stays",
-      "evidence": "ai\\evaluation\\v5\\experiment_results.json",
+      "evidence": "ai/evaluation/v5/experiment_results.json",
       "criteria": "obtain timestamped external stays"
     },
     {
@@ -3659,7 +3659,7 @@
       "category": "B",
       "observed": "Decision errors and probability metrics separated",
       "remaining": "paired subject intervals for new cohorts",
-      "evidence": "ai\\evaluation\\v5\\experiment_results.json",
+      "evidence": "ai/evaluation/v5/experiment_results.json",
       "criteria": "paired subject intervals for new cohorts"
     },
     {
@@ -3683,7 +3683,7 @@
       "category": "B",
       "observed": "Contrast stress quantified",
       "remaining": "measure acquisition differences",
-      "evidence": "ai\\evaluation\\v5\\stress.json",
+      "evidence": "ai/evaluation/v5/stress.json",
       "criteria": "measure acquisition differences"
     },
     {
@@ -3695,7 +3695,7 @@
       "category": "D",
       "observed": "More misses under gamma change",
       "remaining": "matched radiographs and outcomes",
-      "evidence": "ai\\evaluation\\v5\\stress.json",
+      "evidence": "ai/evaluation/v5/stress.json",
       "criteria": "matched radiographs and outcomes"
     },
     {
@@ -3707,7 +3707,7 @@
       "category": "B",
       "observed": "Channel order sensitivity measured",
       "remaining": "test real device variation",
-      "evidence": "ai\\evaluation\\v5\\stress.json",
+      "evidence": "ai/evaluation/v5/stress.json",
       "criteria": "test real device variation"
     },
     {
@@ -3719,7 +3719,7 @@
       "category": "D",
       "observed": "Binary reference unstable",
       "remaining": "recover five-label training exclusions",
-      "evidence": "ai\\evaluation\\v5\\stress.json",
+      "evidence": "ai/evaluation/v5/stress.json",
       "criteria": "recover five-label training exclusions"
     },
     {
@@ -3731,7 +3731,7 @@
       "category": "E",
       "observed": "Decision flips measured",
       "remaining": "blinded localization and explanation review",
-      "evidence": "ai\\evaluation\\v5\\stress.json",
+      "evidence": "ai/evaluation/v5/stress.json",
       "criteria": "blinded localization and explanation review"
     },
     {
@@ -3767,7 +3767,7 @@
       "category": "B",
       "observed": "Five horizons tested",
       "remaining": "beat persistence with calibrated coverage",
-      "evidence": "ai\\evaluation\\v5\\experiment_results.json",
+      "evidence": "ai/evaluation/v5/experiment_results.json",
       "criteria": "beat persistence with calibrated coverage"
     },
     {
@@ -3803,7 +3803,7 @@
       "category": "B",
       "observed": "Held-out synthetic coverage measured",
       "remaining": "verify external coverage",
-      "evidence": "ai\\evaluation\\v5\\experiment_results.json",
+      "evidence": "ai/evaluation/v5/experiment_results.json",
       "criteria": "verify external coverage"
     },
     {
@@ -3851,7 +3851,7 @@
       "category": "B",
       "observed": "Brier and binned ECE recorded",
       "remaining": "validate calibration on new subjects",
-      "evidence": "ai\\evaluation\\v5\\experiment_results.json",
+      "evidence": "ai/evaluation/v5/experiment_results.json",
       "criteria": "validate calibration on new subjects"
     },
     {
@@ -3899,7 +3899,7 @@
       "category": "A",
       "observed": "Hash and decision checks linked to CI",
       "remaining": "enforce full registry at runtime",
-      "evidence": "ai\\evaluation\\v5\\model_registry.json",
+      "evidence": "ai/evaluation/v5/model_registry.json",
       "criteria": "enforce full registry at runtime"
     },
     {
@@ -3911,7 +3911,7 @@
       "category": "A",
       "observed": "Malformed response handling tested",
       "remaining": "prolonged worker failure tests",
-      "evidence": "ai\\evaluation\\v5\\test_summary.json",
+      "evidence": "ai/evaluation/v5/test_summary.json",
       "criteria": "prolonged worker failure tests"
     },
     {
@@ -3923,7 +3923,7 @@
       "category": "C",
       "observed": "CUDA parity measured",
       "remaining": "larger device and sustained load test",
-      "evidence": "ai\\evaluation\\v5\\stress.json",
+      "evidence": "ai/evaluation/v5/stress.json",
       "criteria": "larger device and sustained load test"
     },
     {
@@ -3935,7 +3935,7 @@
       "category": "A",
       "observed": "Locked protocol and write-once summaries",
       "remaining": "portable private replay paths",
-      "evidence": "ai\\evaluation\\v5\\experiment_results.json",
+      "evidence": "ai/evaluation/v5/experiment_results.json",
       "criteria": "portable private replay paths"
     },
     {
@@ -3947,7 +3947,7 @@
       "category": "A",
       "observed": "Scoped research API tested",
       "remaining": "verify all workspace routes",
-      "evidence": "ai\\evaluation\\v5\\test_summary.json",
+      "evidence": "ai/evaluation/v5/test_summary.json",
       "criteria": "verify all workspace routes"
     },
     {
@@ -3957,10 +3957,10 @@
       "version": "4.7",
       "baseline": "13714e8",
       "category": "A",
-      "observed": "Existing snapshot storage reused",
-      "remaining": "hosted migration and restore verification",
+      "observed": "Hosted migration, concurrency and restore passed",
+      "remaining": "verify Windows Docker Desktop",
       "evidence": "docs/V5_DIGITAL_TWIN.md",
-      "criteria": "hosted migration and restore verification"
+      "criteria": "verify Windows Docker Desktop"
     },
     {
       "id": 43,
@@ -3971,7 +3971,7 @@
       "category": "C",
       "observed": "Per-batch timings recorded",
       "remaining": "sustained concurrent latency measurements",
-      "evidence": "ai\\evaluation\\v5\\stress.json",
+      "evidence": "ai/evaluation/v5/stress.json",
       "criteria": "sustained concurrent latency measurements"
     },
     {
@@ -3995,7 +3995,7 @@
       "category": "A",
       "observed": "Nested JSON and timestamp tests",
       "remaining": "broader payload fuzzing",
-      "evidence": "ai\\evaluation\\v5\\test_summary.json",
+      "evidence": "ai/evaluation/v5/test_summary.json",
       "criteria": "broader payload fuzzing"
     },
     {
@@ -4007,7 +4007,7 @@
       "category": "A",
       "observed": "Synthetic artifact tests",
       "remaining": "all optional runtime combinations",
-      "evidence": "ai\\evaluation\\v5\\test_summary.json",
+      "evidence": "ai/evaluation/v5/test_summary.json",
       "criteria": "all optional runtime combinations"
     },
     {
@@ -4017,10 +4017,10 @@
       "version": "4.8",
       "baseline": "13714e8",
       "category": "A",
-      "observed": "Local regressions verified",
-      "remaining": "hosted database and browser jobs",
-      "evidence": "ai\\evaluation\\v5\\test_summary.json",
-      "criteria": "hosted database and browser jobs"
+      "observed": "Local suite and hosted database and browser jobs passed",
+      "remaining": "optional environment matrix",
+      "evidence": "ai/evaluation/v5/test_summary.json",
+      "criteria": "optional environment matrix"
     },
     {
       "id": 49,
@@ -4041,10 +4041,10 @@
       "version": "4.8",
       "baseline": "13714e8",
       "category": "A",
-      "observed": "CI evidence and health probes added",
-      "remaining": "verify both final runs",
-      "evidence": "ai\\evaluation\\v5\\test_summary.json",
-      "criteria": "verify both final runs"
+      "observed": "Hosted application passed, corrected nonportable evidence paths",
+      "remaining": "verify final revision",
+      "evidence": "ai/evaluation/v5/test_summary.json",
+      "criteria": "verify final revision"
     },
     {
       "id": 51,
@@ -4055,7 +4055,7 @@
       "category": "D",
       "observed": "All 28 reconciled",
       "remaining": "untouched compatible evaluations",
-      "evidence": "ai\\evaluation\\v5\\model_registry.json",
+      "evidence": "ai/evaluation/v5/model_registry.json",
       "criteria": "untouched compatible evaluations"
     },
     {
@@ -4067,7 +4067,7 @@
       "category": "B",
       "observed": "No replacement accepted",
       "remaining": "replicate diabetes tradeoff independently",
-      "evidence": "ai\\evaluation\\v5\\experiment_results.json",
+      "evidence": "ai/evaluation/v5/experiment_results.json",
       "criteria": "replicate diabetes tradeoff independently"
     },
     {
@@ -4091,7 +4091,7 @@
       "category": "D",
       "observed": "No eligible new test set",
       "remaining": "lock and evaluate independent cohorts",
-      "evidence": "ai\\evaluation\\v5\\model_registry.json",
+      "evidence": "ai/evaluation/v5/model_registry.json",
       "criteria": "lock and evaluate independent cohorts"
     },
     {
@@ -4101,10 +4101,10 @@
       "version": "4.9",
       "baseline": "13714e8",
       "category": "A",
-      "observed": "Demo healthy",
-      "remaining": "complete authenticated end-to-end verification",
+      "observed": "Demo and hosted authenticated subset passed",
+      "remaining": "complete remaining authenticated scenarios",
       "evidence": "docs/V5_INSTALLATION.md",
-      "criteria": "complete authenticated end-to-end verification"
+      "criteria": "complete remaining authenticated scenarios"
     },
     {
       "id": 56,
@@ -4151,7 +4151,7 @@
       "category": "A",
       "observed": "Reproducible aggregate checks",
       "remaining": "remove machine-specific research paths",
-      "evidence": "ai\\evaluation\\v5\\test_summary.json",
+      "evidence": "ai/evaluation/v5/test_summary.json",
       "criteria": "remove machine-specific research paths"
     },
     {
@@ -4163,7 +4163,7 @@
       "category": "E",
       "observed": "Internal reconciliation",
       "remaining": "independent engineering review",
-      "evidence": "ai\\evaluation\\v5\\test_summary.json",
+      "evidence": "ai/evaluation/v5/test_summary.json",
       "criteria": "independent engineering review"
     }
   ]

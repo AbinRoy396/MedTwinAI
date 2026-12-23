@@ -7,65 +7,65 @@ Baseline 13714e8 on feature/v16-independent-validation, PR #8. Completion applie
 Phase | Version | Objective | Status | Class | Verified scope | Outstanding check | Evidence
 --- | --- | --- | --- | --- | --- | --- | ---
 1 | 4.2 | Repository synchronization | COMPLETED | A | 13714e8 fast-forward preserved local work | - | docs/V41_ENGINEERING.md
-2 | 4.2 | Complete dependency recovery | PARTIAL | A | Pins replayed on Python 3.12 | reproduce optional Linux stack | ai\evaluation\v5\test_summary.json
-3 | 4.2 | Complete 28-model inventory | COMPLETED | A | All original digests matched | - | ai\evaluation\v5\model_registry.json
-4 | 4.2 | Technical inference recovery | PARTIAL | D | 25 executable contracts | recover three incompatible contracts with provenance | ai\evaluation\v5\model_registry.json
-5 | 4.2 | Backend defect elimination | PARTIAL | A | Nested worker reply fails closed | broader fault injection | ai\evaluation\v5\test_summary.json
-6 | 4.2 | Automated regression recovery | PARTIAL | A | Local suite and optional replay | check hosted isolation runs | ai\evaluation\v5\test_summary.json
-7 | 4.2 | Engineering baseline | COMPLETED | A | Baseline 848 passed with 121 skips and 69.1% coverage | - | ai\evaluation\v5\test_summary.json
+2 | 4.2 | Complete dependency recovery | PARTIAL | A | Pins replayed on Python 3.12 | reproduce optional Linux stack | ai/evaluation/v5/test_summary.json
+3 | 4.2 | Complete 28-model inventory | COMPLETED | A | All original digests matched | - | ai/evaluation/v5/model_registry.json
+4 | 4.2 | Technical inference recovery | PARTIAL | D | 25 executable contracts | recover three incompatible contracts with provenance | ai/evaluation/v5/model_registry.json
+5 | 4.2 | Backend defect elimination | PARTIAL | A | Nested worker reply fails closed | broader fault injection | ai/evaluation/v5/test_summary.json
+6 | 4.2 | Automated regression recovery | PARTIAL | A | Local suite and optional replay | check hosted isolation runs | ai/evaluation/v5/test_summary.json
+7 | 4.2 | Engineering baseline | COMPLETED | A | Baseline 848 passed with 121 skips and 69.1% coverage | - | ai/evaluation/v5/test_summary.json
 8 | 4.3 | Dataset audit | PARTIAL | D | Public coronary headers audited | obtain compatible mapped inputs | docs/V5_DATASET_REGISTER.md
-9 | 4.3 | Unified training framework | PARTIAL | B | Fold-local learner and threshold selection | extend beyond four endpoints | ai\evaluation\v5\experiment_results.json
-10 | 4.3 | Chronic kidney disease | PARTIAL | D | Background-only grouped renal screen failed | verify external renal panel | ai\evaluation\v5\experiment_results.json
-11 | 4.3 | Diabetes | PARTIAL | D | Diabetes point screen met | validate frozen model on new subjects | ai\evaluation\v5\experiment_results.json
-12 | 4.3 | Heart disease | PARTIAL | D | Four site exclusions failed | independent harmonized coronary cohort | ai\evaluation\v5\experiment_results.json
-13 | 4.3 | Liver disease | PARTIAL | D | Liver margin failed | verify assay units and endpoint | ai\evaluation\v5\experiment_results.json
-14 | 4.3 | Stroke | PARTIAL | D | Retrospective status only | obtain dated incident outcomes | ai\evaluation\v5\experiment_results.json
-15 | 4.3 | Sepsis | PARTIAL | D | Causal alert vote rejected | obtain timestamped external stays | ai\evaluation\v5\experiment_results.json
-16 | 4.3 | Statistical evaluation | PARTIAL | B | Decision errors and probability metrics separated | paired subject intervals for new cohorts | ai\evaluation\v5\experiment_results.json
+9 | 4.3 | Unified training framework | PARTIAL | B | Fold-local learner and threshold selection | extend beyond four endpoints | ai/evaluation/v5/experiment_results.json
+10 | 4.3 | Chronic kidney disease | PARTIAL | D | Background-only grouped renal screen failed | verify external renal panel | ai/evaluation/v5/experiment_results.json
+11 | 4.3 | Diabetes | PARTIAL | D | Diabetes point screen met | validate frozen model on new subjects | ai/evaluation/v5/experiment_results.json
+12 | 4.3 | Heart disease | PARTIAL | D | Four site exclusions failed | independent harmonized coronary cohort | ai/evaluation/v5/experiment_results.json
+13 | 4.3 | Liver disease | PARTIAL | D | Liver margin failed | verify assay units and endpoint | ai/evaluation/v5/experiment_results.json
+14 | 4.3 | Stroke | PARTIAL | D | Retrospective status only | obtain dated incident outcomes | ai/evaluation/v5/experiment_results.json
+15 | 4.3 | Sepsis | PARTIAL | D | Causal alert vote rejected | obtain timestamped external stays | ai/evaluation/v5/experiment_results.json
+16 | 4.3 | Statistical evaluation | PARTIAL | B | Decision errors and probability metrics separated | paired subject intervals for new cohorts | ai/evaluation/v5/experiment_results.json
 17 | 4.4 | VinDr-PCXR integration | PARTIAL | D | Synthetic guard verified | larger approved adjudicated endpoint sample | docs/V5_DATASET_REGISTER.md
-18 | 4.4 | Medical image preprocessing | PARTIAL | B | Contrast stress quantified | measure acquisition differences | ai\evaluation\v5\stress.json
-19 | 4.4 | Pneumonia model recovery | PARTIAL | D | More misses under gamma change | matched radiographs and outcomes | ai\evaluation\v5\stress.json
-20 | 4.4 | ECG signal processing | PARTIAL | B | Channel order sensitivity measured | test real device variation | ai\evaluation\v5\stress.json
-21 | 4.4 | ECG model improvement | PARTIAL | D | Binary reference unstable | recover five-label training exclusions | ai\evaluation\v5\stress.json
-22 | 4.4 | Imaging and ECG explainability | PARTIAL | E | Decision flips measured | blinded localization and explanation review | ai\evaluation\v5\stress.json
+18 | 4.4 | Medical image preprocessing | PARTIAL | B | Contrast stress quantified | measure acquisition differences | ai/evaluation/v5/stress.json
+19 | 4.4 | Pneumonia model recovery | PARTIAL | D | More misses under gamma change | matched radiographs and outcomes | ai/evaluation/v5/stress.json
+20 | 4.4 | ECG signal processing | PARTIAL | B | Channel order sensitivity measured | test real device variation | ai/evaluation/v5/stress.json
+21 | 4.4 | ECG model improvement | PARTIAL | D | Binary reference unstable | recover five-label training exclusions | ai/evaluation/v5/stress.json
+22 | 4.4 | Imaging and ECG explainability | PARTIAL | E | Decision flips measured | blinded localization and explanation review | ai/evaluation/v5/stress.json
 23 | 4.5 | Unified patient state | PARTIAL | A | Scoped snapshots | verify cross-modality identity against linked encounters | docs/V5_DIGITAL_TWIN.md
 24 | 4.5 | Longitudinal state management | PARTIAL | A | Invalid dates distinguished | verify concurrent ingestion | docs/V5_DIGITAL_TWIN.md
 25 | 4.5 | Patient-specific baselines | COMPLETED | A | Prior-only baseline persisted and tested in simulation 1.4 | - | docs/V5_DIGITAL_TWIN.md
-26 | 4.5 | Digital twin forecasting | PARTIAL | B | Five horizons tested | beat persistence with calibrated coverage | ai\evaluation\v5\experiment_results.json
+26 | 4.5 | Digital twin forecasting | PARTIAL | B | Five horizons tested | beat persistence with calibrated coverage | ai/evaluation/v5/experiment_results.json
 27 | 4.5 | Research scenario simulation | PARTIAL | B | Existing scenarios retained | test external trajectories | docs/V5_DIGITAL_TWIN.md
 28 | 4.5 | Multimodal evidence integration | BLOCKED | D | No new linked encounters | aligned modalities and reference outcomes | docs/V5_DIGITAL_TWIN.md
-29 | 4.5 | Digital twin uncertainty | PARTIAL | B | Held-out synthetic coverage measured | verify external coverage | ai\evaluation\v5\experiment_results.json
+29 | 4.5 | Digital twin uncertainty | PARTIAL | B | Held-out synthetic coverage measured | verify external coverage | ai/evaluation/v5/experiment_results.json
 30 | 4.6 | Medication evidence reconstruction | BLOCKED | D | Exposure evidence missing | adjudicated dose and follow-up data | docs/V5_SECURITY_AND_RELIABILITY.md
 31 | 4.6 | Medication safety engine | PARTIAL | E | Rule boundaries retained | independent medication review | docs/V5_SECURITY_AND_RELIABILITY.md
 32 | 4.6 | Tabular explainability | PARTIAL | B | Prior explanations retained | verify stability on new refit | docs/V4_EXPLAINABILITY.md
-33 | 4.6 | Calibration and confidence | PARTIAL | B | Brier and binned ECE recorded | validate calibration on new subjects | ai\evaluation\v5\experiment_results.json
+33 | 4.6 | Calibration and confidence | PARTIAL | B | Brier and binned ECE recorded | validate calibration on new subjects | ai/evaluation/v5/experiment_results.json
 34 | 4.6 | Out-of-distribution detection | PARTIAL | D | Existing drift checks | site shift challenge set | docs/V5_SECURITY_AND_RELIABILITY.md
 35 | 4.6 | Selective prediction | PARTIAL | D | Prior abstention policy retained | measure risk at locked coverage | docs/V5_SECURITY_AND_RELIABILITY.md
 36 | 4.6 | Data and model drift | PARTIAL | B | V4.1 drift checks retained | prospective alarm verification | docs/V5_SECURITY_AND_RELIABILITY.md
-37 | 4.7 | Centralized model management | PARTIAL | A | Hash and decision checks linked to CI | enforce full registry at runtime | ai\evaluation\v5\model_registry.json
-38 | 4.7 | Inference orchestration | PARTIAL | A | Malformed response handling tested | prolonged worker failure tests | ai\evaluation\v5\test_summary.json
-39 | 4.7 | GPU engineering | PARTIAL | C | CUDA parity measured | larger device and sustained load test | ai\evaluation\v5\stress.json
-40 | 4.7 | Experiment tracking | PARTIAL | A | Locked protocol and write-once summaries | portable private replay paths | ai\evaluation\v5\experiment_results.json
-41 | 4.7 | API completion | PARTIAL | A | Scoped research API tested | verify all workspace routes | ai\evaluation\v5\test_summary.json
-42 | 4.7 | Database engineering | PARTIAL | A | Existing snapshot storage reused | hosted migration and restore verification | docs/V5_DIGITAL_TWIN.md
-43 | 4.7 | Performance optimization | PARTIAL | C | Per-batch timings recorded | sustained concurrent latency measurements | ai\evaluation\v5\stress.json
+37 | 4.7 | Centralized model management | PARTIAL | A | Hash and decision checks linked to CI | enforce full registry at runtime | ai/evaluation/v5/model_registry.json
+38 | 4.7 | Inference orchestration | PARTIAL | A | Malformed response handling tested | prolonged worker failure tests | ai/evaluation/v5/test_summary.json
+39 | 4.7 | GPU engineering | PARTIAL | C | CUDA parity measured | larger device and sustained load test | ai/evaluation/v5/stress.json
+40 | 4.7 | Experiment tracking | PARTIAL | A | Locked protocol and write-once summaries | portable private replay paths | ai/evaluation/v5/experiment_results.json
+41 | 4.7 | API completion | PARTIAL | A | Scoped research API tested | verify all workspace routes | ai/evaluation/v5/test_summary.json
+42 | 4.7 | Database engineering | PARTIAL | A | Hosted migration, concurrency and restore passed | verify Windows Docker Desktop | docs/V5_DIGITAL_TWIN.md
+43 | 4.7 | Performance optimization | PARTIAL | C | Per-batch timings recorded | sustained concurrent latency measurements | ai/evaluation/v5/stress.json
 44 | 4.8 | Defensive security review | PARTIAL | A | Route isolation and dependency checks | independent security audit | docs/V5_SECURITY_AND_RELIABILITY.md
-45 | 4.8 | Input robustness | PARTIAL | A | Nested JSON and timestamp tests | broader payload fuzzing | ai\evaluation\v5\test_summary.json
-46 | 4.8 | Automated ML tests | PARTIAL | A | Synthetic artifact tests | all optional runtime combinations | ai\evaluation\v5\test_summary.json
-47 | 4.8 | Unit and integration testing | PARTIAL | A | Local regressions verified | hosted database and browser jobs | ai\evaluation\v5\test_summary.json
-48 | 4.8 | Coverage analysis | COMPLETED | A | Coverage and missing lines recorded in aggregate | - | ai\evaluation\v5\test_summary.json
+45 | 4.8 | Input robustness | PARTIAL | A | Nested JSON and timestamp tests | broader payload fuzzing | ai/evaluation/v5/test_summary.json
+46 | 4.8 | Automated ML tests | PARTIAL | A | Synthetic artifact tests | all optional runtime combinations | ai/evaluation/v5/test_summary.json
+47 | 4.8 | Unit and integration testing | PARTIAL | A | Local suite and hosted database and browser jobs passed | optional environment matrix | ai/evaluation/v5/test_summary.json
+48 | 4.8 | Coverage analysis | COMPLETED | A | Coverage and missing lines recorded in aggregate | - | ai/evaluation/v5/test_summary.json
 49 | 4.8 | Clean environment reproduction | PARTIAL | A | Fresh demo started | clean Docker Desktop workspace run | docs/V5_INSTALLATION.md
-50 | 4.8 | Continuous integration | PARTIAL | A | CI evidence and health probes added | verify both final runs | ai\evaluation\v5\test_summary.json
-51 | 4.9 | Original model evaluation | PARTIAL | D | All 28 reconciled | untouched compatible evaluations | ai\evaluation\v5\model_registry.json
-52 | 4.9 | Replacement candidate selection | PARTIAL | B | No replacement accepted | replicate diabetes tradeoff independently | ai\evaluation\v5\experiment_results.json
+50 | 4.8 | Continuous integration | PARTIAL | A | Hosted application passed, corrected nonportable evidence paths | verify final revision | ai/evaluation/v5/test_summary.json
+51 | 4.9 | Original model evaluation | PARTIAL | D | All 28 reconciled | untouched compatible evaluations | ai/evaluation/v5/model_registry.json
+52 | 4.9 | Replacement candidate selection | PARTIAL | B | No replacement accepted | replicate diabetes tradeoff independently | ai/evaluation/v5/experiment_results.json
 53 | 4.9 | Independent dataset discovery | PARTIAL | D | UCI 412 rejected | obtain equivalent feature definitions | docs/V5_DATASET_REGISTER.md
-54 | 4.9 | Independent evaluation | BLOCKED | D | No eligible new test set | lock and evaluate independent cohorts | ai\evaluation\v5\model_registry.json
-55 | 4.9 | Complete application integration | PARTIAL | A | Demo healthy | complete authenticated end-to-end verification | docs/V5_INSTALLATION.md
+54 | 4.9 | Independent evaluation | BLOCKED | D | No eligible new test set | lock and evaluate independent cohorts | ai/evaluation/v5/model_registry.json
+55 | 4.9 | Complete application integration | PARTIAL | A | Demo and hosted authenticated subset passed | complete remaining authenticated scenarios | docs/V5_INSTALLATION.md
 56 | 4.9 | Remove incomplete functionality | PARTIAL | A | Disabled paths preserved | audit unsupported UI entry points | docs/V5_SECURITY_AND_RELIABILITY.md
 57 | 5.0 | One-command local startup | PARTIAL | A | Foreground demo tested | clean Windows Compose verification | docs/V5_INSTALLATION.md
 58 | 5.0 | Final synthetic demonstration | PARTIAL | A | Two demo health checks | full guided workflow verification | docs/V5_INSTALLATION.md
-59 | 5.0 | Code quality and maintenance | PARTIAL | A | Reproducible aggregate checks | remove machine-specific research paths | ai\evaluation\v5\test_summary.json
-60 | 5.0 | Final engineering audit | PARTIAL | E | Internal reconciliation | independent engineering review | ai\evaluation\v5\test_summary.json
+59 | 5.0 | Code quality and maintenance | PARTIAL | A | Reproducible aggregate checks | remove machine-specific research paths | ai/evaluation/v5/test_summary.json
+60 | 5.0 | Final engineering audit | PARTIAL | E | Internal reconciliation | independent engineering review | ai/evaluation/v5/test_summary.json
 
 ## Earlier 90 phases
 

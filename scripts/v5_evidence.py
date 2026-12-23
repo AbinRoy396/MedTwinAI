@@ -85,6 +85,8 @@ def main():
     phases=read("execution_state")
     require([r["id"] for r in phases]==list(range(1,61)),"phase count")
     for r in phases:
+        require("\\" not in r["evidence"] and (ROOT/r["evidence"]).resolve().is_relative_to(ROOT),
+                f"non-portable evidence path in phase {r['id']}")
         require(r["status"] in {"COMPLETED","PARTIAL","BLOCKED"} and r["criteria"].strip()
                 and r["observed"].strip() and (ROOT/r["evidence"]).is_file(),"phase evidence")
         require(bool(r["remaining"])==(r["status"]!="COMPLETED"),"open work")

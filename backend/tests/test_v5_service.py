@@ -64,10 +64,24 @@ def test_catalogue_scope(service, monkeypatch):
         assert client.get("/research/models").status_code==200
         assert client.get(url,headers={"host":"outside.invalid"}).status_code==403
         assert client.post("/research/inference/"+key,content="bad").status_code==415
+        assert client.post("/research/inference/"+key,content=b"a"*(routes.MAX_BODY+1),
+                           headers={"content-type":"application/json"}).status_code==413
+        monkeypatch.setattr(routes.subprocess,"run",lambda *a,**kw:SimpleNamespace(
+            stdout=b'{"error":"invalid_input"}'))
+        assert client.post("/research/inference/"+key,json={}).status_code==422
         model.enabled=False
         assert client.post("/research/inference/"+key,json={}).status_code>=400
     monkeypatch.delenv("MEDTWIN_RESEARCH_ARTIFACT_ROOT")
     assert model.details(key)["artifact_status"]=="unconfigured"
+    with pytest.raises(DocumentServiceError,match="research_disabled"):
+        model.infer(key,b"{}")
+    with pytest.raises(DocumentServiceError,match="not_found"):
+        model.details("unknown-fixture")
+    model.enabled=True
+    with pytest.raises(DocumentServiceError,match="research_unavailable"):
+        routes.ResearchModels(enabled=True).infer(key,b"{}")
+    with pytest.raises(DocumentServiceError,match="not_found"):
+        routes.ResearchModels(enabled=True).infer("unknown-fixture",b"{}")
 
 
 def test_requires_operator_trust(monkeypatch):
@@ -84,3 +98,5 @@ def test_requires_operator_trust(monkeypatch):
     monkeypatch.setenv("MEDTWIN_RESEARCH_PYTHON","relative")
     with pytest.raises(RuntimeError,match="interpreter"):
         routes.mount_research(FastAPI())
+    monkeypatch.delenv("MEDTWIN_RESEARCH_PYTHON")
+    routes.mount_research(FastAPI())

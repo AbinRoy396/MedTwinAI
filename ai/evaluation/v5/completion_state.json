@@ -1,0 +1,3301 @@
+{
+  "revision": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+  "before": {
+    "COMPLETED": 27,
+    "PARTIAL": 104,
+    "BLOCKED": 19
+  },
+  "after": {
+    "ENGINEERING_COMPLETE": 21,
+    "PARTIAL": 41,
+    "EXTERNAL_DATA_REQUIRED": 58,
+    "EXPERIMENT_COMPLETE": 12,
+    "HUMAN_REVIEW_REQUIRED": 6,
+    "ENVIRONMENT_REQUIRED": 10,
+    "OWNER_EXCLUDED": 2
+  },
+  "recovered": [
+    "4.41",
+    "4.42",
+    "4.43",
+    "4.44",
+    "4.48",
+    "4.53",
+    "4.76",
+    "5.50"
+  ],
+  "work": [
+    {
+      "id": "baseline",
+      "phases": [
+        "4.1",
+        "5.1",
+        "5.7"
+      ],
+      "priority": 1,
+      "category": "A",
+      "status": "ENGINEERING_COMPLETE",
+      "implementation": [
+        "scripts/v5_evidence.py"
+      ],
+      "tests": [
+        "backend/tests/test_v4_research.py"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.1",
+          "objective": "VERIFY V3.3 BASELINE",
+          "previous": "COMPLETED",
+          "status": "ENGINEERING_COMPLETE",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 1",
+          "evidence": [
+            "ai/evaluation/v33/decisions.json"
+          ],
+          "verified": "28 hashes match and previous aggregate checks passed",
+          "next_action": null
+        },
+        {
+          "phase": "5.1",
+          "objective": "Repository synchronization",
+          "previous": "COMPLETED",
+          "status": "ENGINEERING_COMPLETE",
+          "acceptance": "13714e8 fast-forward preserved local work",
+          "evidence": [
+            "docs/V41_ENGINEERING.md"
+          ],
+          "verified": "13714e8 fast-forward preserved local work",
+          "next_action": null
+        },
+        {
+          "phase": "5.7",
+          "objective": "Engineering baseline",
+          "previous": "COMPLETED",
+          "status": "ENGINEERING_COMPLETE",
+          "acceptance": "Baseline 848 passed with 121 skips and 69.1% coverage",
+          "evidence": [
+            "ai/evaluation/v5/test_summary.json"
+          ],
+          "verified": "Baseline 848 passed with 121 skips and 69.1% coverage",
+          "next_action": null
+        }
+      ],
+      "dependency": null,
+      "next_action": null
+    },
+    {
+      "id": "inventory",
+      "phases": [
+        "4.2",
+        "4.78",
+        "4.84",
+        "5.3"
+      ],
+      "priority": 1,
+      "category": "A",
+      "status": "PARTIAL",
+      "implementation": [
+        "scripts/v5_evidence.py"
+      ],
+      "tests": [
+        "backend/tests/test_v4_research.py"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.2",
+          "objective": "HISTORICAL MODEL CONSOLIDATION",
+          "previous": "PARTIAL",
+          "status": "PARTIAL",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 2",
+          "evidence": [
+            "ai/evaluation/v33/decisions.json"
+          ],
+          "verified": "28 hashes match and previous aggregate checks passed",
+          "next_action": "Trace each binary to feature and class contracts"
+        },
+        {
+          "phase": "4.78",
+          "objective": "FINAL 28-MODEL ARTIFACT AUDIT",
+          "previous": "COMPLETED",
+          "status": "ENGINEERING_COMPLETE",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 78",
+          "evidence": [
+            "docs/V4_MODEL_RESULTS.md"
+          ],
+          "verified": "28 hashes, retained independent counts 0/14/14",
+          "next_action": null
+        },
+        {
+          "phase": "4.84",
+          "objective": "FINAL MODEL VIABILITY CLASSIFICATION",
+          "previous": "COMPLETED",
+          "status": "ENGINEERING_COMPLETE",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 84",
+          "evidence": [
+            "docs/V4_MODEL_RESULTS.md"
+          ],
+          "verified": "28 hashes, retained independent counts 0/14/14",
+          "next_action": null
+        },
+        {
+          "phase": "5.3",
+          "objective": "Complete 28-model inventory",
+          "previous": "COMPLETED",
+          "status": "ENGINEERING_COMPLETE",
+          "acceptance": "All original digests matched",
+          "evidence": [
+            "ai/evaluation/v5/model_registry.json"
+          ],
+          "verified": "All original digests matched",
+          "next_action": null
+        }
+      ],
+      "dependency": "Engineering verification",
+      "next_action": "Trace each binary to feature and class contracts"
+    },
+    {
+      "id": "offline",
+      "phases": [
+        "4.3"
+      ],
+      "priority": 1,
+      "category": "A",
+      "status": "ENGINEERING_COMPLETE",
+      "implementation": [
+        "scripts/v34_offline.py"
+      ],
+      "tests": [
+        "backend/tests/test_v24_vindr.py"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.3",
+          "objective": "VINDr-PCXR OFFLINE EVALUATION SYSTEM",
+          "previous": "COMPLETED",
+          "status": "ENGINEERING_COMPLETE",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 3",
+          "evidence": [
+            "docs/V34_VINDR_OFFLINE_GUIDE.md"
+          ],
+          "verified": "Eight synthetic stages passed. 500 test fixtures",
+          "next_action": null
+        }
+      ],
+      "dependency": null,
+      "next_action": null
+    },
+    {
+      "id": "capacity",
+      "phases": [
+        "4.4",
+        "4.6",
+        "4.7",
+        "4.10",
+        "4.11",
+        "5.17",
+        "5.19"
+      ],
+      "priority": 3,
+      "category": "D",
+      "status": "EXTERNAL_DATA_REQUIRED",
+      "implementation": [
+        "scripts/v34_offline.py"
+      ],
+      "tests": [
+        "backend/tests/test_v24_vindr.py"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.4",
+          "objective": "EXTERNAL VALIDATION ELIGIBILITY",
+          "previous": "PARTIAL",
+          "status": "EXTERNAL_DATA_REQUIRED",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 4",
+          "evidence": [
+            "docs/V34_VINDR_OFFLINE_GUIDE.md"
+          ],
+          "verified": "Eight synthetic stages passed. 500 test fixtures",
+          "next_action": "Obtain custodian verification of patient exclusions and at least 139 compatible pneumonia positives before freeze"
+        },
+        {
+          "phase": "4.6",
+          "objective": "ORIGINAL PNEUMONIA MODEL EVALUATION",
+          "previous": "PARTIAL",
+          "status": "EXTERNAL_DATA_REQUIRED",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 6",
+          "evidence": [
+            "scripts/v34_batch.py"
+          ],
+          "verified": "Three locked models, 32 synthetic cases passed batch parity",
+          "next_action": "Obtain custodian verification of patient exclusions and at least 139 compatible pneumonia positives before freeze"
+        },
+        {
+          "phase": "4.7",
+          "objective": "PNEUMONIA CANDIDATE COMPARISON",
+          "previous": "PARTIAL",
+          "status": "EXTERNAL_DATA_REQUIRED",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 7",
+          "evidence": [
+            "scripts/v34_batch.py"
+          ],
+          "verified": "Three locked models, 32 synthetic cases passed batch parity",
+          "next_action": "Obtain custodian verification of patient exclusions and at least 139 compatible pneumonia positives before freeze"
+        },
+        {
+          "phase": "4.10",
+          "objective": "CANDIDATE FREEZING",
+          "previous": "PARTIAL",
+          "status": "EXTERNAL_DATA_REQUIRED",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 10",
+          "evidence": [
+            "scripts/v34_batch.py"
+          ],
+          "verified": "Three locked models, 32 synthetic cases passed batch parity",
+          "next_action": "Obtain custodian verification of patient exclusions and at least 139 compatible pneumonia positives before freeze"
+        },
+        {
+          "phase": "4.11",
+          "objective": "STATISTICAL COMPARISON",
+          "previous": "PARTIAL",
+          "status": "EXTERNAL_DATA_REQUIRED",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 11",
+          "evidence": [
+            "scripts/v34_batch.py"
+          ],
+          "verified": "Three locked models, 32 synthetic cases passed batch parity",
+          "next_action": "Obtain custodian verification of patient exclusions and at least 139 compatible pneumonia positives before freeze"
+        },
+        {
+          "phase": "5.17",
+          "objective": "VinDr-PCXR integration",
+          "previous": "PARTIAL",
+          "status": "EXTERNAL_DATA_REQUIRED",
+          "acceptance": "larger approved adjudicated endpoint sample",
+          "evidence": [
+            "docs/V5_DATASET_REGISTER.md"
+          ],
+          "verified": "Synthetic guard verified",
+          "next_action": "Obtain custodian verification of patient exclusions and at least 139 compatible pneumonia positives before freeze"
+        },
+        {
+          "phase": "5.19",
+          "objective": "Pneumonia model recovery",
+          "previous": "PARTIAL",
+          "status": "EXTERNAL_DATA_REQUIRED",
+          "acceptance": "matched radiographs and outcomes",
+          "evidence": [
+            "ai/evaluation/v5/stress.json"
+          ],
+          "verified": "More misses under gamma change",
+          "next_action": "Obtain custodian verification of patient exclusions and at least 139 compatible pneumonia positives before freeze"
+        }
+      ],
+      "dependency": "Authorized data or provenance",
+      "next_action": "Obtain custodian verification of patient exclusions and at least 139 compatible pneumonia positives before freeze"
+    },
+    {
+      "id": "radiographs",
+      "phases": [
+        "4.5",
+        "5.18"
+      ],
+      "priority": 3,
+      "category": "D",
+      "status": "EXTERNAL_DATA_REQUIRED",
+      "implementation": [
+        "scripts/v34_offline.py"
+      ],
+      "tests": [
+        "backend/tests/test_v24_vindr.py"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.5",
+          "objective": "DICOM PROCESSING AND QUALITY",
+          "previous": "PARTIAL",
+          "status": "EXTERNAL_DATA_REQUIRED",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 5",
+          "evidence": [
+            "docs/V34_VINDR_OFFLINE_GUIDE.md"
+          ],
+          "verified": "Eight synthetic stages passed. 500 test fixtures",
+          "next_action": "Compare authorized CR and DX acquisitions against frozen quality rules"
+        },
+        {
+          "phase": "5.18",
+          "objective": "Medical image preprocessing",
+          "previous": "PARTIAL",
+          "status": "EXTERNAL_DATA_REQUIRED",
+          "acceptance": "measure acquisition differences",
+          "evidence": [
+            "ai/evaluation/v5/stress.json"
+          ],
+          "verified": "Contrast stress quantified",
+          "next_action": "Compare authorized CR and DX acquisitions against frozen quality rules"
+        }
+      ],
+      "dependency": "Authorized data or provenance",
+      "next_action": "Compare authorized CR and DX acquisitions against frozen quality rules"
+    },
+    {
+      "id": "candidates",
+      "phases": [
+        "4.8",
+        "4.79"
+      ],
+      "priority": 1,
+      "category": "A",
+      "status": "PARTIAL",
+      "implementation": [
+        "scripts/v5_evidence.py"
+      ],
+      "tests": [
+        "backend/tests/test_v4_research.py"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.8",
+          "objective": "HISTORICAL CANDIDATE RECOVERY",
+          "previous": "PARTIAL",
+          "status": "PARTIAL",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 8",
+          "evidence": [
+            "ai/evaluation/v33/decisions.json"
+          ],
+          "verified": "28 hashes match and previous aggregate checks passed",
+          "next_action": "Link every legacy candidate to its archived transform and threshold"
+        },
+        {
+          "phase": "4.79",
+          "objective": "FINAL ORIGINAL-VERSUS-CANDIDATE COMPARISONS",
+          "previous": "COMPLETED",
+          "status": "EXPERIMENT_COMPLETE",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 79",
+          "evidence": [
+            "docs/V4_MODEL_RESULTS.md"
+          ],
+          "verified": "28 hashes, retained independent counts 0/14/14",
+          "next_action": null
+        }
+      ],
+      "dependency": "Engineering verification",
+      "next_action": "Link every legacy candidate to its archived transform and threshold"
+    },
+    {
+      "id": "registry",
+      "phases": [
+        "4.9",
+        "4.68",
+        "5.37"
+      ],
+      "priority": 1,
+      "category": "A",
+      "status": "PARTIAL",
+      "implementation": [
+        "scripts/v5_evidence.py"
+      ],
+      "tests": [
+        "backend/tests/test_v4_research.py"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.9",
+          "objective": "VERSIONED MODEL REGISTRY",
+          "previous": "PARTIAL",
+          "status": "PARTIAL",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 9",
+          "evidence": [
+            "ai/evaluation/v33/decisions.json"
+          ],
+          "verified": "28 hashes match and previous aggregate checks passed",
+          "next_action": "Enforce approved digest and labels at runtime for every loader"
+        },
+        {
+          "phase": "4.68",
+          "objective": "MODEL ARTIFACT MANAGEMENT",
+          "previous": "PARTIAL",
+          "status": "PARTIAL",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 68",
+          "evidence": [
+            "ai/evaluation/v39/development.json"
+          ],
+          "verified": "Line-normalized evidence check and clean offline synthetic run passed",
+          "next_action": "Enforce approved digest and labels at runtime for every loader"
+        },
+        {
+          "phase": "5.37",
+          "objective": "Centralized model management",
+          "previous": "PARTIAL",
+          "status": "PARTIAL",
+          "acceptance": "enforce full registry at runtime",
+          "evidence": [
+            "ai/evaluation/v5/model_registry.json"
+          ],
+          "verified": "Hash and decision checks linked to CI",
+          "next_action": "Enforce approved digest and labels at runtime for every loader"
+        }
+      ],
+      "dependency": "Engineering verification",
+      "next_action": "Enforce approved digest and labels at runtime for every loader"
+    },
+    {
+      "id": "contracts",
+      "phases": [
+        "4.12",
+        "5.4"
+      ],
+      "priority": 3,
+      "category": "D",
+      "status": "EXTERNAL_DATA_REQUIRED",
+      "implementation": [
+        "backend/app/research_routes.py"
+      ],
+      "tests": [
+        "backend/tests/test_v5_service.py"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.12",
+          "objective": "BACKEND INFERENCE VERIFICATION",
+          "previous": "PARTIAL",
+          "status": "EXTERNAL_DATA_REQUIRED",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 12",
+          "evidence": [
+            "scripts/v34_batch.py"
+          ],
+          "verified": "Three locked models, 32 synthetic cases passed batch parity",
+          "next_action": "Recover authoritative missing preprocessing and label contracts from original trainers"
+        },
+        {
+          "phase": "5.4",
+          "objective": "Technical inference recovery",
+          "previous": "PARTIAL",
+          "status": "EXTERNAL_DATA_REQUIRED",
+          "acceptance": "recover three incompatible contracts with provenance",
+          "evidence": [
+            "ai/evaluation/v5/model_registry.json"
+          ],
+          "verified": "25 executable contracts",
+          "next_action": "Recover authoritative missing preprocessing and label contracts from original trainers"
+        }
+      ],
+      "dependency": "Authorized data or provenance",
+      "next_action": "Recover authoritative missing preprocessing and label contracts from original trainers"
+    },
+    {
+      "id": "consistency",
+      "phases": [
+        "4.13",
+        "4.85",
+        "4.90"
+      ],
+      "priority": 1,
+      "category": "A",
+      "status": "PARTIAL",
+      "implementation": [
+        "scripts/v5_evidence.py"
+      ],
+      "tests": [
+        "backend/tests/test_v4_research.py"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.13",
+          "objective": "V3.4 SCIENTIFIC AUDIT",
+          "previous": "PARTIAL",
+          "status": "PARTIAL",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 13",
+          "evidence": [
+            "ai/evaluation/v33/decisions.json"
+          ],
+          "verified": "28 hashes match and previous aggregate checks passed",
+          "next_action": "Cross-check all historical decisions against source definitions and resolve differences"
+        },
+        {
+          "phase": "4.85",
+          "objective": "SCIENTIFIC EVIDENCE CONSISTENCY",
+          "previous": "PARTIAL",
+          "status": "PARTIAL",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 85",
+          "evidence": [
+            "docs/V4_MODEL_RESULTS.md"
+          ],
+          "verified": "28 hashes, retained independent counts 0/14/14",
+          "next_action": "Cross-check all historical decisions against source definitions and resolve differences"
+        },
+        {
+          "phase": "4.90",
+          "objective": "FINAL V4.0 RESEARCH EDITION AUDIT",
+          "previous": "PARTIAL",
+          "status": "PARTIAL",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 90",
+          "evidence": [
+            "docs/V4_MODEL_RESULTS.md"
+          ],
+          "verified": "28 hashes, retained independent counts 0/14/14",
+          "next_action": "Cross-check all historical decisions against source definitions and resolve differences"
+        }
+      ],
+      "dependency": "Engineering verification",
+      "next_action": "Cross-check all historical decisions against source definitions and resolve differences"
+    },
+    {
+      "id": "sources",
+      "phases": [
+        "4.14",
+        "4.15",
+        "4.18",
+        "5.8",
+        "5.53"
+      ],
+      "priority": 3,
+      "category": "D",
+      "status": "EXTERNAL_DATA_REQUIRED",
+      "implementation": [
+        "scripts/v5_source.py"
+      ],
+      "tests": [
+        "backend/tests/test_v170_dataset_exposure.py"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.14",
+          "objective": "SYSTEMATIC DATASET DISCOVERY",
+          "previous": "PARTIAL",
+          "status": "EXTERNAL_DATA_REQUIRED",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 14",
+          "evidence": [
+            "ai/evaluation/v35/horizon.json"
+          ],
+          "verified": "UCI 519 mortality eligibility only. 43 early censored",
+          "next_action": "Register a permitted source with equivalent features, codes, units and subject exclusions"
+        },
+        {
+          "phase": "4.15",
+          "objective": "DATASET PROVENANCE AND LICENSING",
+          "previous": "PARTIAL",
+          "status": "EXTERNAL_DATA_REQUIRED",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 15",
+          "evidence": [
+            "ai/evaluation/v35/horizon.json"
+          ],
+          "verified": "UCI 519 mortality eligibility only. 43 early censored",
+          "next_action": "Register a permitted source with equivalent features, codes, units and subject exclusions"
+        },
+        {
+          "phase": "4.18",
+          "objective": "CROSS-DATASET HARMONIZATION",
+          "previous": "PARTIAL",
+          "status": "EXTERNAL_DATA_REQUIRED",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 18",
+          "evidence": [
+            "ai/evaluation/v35/horizon.json"
+          ],
+          "verified": "UCI 519 mortality eligibility only. 43 early censored",
+          "next_action": "Register a permitted source with equivalent features, codes, units and subject exclusions"
+        },
+        {
+          "phase": "5.8",
+          "objective": "Dataset audit",
+          "previous": "PARTIAL",
+          "status": "EXTERNAL_DATA_REQUIRED",
+          "acceptance": "obtain compatible mapped inputs",
+          "evidence": [
+            "docs/V5_DATASET_REGISTER.md"
+          ],
+          "verified": "Public coronary headers audited",
+          "next_action": "Register a permitted source with equivalent features, codes, units and subject exclusions"
+        },
+        {
+          "phase": "5.53",
+          "objective": "Independent dataset discovery",
+          "previous": "PARTIAL",
+          "status": "EXTERNAL_DATA_REQUIRED",
+          "acceptance": "obtain equivalent feature definitions",
+          "evidence": [
+            "docs/V5_DATASET_REGISTER.md"
+          ],
+          "verified": "UCI 412 rejected",
+          "next_action": "Register a permitted source with equivalent features, codes, units and subject exclusions"
+        }
+      ],
+      "dependency": "Authorized data or provenance",
+      "next_action": "Register a permitted source with equivalent features, codes, units and subject exclusions"
+    },
+    {
+      "id": "leakage",
+      "phases": [
+        "4.16",
+        "4.17"
+      ],
+      "priority": 1,
+      "category": "A",
+      "status": "PARTIAL",
+      "implementation": [
+        "scripts/v5_source.py"
+      ],
+      "tests": [
+        "backend/tests/test_v170_dataset_exposure.py"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.16",
+          "objective": "AUTOMATED DATA QUALITY AUDITING",
+          "previous": "PARTIAL",
+          "status": "PARTIAL",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 16",
+          "evidence": [
+            "ai/evaluation/v35/horizon.json"
+          ],
+          "verified": "UCI 519 mortality eligibility only. 43 early censored",
+          "next_action": "Extend identity and exposure validation to all acquisition adapters"
+        },
+        {
+          "phase": "4.17",
+          "objective": "PATIENT AND DATA LEAKAGE PREVENTION",
+          "previous": "PARTIAL",
+          "status": "PARTIAL",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 17",
+          "evidence": [
+            "ai/evaluation/v35/horizon.json"
+          ],
+          "verified": "UCI 519 mortality eligibility only. 43 early censored",
+          "next_action": "Extend identity and exposure validation to all acquisition adapters"
+        }
+      ],
+      "dependency": "Engineering verification",
+      "next_action": "Extend identity and exposure validation to all acquisition adapters"
+    },
+    {
+      "id": "renal",
+      "phases": [
+        "4.19",
+        "5.10"
+      ],
+      "priority": 3,
+      "category": "D",
+      "status": "EXTERNAL_DATA_REQUIRED",
+      "implementation": [
+        "scripts/v5_study.py"
+      ],
+      "tests": [
+        "backend/tests/test_v5_methods.py"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.19",
+          "objective": "CKD RECONSTRUCTION",
+          "previous": "BLOCKED",
+          "status": "EXTERNAL_DATA_REQUIRED",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 19",
+          "evidence": [
+            "docs/V4_MODEL_CARDS.md"
+          ],
+          "verified": "No new eligible evaluation for this objective. Other endpoints lack new compatible and linked sources",
+          "next_action": "Acquire an external renal panel with verified reference outcomes and aligned assay units"
+        },
+        {
+          "phase": "5.10",
+          "objective": "Chronic kidney disease",
+          "previous": "PARTIAL",
+          "status": "EXTERNAL_DATA_REQUIRED",
+          "acceptance": "verify external renal panel",
+          "evidence": [
+            "ai/evaluation/v5/experiment_results.json"
+          ],
+          "verified": "Background-only grouped renal screen failed",
+          "next_action": "Acquire an external renal panel with verified reference outcomes and aligned assay units"
+        }
+      ],
+      "dependency": "Authorized data or provenance",
+      "next_action": "Acquire an external renal panel with verified reference outcomes and aligned assay units"
+    },
+    {
+      "id": "diabetes",
+      "phases": [
+        "4.20",
+        "5.11",
+        "5.52"
+      ],
+      "priority": 3,
+      "category": "D",
+      "status": "EXTERNAL_DATA_REQUIRED",
+      "implementation": [
+        "scripts/v5_diabetes_review.py"
+      ],
+      "tests": [
+        "backend/tests/test_v5_development_review.py"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.20",
+          "objective": "DIABETES DATASET EXPANSION",
+          "previous": "BLOCKED",
+          "status": "EXTERNAL_DATA_REQUIRED",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 20",
+          "evidence": [
+            "docs/V4_MODEL_CARDS.md"
+          ],
+          "verified": "No new eligible evaluation for this objective. Other endpoints lack new compatible and linked sources",
+          "next_action": "Replicate locked refit tradeoffs on disjoint diabetes subjects after verifying input representation"
+        },
+        {
+          "phase": "5.11",
+          "objective": "Diabetes",
+          "previous": "PARTIAL",
+          "status": "EXTERNAL_DATA_REQUIRED",
+          "acceptance": "validate frozen model on new subjects",
+          "evidence": [
+            "ai/evaluation/v5/experiment_results.json"
+          ],
+          "verified": "Diabetes point screen met",
+          "next_action": "Replicate locked refit tradeoffs on disjoint diabetes subjects after verifying input representation"
+        },
+        {
+          "phase": "5.52",
+          "objective": "Replacement candidate selection",
+          "previous": "PARTIAL",
+          "status": "EXTERNAL_DATA_REQUIRED",
+          "acceptance": "replicate diabetes tradeoff independently",
+          "evidence": [
+            "ai/evaluation/v5/experiment_results.json"
+          ],
+          "verified": "No replacement accepted",
+          "next_action": "Replicate locked refit tradeoffs on disjoint diabetes subjects after verifying input representation"
+        }
+      ],
+      "dependency": "Authorized data or provenance",
+      "next_action": "Replicate locked refit tradeoffs on disjoint diabetes subjects after verifying input representation"
+    },
+    {
+      "id": "coronary",
+      "phases": [
+        "4.21",
+        "5.12"
+      ],
+      "priority": 3,
+      "category": "D",
+      "status": "EXTERNAL_DATA_REQUIRED",
+      "implementation": [
+        "scripts/v5_study.py"
+      ],
+      "tests": [
+        "backend/tests/test_v5_methods.py"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.21",
+          "objective": "HEART DISEASE HARMONIZATION",
+          "previous": "BLOCKED",
+          "status": "EXTERNAL_DATA_REQUIRED",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 21",
+          "evidence": [
+            "docs/V4_MODEL_CARDS.md"
+          ],
+          "verified": "No new eligible evaluation for this objective. Other endpoints lack new compatible and linked sources",
+          "next_action": "Verify chest pain, resting ECG and cholesterol mappings across an unseen coronary site"
+        },
+        {
+          "phase": "5.12",
+          "objective": "Heart disease",
+          "previous": "PARTIAL",
+          "status": "EXTERNAL_DATA_REQUIRED",
+          "acceptance": "independent harmonized coronary cohort",
+          "evidence": [
+            "ai/evaluation/v5/experiment_results.json"
+          ],
+          "verified": "Four site exclusions failed",
+          "next_action": "Verify chest pain, resting ECG and cholesterol mappings across an unseen coronary site"
+        }
+      ],
+      "dependency": "Authorized data or provenance",
+      "next_action": "Verify chest pain, resting ECG and cholesterol mappings across an unseen coronary site"
+    },
+    {
+      "id": "hepatic",
+      "phases": [
+        "4.22",
+        "5.13"
+      ],
+      "priority": 3,
+      "category": "D",
+      "status": "EXTERNAL_DATA_REQUIRED",
+      "implementation": [
+        "scripts/v5_study.py"
+      ],
+      "tests": [
+        "backend/tests/test_v5_methods.py"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.22",
+          "objective": "LIVER MODEL RECONSTRUCTION",
+          "previous": "BLOCKED",
+          "status": "EXTERNAL_DATA_REQUIRED",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 22",
+          "evidence": [
+            "docs/V4_MODEL_CARDS.md"
+          ],
+          "verified": "No new eligible evaluation for this objective. Other endpoints lack new compatible and linked sources",
+          "next_action": "Verify liver assays and disease definition at a new site"
+        },
+        {
+          "phase": "5.13",
+          "objective": "Liver disease",
+          "previous": "PARTIAL",
+          "status": "EXTERNAL_DATA_REQUIRED",
+          "acceptance": "verify assay units and endpoint",
+          "evidence": [
+            "ai/evaluation/v5/experiment_results.json"
+          ],
+          "verified": "Liver margin failed",
+          "next_action": "Verify liver assays and disease definition at a new site"
+        }
+      ],
+      "dependency": "Authorized data or provenance",
+      "next_action": "Verify liver assays and disease definition at a new site"
+    },
+    {
+      "id": "stroke",
+      "phases": [
+        "4.23",
+        "5.14"
+      ],
+      "priority": 3,
+      "category": "D",
+      "status": "EXTERNAL_DATA_REQUIRED",
+      "implementation": [
+        "scripts/v5_study.py"
+      ],
+      "tests": [
+        "backend/tests/test_v5_methods.py"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.23",
+          "objective": "STROKE ENDPOINT RECONSTRUCTION",
+          "previous": "BLOCKED",
+          "status": "EXTERNAL_DATA_REQUIRED",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 23",
+          "evidence": [
+            "docs/V4_MODEL_CARDS.md"
+          ],
+          "verified": "No new eligible evaluation for this objective. Other endpoints lack new compatible and linked sources",
+          "next_action": "Obtain incident stroke dates after index with pre-index features and censoring"
+        },
+        {
+          "phase": "5.14",
+          "objective": "Stroke",
+          "previous": "PARTIAL",
+          "status": "EXTERNAL_DATA_REQUIRED",
+          "acceptance": "obtain dated incident outcomes",
+          "evidence": [
+            "ai/evaluation/v5/experiment_results.json"
+          ],
+          "verified": "Retrospective status only",
+          "next_action": "Obtain incident stroke dates after index with pre-index features and censoring"
+        }
+      ],
+      "dependency": "Authorized data or provenance",
+      "next_action": "Obtain incident stroke dates after index with pre-index features and censoring"
+    },
+    {
+      "id": "sepsis",
+      "phases": [
+        "4.24",
+        "4.35",
+        "5.15"
+      ],
+      "priority": 3,
+      "category": "D",
+      "status": "EXTERNAL_DATA_REQUIRED",
+      "implementation": [
+        "scripts/v5_temporal.py"
+      ],
+      "tests": [
+        "backend/tests/test_phase25_sepsis.py"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.24",
+          "objective": "SEPSIS LONGITUDINAL DATA PREPARATION",
+          "previous": "BLOCKED",
+          "status": "EXTERNAL_DATA_REQUIRED",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 24",
+          "evidence": [
+            "docs/V4_MODEL_CARDS.md"
+          ],
+          "verified": "No new eligible evaluation for this objective. Other endpoints lack new compatible and linked sources",
+          "next_action": "Obtain external stays with onset, timestamps and patient-days for alert and delay analysis"
+        },
+        {
+          "phase": "4.35",
+          "objective": "SEPSIS TEMPORAL MODELING",
+          "previous": "BLOCKED",
+          "status": "EXTERNAL_DATA_REQUIRED",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 35",
+          "evidence": [
+            "ai/evaluation/v36/mortality.json"
+          ],
+          "verified": "No new eligible evaluation for this objective. Separate development endpoint. No new independent cohorts",
+          "next_action": "Obtain external stays with onset, timestamps and patient-days for alert and delay analysis"
+        },
+        {
+          "phase": "5.15",
+          "objective": "Sepsis",
+          "previous": "PARTIAL",
+          "status": "EXTERNAL_DATA_REQUIRED",
+          "acceptance": "obtain timestamped external stays",
+          "evidence": [
+            "ai/evaluation/v5/experiment_results.json"
+          ],
+          "verified": "Causal alert vote rejected",
+          "next_action": "Obtain external stays with onset, timestamps and patient-days for alert and delay analysis"
+        }
+      ],
+      "dependency": "Authorized data or provenance",
+      "next_action": "Obtain external stays with onset, timestamps and patient-days for alert and delay analysis"
+    },
+    {
+      "id": "medication",
+      "phases": [
+        "4.25",
+        "5.30"
+      ],
+      "priority": 3,
+      "category": "D",
+      "status": "EXTERNAL_DATA_REQUIRED",
+      "implementation": [
+        "backend/app/research_routes.py"
+      ],
+      "tests": [
+        "backend/tests/test_v5_service.py"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.25",
+          "objective": "MEDICATION OUTCOME RECONSTRUCTION",
+          "previous": "BLOCKED",
+          "status": "EXTERNAL_DATA_REQUIRED",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 25",
+          "evidence": [
+            "docs/V4_MODEL_CARDS.md"
+          ],
+          "verified": "No new eligible evaluation for this objective. Other endpoints lack new compatible and linked sources",
+          "next_action": "Obtain dose, timing, interaction adjudication and observed response follow-up"
+        },
+        {
+          "phase": "5.30",
+          "objective": "Medication evidence reconstruction",
+          "previous": "BLOCKED",
+          "status": "EXTERNAL_DATA_REQUIRED",
+          "acceptance": "adjudicated dose and follow-up data",
+          "evidence": [
+            "docs/V5_SECURITY_AND_RELIABILITY.md"
+          ],
+          "verified": "Exposure evidence missing",
+          "next_action": "Obtain dose, timing, interaction adjudication and observed response follow-up"
+        }
+      ],
+      "dependency": "Authorized data or provenance",
+      "next_action": "Obtain dose, timing, interaction adjudication and observed response follow-up"
+    },
+    {
+      "id": "ecg",
+      "phases": [
+        "4.26",
+        "5.21"
+      ],
+      "priority": 3,
+      "category": "D",
+      "status": "EXTERNAL_DATA_REQUIRED",
+      "implementation": [
+        "scripts/v5_stress.py"
+      ],
+      "tests": [
+        "backend/tests/test_torch_artifacts.py"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.26",
+          "objective": "ECG PROVENANCE RECOVERY",
+          "previous": "BLOCKED",
+          "status": "EXTERNAL_DATA_REQUIRED",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 26",
+          "evidence": [
+            "docs/V4_MODEL_CARDS.md"
+          ],
+          "verified": "No new eligible evaluation for this objective. Other endpoints lack new compatible and linked sources",
+          "next_action": "Recover training exclusions and five independent label definitions with lead contracts"
+        },
+        {
+          "phase": "5.21",
+          "objective": "ECG model improvement",
+          "previous": "PARTIAL",
+          "status": "EXTERNAL_DATA_REQUIRED",
+          "acceptance": "recover five-label training exclusions",
+          "evidence": [
+            "ai/evaluation/v5/stress.json"
+          ],
+          "verified": "Binary reference unstable",
+          "next_action": "Recover training exclusions and five independent label definitions with lead contracts"
+        }
+      ],
+      "dependency": "Authorized data or provenance",
+      "next_action": "Recover training exclusions and five independent label definitions with lead contracts"
+    },
+    {
+      "id": "training",
+      "phases": [
+        "4.27",
+        "4.65",
+        "5.9"
+      ],
+      "priority": 1,
+      "category": "A",
+      "status": "PARTIAL",
+      "implementation": [
+        "scripts/v5_study.py"
+      ],
+      "tests": [
+        "backend/tests/test_v5_methods.py"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.27",
+          "objective": "REPRODUCIBLE TRAINING FRAMEWORK",
+          "previous": "PARTIAL",
+          "status": "PARTIAL",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 27",
+          "evidence": [
+            "ai/evaluation/v36/mortality.json"
+          ],
+          "verified": "Grouped logistic comparison only. Delta AUROC .078, no follow-up",
+          "next_action": "Generalize fold-local transformations and selection across remaining endpoints"
+        },
+        {
+          "phase": "4.65",
+          "objective": "CENTRALIZED TRAINING PIPELINES",
+          "previous": "PARTIAL",
+          "status": "PARTIAL",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 65",
+          "evidence": [
+            "ai/evaluation/v39/development.json"
+          ],
+          "verified": "Line-normalized evidence check and clean offline synthetic run passed",
+          "next_action": "Generalize fold-local transformations and selection across remaining endpoints"
+        },
+        {
+          "phase": "5.9",
+          "objective": "Unified training framework",
+          "previous": "PARTIAL",
+          "status": "PARTIAL",
+          "acceptance": "extend beyond four endpoints",
+          "evidence": [
+            "ai/evaluation/v5/experiment_results.json"
+          ],
+          "verified": "Fold-local learner and threshold selection",
+          "next_action": "Generalize fold-local transformations and selection across remaining endpoints"
+        }
+      ],
+      "dependency": "Engineering verification",
+      "next_action": "Generalize fold-local transformations and selection across remaining endpoints"
+    },
+    {
+      "id": "features",
+      "phases": [
+        "4.28",
+        "4.54"
+      ],
+      "priority": 2,
+      "category": "B",
+      "status": "PARTIAL",
+      "implementation": [
+        "scripts/v5_study.py"
+      ],
+      "tests": [
+        "backend/tests/test_v5_methods.py"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.28",
+          "objective": "FEATURE ENGINEERING AND SELECTION",
+          "previous": "PARTIAL",
+          "status": "PARTIAL",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 28",
+          "evidence": [
+            "ai/evaluation/v36/mortality.json"
+          ],
+          "verified": "Grouped logistic comparison only. Delta AUROC .078, no follow-up",
+          "next_action": "Measure ablation and feature stability on identical grouped development splits"
+        },
+        {
+          "phase": "4.54",
+          "objective": "FEATURE ABLATION",
+          "previous": "PARTIAL",
+          "status": "PARTIAL",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 54",
+          "evidence": [
+            "ai/evaluation/v38/reliability.json"
+          ],
+          "verified": "Coverage .867. Six out-of-range profiles. 32 positives withheld",
+          "next_action": "Measure ablation and feature stability on identical grouped development splits"
+        }
+      ],
+      "dependency": "Development evaluation",
+      "next_action": "Measure ablation and feature stability on identical grouped development splits"
+    },
+    {
+      "id": "nested",
+      "phases": [
+        "4.29",
+        "4.31"
+      ],
+      "priority": 2,
+      "category": "B",
+      "status": "EXPERIMENT_COMPLETE",
+      "implementation": [
+        "scripts/v5_study.py"
+      ],
+      "tests": [
+        "backend/tests/test_v5_methods.py"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.29",
+          "objective": "NESTED MODEL EVALUATION",
+          "previous": "COMPLETED",
+          "status": "EXPERIMENT_COMPLETE",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 29",
+          "evidence": [
+            "ai/evaluation/v36/mortality.json"
+          ],
+          "verified": "Grouped logistic comparison only. Delta AUROC .078, no follow-up",
+          "next_action": null
+        },
+        {
+          "phase": "4.31",
+          "objective": "BOUNDED HYPERPARAMETER OPTIMIZATION",
+          "previous": "COMPLETED",
+          "status": "EXPERIMENT_COMPLETE",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 31",
+          "evidence": [
+            "ai/evaluation/v36/mortality.json"
+          ],
+          "verified": "Grouped logistic comparison only. Delta AUROC .078, no follow-up",
+          "next_action": null
+        }
+      ],
+      "dependency": null,
+      "next_action": null
+    },
+    {
+      "id": "cost",
+      "phases": [
+        "4.30"
+      ],
+      "priority": 2,
+      "category": "B",
+      "status": "PARTIAL",
+      "implementation": [
+        "scripts/v5_study.py"
+      ],
+      "tests": [
+        "backend/tests/test_v5_methods.py"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.30",
+          "objective": "IMBALANCE AND COST-SENSITIVE LEARNING",
+          "previous": "PARTIAL",
+          "status": "PARTIAL",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 30",
+          "evidence": [
+            "ai/evaluation/v36/mortality.json"
+          ],
+          "verified": "Grouped logistic comparison only. Delta AUROC .078, no follow-up",
+          "next_action": "Estimate class-specific error costs at prespecified thresholds"
+        }
+      ],
+      "dependency": "Development evaluation",
+      "next_action": "Estimate class-specific error costs at prespecified thresholds"
+    },
+    {
+      "id": "tabular",
+      "phases": [
+        "4.32"
+      ],
+      "priority": 2,
+      "category": "B",
+      "status": "PARTIAL",
+      "implementation": [
+        "scripts/v5_study.py"
+      ],
+      "tests": [
+        "backend/tests/test_v5_methods.py"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.32",
+          "objective": "ADVANCED TABULAR TRAINING",
+          "previous": "PARTIAL",
+          "status": "PARTIAL",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 32",
+          "evidence": [
+            "ai/evaluation/v36/mortality.json"
+          ],
+          "verified": "Grouped logistic comparison only. Delta AUROC .078, no follow-up",
+          "next_action": "Compare suitable learners with paired development uncertainty"
+        }
+      ],
+      "dependency": "Development evaluation",
+      "next_action": "Compare suitable learners with paired development uncertainty"
+    },
+    {
+      "id": "signal",
+      "phases": [
+        "4.33",
+        "5.20"
+      ],
+      "priority": 3,
+      "category": "D",
+      "status": "EXTERNAL_DATA_REQUIRED",
+      "implementation": [
+        "scripts/v5_stress.py"
+      ],
+      "tests": [
+        "backend/tests/test_torch_artifacts.py"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.33",
+          "objective": "ECG DEEP LEARNING",
+          "previous": "BLOCKED",
+          "status": "EXTERNAL_DATA_REQUIRED",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 33",
+          "evidence": [
+            "ai/evaluation/v36/mortality.json"
+          ],
+          "verified": "No new eligible evaluation for this objective. Separate development endpoint. No new independent cohorts",
+          "next_action": "Test known recording devices and lead order on independent subjects"
+        },
+        {
+          "phase": "5.20",
+          "objective": "ECG signal processing",
+          "previous": "PARTIAL",
+          "status": "EXTERNAL_DATA_REQUIRED",
+          "acceptance": "test real device variation",
+          "evidence": [
+            "ai/evaluation/v5/stress.json"
+          ],
+          "verified": "Channel order sensitivity measured",
+          "next_action": "Test known recording devices and lead order on independent subjects"
+        }
+      ],
+      "dependency": "Authorized data or provenance",
+      "next_action": "Test known recording devices and lead order on independent subjects"
+    },
+    {
+      "id": "transfer",
+      "phases": [
+        "4.34"
+      ],
+      "priority": 3,
+      "category": "D",
+      "status": "EXTERNAL_DATA_REQUIRED",
+      "implementation": [
+        "scripts/v5_stress.py"
+      ],
+      "tests": [
+        "backend/tests/test_torch_artifacts.py"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.34",
+          "objective": "MEDICAL IMAGING TRANSFER LEARNING",
+          "previous": "BLOCKED",
+          "status": "EXTERNAL_DATA_REQUIRED",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 34",
+          "evidence": [
+            "ai/evaluation/v36/mortality.json"
+          ],
+          "verified": "No new eligible evaluation for this objective. Separate development endpoint. No new independent cohorts",
+          "next_action": "Verify compatible pretrained image weights and a disjoint acquisition site"
+        }
+      ],
+      "dependency": "Authorized data or provenance",
+      "next_action": "Verify compatible pretrained image weights and a disjoint acquisition site"
+    },
+    {
+      "id": "survival",
+      "phases": [
+        "4.36"
+      ],
+      "priority": 3,
+      "category": "D",
+      "status": "EXTERNAL_DATA_REQUIRED",
+      "implementation": [
+        "scripts/v5_source.py"
+      ],
+      "tests": [
+        "backend/tests/test_v170_dataset_exposure.py"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.36",
+          "objective": "SURVIVAL ANALYSIS",
+          "previous": "PARTIAL",
+          "status": "EXTERNAL_DATA_REQUIRED",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 36",
+          "evidence": [
+            "ai/evaluation/v36/mortality.json"
+          ],
+          "verified": "Grouped logistic comparison only. Delta AUROC .078, no follow-up",
+          "next_action": "Obtain censoring and event times before fitting time-to-event models"
+        }
+      ],
+      "dependency": "Authorized data or provenance",
+      "next_action": "Obtain censoring and event times before fitting time-to-event models"
+    },
+    {
+      "id": "ensemble",
+      "phases": [
+        "4.37"
+      ],
+      "priority": 2,
+      "category": "B",
+      "status": "PARTIAL",
+      "implementation": [
+        "scripts/v5_study.py"
+      ],
+      "tests": [
+        "backend/tests/test_v5_methods.py"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.37",
+          "objective": "ENSEMBLE LEARNING",
+          "previous": "BLOCKED",
+          "status": "PARTIAL",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 37",
+          "evidence": [
+            "ai/evaluation/v36/mortality.json"
+          ],
+          "verified": "No new eligible evaluation for this objective. Separate development endpoint. No new independent cohorts",
+          "next_action": "Construct grouped out-of-fold meta-features and measure base error correlation"
+        }
+      ],
+      "dependency": "Development evaluation",
+      "next_action": "Construct grouped out-of-fold meta-features and measure base error correlation"
+    },
+    {
+      "id": "calibration",
+      "phases": [
+        "4.38",
+        "4.58",
+        "5.33"
+      ],
+      "priority": 3,
+      "category": "D",
+      "status": "EXTERNAL_DATA_REQUIRED",
+      "implementation": [
+        "scripts/v5_diabetes_review.py"
+      ],
+      "tests": [
+        "backend/tests/test_v5_development_review.py"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.38",
+          "objective": "CALIBRATION AND OPERATING POINTS",
+          "previous": "PARTIAL",
+          "status": "EXTERNAL_DATA_REQUIRED",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 38",
+          "evidence": [
+            "ai/evaluation/v36/mortality.json"
+          ],
+          "verified": "Grouped logistic comparison only. Delta AUROC .078, no follow-up",
+          "next_action": "Validate frozen probabilities against new labels with reliability intervals"
+        },
+        {
+          "phase": "4.58",
+          "objective": "PROBABILITY RELIABILITY",
+          "previous": "PARTIAL",
+          "status": "EXTERNAL_DATA_REQUIRED",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 58",
+          "evidence": [
+            "ai/evaluation/v38/reliability.json"
+          ],
+          "verified": "Coverage .867. Six out-of-range profiles. 32 positives withheld",
+          "next_action": "Validate frozen probabilities against new labels with reliability intervals"
+        },
+        {
+          "phase": "5.33",
+          "objective": "Calibration and confidence",
+          "previous": "PARTIAL",
+          "status": "EXTERNAL_DATA_REQUIRED",
+          "acceptance": "validate calibration on new subjects",
+          "evidence": [
+            "ai/evaluation/v5/experiment_results.json"
+          ],
+          "verified": "Brier and binned ECE recorded",
+          "next_action": "Validate frozen probabilities against new labels with reliability intervals"
+        }
+      ],
+      "dependency": "Authorized data or provenance",
+      "next_action": "Validate frozen probabilities against new labels with reliability intervals"
+    },
+    {
+      "id": "selection",
+      "phases": [
+        "4.39"
+      ],
+      "priority": 2,
+      "category": "B",
+      "status": "EXPERIMENT_COMPLETE",
+      "implementation": [
+        "scripts/v5_study.py"
+      ],
+      "tests": [
+        "backend/tests/test_v5_methods.py"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.39",
+          "objective": "FINAL DEVELOPMENT CANDIDATE SELECTION",
+          "previous": "COMPLETED",
+          "status": "EXPERIMENT_COMPLETE",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 39",
+          "evidence": [
+            "ai/evaluation/v36/mortality.json"
+          ],
+          "verified": "Grouped logistic comparison only. Delta AUROC .078, no follow-up",
+          "next_action": null
+        }
+      ],
+      "dependency": null,
+      "next_action": null
+    },
+    {
+      "id": "state",
+      "phases": [
+        "4.40",
+        "5.23"
+      ],
+      "priority": 1,
+      "category": "A",
+      "status": "PARTIAL",
+      "implementation": [
+        "backend/app/twin_simulation.py",
+        "backend/app/twin_multidisease.py",
+        "backend/app/research_longitudinal.py"
+      ],
+      "tests": [
+        "backend/tests/test_twin_simulation.py",
+        "backend/tests/test_v41_engineering.py",
+        "backend/tests/test_v5_twin_replay.py"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.40",
+          "objective": "LONGITUDINAL PATIENT STATE",
+          "previous": "PARTIAL",
+          "status": "PARTIAL",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 40",
+          "evidence": [
+            "ai/evaluation/v37/forecast.json"
+          ],
+          "verified": "Median increment loses at all four horizons. State checks passed",
+          "next_action": "Verify identity and provenance propagation across all event types"
+        },
+        {
+          "phase": "5.23",
+          "objective": "Unified patient state",
+          "previous": "PARTIAL",
+          "status": "PARTIAL",
+          "acceptance": "verify cross-modality identity against linked encounters",
+          "evidence": [
+            "docs/V5_DIGITAL_TWIN.md"
+          ],
+          "verified": "Scoped snapshots",
+          "next_action": "Verify identity and provenance propagation across all event types"
+        }
+      ],
+      "dependency": "Engineering verification",
+      "next_action": "Verify identity and provenance propagation across all event types"
+    },
+    {
+      "id": "recency",
+      "phases": [
+        "4.41"
+      ],
+      "priority": 1,
+      "category": "A",
+      "status": "ENGINEERING_COMPLETE",
+      "implementation": [
+        "backend/app/twin_simulation.py",
+        "backend/app/twin_multidisease.py",
+        "backend/app/research_longitudinal.py"
+      ],
+      "tests": [
+        "backend/tests/test_twin_simulation.py",
+        "backend/tests/test_v41_engineering.py",
+        "backend/tests/test_v5_twin_replay.py"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.41",
+          "objective": "TIME-AWARE FEATURES",
+          "previous": "PARTIAL",
+          "status": "ENGINEERING_COMPLETE",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 41",
+          "evidence": [
+            "ai/evaluation/v37/forecast.json",
+            "docs/V5_DEVELOPMENT_REPLAY.md",
+            "docs/V5_REMAINING_EXTERNAL_REQUIREMENTS.md"
+          ],
+          "verified": "Temporal cutoffs, feature windows, ordering and gaps verified.",
+          "next_action": null
+        }
+      ],
+      "dependency": null,
+      "next_action": null
+    },
+    {
+      "id": "updates",
+      "phases": [
+        "4.42",
+        "5.24"
+      ],
+      "priority": 1,
+      "category": "A",
+      "status": "ENGINEERING_COMPLETE",
+      "implementation": [
+        "backend/app/twin_replay.py",
+        "backend/app/twin_multidisease.py",
+        "backend/app/research_longitudinal.py"
+      ],
+      "tests": [
+        "backend/tests/test_v41_engineering.py",
+        "backend/tests/test_v5_twin_replay.py"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.42",
+          "objective": "DYNAMIC PATIENT-STATE UPDATES",
+          "previous": "PARTIAL",
+          "status": "ENGINEERING_COMPLETE",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 42",
+          "evidence": [
+            "ai/evaluation/v37/forecast.json",
+            "docs/V5_DEVELOPMENT_REPLAY.md",
+            "docs/V5_REMAINING_EXTERNAL_REQUIREMENTS.md"
+          ],
+          "verified": "Concurrent offline corrections and withdrawals replay deterministically under authorization.",
+          "next_action": null
+        },
+        {
+          "phase": "5.24",
+          "objective": "Longitudinal state management",
+          "previous": "COMPLETED",
+          "status": "ENGINEERING_COMPLETE",
+          "acceptance": "verify concurrent ingestion",
+          "evidence": [
+            "docs/V5_DEVELOPMENT_REPLAY.md"
+          ],
+          "verified": "Verified time-scoped corrections and concurrent ingestion in a process-local synthetic encounter buffer",
+          "next_action": null
+        }
+      ],
+      "dependency": null,
+      "next_action": null
+    },
+    {
+      "id": "quality",
+      "phases": [
+        "4.43"
+      ],
+      "priority": 1,
+      "category": "A",
+      "status": "ENGINEERING_COMPLETE",
+      "implementation": [
+        "backend/app/twin_replay.py",
+        "backend/app/twin_multidisease.py",
+        "backend/app/research_longitudinal.py"
+      ],
+      "tests": [
+        "backend/tests/test_v41_engineering.py",
+        "backend/tests/test_v5_twin_replay.py"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.43",
+          "objective": "MEASUREMENT RELIABILITY",
+          "previous": "PARTIAL",
+          "status": "ENGINEERING_COMPLETE",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 43",
+          "evidence": [
+            "ai/evaluation/v37/forecast.json",
+            "docs/V5_DEVELOPMENT_REPLAY.md",
+            "docs/V5_REMAINING_EXTERNAL_REQUIREMENTS.md"
+          ],
+          "verified": "Unknown sources, unit errors, invalid values and competing observations tested.",
+          "next_action": null
+        }
+      ],
+      "dependency": null,
+      "next_action": null
+    },
+    {
+      "id": "baseline-history",
+      "phases": [
+        "4.44",
+        "5.25"
+      ],
+      "priority": 1,
+      "category": "A",
+      "status": "ENGINEERING_COMPLETE",
+      "implementation": [
+        "backend/app/twin_simulation.py",
+        "backend/app/twin_multidisease.py",
+        "backend/app/research_longitudinal.py"
+      ],
+      "tests": [
+        "backend/tests/test_twin_simulation.py",
+        "backend/tests/test_v41_engineering.py",
+        "backend/tests/test_v5_twin_replay.py"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.44",
+          "objective": "PATIENT-SPECIFIC BASELINES",
+          "previous": "PARTIAL",
+          "status": "ENGINEERING_COMPLETE",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 44",
+          "evidence": [
+            "ai/evaluation/v37/forecast.json",
+            "docs/V5_DEVELOPMENT_REPLAY.md",
+            "docs/V5_REMAINING_EXTERNAL_REQUIREMENTS.md"
+          ],
+          "verified": "Prior-only summary tests cover ten indicators and absent history.",
+          "next_action": null
+        },
+        {
+          "phase": "5.25",
+          "objective": "Patient-specific baselines",
+          "previous": "COMPLETED",
+          "status": "ENGINEERING_COMPLETE",
+          "acceptance": "Prior-only baseline persisted and tested in simulation 1.4",
+          "evidence": [
+            "docs/V5_DIGITAL_TWIN.md"
+          ],
+          "verified": "Prior-only baseline persisted and tested in simulation 1.4",
+          "next_action": null
+        }
+      ],
+      "dependency": null,
+      "next_action": null
+    },
+    {
+      "id": "forecast",
+      "phases": [
+        "4.45",
+        "4.52",
+        "5.26"
+      ],
+      "priority": 3,
+      "category": "H",
+      "status": "PARTIAL",
+      "implementation": [
+        "scripts/v5_twin_learning.py"
+      ],
+      "tests": [
+        "backend/tests/test_v5_development_review.py"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.45",
+          "objective": "MULTI-HORIZON FORECASTING",
+          "previous": "COMPLETED",
+          "status": "EXPERIMENT_COMPLETE",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 45",
+          "evidence": [
+            "ai/evaluation/v37/forecast.json"
+          ],
+          "verified": "Median increment loses at all four horizons. State checks passed",
+          "next_action": null
+        },
+        {
+          "phase": "4.52",
+          "objective": "DIGITAL TWIN EVALUATION",
+          "previous": "COMPLETED",
+          "status": "EXPERIMENT_COMPLETE",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 52",
+          "evidence": [
+            "ai/evaluation/v37/forecast.json"
+          ],
+          "verified": "Median increment loses at all four horizons. State checks passed",
+          "next_action": null
+        },
+        {
+          "phase": "5.26",
+          "objective": "Digital twin forecasting",
+          "previous": "PARTIAL",
+          "status": "PARTIAL",
+          "acceptance": "beat persistence with calibrated coverage",
+          "evidence": [
+            "ai/evaluation/v5/experiment_results.json",
+            "ai/evaluation/v5/twin_recovery.json"
+          ],
+          "verified": "Five horizons tested",
+          "next_action": "Evaluate shift and uncertainty jointly before runtime promotion"
+        }
+      ],
+      "dependency": "Negative development result",
+      "next_action": "Evaluate shift and uncertainty jointly before runtime promotion"
+    },
+    {
+      "id": "filter",
+      "phases": [
+        "4.46"
+      ],
+      "priority": 2,
+      "category": "B",
+      "status": "PARTIAL",
+      "implementation": [
+        "scripts/v5_twin_learning.py"
+      ],
+      "tests": [
+        "backend/tests/test_v5_development_review.py"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.46",
+          "objective": "STATE-SPACE ALGORITHMS",
+          "previous": "PARTIAL",
+          "status": "PARTIAL",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 46",
+          "evidence": [
+            "ai/evaluation/v37/forecast.json"
+          ],
+          "verified": "Median increment loses at all four horizons. State checks passed",
+          "next_action": "Compare noise models for irregular time gaps and report sensitivity"
+        }
+      ],
+      "dependency": "Development evaluation",
+      "next_action": "Compare noise models for irregular time gaps and report sensitivity"
+    },
+    {
+      "id": "sequence",
+      "phases": [
+        "4.47"
+      ],
+      "priority": 3,
+      "category": "D",
+      "status": "EXTERNAL_DATA_REQUIRED",
+      "implementation": [
+        "scripts/v5_twin_learning.py"
+      ],
+      "tests": [
+        "backend/tests/test_v5_development_review.py"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.47",
+          "objective": "TEMPORAL NEURAL NETWORKS",
+          "previous": "BLOCKED",
+          "status": "EXTERNAL_DATA_REQUIRED",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 47",
+          "evidence": [
+            "ai/evaluation/v37/forecast.json"
+          ],
+          "verified": "No new eligible evaluation for this objective. 12 synthetic trajectories only. No linked multimodal outcomes",
+          "next_action": "Obtain enough linked longitudinal histories for disjoint sequence learning"
+        }
+      ],
+      "dependency": "Authorized data or provenance",
+      "next_action": "Obtain enough linked longitudinal histories for disjoint sequence learning"
+    },
+    {
+      "id": "simulation",
+      "phases": [
+        "4.48",
+        "5.27"
+      ],
+      "priority": 3,
+      "category": "D",
+      "status": "EXTERNAL_DATA_REQUIRED",
+      "implementation": [
+        "backend/app/twin_simulation.py",
+        "backend/app/twin_multidisease.py",
+        "backend/app/research_longitudinal.py"
+      ],
+      "tests": [
+        "backend/tests/test_twin_simulation.py",
+        "backend/tests/test_v41_engineering.py",
+        "backend/tests/test_v5_twin_replay.py"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.48",
+          "objective": "SCENARIO SENSITIVITY ANALYSIS",
+          "previous": "PARTIAL",
+          "status": "ENGINEERING_COMPLETE",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 48",
+          "evidence": [
+            "ai/evaluation/v37/forecast.json",
+            "docs/V5_DEVELOPMENT_REPLAY.md",
+            "docs/V5_REMAINING_EXTERNAL_REQUIREMENTS.md"
+          ],
+          "verified": "Ten indicator comparisons exercise bounds, clipping and extrapolation.",
+          "next_action": null
+        },
+        {
+          "phase": "5.27",
+          "objective": "Research scenario simulation",
+          "previous": "PARTIAL",
+          "status": "EXTERNAL_DATA_REQUIRED",
+          "acceptance": "test external trajectories",
+          "evidence": [
+            "docs/V5_DIGITAL_TWIN.md"
+          ],
+          "verified": "Existing scenarios retained",
+          "next_action": "Verify bounded comparisons on external longitudinal trajectories"
+        }
+      ],
+      "dependency": "Authorized data or provenance",
+      "next_action": "Verify bounded comparisons on external longitudinal trajectories"
+    },
+    {
+      "id": "encoders",
+      "phases": [
+        "4.49"
+      ],
+      "priority": 1,
+      "category": "A",
+      "status": "PARTIAL",
+      "implementation": [
+        "backend/app/twin_simulation.py",
+        "backend/app/twin_multidisease.py",
+        "backend/app/research_longitudinal.py"
+      ],
+      "tests": [
+        "backend/tests/test_twin_simulation.py",
+        "backend/tests/test_v41_engineering.py",
+        "backend/tests/test_v5_twin_replay.py"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.49",
+          "objective": "MULTIMODAL FEATURE ENCODERS",
+          "previous": "PARTIAL",
+          "status": "PARTIAL",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 49",
+          "evidence": [
+            "ai/evaluation/v37/forecast.json"
+          ],
+          "verified": "Median increment loses at all four horizons. State checks passed",
+          "next_action": "Verify timestamped modality encoders and missing masks"
+        }
+      ],
+      "dependency": "Engineering verification",
+      "next_action": "Verify timestamped modality encoders and missing masks"
+    },
+    {
+      "id": "linkage",
+      "phases": [
+        "4.50",
+        "4.51",
+        "5.28"
+      ],
+      "priority": 3,
+      "category": "D",
+      "status": "EXTERNAL_DATA_REQUIRED",
+      "implementation": [
+        "backend/app/twin_simulation.py",
+        "backend/app/twin_multidisease.py",
+        "backend/app/research_longitudinal.py"
+      ],
+      "tests": [
+        "backend/tests/test_twin_simulation.py",
+        "backend/tests/test_v41_engineering.py",
+        "backend/tests/test_v5_twin_replay.py"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.50",
+          "objective": "PATIENT AND ENCOUNTER LINKAGE",
+          "previous": "PARTIAL",
+          "status": "EXTERNAL_DATA_REQUIRED",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 50",
+          "evidence": [
+            "ai/evaluation/v37/forecast.json"
+          ],
+          "verified": "Median increment loses at all four horizons. State checks passed",
+          "next_action": "Obtain consented patient and encounter linkage with aligned outcomes and modality timestamps"
+        },
+        {
+          "phase": "4.51",
+          "objective": "MULTIMODAL FUSION",
+          "previous": "BLOCKED",
+          "status": "EXTERNAL_DATA_REQUIRED",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 51",
+          "evidence": [
+            "ai/evaluation/v37/forecast.json"
+          ],
+          "verified": "No new eligible evaluation for this objective. 12 synthetic trajectories only. No linked multimodal outcomes",
+          "next_action": "Obtain consented patient and encounter linkage with aligned outcomes and modality timestamps"
+        },
+        {
+          "phase": "5.28",
+          "objective": "Multimodal evidence integration",
+          "previous": "BLOCKED",
+          "status": "EXTERNAL_DATA_REQUIRED",
+          "acceptance": "aligned modalities and reference outcomes",
+          "evidence": [
+            "docs/V5_DIGITAL_TWIN.md"
+          ],
+          "verified": "No new linked encounters",
+          "next_action": "Obtain consented patient and encounter linkage with aligned outcomes and modality timestamps"
+        }
+      ],
+      "dependency": "Authorized data or provenance",
+      "next_action": "Obtain consented patient and encounter linkage with aligned outcomes and modality timestamps"
+    },
+    {
+      "id": "shap",
+      "phases": [
+        "4.53",
+        "5.32"
+      ],
+      "priority": 2,
+      "category": "B",
+      "status": "PARTIAL",
+      "implementation": [
+        "scripts/v5_diabetes_review.py"
+      ],
+      "tests": [
+        "backend/tests/test_v5_development_review.py"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.53",
+          "objective": "TABULAR EXPLAINABILITY",
+          "previous": "PARTIAL",
+          "status": "ENGINEERING_COMPLETE",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 53",
+          "evidence": [
+            "ai/evaluation/v38/reliability.json",
+            "docs/V5_DEVELOPMENT_REPLAY.md",
+            "docs/V5_REMAINING_EXTERNAL_REQUIREMENTS.md"
+          ],
+          "verified": "Development logistic explanation replay covers local and global attribution and invalid inputs.",
+          "next_action": null
+        },
+        {
+          "phase": "5.32",
+          "objective": "Tabular explainability",
+          "previous": "PARTIAL",
+          "status": "PARTIAL",
+          "acceptance": "verify stability on new refit",
+          "evidence": [
+            "docs/V4_EXPLAINABILITY.md"
+          ],
+          "verified": "Prior explanations retained",
+          "next_action": "Recheck attribution fidelity and background stability on the exact private refit"
+        }
+      ],
+      "dependency": "Development evaluation",
+      "next_action": "Recheck attribution fidelity and background stability on the exact private refit"
+    },
+    {
+      "id": "attribution",
+      "phases": [
+        "4.55",
+        "4.56",
+        "4.57",
+        "5.22"
+      ],
+      "priority": 3,
+      "category": "E",
+      "status": "HUMAN_REVIEW_REQUIRED",
+      "implementation": [
+        "scripts/v5_stress.py"
+      ],
+      "tests": [
+        "backend/tests/test_torch_artifacts.py"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.55",
+          "objective": "IMAGING EXPLAINABILITY",
+          "previous": "COMPLETED",
+          "status": "EXPERIMENT_COMPLETE",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 55",
+          "evidence": [
+            "ai/evaluation/v38/stability.json"
+          ],
+          "verified": "Synthetic CPU attribution and GPU parity. No threshold flips",
+          "next_action": null
+        },
+        {
+          "phase": "4.56",
+          "objective": "ECG EXPLAINABILITY",
+          "previous": "COMPLETED",
+          "status": "EXPERIMENT_COMPLETE",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 56",
+          "evidence": [
+            "ai/evaluation/v38/stability.json"
+          ],
+          "verified": "Synthetic CPU attribution and GPU parity. No threshold flips",
+          "next_action": null
+        },
+        {
+          "phase": "4.57",
+          "objective": "EXPLANATION QUALITY",
+          "previous": "PARTIAL",
+          "status": "HUMAN_REVIEW_REQUIRED",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 57",
+          "evidence": [
+            "ai/evaluation/v38/stability.json"
+          ],
+          "verified": "Synthetic CPU attribution and GPU parity. No threshold flips",
+          "next_action": "Obtain blinded expert localization review against reference annotations"
+        },
+        {
+          "phase": "5.22",
+          "objective": "Imaging and ECG explainability",
+          "previous": "PARTIAL",
+          "status": "HUMAN_REVIEW_REQUIRED",
+          "acceptance": "blinded localization and explanation review",
+          "evidence": [
+            "ai/evaluation/v5/stress.json"
+          ],
+          "verified": "Decision flips measured",
+          "next_action": "Obtain blinded expert localization review against reference annotations"
+        }
+      ],
+      "dependency": "Independent review",
+      "next_action": "Obtain blinded expert localization review against reference annotations"
+    },
+    {
+      "id": "intervals",
+      "phases": [
+        "4.59",
+        "5.29"
+      ],
+      "priority": 3,
+      "category": "D",
+      "status": "EXTERNAL_DATA_REQUIRED",
+      "implementation": [
+        "scripts/v5_twin_learning.py"
+      ],
+      "tests": [
+        "backend/tests/test_v5_development_review.py"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.59",
+          "objective": "CONFORMAL PREDICTION",
+          "previous": "COMPLETED",
+          "status": "EXPERIMENT_COMPLETE",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 59",
+          "evidence": [
+            "ai/evaluation/v38/reliability.json"
+          ],
+          "verified": "Coverage .867. Six out-of-range profiles. 32 positives withheld",
+          "next_action": null
+        },
+        {
+          "phase": "5.29",
+          "objective": "Digital twin uncertainty",
+          "previous": "PARTIAL",
+          "status": "EXTERNAL_DATA_REQUIRED",
+          "acceptance": "verify external coverage",
+          "evidence": [
+            "ai/evaluation/v5/experiment_results.json"
+          ],
+          "verified": "Held-out synthetic coverage measured",
+          "next_action": "Measure empirical coverage on external linked histories"
+        }
+      ],
+      "dependency": "Authorized data or provenance",
+      "next_action": "Measure empirical coverage on external linked histories"
+    },
+    {
+      "id": "shift",
+      "phases": [
+        "4.60",
+        "5.34"
+      ],
+      "priority": 3,
+      "category": "D",
+      "status": "EXTERNAL_DATA_REQUIRED",
+      "implementation": [
+        "backend/app/research_drift.py"
+      ],
+      "tests": [
+        "backend/tests/test_v41_engineering.py"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.60",
+          "objective": "OUT-OF-DISTRIBUTION DETECTION",
+          "previous": "PARTIAL",
+          "status": "EXTERNAL_DATA_REQUIRED",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 60",
+          "evidence": [
+            "ai/evaluation/v38/reliability.json"
+          ],
+          "verified": "Coverage .867. Six out-of-range profiles. 32 positives withheld",
+          "next_action": "Obtain a site-shift challenge set with separate reference and monitoring periods"
+        },
+        {
+          "phase": "5.34",
+          "objective": "Out-of-distribution detection",
+          "previous": "PARTIAL",
+          "status": "EXTERNAL_DATA_REQUIRED",
+          "acceptance": "site shift challenge set",
+          "evidence": [
+            "docs/V5_SECURITY_AND_RELIABILITY.md"
+          ],
+          "verified": "Existing drift checks",
+          "next_action": "Obtain a site-shift challenge set with separate reference and monitoring periods"
+        }
+      ],
+      "dependency": "Authorized data or provenance",
+      "next_action": "Obtain a site-shift challenge set with separate reference and monitoring periods"
+    },
+    {
+      "id": "selective",
+      "phases": [
+        "4.61",
+        "5.35"
+      ],
+      "priority": 2,
+      "category": "B",
+      "status": "EXPERIMENT_COMPLETE",
+      "implementation": [
+        "scripts/v5_diabetes_review.py"
+      ],
+      "tests": [
+        "backend/tests/test_v5_development_review.py"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.61",
+          "objective": "SELECTIVE PREDICTION",
+          "previous": "COMPLETED",
+          "status": "EXPERIMENT_COMPLETE",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 61",
+          "evidence": [
+            "ai/evaluation/v38/reliability.json"
+          ],
+          "verified": "Coverage .867. Six out-of-range profiles. 32 positives withheld",
+          "next_action": null
+        },
+        {
+          "phase": "5.35",
+          "objective": "Selective prediction",
+          "previous": "COMPLETED",
+          "status": "EXPERIMENT_COMPLETE",
+          "acceptance": "measure risk at locked coverage",
+          "evidence": [
+            "docs/V5_DEVELOPMENT_REPLAY.md"
+          ],
+          "verified": "Measured retained risk, withheld labels and subgroup coverage at five locked fractions on development data",
+          "next_action": null
+        }
+      ],
+      "dependency": null,
+      "next_action": null
+    },
+    {
+      "id": "subgroups",
+      "phases": [
+        "4.62"
+      ],
+      "priority": 3,
+      "category": "D",
+      "status": "EXTERNAL_DATA_REQUIRED",
+      "implementation": [
+        "scripts/v5_study.py"
+      ],
+      "tests": [
+        "backend/tests/test_v5_methods.py"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.62",
+          "objective": "SUBGROUP RELIABILITY",
+          "previous": "PARTIAL",
+          "status": "EXTERNAL_DATA_REQUIRED",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 62",
+          "evidence": [
+            "ai/evaluation/v38/reliability.json"
+          ],
+          "verified": "Coverage .867. Six out-of-range profiles. 32 positives withheld",
+          "next_action": "Obtain sufficient subgroup counts and verified outcomes for uncertainty bounds"
+        }
+      ],
+      "dependency": "Authorized data or provenance",
+      "next_action": "Obtain sufficient subgroup counts and verified outcomes for uncertainty bounds"
+    },
+    {
+      "id": "monitoring",
+      "phases": [
+        "4.63",
+        "5.36"
+      ],
+      "priority": 3,
+      "category": "D",
+      "status": "EXTERNAL_DATA_REQUIRED",
+      "implementation": [
+        "backend/app/research_drift.py"
+      ],
+      "tests": [
+        "backend/tests/test_v41_engineering.py"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.63",
+          "objective": "MODEL AND DATA DRIFT",
+          "previous": "PARTIAL",
+          "status": "EXTERNAL_DATA_REQUIRED",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 63",
+          "evidence": [
+            "ai/evaluation/v39/development.json"
+          ],
+          "verified": "Line-normalized evidence check and clean offline synthetic run passed",
+          "next_action": "Verify drift alarm timing prospectively on representative windows"
+        },
+        {
+          "phase": "5.36",
+          "objective": "Data and model drift",
+          "previous": "PARTIAL",
+          "status": "EXTERNAL_DATA_REQUIRED",
+          "acceptance": "prospective alarm verification",
+          "evidence": [
+            "docs/V5_SECURITY_AND_RELIABILITY.md"
+          ],
+          "verified": "V4.1 drift checks retained",
+          "next_action": "Verify drift alarm timing prospectively on representative windows"
+        }
+      ],
+      "dependency": "Authorized data or provenance",
+      "next_action": "Verify drift alarm timing prospectively on representative windows"
+    },
+    {
+      "id": "safety",
+      "phases": [
+        "4.64",
+        "5.45"
+      ],
+      "priority": 1,
+      "category": "A",
+      "status": "PARTIAL",
+      "implementation": [
+        "backend/app/research_routes.py"
+      ],
+      "tests": [
+        "backend/tests/test_v5_service.py"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.64",
+          "objective": "AI SAFETY AND FAIL-CLOSED INFERENCE",
+          "previous": "PARTIAL",
+          "status": "PARTIAL",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 64",
+          "evidence": [
+            "docs/V4_TEST_RESULTS.md"
+          ],
+          "verified": "59 passed, 1 skipped. Optional 13 passed. Six browser passes",
+          "next_action": "Exercise malformed outputs and unsupported combinations across adapters"
+        },
+        {
+          "phase": "5.45",
+          "objective": "Input robustness",
+          "previous": "PARTIAL",
+          "status": "PARTIAL",
+          "acceptance": "broader payload fuzzing",
+          "evidence": [
+            "ai/evaluation/v5/test_summary.json"
+          ],
+          "verified": "Nested JSON and timestamp tests",
+          "next_action": "Exercise malformed outputs and unsupported combinations across adapters"
+        }
+      ],
+      "dependency": "Engineering verification",
+      "next_action": "Exercise malformed outputs and unsupported combinations across adapters"
+    },
+    {
+      "id": "tracking",
+      "phases": [
+        "4.66",
+        "4.67",
+        "5.40",
+        "5.59"
+      ],
+      "priority": 1,
+      "category": "A",
+      "status": "PARTIAL",
+      "implementation": [
+        "scripts/v5_evidence.py"
+      ],
+      "tests": [
+        "backend/tests/test_v4_research.py"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.66",
+          "objective": "DATASET AND MODEL VERSIONING",
+          "previous": "COMPLETED",
+          "status": "ENGINEERING_COMPLETE",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 66",
+          "evidence": [
+            "ai/evaluation/v39/development.json"
+          ],
+          "verified": "Line-normalized evidence check and clean offline synthetic run passed",
+          "next_action": null
+        },
+        {
+          "phase": "4.67",
+          "objective": "AUTOMATED EXPERIMENT TRACKING",
+          "previous": "PARTIAL",
+          "status": "PARTIAL",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 67",
+          "evidence": [
+            "ai/evaluation/v39/development.json"
+          ],
+          "verified": "Line-normalized evidence check and clean offline synthetic run passed",
+          "next_action": "Replace machine-specific private paths and verify relocatable replay"
+        },
+        {
+          "phase": "5.40",
+          "objective": "Experiment tracking",
+          "previous": "PARTIAL",
+          "status": "PARTIAL",
+          "acceptance": "portable private replay paths",
+          "evidence": [
+            "ai/evaluation/v5/experiment_results.json"
+          ],
+          "verified": "Locked protocol and write-once summaries",
+          "next_action": "Replace machine-specific private paths and verify relocatable replay"
+        },
+        {
+          "phase": "5.59",
+          "objective": "Code quality and maintenance",
+          "previous": "PARTIAL",
+          "status": "PARTIAL",
+          "acceptance": "remove machine-specific research paths",
+          "evidence": [
+            "ai/evaluation/v5/test_summary.json"
+          ],
+          "verified": "Reproducible aggregate checks",
+          "next_action": "Replace machine-specific private paths and verify relocatable replay"
+        }
+      ],
+      "dependency": "Engineering verification",
+      "next_action": "Replace machine-specific private paths and verify relocatable replay"
+    },
+    {
+      "id": "linux",
+      "phases": [
+        "4.69",
+        "5.2",
+        "5.46",
+        "5.47"
+      ],
+      "priority": 2,
+      "category": "C",
+      "status": "ENVIRONMENT_REQUIRED",
+      "implementation": [
+        ".github/workflows/ci.yml"
+      ],
+      "tests": [
+        "frontend/e2e/research.spec.ts"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.69",
+          "objective": "ENVIRONMENT REPRODUCIBILITY",
+          "previous": "PARTIAL",
+          "status": "ENVIRONMENT_REQUIRED",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 69",
+          "evidence": [
+            "ai/evaluation/v39/development.json"
+          ],
+          "verified": "Line-normalized evidence check and clean offline synthetic run passed",
+          "next_action": "Reproduce optional Linux OCR, isolated workers and artifact-driven checks in a disposable environment"
+        },
+        {
+          "phase": "5.2",
+          "objective": "Complete dependency recovery",
+          "previous": "PARTIAL",
+          "status": "ENVIRONMENT_REQUIRED",
+          "acceptance": "reproduce optional Linux stack",
+          "evidence": [
+            "ai/evaluation/v5/test_summary.json"
+          ],
+          "verified": "Pins replayed on Python 3.12",
+          "next_action": "Reproduce optional Linux OCR, isolated workers and artifact-driven checks in a disposable environment"
+        },
+        {
+          "phase": "5.46",
+          "objective": "Automated ML tests",
+          "previous": "PARTIAL",
+          "status": "ENVIRONMENT_REQUIRED",
+          "acceptance": "all optional runtime combinations",
+          "evidence": [
+            "ai/evaluation/v5/test_summary.json"
+          ],
+          "verified": "Synthetic artifact tests",
+          "next_action": "Reproduce optional Linux OCR, isolated workers and artifact-driven checks in a disposable environment"
+        },
+        {
+          "phase": "5.47",
+          "objective": "Unit and integration testing",
+          "previous": "PARTIAL",
+          "status": "ENVIRONMENT_REQUIRED",
+          "acceptance": "optional environment matrix",
+          "evidence": [
+            "ai/evaluation/v5/test_summary.json"
+          ],
+          "verified": "Local suite and hosted database and browser jobs passed",
+          "next_action": "Reproduce optional Linux OCR, isolated workers and artifact-driven checks in a disposable environment"
+        }
+      ],
+      "dependency": "Environment",
+      "next_action": "Reproduce optional Linux OCR, isolated workers and artifact-driven checks in a disposable environment"
+    },
+    {
+      "id": "hardware",
+      "phases": [
+        "4.70",
+        "4.71",
+        "5.39"
+      ],
+      "priority": 2,
+      "category": "C",
+      "status": "ENVIRONMENT_REQUIRED",
+      "implementation": [
+        "scripts/v5_stress.py"
+      ],
+      "tests": [
+        "backend/tests/test_torch_artifacts.py"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.70",
+          "objective": "GPU OPTIMIZATION",
+          "previous": "PARTIAL",
+          "status": "ENVIRONMENT_REQUIRED",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 70",
+          "evidence": [
+            "ai/evaluation/v38/stability.json"
+          ],
+          "verified": "Synthetic CPU attribution and GPU parity. No threshold flips",
+          "next_action": "Benchmark sustained mixed precision and memory pressure on a second GPU"
+        },
+        {
+          "phase": "4.71",
+          "objective": "CPU/GPU CONSISTENCY",
+          "previous": "COMPLETED",
+          "status": "EXPERIMENT_COMPLETE",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 71",
+          "evidence": [
+            "ai/evaluation/v38/stability.json"
+          ],
+          "verified": "Synthetic CPU attribution and GPU parity. No threshold flips",
+          "next_action": null
+        },
+        {
+          "phase": "5.39",
+          "objective": "GPU engineering",
+          "previous": "PARTIAL",
+          "status": "ENVIRONMENT_REQUIRED",
+          "acceptance": "larger device and sustained load test",
+          "evidence": [
+            "ai/evaluation/v5/stress.json"
+          ],
+          "verified": "CUDA parity measured",
+          "next_action": "Benchmark sustained mixed precision and memory pressure on a second GPU"
+        }
+      ],
+      "dependency": "Environment",
+      "next_action": "Benchmark sustained mixed precision and memory pressure on a second GPU"
+    },
+    {
+      "id": "throughput",
+      "phases": [
+        "4.72",
+        "5.43"
+      ],
+      "priority": 1,
+      "category": "A",
+      "status": "PARTIAL",
+      "implementation": [
+        "backend/app/research_routes.py"
+      ],
+      "tests": [
+        "backend/tests/test_v5_service.py"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.72",
+          "objective": "BATCH INFERENCE OPTIMIZATION",
+          "previous": "PARTIAL",
+          "status": "PARTIAL",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 72",
+          "evidence": [
+            "ai/evaluation/v38/stability.json"
+          ],
+          "verified": "Synthetic CPU attribution and GPU parity. No threshold flips",
+          "next_action": "Measure latency percentiles under sustained concurrent requests"
+        },
+        {
+          "phase": "5.43",
+          "objective": "Performance optimization",
+          "previous": "PARTIAL",
+          "status": "PARTIAL",
+          "acceptance": "sustained concurrent latency measurements",
+          "evidence": [
+            "ai/evaluation/v5/stress.json"
+          ],
+          "verified": "Per-batch timings recorded",
+          "next_action": "Measure latency percentiles under sustained concurrent requests"
+        }
+      ],
+      "dependency": "Engineering verification",
+      "next_action": "Measure latency percentiles under sustained concurrent requests"
+    },
+    {
+      "id": "cache",
+      "phases": [
+        "4.73"
+      ],
+      "priority": 1,
+      "category": "A",
+      "status": "PARTIAL",
+      "implementation": [
+        "backend/app/research_routes.py"
+      ],
+      "tests": [
+        "backend/tests/test_v5_service.py"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.73",
+          "objective": "MODEL LOADING AND CACHING",
+          "previous": "PARTIAL",
+          "status": "PARTIAL",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 73",
+          "evidence": [
+            "docs/V4_TEST_RESULTS.md"
+          ],
+          "verified": "59 passed, 1 skipped. Optional 13 passed. Six browser passes",
+          "next_action": "Measure cache eviction, model revalidation and worker cleanup under pressure"
+        }
+      ],
+      "dependency": "Engineering verification",
+      "next_action": "Measure cache eviction, model revalidation and worker cleanup under pressure"
+    },
+    {
+      "id": "api",
+      "phases": [
+        "4.74",
+        "5.5",
+        "5.38",
+        "5.41"
+      ],
+      "priority": 1,
+      "category": "A",
+      "status": "PARTIAL",
+      "implementation": [
+        "backend/app/research_routes.py"
+      ],
+      "tests": [
+        "backend/tests/test_v5_service.py"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.74",
+          "objective": "BACKEND API RELIABILITY AND SECURITY",
+          "previous": "PARTIAL",
+          "status": "PARTIAL",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 74",
+          "evidence": [
+            "docs/V4_TEST_RESULTS.md"
+          ],
+          "verified": "59 passed, 1 skipped. Optional 13 passed. Six browser passes",
+          "next_action": "Exercise worker exhaustion, restart and scope rejection across workspace routes"
+        },
+        {
+          "phase": "5.5",
+          "objective": "Backend defect elimination",
+          "previous": "PARTIAL",
+          "status": "PARTIAL",
+          "acceptance": "broader fault injection",
+          "evidence": [
+            "ai/evaluation/v5/test_summary.json"
+          ],
+          "verified": "Nested worker reply fails closed",
+          "next_action": "Exercise worker exhaustion, restart and scope rejection across workspace routes"
+        },
+        {
+          "phase": "5.38",
+          "objective": "Inference orchestration",
+          "previous": "PARTIAL",
+          "status": "PARTIAL",
+          "acceptance": "prolonged worker failure tests",
+          "evidence": [
+            "ai/evaluation/v5/test_summary.json"
+          ],
+          "verified": "Malformed response handling tested",
+          "next_action": "Exercise worker exhaustion, restart and scope rejection across workspace routes"
+        },
+        {
+          "phase": "5.41",
+          "objective": "API completion",
+          "previous": "PARTIAL",
+          "status": "PARTIAL",
+          "acceptance": "verify all workspace routes",
+          "evidence": [
+            "ai/evaluation/v5/test_summary.json"
+          ],
+          "verified": "Scoped research API tested",
+          "next_action": "Exercise worker exhaustion, restart and scope rejection across workspace routes"
+        }
+      ],
+      "dependency": "Engineering verification",
+      "next_action": "Exercise worker exhaustion, restart and scope rejection across workspace routes"
+    },
+    {
+      "id": "automation",
+      "phases": [
+        "4.75",
+        "5.6",
+        "5.48",
+        "5.50"
+      ],
+      "priority": 1,
+      "category": "A",
+      "status": "ENGINEERING_COMPLETE",
+      "implementation": [
+        ".github/workflows/ci.yml"
+      ],
+      "tests": [
+        "frontend/e2e/research.spec.ts"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.75",
+          "objective": "AUTOMATED ML REGRESSION TESTING",
+          "previous": "COMPLETED",
+          "status": "ENGINEERING_COMPLETE",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 75",
+          "evidence": [
+            "ai/evaluation/v39/development.json"
+          ],
+          "verified": "Line-normalized evidence check and clean offline synthetic run passed",
+          "next_action": null
+        },
+        {
+          "phase": "5.6",
+          "objective": "Automated regression recovery",
+          "previous": "COMPLETED",
+          "status": "ENGINEERING_COMPLETE",
+          "acceptance": "check hosted isolation runs",
+          "evidence": [
+            "docs/V5_DEVELOPMENT_REPLAY.md"
+          ],
+          "verified": "Hosted isolation checked in run 51251577708, 88 isolated tests and one concurrent writer test passed",
+          "next_action": null
+        },
+        {
+          "phase": "5.48",
+          "objective": "Coverage analysis",
+          "previous": "COMPLETED",
+          "status": "ENGINEERING_COMPLETE",
+          "acceptance": "Coverage and missing lines recorded in aggregate",
+          "evidence": [
+            "ai/evaluation/v5/test_summary.json"
+          ],
+          "verified": "Coverage and missing lines recorded in aggregate",
+          "next_action": null
+        },
+        {
+          "phase": "5.50",
+          "objective": "Continuous integration",
+          "previous": "PARTIAL",
+          "status": "ENGINEERING_COMPLETE",
+          "acceptance": "verify final revision",
+          "evidence": [
+            "ai/evaluation/v5/test_summary.json",
+            "https://github.com/AbinRoy396/MedTwinAI/actions/runs/52074112464",
+            "https://github.com/AbinRoy396/MedTwinAI/actions/runs/52074116815"
+          ],
+          "verified": "Both hosted CI triggers passed at the audited revision.",
+          "next_action": null
+        }
+      ],
+      "dependency": null,
+      "next_action": null
+    },
+    {
+      "id": "restore",
+      "phases": [
+        "4.76"
+      ],
+      "priority": 1,
+      "category": "A",
+      "status": "ENGINEERING_COMPLETE",
+      "implementation": [
+        ".github/workflows/ci.yml"
+      ],
+      "tests": [
+        "backend/tests/retention.sql",
+        "backend/tests/test_workspace.py",
+        "scripts/v3_postgres_ci.sh"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.76",
+          "objective": "DATABASE INTEGRITY AND RECOVERY",
+          "previous": "PARTIAL",
+          "status": "ENGINEERING_COMPLETE",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 76",
+          "evidence": [
+            "docs/V4_TEST_RESULTS.md",
+            "https://github.com/AbinRoy396/MedTwinAI/actions/runs/52074112464",
+            "https://github.com/AbinRoy396/MedTwinAI/actions/runs/52074116815"
+          ],
+          "verified": "Hosted migration, rollback, retention, concurrent writers and authenticated restore passed.",
+          "next_action": null
+        }
+      ],
+      "dependency": null,
+      "next_action": null
+    },
+    {
+      "id": "workspace",
+      "phases": [
+        "4.77",
+        "5.42",
+        "5.49",
+        "5.57"
+      ],
+      "priority": 2,
+      "category": "C",
+      "status": "ENVIRONMENT_REQUIRED",
+      "implementation": [
+        ".github/workflows/ci.yml"
+      ],
+      "tests": [
+        "backend/tests/retention.sql"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.77",
+          "objective": "CLEAN-ENVIRONMENT REPRODUCIBILITY",
+          "previous": "PARTIAL",
+          "status": "ENVIRONMENT_REQUIRED",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 77",
+          "evidence": [
+            "ai/evaluation/v39/development.json"
+          ],
+          "verified": "Line-normalized evidence check and clean offline synthetic run passed",
+          "next_action": "Reproduce clean Windows Docker Desktop startup and migration with disposable volumes"
+        },
+        {
+          "phase": "5.42",
+          "objective": "Database engineering",
+          "previous": "PARTIAL",
+          "status": "ENVIRONMENT_REQUIRED",
+          "acceptance": "verify Windows Docker Desktop",
+          "evidence": [
+            "docs/V5_DIGITAL_TWIN.md"
+          ],
+          "verified": "Hosted migration, concurrency and restore passed",
+          "next_action": "Reproduce clean Windows Docker Desktop startup and migration with disposable volumes"
+        },
+        {
+          "phase": "5.49",
+          "objective": "Clean environment reproduction",
+          "previous": "PARTIAL",
+          "status": "ENVIRONMENT_REQUIRED",
+          "acceptance": "clean Docker Desktop workspace run",
+          "evidence": [
+            "docs/V5_INSTALLATION.md"
+          ],
+          "verified": "Fresh demo started",
+          "next_action": "Reproduce clean Windows Docker Desktop startup and migration with disposable volumes"
+        },
+        {
+          "phase": "5.57",
+          "objective": "One-command local startup",
+          "previous": "PARTIAL",
+          "status": "ENVIRONMENT_REQUIRED",
+          "acceptance": "clean Windows Compose verification",
+          "evidence": [
+            "docs/V5_INSTALLATION.md"
+          ],
+          "verified": "Foreground demo tested",
+          "next_action": "Reproduce clean Windows Docker Desktop startup and migration with disposable volumes"
+        }
+      ],
+      "dependency": "Environment",
+      "next_action": "Reproduce clean Windows Docker Desktop startup and migration with disposable volumes"
+    },
+    {
+      "id": "external",
+      "phases": [
+        "4.80",
+        "5.51",
+        "5.54"
+      ],
+      "priority": 3,
+      "category": "D",
+      "status": "EXTERNAL_DATA_REQUIRED",
+      "implementation": [
+        "scripts/v5_evidence.py"
+      ],
+      "tests": [
+        "backend/tests/test_v4_research.py"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.80",
+          "objective": "FINAL INDEPENDENT EVALUATION",
+          "previous": "BLOCKED",
+          "status": "EXTERNAL_DATA_REQUIRED",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 80",
+          "evidence": [
+            "docs/V4_MODEL_RESULTS.md"
+          ],
+          "verified": "No new eligible evaluation for this objective. No new eligible confirmation cohort",
+          "next_action": "Freeze each endpoint and obtain previously unseen cohorts with subject exclusion proof"
+        },
+        {
+          "phase": "5.51",
+          "objective": "Original model evaluation",
+          "previous": "PARTIAL",
+          "status": "EXTERNAL_DATA_REQUIRED",
+          "acceptance": "untouched compatible evaluations",
+          "evidence": [
+            "ai/evaluation/v5/model_registry.json"
+          ],
+          "verified": "All 28 reconciled",
+          "next_action": "Freeze each endpoint and obtain previously unseen cohorts with subject exclusion proof"
+        },
+        {
+          "phase": "5.54",
+          "objective": "Independent evaluation",
+          "previous": "BLOCKED",
+          "status": "EXTERNAL_DATA_REQUIRED",
+          "acceptance": "lock and evaluate independent cohorts",
+          "evidence": [
+            "ai/evaluation/v5/model_registry.json"
+          ],
+          "verified": "No eligible new test set",
+          "next_action": "Freeze each endpoint and obtain previously unseen cohorts with subject exclusion proof"
+        }
+      ],
+      "dependency": "Authorized data or provenance",
+      "next_action": "Freeze each endpoint and obtain previously unseen cohorts with subject exclusion proof"
+    },
+    {
+      "id": "statistics",
+      "phases": [
+        "4.81",
+        "4.82",
+        "5.16"
+      ],
+      "priority": 3,
+      "category": "D",
+      "status": "EXTERNAL_DATA_REQUIRED",
+      "implementation": [
+        "scripts/v5_study.py"
+      ],
+      "tests": [
+        "backend/tests/test_v5_methods.py"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.81",
+          "objective": "PATIENT-LEVEL STATISTICAL EVALUATION",
+          "previous": "PARTIAL",
+          "status": "EXTERNAL_DATA_REQUIRED",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 81",
+          "evidence": [
+            "docs/V4_MODEL_RESULTS.md"
+          ],
+          "verified": "28 hashes, retained independent counts 0/14/14",
+          "next_action": "Obtain paired predictions by independent subject and compute patient-level intervals"
+        },
+        {
+          "phase": "4.82",
+          "objective": "CONFIDENCE INTERVALS AND SIGNIFICANCE",
+          "previous": "PARTIAL",
+          "status": "EXTERNAL_DATA_REQUIRED",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 82",
+          "evidence": [
+            "docs/V4_MODEL_RESULTS.md"
+          ],
+          "verified": "28 hashes, retained independent counts 0/14/14",
+          "next_action": "Obtain paired predictions by independent subject and compute patient-level intervals"
+        },
+        {
+          "phase": "5.16",
+          "objective": "Statistical evaluation",
+          "previous": "PARTIAL",
+          "status": "EXTERNAL_DATA_REQUIRED",
+          "acceptance": "paired subject intervals for new cohorts",
+          "evidence": [
+            "ai/evaluation/v5/experiment_results.json"
+          ],
+          "verified": "Decision errors and probability metrics separated",
+          "next_action": "Obtain paired predictions by independent subject and compute patient-level intervals"
+        }
+      ],
+      "dependency": "Authorized data or provenance",
+      "next_action": "Obtain paired predictions by independent subject and compute patient-level intervals"
+    },
+    {
+      "id": "robustness",
+      "phases": [
+        "4.83"
+      ],
+      "priority": 2,
+      "category": "B",
+      "status": "PARTIAL",
+      "implementation": [
+        "scripts/v5_stress.py"
+      ],
+      "tests": [
+        "backend/tests/test_torch_artifacts.py"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.83",
+          "objective": "FINAL ABLATION AND ROBUSTNESS",
+          "previous": "PARTIAL",
+          "status": "PARTIAL",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 83",
+          "evidence": [
+            "docs/V4_MODEL_RESULTS.md"
+          ],
+          "verified": "28 hashes, retained independent counts 0/14/14",
+          "next_action": "Repeat ablations on multiple development perturbation levels"
+        }
+      ],
+      "dependency": "Development evaluation",
+      "next_action": "Repeat ablations on multiple development perturbation levels"
+    },
+    {
+      "id": "review",
+      "phases": [
+        "4.86",
+        "5.60"
+      ],
+      "priority": 3,
+      "category": "E",
+      "status": "HUMAN_REVIEW_REQUIRED",
+      "implementation": [
+        "scripts/v5_evidence.py"
+      ],
+      "tests": [
+        "backend/tests/test_v4_research.py"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.86",
+          "objective": "INDEPENDENT HUMAN RESEARCH REVIEW",
+          "previous": "BLOCKED",
+          "status": "HUMAN_REVIEW_REQUIRED",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 86",
+          "evidence": [
+            "paper/v4/REVIEW.md"
+          ],
+          "verified": "Human review pending. Only automated critique available.",
+          "next_action": "Obtain independent engineering and scientific sign-off with documented findings"
+        },
+        {
+          "phase": "5.60",
+          "objective": "Final engineering audit",
+          "previous": "PARTIAL",
+          "status": "HUMAN_REVIEW_REQUIRED",
+          "acceptance": "independent engineering review",
+          "evidence": [
+            "ai/evaluation/v5/test_summary.json"
+          ],
+          "verified": "Internal reconciliation",
+          "next_action": "Obtain independent engineering and scientific sign-off with documented findings"
+        }
+      ],
+      "dependency": "Independent review",
+      "next_action": "Obtain independent engineering and scientific sign-off with documented findings"
+    },
+    {
+      "id": "software",
+      "phases": [
+        "4.87",
+        "5.55",
+        "5.58"
+      ],
+      "priority": 1,
+      "category": "A",
+      "status": "PARTIAL",
+      "implementation": [
+        ".github/workflows/ci.yml"
+      ],
+      "tests": [
+        "frontend/e2e/research.spec.ts"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.87",
+          "objective": "FINAL SOFTWARE QUALITY VERIFICATION",
+          "previous": "PARTIAL",
+          "status": "PARTIAL",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 87",
+          "evidence": [
+            "docs/V4_TEST_RESULTS.md"
+          ],
+          "verified": "59 passed, 1 skipped. Optional 13 passed. Six browser passes",
+          "next_action": "Exercise remaining authenticated scenarios and full guided synthetic demo"
+        },
+        {
+          "phase": "5.55",
+          "objective": "Complete application integration",
+          "previous": "PARTIAL",
+          "status": "PARTIAL",
+          "acceptance": "complete remaining authenticated scenarios",
+          "evidence": [
+            "docs/V5_INSTALLATION.md"
+          ],
+          "verified": "Demo and hosted authenticated subset passed",
+          "next_action": "Exercise remaining authenticated scenarios and full guided synthetic demo"
+        },
+        {
+          "phase": "5.58",
+          "objective": "Final synthetic demonstration",
+          "previous": "PARTIAL",
+          "status": "PARTIAL",
+          "acceptance": "full guided workflow verification",
+          "evidence": [
+            "docs/V5_INSTALLATION.md"
+          ],
+          "verified": "Two demo health checks",
+          "next_action": "Exercise remaining authenticated scenarios and full guided synthetic demo"
+        }
+      ],
+      "dependency": "Engineering verification",
+      "next_action": "Exercise remaining authenticated scenarios and full guided synthetic demo"
+    },
+    {
+      "id": "academic",
+      "phases": [
+        "4.88",
+        "4.89"
+      ],
+      "priority": 3,
+      "category": "F",
+      "status": "OWNER_EXCLUDED",
+      "implementation": [
+        "scripts/v5_evidence.py"
+      ],
+      "tests": [
+        "backend/tests/test_v4_research.py"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "4.88",
+          "objective": "FINAL IEEE MANUSCRIPT",
+          "previous": "COMPLETED",
+          "status": "OWNER_EXCLUDED",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 88",
+          "evidence": [
+            "paper/v4/REVIEW.md"
+          ],
+          "verified": "7 pages, 18 references. Internal critique only",
+          "next_action": null
+        },
+        {
+          "phase": "4.89",
+          "objective": "FINAL B.TECH PROJECT DELIVERABLES",
+          "previous": "COMPLETED",
+          "status": "OWNER_EXCLUDED",
+          "acceptance": "V4_MASTER_SPECIFICATION.md phase 89",
+          "evidence": [
+            "docs/v4/defense/report.pdf"
+          ],
+          "verified": "19 report pages, 20 editable slides with notes and 120 viva entries",
+          "next_action": null
+        }
+      ],
+      "dependency": null,
+      "next_action": null
+    },
+    {
+      "id": "rules",
+      "phases": [
+        "5.31"
+      ],
+      "priority": 3,
+      "category": "E",
+      "status": "HUMAN_REVIEW_REQUIRED",
+      "implementation": [
+        "backend/app/research_routes.py"
+      ],
+      "tests": [
+        "backend/tests/test_v5_service.py"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "5.31",
+          "objective": "Medication safety engine",
+          "previous": "PARTIAL",
+          "status": "HUMAN_REVIEW_REQUIRED",
+          "acceptance": "independent medication review",
+          "evidence": [
+            "docs/V5_SECURITY_AND_RELIABILITY.md"
+          ],
+          "verified": "Rule boundaries retained",
+          "next_action": "Obtain independent pharmacist review of each rule and withholding reason"
+        }
+      ],
+      "dependency": "Independent review",
+      "next_action": "Obtain independent pharmacist review of each rule and withholding reason"
+    },
+    {
+      "id": "security",
+      "phases": [
+        "5.44"
+      ],
+      "priority": 3,
+      "category": "E",
+      "status": "HUMAN_REVIEW_REQUIRED",
+      "implementation": [
+        "backend/app/research_routes.py"
+      ],
+      "tests": [
+        "backend/tests/test_v5_service.py"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "5.44",
+          "objective": "Defensive security review",
+          "previous": "PARTIAL",
+          "status": "HUMAN_REVIEW_REQUIRED",
+          "acceptance": "independent security audit",
+          "evidence": [
+            "docs/V5_SECURITY_AND_RELIABILITY.md"
+          ],
+          "verified": "Route isolation and dependency checks",
+          "next_action": "Obtain independent application security and access-control review"
+        }
+      ],
+      "dependency": "Independent review",
+      "next_action": "Obtain independent application security and access-control review"
+    },
+    {
+      "id": "ui",
+      "phases": [
+        "5.56"
+      ],
+      "priority": 1,
+      "category": "A",
+      "status": "PARTIAL",
+      "implementation": [
+        ".github/workflows/ci.yml"
+      ],
+      "tests": [
+        "frontend/e2e/research.spec.ts"
+      ],
+      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "records": [
+        {
+          "phase": "5.56",
+          "objective": "Remove incomplete functionality",
+          "previous": "PARTIAL",
+          "status": "PARTIAL",
+          "acceptance": "audit unsupported UI entry points",
+          "evidence": [
+            "docs/V5_SECURITY_AND_RELIABILITY.md"
+          ],
+          "verified": "Disabled paths preserved",
+          "next_action": "Inspect all entry points for unavailable capabilities and enforce disabled states"
+        }
+      ],
+      "dependency": "Engineering verification",
+      "next_action": "Inspect all entry points for unavailable capabilities and enforce disabled states"
+    }
+  ]
+}

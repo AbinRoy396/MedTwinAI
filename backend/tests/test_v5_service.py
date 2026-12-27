@@ -17,7 +17,8 @@ def service(monkeypatch, tmp_path):
 
 
 @pytest.mark.parametrize("response", [
-    b"null", b"[]", b"{}",
+    b"null", b"[]", b"{}", None, b'{"error":"invalid_input","score":1}',
+    b" " * 4096 + b'{"score":0.5,"threshold":0.5,"positive_class":true}',
     b'{"score":1,"threshold":0.5,"positive_class":false}',
     b'{"score":true,"threshold":0.5,"positive_class":true}',
     b'{"score":1,"threshold":0.5,"positive_class":1}',

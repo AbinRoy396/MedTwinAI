@@ -110,10 +110,12 @@ class ResearchModels:
             completed = subprocess.run([self.python, "-B", "-m", "ai.research_worker", model_id, str(root)],
                                        cwd=Path(__file__).resolve().parents[2], env=env, input=raw,
                                        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=25, check=True)
+            if not isinstance(completed.stdout, bytes) or len(completed.stdout) > 4096:
+                raise DocumentServiceError("research_unavailable")
             result = json.loads(completed.stdout, object_pairs_hook=unique_fields)
             if not isinstance(result, dict):
                 raise DocumentServiceError("research_unavailable")
-            if result.get("error") == "invalid_input":
+            if result == {"error": "invalid_input"}:
                 raise DocumentServiceError("invalid_input")
             if (set(result) != {"score", "threshold", "positive_class"}
                     or any(type(result[k]) not in (int, float) or not 0 <= result[k] <= 1
@@ -121,6 +123,8 @@ class ResearchModels:
                     or result["positive_class"] is not (result["score"] >= result["threshold"])):
                 raise DocumentServiceError("research_unavailable")
             model = self.registry["models"][model_id]
+            if model["artifact"]["format"] == "pytorch_state_dict" and result["threshold"] != .5:
+                raise DocumentServiceError("research_unavailable")
             return ScoreResponse(model_id=model_id, task=model["task_id"], version=model["version"],
                                  limitation=model["limitation"], **result)
         except subprocess.TimeoutExpired:

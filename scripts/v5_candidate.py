@@ -1,21 +1,80 @@
 """Refit the selected development procedure. Never writes to release roots."""
+import argparse
 from hashlib import sha256
 from io import BytesIO
 import json
+import os
 from pathlib import Path
+import tempfile
 import joblib
 import numpy as np
 import pandas as pd
+from sklearn.model_selection import train_test_split
 from threadpoolctl import threadpool_limits
-from scripts.v170_nested import v
-from scripts.v5_study import OUT, fit_selected, save
+from ai.train_public_diseases import diabetes, exclusion_counts
+from scripts.v5_study import OUT, fit_selected
 
 
-def run():
-    result=json.loads((OUT/"diabetes.json").read_text())
-    _,source,cols,train,holdout=v.public(4)
-    if (result["failures"] or source["sha256"]!=result["source"] or cols!=result["features"]
-            or v.keys(train[cols]) & v.keys(holdout[cols])):
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_ARTIFACT = Path("D:/MedTwinAI-v5/development/diabetes.joblib")
+
+
+def default_source():
+    return Path(os.getenv("V163_UCI", Path(tempfile.gettempdir()) / "medtwin-eval-sources")) / "diabetes.arff"
+
+
+def local_development(path, digest):
+    """Apply the original public diabetes exclusion and split procedure locally."""
+    if sha256(path.read_bytes()).hexdigest() != digest:
+        raise ValueError("source digest")
+    frame, source, _ = diabetes(local=path)
+    if source["sha256"] != digest:
+        raise ValueError("source changed")
+    cols = list(frame.columns.drop("target"))
+    unique, _ = exclusion_counts(frame, cols)
+    train, holdout = train_test_split(unique, test_size=.25, stratify=unique.target, random_state=42)
+    return source, cols, train, holdout
+
+
+def profile_keys(frame):
+    return set(pd.util.hash_pandas_object(frame, index=False))
+
+
+def destination_check(artifact, receipt):
+    artifact, receipt = artifact.resolve(), receipt.resolve()
+    if artifact.is_relative_to(ROOT) or artifact == receipt:
+        raise ValueError("private candidate must be outside the repository")
+    if receipt.is_relative_to(ROOT/"ai/models"):
+        raise ValueError("receipt must be outside the runtime model directory")
+    for dest in (artifact, receipt):
+        if dest.exists():
+            raise FileExistsError(dest)
+    return artifact, receipt
+
+
+def write_candidate(artifact, receipt, raw, encoded):
+    """Reserve both destinations exclusively and clean up only files created here."""
+    created=[]
+    try:
+        with artifact.open("xb") as out:
+            created.append(artifact)
+            with receipt.open("x",encoding="utf8") as report:
+                created.append(receipt)
+                out.write(raw)
+                report.write(encoded)
+    except Exception:
+        for path in created:
+            path.unlink(missing_ok=True)
+        raise
+
+
+def run(artifact=DEFAULT_ARTIFACT, receipt=OUT/"candidate.json",
+        study=OUT/"diabetes.json", source_path=None):
+    artifact, receipt = destination_check(artifact, receipt)
+    result=json.loads(study.read_text(encoding="utf8"))
+    source,cols,train,holdout=local_development(source_path or default_source(),result["source"])
+    if (result["failures"] or cols!=result["features"]
+            or profile_keys(train[cols]) & profile_keys(holdout[cols])):
         raise ValueError("data contract")
     x=train[cols].astype(float)
     y=train.target.to_numpy()
@@ -29,15 +88,21 @@ def run():
     fixture.iloc[1,:]=np.nan
     if not np.array_equal(model.predict_proba(fixture),restored["pipeline"].predict_proba(fixture)):
         raise ValueError("serialization drift")
-    dest=Path("D:/MedTwinAI-v5/development")
-    dest.mkdir(exist_ok=True)
-    with (dest/"diabetes.joblib").open("xb") as out:
-        out.write(raw)
-    save("candidate",dict(**meta,sha256=sha256(raw).hexdigest(),bytes=len(raw),features=cols,
+    summary=dict(**meta,sha256=sha256(raw).hexdigest(),bytes=len(raw),features=cols,
          n=len(y),source=source["sha256"],eligible_for_clinical_use=False,independent=False,
-         replay="two synthetic rows",stage="development refit only"))
+         replay="two synthetic rows",stage="development refit only")
+    encoded=json.dumps(summary,indent=2,allow_nan=False,default=lambda x:x.tolist())
+    artifact.parent.mkdir(parents=True,exist_ok=True)
+    receipt.parent.mkdir(parents=True,exist_ok=True)
+    write_candidate(artifact, receipt, raw, encoded)
 
 
 if __name__=="__main__":
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--artifact",type=Path,default=DEFAULT_ARTIFACT)
+    parser.add_argument("--receipt",type=Path,default=OUT/"candidate.json")
+    parser.add_argument("--study",type=Path,default=OUT/"diabetes.json")
+    parser.add_argument("--source",type=Path,default=default_source())
+    args=parser.parse_args()
     with threadpool_limits(1):
-        run()
+        run(args.artifact,args.receipt,args.study,args.source)

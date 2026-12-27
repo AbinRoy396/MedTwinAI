@@ -8,20 +8,20 @@ from pathlib import Path
 import joblib
 import numpy as np
 from sklearn.pipeline import make_pipeline
-from scripts.v170_nested import v
+from scripts.v5_candidate import default_source, local_development, profile_keys
 from scripts.v5_diabetes_review import explain_linear
 from scripts.v5_evidence import read, require
 
 
-def check(path):
+def check(path, source_path=None):
     pin = read("candidate")
     raw = path.read_bytes()
     require(sha256(raw).hexdigest() == pin["sha256"], "refit digest")
     obj = joblib.load(BytesIO(raw))
-    _, source, cols, train, holdout = v.public(4)
+    source, cols, train, holdout = local_development(source_path or default_source(), pin["source"])
     require(source["sha256"] == pin["source"] and cols == pin["features"] == obj["features"]
             and len(train) == pin["n"] and obj["research_only"] is True
-            and obj["threshold"] == pin["cutoff"] and not v.keys(train[cols]) & v.keys(holdout[cols]),
+            and obj["threshold"] == pin["cutoff"] and not profile_keys(train[cols]) & profile_keys(holdout[cols]),
             "development contract")
     x = train[cols].astype(float)
     original = obj["pipeline"]
@@ -41,4 +41,6 @@ def check(path):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("refit", type=Path)
-    print(json.dumps(check(parser.parse_args().refit), allow_nan=False, indent=2))
+    parser.add_argument("--source",type=Path,default=default_source())
+    args=parser.parse_args()
+    print(json.dumps(check(args.refit,args.source), allow_nan=False, indent=2))

@@ -1,0 +1,60 @@
+{
+  "source_sha256": "06f5b7c2cd7bca686fda4f92eab5f61e7ff6426a9acefa2e3dda04fc54293cf5",
+  "n": 576,
+  "independent": false,
+  "promoted": false,
+  "reference": {
+    "fp": 107,
+    "fn": 42,
+    "sensitivity": 0.7910447761194029,
+    "specificity": 0.7146666666666667,
+    "auroc": 0.8394958540630182,
+    "ap": 0.7104397072887885,
+    "brier": 0.15398025879634578
+  },
+  "stronger_l2": {
+    "fp": 110,
+    "fn": 44,
+    "sensitivity": 0.7810945273631841,
+    "specificity": 0.7066666666666667,
+    "auroc": 0.8381426202321725,
+    "ap": 0.7041527198308182,
+    "brier": 0.15818435426196864
+  },
+  "paired_brier_difference_interval": [
+    0.0006670482019754542,
+    0.007659499819936259
+  ],
+  "mean_absolute_log_odds": {
+    "pregnancies": 0.19658939417506,
+    "glucose": 0.5477469803496172,
+    "blood_pressure": 0.04509248596699601,
+    "skin_thickness": 0.055327904912768955,
+    "insulin": 0.0864814895624342,
+    "bmi": 0.3158449325203865,
+    "diabetes_pedigree": 0.1207214793287525,
+    "age": 0.12369847588149555
+  },
+  "fold_sd": {
+    "pregnancies": 0.013076332399888821,
+    "glucose": 0.05019680460096655,
+    "blood_pressure": 0.023568540593270938,
+    "skin_thickness": 0.027911910421366655,
+    "insulin": 0.040207237713008576,
+    "bmi": 0.03896499467311582,
+    "diabetes_pedigree": 0.04977919641053047,
+    "age": 0.016941117379837493
+  },
+  "background_shift": {
+    "pregnancies": 0.004157193050370081,
+    "glucose": 0.03090405001603887,
+    "blood_pressure": 0.002989385949558146,
+    "skin_thickness": 0.0033632111213962495,
+    "insulin": 0.0037905727740406084,
+    "bmi": 0.012517336487809855,
+    "diabetes_pedigree": 0.004694970613052454,
+    "age": 0.004447887924378039
+  },
+  "top_feature_changes": 8,
+  "max_reconstruction_error": 1.1102230246251565e-15
+}

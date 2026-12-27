@@ -1419,7 +1419,8 @@
     "operating_point_verified": false,
     "training_exclusion_proven": false,
     "historical_metrics": null,
-    "availability": "withheld"
+    "availability": "withheld",
+    "offline_adapter": "mapped"
   },
   {
     "id": 13,
@@ -1468,7 +1469,8 @@
     "operating_point_verified": false,
     "training_exclusion_proven": false,
     "historical_metrics": null,
-    "availability": "withheld"
+    "availability": "withheld",
+    "offline_adapter": "withheld"
   },
   {
     "id": 14,
@@ -1540,7 +1542,8 @@
     "operating_point_verified": false,
     "training_exclusion_proven": false,
     "historical_metrics": null,
-    "availability": "withheld"
+    "availability": "withheld",
+    "offline_adapter": "mapped"
   },
   {
     "id": 15,

@@ -21,6 +21,7 @@ jobs:
       - name: Verify public research evidence and edition files
         run: |
           python3 -m scripts.v5_evidence
+          python3 -m scripts.v5_completion
           python3 -m unittest scripts.test_v32_lock
       - run: npm audit --prefix frontend --audit-level=high
       - name: Audit direct demo dependencies

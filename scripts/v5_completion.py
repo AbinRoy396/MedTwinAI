@@ -99,6 +99,7 @@ FILES = {
 }
 
 RECOVERED = {
+    "5.32": "Exact refit log odds reconstructed for 576 development profiles. Leading feature changed for 19 under alternate background.",
     "4.41": "Temporal cutoffs, feature windows, ordering and gaps verified.",
     "4.42": "Concurrent offline corrections and withdrawals replay deterministically under authorization.",
     "4.43": "Unknown sources, unit errors, invalid values and competing observations tested.",
@@ -134,6 +135,8 @@ def build():
         implementation, test = FILES[suite]
         files = [implementation]
         tests = [test]
+        if key == "shap":
+            files += ["scripts/v5_refit_check.py"]
         if suite in ("replay", "twin"):
             files += ["backend/app/twin_multidisease.py", "backend/app/research_longitudinal.py"]
             tests += ["backend/tests/test_v41_engineering.py", "backend/tests/test_v5_twin_replay.py"]
@@ -145,6 +148,12 @@ def build():
             historical = ref.startswith("4.")
             done = r["status"] == "COMPLETED" or ref in RECOVERED
             evidence = list(r["evidence"]) if historical else [r["evidence"]]
+            if ref == "5.32":
+                evidence.append("ai/evaluation/v5/refit_explanation.json")
+            if key == "forecast":
+                evidence.append("ai/evaluation/v5/forecast_stress.json")
+            if key == "attribution":
+                evidence.append("ai/evaluation/v5/attribution.json")
             if ref in RECOVERED:
                 evidence.extend(RUNS if suite in ("db", "ci") else
                                 ["docs/V5_DEVELOPMENT_REPLAY.md", "docs/V5_REMAINING_EXTERNAL_REQUIREMENTS.md"])
@@ -165,7 +174,8 @@ def build():
         status = (pending or records)[0]["status"]
         work.append(dict(id=key, phases=refs, priority=1 if category == "A" else 2 if category in "BC" else 3,
                          category=category, status=status, implementation=files, tests=sorted(set(tests)),
-                         commit=BASE, records=records, dependency=DEPENDENCY[category] if pending else None,
+                         commit="008429acca7eff097945ee8d95b4ebc6124ce873" if key in ("shap", "forecast", "attribution") else BASE,
+                         records=records, dependency=DEPENDENCY[category] if pending else None,
                          next_action=action if pending else None))
     if sorted(covered) != sorted(source) or len(source) != 150:
         raise ValueError((set(source)-set(covered), Counter(covered).most_common(1)))
@@ -196,7 +206,7 @@ def report(result):
              "91 passed, 26 warnings and one authenticated PostgreSQL skip. "
              f"[Push]({RUNS[0]}) and [PR]({RUNS[1]}) passed on Linux. "
              "Windows Docker Desktop verification remains separate. Linear explanations cover the development "
-             "procedure. The exact private refit needs its own stability check.", "",
+             "procedure and pinned refit. See [refit results](../ai/evaluation/v5/refit_explanation.json).", "",
              "## Open work", "",
              "A and B can proceed internally. C needs the named environment. D requires authorized data or "
              "training documentation. E needs an independent reviewer. H records a negative trial with "

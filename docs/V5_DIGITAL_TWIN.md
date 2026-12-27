@@ -26,3 +26,9 @@ Days | Method | MAE | RMSE | Bias | Radius | Coverage
 180 | recent | 4.988 | 6.142 | 0.636 | 8.648 | 0.83
 180 | ema | 5.146 | 6.3 | 0.664 | 9.178 | 0.86
 180 | ridge | 15.349 | 17.131 | 2.52 | 23.703 | 0.87
+
+## Durable replay and missingness stress
+
+Migration 019 stores scoped revisions with server acceptance time and optimistic version checks. The service requires an encounter ownership resolver. No public write route. Baselines now include median absolute deviation, bounds, prior slope and irregular observation rates. Scenario changes are descriptive.
+
+[Stress results](../ai/evaluation/v5/forecast_stress.json) use 2,800 training and 1,400 calibration profiles, then 500 new profiles per family. Seeds 811–814. Noisy shift was excluded from training and calibration. All predictors see only days through zero. Median of five and Extra Trees reduced aggregate MAE at every horizon. All methods missed nominal 90% coverage on some horizons. No runtime change.

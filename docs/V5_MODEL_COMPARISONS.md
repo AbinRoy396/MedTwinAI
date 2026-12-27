@@ -17,3 +17,9 @@ va | 200 | 0.725 | 0.8389 | 0.3922 | 0.8013 | 0.8197 | 0.6961 | 0.8563 | 0.178 |
 Only diabetes cleared point screens. Compared with the earlier constrained procedure, misses fell from 45 to 39 while false positives rose from 90 to 110. Separate logistic refit on 576 profiles, cutoff 0.2829000178628916, retained offline for research only. See candidate.json for digest and synthetic replay. No performance assigned to the refit. Renal workup exclusions change the task. Stroke concerns prior status only.
 
 On exposed sepsis stays the trailing vote reduced alerts from 994 to 925 (1.87 to 1.74 per day), with 12/15 detected in each arm and 11 delayed or lost. Reject under timing rule. Binary ECG channel swap flipped 73/1447 decisions (FN 193 to 192, FP 94 to 112). Gamma 2 flipped 27/393 image decisions (FN 14 to 36, FP 6 to 3). Neither perturbation supports promotion. No valid new independent confidence interval or superiority test.
+
+## Frozen refit and exposure checks
+
+The logistic diabetes refit at the original digest reproduced all 576 development decision scores after preprocessing flattening. Linear SHAP log odds reconstructed to maximum error 8.89e-16, with identical repeat contributions. Alternate-row background changed the leading feature on 19 profiles. These contributions depend on the reference population and ignore dependence between predictors. No independent score. [Refit results](../ai/evaluation/v5/refit_explanation.json).
+
+Medication 12 and 14 mapped probabilities on three numerical fixtures each, while 13 lacked minor severity. The combined system stays withheld. Historical technical statuses describe the original contracts. See [stress and attribution](V5_ATTRIBUTION.md) and [all original results](V5_FINAL_COMPLETION_AUDIT.md).

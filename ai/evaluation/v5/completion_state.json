@@ -6,8 +6,8 @@
     "BLOCKED": 19
   },
   "after": {
-    "ENGINEERING_COMPLETE": 21,
-    "PARTIAL": 41,
+    "ENGINEERING_COMPLETE": 22,
+    "PARTIAL": 40,
     "EXTERNAL_DATA_REQUIRED": 58,
     "EXPERIMENT_COMPLETE": 12,
     "HUMAN_REVIEW_REQUIRED": 6,
@@ -15,6 +15,7 @@
     "OWNER_EXCLUDED": 2
   },
   "recovered": [
+    "5.32",
     "4.41",
     "4.42",
     "4.43",
@@ -1746,7 +1747,7 @@
       "tests": [
         "backend/tests/test_v5_development_review.py"
       ],
-      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "commit": "008429acca7eff097945ee8d95b4ebc6124ce873",
       "records": [
         {
           "phase": "4.45",
@@ -1755,7 +1756,8 @@
           "status": "EXPERIMENT_COMPLETE",
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 45",
           "evidence": [
-            "ai/evaluation/v37/forecast.json"
+            "ai/evaluation/v37/forecast.json",
+            "ai/evaluation/v5/forecast_stress.json"
           ],
           "verified": "Median increment loses at all four horizons. State checks passed",
           "next_action": null
@@ -1767,7 +1769,8 @@
           "status": "EXPERIMENT_COMPLETE",
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 52",
           "evidence": [
-            "ai/evaluation/v37/forecast.json"
+            "ai/evaluation/v37/forecast.json",
+            "ai/evaluation/v5/forecast_stress.json"
           ],
           "verified": "Median increment loses at all four horizons. State checks passed",
           "next_action": null
@@ -1780,6 +1783,7 @@
           "acceptance": "beat persistence with calibrated coverage",
           "evidence": [
             "ai/evaluation/v5/experiment_results.json",
+            "ai/evaluation/v5/forecast_stress.json",
             "ai/evaluation/v5/twin_recovery.json"
           ],
           "verified": "Five horizons tested",
@@ -2010,14 +2014,15 @@
       ],
       "priority": 2,
       "category": "B",
-      "status": "PARTIAL",
+      "status": "ENGINEERING_COMPLETE",
       "implementation": [
-        "scripts/v5_diabetes_review.py"
+        "scripts/v5_diabetes_review.py",
+        "scripts/v5_refit_check.py"
       ],
       "tests": [
         "backend/tests/test_v5_development_review.py"
       ],
-      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "commit": "008429acca7eff097945ee8d95b4ebc6124ce873",
       "records": [
         {
           "phase": "4.53",
@@ -2037,17 +2042,20 @@
           "phase": "5.32",
           "objective": "Tabular explainability",
           "previous": "PARTIAL",
-          "status": "PARTIAL",
+          "status": "ENGINEERING_COMPLETE",
           "acceptance": "verify stability on new refit",
           "evidence": [
-            "docs/V4_EXPLAINABILITY.md"
+            "docs/V4_EXPLAINABILITY.md",
+            "ai/evaluation/v5/refit_explanation.json",
+            "docs/V5_DEVELOPMENT_REPLAY.md",
+            "docs/V5_REMAINING_EXTERNAL_REQUIREMENTS.md"
           ],
-          "verified": "Prior explanations retained",
-          "next_action": "Recheck attribution fidelity and background stability on the exact private refit"
+          "verified": "Exact refit log odds reconstructed for 576 development profiles. Leading feature changed for 19 under alternate background.",
+          "next_action": null
         }
       ],
-      "dependency": "Development evaluation",
-      "next_action": "Recheck attribution fidelity and background stability on the exact private refit"
+      "dependency": null,
+      "next_action": null
     },
     {
       "id": "attribution",
@@ -2066,7 +2074,7 @@
       "tests": [
         "backend/tests/test_torch_artifacts.py"
       ],
-      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "commit": "008429acca7eff097945ee8d95b4ebc6124ce873",
       "records": [
         {
           "phase": "4.55",
@@ -2075,7 +2083,8 @@
           "status": "EXPERIMENT_COMPLETE",
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 55",
           "evidence": [
-            "ai/evaluation/v38/stability.json"
+            "ai/evaluation/v38/stability.json",
+            "ai/evaluation/v5/attribution.json"
           ],
           "verified": "Synthetic CPU attribution and GPU parity. No threshold flips",
           "next_action": null
@@ -2087,7 +2096,8 @@
           "status": "EXPERIMENT_COMPLETE",
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 56",
           "evidence": [
-            "ai/evaluation/v38/stability.json"
+            "ai/evaluation/v38/stability.json",
+            "ai/evaluation/v5/attribution.json"
           ],
           "verified": "Synthetic CPU attribution and GPU parity. No threshold flips",
           "next_action": null
@@ -2099,7 +2109,8 @@
           "status": "HUMAN_REVIEW_REQUIRED",
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 57",
           "evidence": [
-            "ai/evaluation/v38/stability.json"
+            "ai/evaluation/v38/stability.json",
+            "ai/evaluation/v5/attribution.json"
           ],
           "verified": "Synthetic CPU attribution and GPU parity. No threshold flips",
           "next_action": "Obtain blinded expert localization review against reference annotations"
@@ -2111,7 +2122,8 @@
           "status": "HUMAN_REVIEW_REQUIRED",
           "acceptance": "blinded localization and explanation review",
           "evidence": [
-            "ai/evaluation/v5/stress.json"
+            "ai/evaluation/v5/stress.json",
+            "ai/evaluation/v5/attribution.json"
           ],
           "verified": "Decision flips measured",
           "next_action": "Obtain blinded expert localization review against reference annotations"

@@ -8,7 +8,7 @@ Local verification with backend on PYTHONPATH ran the following pytest selection
 .venv/Scripts/python.exe -m pytest backend/tests/test_v41_engineering.py backend/tests/test_v5_twin_replay.py backend/tests/test_v5_development_review.py backend/tests/test_twin_forecast.py backend/tests/test_twin_multidisease.py backend/tests/test_twin_simulation.py -q -rs --disable-warnings --tb=short
 ~~~
 
-91 passed, 26 warnings and one authenticated PostgreSQL skip. [Push](https://github.com/AbinRoy396/MedTwinAI/actions/runs/52074112464) and [PR](https://github.com/AbinRoy396/MedTwinAI/actions/runs/52074116815) passed on Linux. Windows Docker Desktop verification remains separate. Linear explanations cover the development procedure. The exact private refit needs its own stability check.
+91 passed, 26 warnings and one authenticated PostgreSQL skip. [Push](https://github.com/AbinRoy396/MedTwinAI/actions/runs/52074112464) and [PR](https://github.com/AbinRoy396/MedTwinAI/actions/runs/52074116815) passed on Linux. Windows Docker Desktop verification remains separate. Linear explanations cover the development procedure and pinned refit. See [refit results](../ai/evaluation/v5/refit_explanation.json).
 
 ## Open work
 
@@ -49,7 +49,6 @@ sequence | 4.47 | D | Obtain enough linked longitudinal histories for disjoint s
 simulation | 5.27 | D | Verify bounded comparisons on external longitudinal trajectories
 encoders | 4.49 | A | Verify timestamped modality encoders and missing masks
 linkage | 4.50, 4.51, 5.28 | D | Obtain consented patient and encounter linkage with aligned outcomes and modality timestamps
-shap | 5.32 | B | Recheck attribution fidelity and background stability on the exact private refit
 attribution | 4.57, 5.22 | E | Obtain blinded expert localization review against reference annotations
 intervals | 5.29 | D | Measure empirical coverage on external linked histories
 shift | 4.60, 5.34 | D | Obtain a site-shift challenge set with separate reference and monitoring periods

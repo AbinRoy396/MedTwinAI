@@ -38,12 +38,19 @@ def test_receipts(path):
 
 def registry():
     result=read("../v4/registry")
+    medication={x["id"]: x for x in read("medication_replay")["checks"]}
+    require(set(medication)=={12,13,14},"medication replay")
     for old,r in zip(read("../v31/audit"),result,strict=True):
         require(old["sha256"]==r["sha256"],"identity")
         for field in ("preprocessing","horizon","modality","fitted_labels","operating_point_verified",
                       "training_exclusion_proven","historical_metrics"):
             r[field]=old[field]
         r["availability"]="withheld" if r["technical"]!="PASS" else "historical research replay only"
+        if r["id"] in medication:
+            check=medication[r["id"]]
+            require(check["sha256"]==r["sha256"] and check["synthetic_rows"]==3 and
+                    check["adapter"]==("withheld" if r["id"]==13 else "mapped"),"adapter")
+            r["offline_adapter"]=check["adapter"]
     return result
 
 
@@ -61,7 +68,11 @@ def compile_results():
                 **{k:p[k] for k in ("auroc","auprc","brier","ece_10_bins","prevalence")}}
         require(item["failures"]==assess(model,values),key)
         results[key]=dict(**values,screen_failures=item["failures"],independent=False)
+    refit=read("refit_explanation")
+    require(refit["sha256"]==read("candidate")["sha256"] and refit["repeat_equal"] is True
+            and refit["max_error"]<1e-9 and refit["n"]==576,"refit replay")
     return dict(tabular=results,candidate=read("candidate"),forecast=read("forecast"),
+                completion={k:read(k) for k in ("forecast_stress","refit_explanation","attribution","medication_replay")},
                 alert_policy={k:v for k,v in read("sepsis").items() if k!="hourly"},
                 stress={k:read("stress")[k]["flips"] for k in ("cxr_gamma2","ecg_channel_swap")})
 

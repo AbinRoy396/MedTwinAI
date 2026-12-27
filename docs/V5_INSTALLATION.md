@@ -23,3 +23,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Start-MedTwinA
 ~~~
 
 Workspace validates Compose, waits for db, runs migrations and starts services. Stop preserves volumes. On failure inspect docker compose ps locally. Avoid sharing raw logs. Windows Docker Desktop startup remains unverified here.
+
+## Revision history
+
+Workspace migration 019 adds the twin revision journal. Apply migrations through Workspace mode before testing the journal. Demo uses temporary storage. For the benchmark and experiment commands see [completion log](V5_COMPLETION_LOG.md).

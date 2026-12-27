@@ -17,3 +17,26 @@ Coverage 7.10.7 in a separate tool directory. Optional offline replay, torch art
 Use a separate checkout with absent V5 output files for generation. Keep tracked receipts intact. Inspect local path constants before use. ML modules require existing approved development environments and previous inputs. Windows runs used D:/MedTwinAI-v2/env for study, candidate and temporal, D:/MedTwinAI-v21/gpu for stress. Execute python -m scripts.v5_study then scripts.v5_candidate and scripts.v5_temporal with the same module syntax. Set CUBLAS_WORKSPACE_CONFIG to :4096:8 before scripts.v5_stress. Use scripts.v5_source for the public archive. The default evidence command only checks aggregates. python -m scripts.v3_audit --originals verified 28 hashes locally.
 
 [Hosted run at 0b01a20](https://github.com/AbinRoy396/MedTwinAI/actions/runs/51250596561) passed the application job including startup probes, migration, restore, 88 PostgreSQL checks, one isolated check, 865 backend passes with 120 skips, eight browser passes and 123 authenticated passes with three skips. Suites overlap. Both evidence jobs failed on Windows separators in Linux paths. The correction stores forward slashes and checks portability before filesystem lookup.
+
+## Completion suite
+
+Windows Python 3.12 with coverage 7.10.7. Same backend coverage command as above, temporary synthetic state. 908 passed, 121 skipped and 57 warnings in 85.15s. Statement coverage 7079/10030 (70.58%). Previous V5 snapshot 70.13%. Suites overlap.
+
+Count | Local skip reason
+--- | ---
+88 | Requires a disposable loopback PostgreSQL 16 server (MEDTWIN_DOCUMENT_TEST_DATABASE_URL)
+4 | Requires opt-in non-root Linux deployment verification with Bubblewrap and disposable PostgreSQL 16
+1 | Requires authenticated PostgreSQL
+3 | Authenticated PostgreSQL required
+4 | Requires authenticated PostgreSQL workspace
+1 | Requires non-root Linux Tesseract and PostgreSQL
+3 | could not import 'torch': No module named 'torch'
+7 | Requires explicit trusted artifact roots and offline ML dependencies
+1 | Requires non-root POSIX with local OCR
+1 | Requires opt-in non-root Linux and isolated PDF workers
+1 | Requires POSIX FIFO
+1 | Opt in on a migrated synthetic workspace after building Next.js
+1 | Requires migrated synthetic PostgreSQL workspace
+1 | Requires authenticated synthetic PostgreSQL
+1 | could not import 'pydicom': No module named 'pydicom'
+3 | Requires the authenticated PostgreSQL workspace

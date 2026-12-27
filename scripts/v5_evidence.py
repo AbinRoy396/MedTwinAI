@@ -38,14 +38,27 @@ def test_receipts(path):
 
 def registry():
     result=read("../v4/registry")
+    pins=json.loads((ROOT/"scripts/v163_pins.json").read_text())["models"]
+    require(len(pins)==len(result)==28,"original inventory")
     medication={x["id"]: x for x in read("medication_replay")["checks"]}
     require(set(medication)=={12,13,14},"medication replay")
-    for old,r in zip(read("../v31/audit"),result,strict=True):
+    for old,r,pin in zip(read("../v31/audit"),result,pins,strict=True):
         require(old["sha256"]==r["sha256"],"identity")
+        require(pin["model_id"]==r["name"] and (ROOT/pin["artifact"]).resolve().is_relative_to(ROOT),
+                "artifact path")
+        r["artifact"]=pin["artifact"]
+        r["dataset_sha256"]=pin["dataset_sha256"]
+        r["contract_evidence"]="ai/evaluation/v31/audit.json"
+        r["class_order_verified"]=bool(old["fitted_labels"]) and old["operating_point_verified"] is True
+        r["replacement_decision"]="retain historical restrictions"
         for field in ("preprocessing","horizon","modality","fitted_labels","operating_point_verified",
                       "training_exclusion_proven","historical_metrics"):
             r[field]=old[field]
         r["availability"]="withheld" if r["technical"]!="PASS" else "historical research replay only"
+        r["new_explanation_evidence"]={
+            4:"ai/evaluation/v5/refit_explanation.json (separate development candidate)",
+            25:"ai/evaluation/v5/attribution.json (exposed original checkpoint)",
+        }.get(r["id"])
         if r["id"] in medication:
             check=medication[r["id"]]
             require(check["sha256"]==r["sha256"] and check["synthetic_rows"]==3 and

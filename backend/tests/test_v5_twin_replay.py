@@ -8,6 +8,37 @@ from app.twin_simulation import Result
 NOW = datetime(2025, 6, 1, tzinfo=timezone.utc)
 
 
+def test_durable_revisions(tmp_path, monkeypatch):
+    from pathlib import Path
+    from sqlalchemy import create_engine
+    from app import postgres_store
+    from app.twin_replay import RevisionJournal
+    db = create_engine("sqlite:///" + str(tmp_path/"journal.db"))
+    migration = Path(__file__).parents[1]/"migrations"/"019_twin_revisions.sql"
+    with db.begin() as conn:
+        conn.exec_driver_sql(migration.read_text())
+    monkeypatch.setattr(postgres_store, "workspace_transaction", lambda *_: db.begin())
+    def journal():
+        return RevisionJournal("p", "e", authorize=lambda *_: "fixture")
+    opts = Settings(indicator="egfr")
+    rows = data()
+    for n, row in enumerate(rows):
+        assert journal().append(row, expected=n) == n+1
+    stamp = datetime.now(timezone.utc)
+    db.dispose()
+    assert journal().snapshot(stamp, opts)[0] == 4
+    with pytest.raises(ValueError, match="duplicate"):
+        journal().append(rows[-1], expected=4)
+    with pytest.raises(ValueError, match="stale"):
+        journal().append(rows[-1], expected=3)
+    with pytest.raises(PermissionError):
+        RevisionJournal("p", "e", authorize=lambda *_: False).snapshot(stamp, opts)
+    change = rows[-1].model_copy(update={"value": None, "recorded": NOW+timedelta(days=2)})
+    assert journal().append(change, expected=4) == 5
+    assert len(journal().snapshot(datetime.now(timezone.utc), opts)[1].history) == 3
+    assert len(journal().snapshot(stamp, opts)[1].history) == 4
+
+
 def data(key="egfr"):
     unit = "ml/min/1.73m2" if key == "egfr" else INDICATORS[key]["units"][0]
     return [Revision(patient="p", encounter="e", source="fixture", reference=str(i),

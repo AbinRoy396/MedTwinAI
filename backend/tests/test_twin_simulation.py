@@ -74,6 +74,27 @@ def test_runs():
         _, other = login("clinician_reviewer")
         pid = seed(name, owner)
         second = seed(name, login("patient")[0])
+        from app.twin_replay import RevisionJournal, Revision
+        from concurrent.futures import ThreadPoolExecutor
+        def journal():
+            return RevisionJournal(pid, "fixture", authorize=lambda _, p, e, w:
+                                   name if (p, e) == (pid, "fixture") else None)
+        stamp = datetime.now(timezone.utc)-timedelta(days=1)
+        event = Revision(patient=pid, encounter="fixture", source="fixture", reference="r1",
+                         measured=stamp, recorded=stamp, indicator=VitalType.eGFR,
+                         unit="mL/min/1.73m2", value=90.)
+        def append(_):
+            try:
+                return journal().append(event, expected=0)
+            except ValueError as exc:
+                assert str(exc) == "stale revision"
+                return 0
+        with ThreadPoolExecutor(2) as pool:
+            assert sorted(pool.map(append, range(2))) == [0, 1]
+        with postgres_store.engine.connect() as conn:
+            cutoff = conn.execute(text("SELECT clock_timestamp()")).scalar_one()
+        revision, chart = journal().snapshot(cutoff, Settings(indicator="egfr"))
+        assert revision == 1 and chart.history[0].value == 90
         path = f"/digital-twin/{pid}/experimental-"
         url = path+"simulation"
         assert TestClient(main.app).get(url).status_code == 401

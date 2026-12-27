@@ -85,3 +85,83 @@ class RevisionBuffer:
             with self._lock:
                 return tuple(self._events.values())
         return replay(*self._scope, cutoff, settings, authorize=authorize, load=load)
+
+
+class RevisionJournal:
+    """Research stream, separate from the live chart.
+
+    A trusted caller resolves encounter ownership and returns the authorized
+    username inside each transaction. Never trust a caller-supplied user ID.
+    """
+
+    def __init__(self, patient, encounter, *, authorize):
+        if any(type(x) is not str or not x or x.strip() != x or len(x) > 200
+               for x in (patient, encounter)):
+            raise ValueError("invalid scope")
+        self.patient, self.encounter, self.authorize = patient, encounter, authorize
+
+    def _actor(self, connection, write):
+        user = self.authorize(connection, self.patient, self.encounter, write)
+        if type(user) is not str or not user.strip():
+            raise PermissionError("encounter access unavailable")
+        return user
+
+    def _rows(self, connection, cutoff):
+        from sqlalchemy import text
+        rows = connection.execute(text("""
+            SELECT revision, payload FROM medtwin_twin_revisions
+            WHERE patient_id=:p AND encounter=:e AND accepted_at<=:at
+            ORDER BY revision"""), dict(p=self.patient, e=self.encounter, at=cutoff))
+        history = []
+        for index, payload in rows:
+            row = Revision.model_validate_json(payload)
+            if index != len(history)+1 or (row.patient, row.encounter) != (self.patient, self.encounter):
+                raise ValueError("invalid revision history")
+            history.append(row)
+        return history
+
+    def append(self, row: Revision, *, expected: int) -> int:
+        from sqlalchemy import text
+        from . import postgres_store
+        if type(expected) is not int or expected < 0 or not isinstance(row, Revision):
+            raise ValueError("invalid revision")
+        if (row.patient, row.encounter) != (self.patient, self.encounter):
+            raise ValueError("scope mismatch")
+        # Revalidate even if an internal caller used model_copy(update=...).
+        row = Revision.model_validate(row.model_dump())
+        with postgres_store.workspace_transaction(True, self.patient) as conn:
+            actor = self._actor(conn, True)
+            now = (conn.execute(text("SELECT clock_timestamp()")).scalar_one()
+                   if conn.dialect.name == "postgresql" else datetime.now(timezone.utc))
+            if row.recorded.astimezone(timezone.utc) > now:
+                raise ValueError("future revision")
+            history = self._rows(conn, now)
+            if expected != len(history):
+                raise ValueError("stale revision")
+            previous = next((r for r in reversed(history)
+                             if (r.source, r.reference) == (row.source, row.reference)), None)
+            if previous is not None:
+                if (previous.indicator != row.indicator
+                        or previous.recorded.astimezone(timezone.utc) >= row.recorded.astimezone(timezone.utc)):
+                    raise ValueError("duplicate or conflicting revision")
+            if row.value is None and (previous is None or previous.value is None):
+                raise ValueError("no measurement to withdraw")
+            conn.execute(text("""
+                INSERT INTO medtwin_twin_revisions
+                (patient_id,encounter,revision,accepted_at,username,payload)
+                VALUES (:p,:e,:r,:at,:user,:payload)"""),
+                dict(p=self.patient, e=self.encounter, r=expected+1, at=now,
+                     user=actor, payload=row.model_dump_json()))
+            return expected+1
+
+    def snapshot(self, cutoff, settings):
+        from . import postgres_store
+        if not isinstance(cutoff, datetime) or cutoff.utcoffset() is None:
+            raise ValueError("invalid cutoff")
+        with postgres_store.workspace_transaction(False, self.patient) as conn:
+            self._actor(conn, False)
+            rows = self._rows(conn, cutoff.astimezone(timezone.utc))
+        result = replay(self.patient, self.encounter, cutoff, settings,
+                        authorize=lambda p, e: (p, e) == (self.patient, self.encounter),
+                        load=lambda *_: rows)
+        return len(rows), result

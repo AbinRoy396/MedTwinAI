@@ -2,17 +2,15 @@
 from datetime import date, datetime, timezone
 from hashlib import sha256
 import json
-from statistics import mean, stdev
+from statistics import mean, median, stdev
 from typing import Callable, Literal
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, FastAPI, HTTPException, Query, Request
 from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy import text
 
 from ai.digital_twin.medical_history import chart_measurements, utc
 from ai.digital_twin.models import VitalSign
-from . import postgres_store, workspace
 from .twin_forecast import egfr_series, forecast_egfr
 from .twin_multidisease import INDICATORS, forecast_indicator, indicator_series
 
@@ -42,6 +40,7 @@ class Point(BaseModel):
     estimate: float
     illustrative_lower: float
     illustrative_upper: float
+    clipped: bool | None = None
 
 
 class Projection(BaseModel):
@@ -51,6 +50,7 @@ class Projection(BaseModel):
 
 class PersonalBaseline(BaseModel):
     """Descriptive within-profile variability. No reference range or clinical score."""
+    prior_median: float | None = None
     prior_count: int
     prior_mean: float
     prior_sd: float
@@ -70,7 +70,7 @@ def personal_baseline(series):
         return None
     prior = [v for _, v in series[:-1]]
     center = mean(prior)
-    return PersonalBaseline(prior_count=len(prior), prior_mean=center, prior_sd=stdev(prior),
+    return PersonalBaseline(prior_median=median(prior), prior_count=len(prior), prior_mean=center, prior_sd=stdev(prior),
                             latest_change=series[-1][1] - center,
                             recent_three_mean=mean(v for _, v in series[-3:]),
                             previous_gap_days=gaps[-1])
@@ -128,7 +128,21 @@ def snapshot_sources(history: list[Reading], entries: list[TimelineEntry]) -> Sn
     )
 
 
+class ScenarioExplanation(BaseModel):
+    """Changes between two mathematical projections with identical history."""
+    measurement_bounds: tuple[float, float]
+    multiplier_bounds: tuple[float, float] = (.5, 1.5)
+    applied_multiplier: float
+    compared_days: list[int]
+    differences: list[float]
+    beyond_history: list[bool]
+    missing_evidence: str | None = None
+    calibrated: Literal[False] = False
+    causal: Literal[False] = False
+
+
 class Result(BaseModel):
+    explanation: ScenarioExplanation | None = None
     sources: SnapshotSources | None = None
     timeline: list[TimelineEntry] | None = None
     evidence: Evidence | None = None  # Earlier snapshots had no recorded cutoff.
@@ -186,10 +200,20 @@ def simulate(measurements: list[VitalSign], settings: Settings, *, cutoff: datet
     baseline, reason = project(1.)
     alternative = baseline if reason else project(settings.slope_multiplier)[0]
     delta = None if reason else round(alternative.points[-1].estimate - baseline.points[-1].estimate, 2)
+    times = [utc(t) for t, _ in series]
+    span = (times[-1] - times[0]).days if times else 0
+    offsets = [(p.date - times[-1].date()).days for p in baseline.points]
+    explanation = ScenarioExplanation(
+        measurement_bounds=(0, 200) if renal else tuple(INDICATORS[key]["range"]),
+        applied_multiplier=settings.slope_multiplier,
+        compared_days=offsets,
+        differences=[round(b.estimate - a.estimate, 2)
+                     for a, b in zip(baseline.points, alternative.points, strict=True)],
+        beyond_history=[day > span for day in offsets],
+        missing_evidence=reason,
+    )
     evidence = None
     if cutoff is not None:
-        times = [utc(t) for t, _ in series]
-        span = (times[-1] - times[0]).days if times else 0
         evidence = Evidence(cutoff=utc(cutoff), unavailable_at_cutoff=total-available,
                             invalid_measurements=available-len(series),
                             personal_baseline=personal_baseline(series),
@@ -200,7 +224,7 @@ def simulate(measurements: list[VitalSign], settings: Settings, *, cutoff: datet
                             longest_gap_days=max(((b-a).days for a, b in zip(times, times[1:])), default=0),
                             horizon_exceeds_history=settings.horizon_days > span)
     return Result(status="insufficient_data" if reason else "experimental", reason=reason, unit=unit,
-                  evidence=evidence,
+                  evidence=evidence, explanation=explanation,
                   history=[Reading(measured_at=t, value=v) for t, v in series],
                   excluded=total-len(series), baseline=baseline, alternative=alternative,
                   difference=delta, direction=None if reason else
@@ -208,6 +232,9 @@ def simulate(measurements: list[VitalSign], settings: Settings, *, cutoff: datet
 
 
 def mount_simulations(app: FastAPI, actor: Callable, timeline: Callable) -> None:
+    from sqlalchemy import text
+    from . import postgres_store, workspace
+
     router = APIRouter(tags=["digital twin"])
     roles = ("clinician_reviewer", "doctor")
 

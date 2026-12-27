@@ -2,7 +2,7 @@
 
 No treatment effects are modeled. Bands are heuristic, not calibrated prediction intervals.
 """
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 from math import isfinite
 from statistics import median
 
@@ -10,20 +10,25 @@ def egfr_series(measurements):
     series = []
     for point in measurements:
         kind = getattr(getattr(point, "vital_type", None), "value", None)
-        if kind != "egfr" or not isfinite(point.value) or point.value < 0 or point.value > 200:
+        value = getattr(point, "value", None)
+        if kind != "egfr" or type(value) not in (int, float) or not 0 <= value <= 200:
             continue
-        if getattr(point, "unit", "").strip().lower().replace(" ", "") not in {
+        if not isinstance(getattr(point, "unit", None), str) or point.unit.strip().lower().replace(" ", "") not in {
             "ml/min/1.73m2", "ml/min/1.73m²"
         }:
             continue
-        if point.measured_at is None or point.measured_at.tzinfo is None:
+        timestamp = getattr(point, "measured_at", None)
+        if not isinstance(timestamp, datetime) or timestamp.utcoffset() is None:
             continue
-        series.append((point.measured_at, float(point.value)))
+        series.append((timestamp.astimezone(timezone.utc), float(value)))
     series.sort(key=lambda p: p[0])
     return series
 
 
 def forecast_egfr(measurements, *, horizon_days=90, step_days=30, slope_multiplier=1.0):
+    if (type(horizon_days) is not int or type(step_days) is not int
+            or type(slope_multiplier) not in (int, float)):
+        raise ValueError("Invalid projection settings")
     if not 1 <= horizon_days <= 365 or not 1 <= step_days <= 90:
         raise ValueError("Invalid forecast horizon or step")
     if not 0.5 <= slope_multiplier <= 1.5 or not isfinite(slope_multiplier):
@@ -49,11 +54,12 @@ def forecast_egfr(measurements, *, horizon_days=90, step_days=30, slope_multipli
     # This is an illustrative residual band, not a statistically validated CI.
     points = []
     for d in list(range(step_days, horizon_days + 1, step_days)) + ([horizon_days] if horizon_days % step_days else []):
-        estimate = max(0.0, min(200.0, intercept + slope * d))
+        raw = intercept + slope * d
+        estimate = max(0.0, min(200.0, raw))
         spread = max(5.0, 2 * residual + abs(slope) * d * 0.25)
         points.append({"date": (anchor + timedelta(days=d)).date().isoformat(),
                        "estimated_egfr": round(estimate, 2),
-                       "illustrative_lower": round(max(0.0, estimate - spread), 2),
+                       "clipped": raw != estimate, "illustrative_lower": round(max(0.0, estimate - spread), 2),
                        "illustrative_upper": round(min(200.0, estimate + spread), 2)})
     return {"status": "experimental", "method": "median_pairwise_slope",
             "observations": len(series), "as_of": anchor.date().isoformat(),

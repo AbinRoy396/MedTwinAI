@@ -1,5 +1,7 @@
 """Loopback-only research catalogue and explicitly enabled detached inference."""
+from copy import deepcopy
 from datetime import datetime, timezone
+from functools import lru_cache
 from ipaddress import ip_address
 import json
 import os
@@ -20,6 +22,12 @@ from . import workspace
 from .document_lifecycle import DocumentServiceError
 from .document_routes import DocumentRoute, UploadTooLarge, media_type
 from .medical_file_routes import bounded_stream
+
+
+@lru_cache(maxsize=len(CONTRACTS))
+def _input_schema(schema):
+    """Cache only static metadata. Artifact state is verified on each request."""
+    return schema.model_json_schema()
 
 
 def require_loopback(request: Request):
@@ -82,10 +90,10 @@ class ResearchModels:
             except (OSError, ValueError):
                 status = "rejected"
         _, _, schema, _ = CONTRACTS[model_id]
-        return {"model_id": model_id, **model, "research_only": True,
+        return {"model_id": model_id, **deepcopy(model), "research_only": True,
                 "clinical_validation": "unestablished", "artifact_status": status,
                 "inference_available": self.enabled and status == "checksum_verified",
-                "input_schema": schema.model_json_schema()}
+                "input_schema": deepcopy(_input_schema(schema))}
 
     def infer(self, model_id, raw):
         if not self.enabled:

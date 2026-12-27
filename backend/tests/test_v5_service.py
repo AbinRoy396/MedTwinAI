@@ -54,6 +54,17 @@ def test_timeout_and_recovery(service, monkeypatch):
     assert r.research_only and r.positive_class and r.clinical_validation=="unestablished"
 
 
+def test_metadata_cache_does_not_share_mutable_fields_or_availability(service, monkeypatch):
+    model, key = service
+    record = model.details(key)
+    record["input_schema"].clear()
+    record["artifact"].clear()
+    monkeypatch.delenv("MEDTWIN_RESEARCH_ARTIFACT_ROOT")
+    fresh = model.details(key)
+    assert fresh["input_schema"] and fresh["artifact"]["sha256"]
+    assert fresh["artifact_status"] == "unconfigured"
+
+
 def test_catalogue_scope(service, monkeypatch):
     model,key=service
     app=FastAPI()

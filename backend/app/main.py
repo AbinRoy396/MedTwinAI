@@ -54,6 +54,7 @@ from ai.diseases.models import (
     LiverDiseaseModel, PneumoniaModel, StrokeRiskModel, SepsisModel
 )
 from ai.model_registry import MODEL_REGISTRY, get_model_metadata
+from ai.lazy_disease import LazyDiseaseModel, ModelUnavailable
 
 try:
     from ai.tabular.explainability import TabularExplainer, TabularExplanationResult, create_tabular_explainer, explain_tabular_prediction
@@ -167,6 +168,11 @@ async def safe_validation_error(_: Request, exception: RequestValidationError):
         return JSONResponse({"detail": "Invalid medication screen request."}, status_code=422)
     errors = [{key: error[key] for key in ("type", "loc", "msg")} for error in exception.errors()[:30]]
     return JSONResponse({"detail": errors}, status_code=422)
+
+
+@app.exception_handler(ModelUnavailable)
+async def model_unavailable(_: Request, exception: ModelUnavailable):
+    return JSONResponse({"detail": "Research model unavailable."}, status_code=503)
 
 
 Age = Annotated[int, Field(ge=0, le=120, description="Age in years (0–120).")]
@@ -619,8 +625,13 @@ class SyntheticDemoResponse(BaseModel):
     clinician_review: ClinicianReview
 
 
-heart_model = HeartDiseaseModel(); diabetes_model = DiabetesModel(); ckd_model = CKDModel()
-pneumonia_model = PneumoniaModel(); stroke_model = StrokeRiskModel(); sepsis_model = SepsisModel(); liver_model = LiverDiseaseModel()
+heart_model = LazyDiseaseModel(HeartDiseaseModel)
+diabetes_model = LazyDiseaseModel(DiabetesModel)
+ckd_model = LazyDiseaseModel(CKDModel)
+pneumonia_model = LazyDiseaseModel(PneumoniaModel)
+stroke_model = LazyDiseaseModel(StrokeRiskModel)
+sepsis_model = LazyDiseaseModel(SepsisModel)
+liver_model = LazyDiseaseModel(LiverDiseaseModel)
 
 ecg_model = ECGModel(model_path=MODEL_ROOT / "ecg_model_ptbxl.pt") if IMAGING_AVAILABLE else None
 cxr_model = ChestXrayModel(model_path=MODEL_ROOT / "cxr_model_chexpert.pt") if IMAGING_AVAILABLE else None
@@ -2457,7 +2468,7 @@ def explain_prediction(payload: ExplainabilityInput):
     )
     keys = set(payload.instance_data)
     matches = [(name, model, schema) for name, model, schema in contracts
-               if set(model.feature_names) <= keys <= set(schema.model_fields)]
+               if keys <= set(schema.model_fields) and set(model.feature_names) <= keys]
     if len(matches) != 1:
         raise HTTPException(422, "A complete unambiguous model input is required.")
     disease_id, model, schema = matches[0]
@@ -3488,8 +3499,10 @@ def predict_disease_with_drug_safety(payload: DiseaseDrugSafetyInput):
     try:
         prediction_input = input_class(**payload.patient_data)
         disease_result = model.predict(prediction_input.model_dump())
-    except Exception as e:
-        raise HTTPException(status_code=400, detail=f"Invalid patient data for {payload.condition}: {str(e)}")
+    except ModelUnavailable:
+        raise
+    except (ValueError, TypeError):
+        raise HTTPException(status_code=400, detail="Invalid patient data.") from None
     
     # Run drug safety check
     safety_input = ComprehensiveSafetyCheckInput(

@@ -40,3 +40,26 @@ Count | Local skip reason
 1 | Requires authenticated synthetic PostgreSQL
 1 | could not import 'pydicom': No module named 'pydicom'
 3 | Requires the authenticated PostgreSQL workspace
+
+## Five-batch verification
+
+934 passed, 121 skipped, 64 warnings in 80.76s. Statements 7176/10107 (71.00%). Same coverage command and temporary JSON fixture as earlier runs. Six synthetic split and tree explanation tests passed separately. TypeScript, production build and two twin browser fixtures passed locally. The browser fixture intercepts requests. The native clean demo with dependency preflight started and shut down.
+
+Count | Local skip reason
+--- | ---
+88 | Requires a disposable loopback PostgreSQL 16 server (MEDTWIN_DOCUMENT_TEST_DATABASE_URL)
+4 | Requires opt-in non-root Linux deployment verification with Bubblewrap and disposable PostgreSQL 16
+1 | Requires authenticated PostgreSQL
+3 | Authenticated PostgreSQL required
+4 | Requires authenticated PostgreSQL workspace
+1 | Requires non-root Linux Tesseract and PostgreSQL
+3 | could not import 'torch': No module named 'torch'
+7 | Requires explicit trusted artifact roots and offline ML dependencies
+1 | Requires non-root POSIX with local OCR
+1 | Requires opt-in non-root Linux and isolated PDF workers
+1 | Requires POSIX FIFO
+1 | Opt in on a migrated synthetic workspace after building Next.js
+1 | Requires migrated synthetic PostgreSQL workspace
+1 | Requires authenticated synthetic PostgreSQL
+1 | could not import 'pydicom': No module named 'pydicom'
+3 | Requires the authenticated PostgreSQL workspace

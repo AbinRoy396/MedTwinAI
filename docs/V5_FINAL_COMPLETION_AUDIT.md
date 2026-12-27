@@ -56,3 +56,21 @@ ID | Original | Algorithm | Historical tuple | New independent accuracy | Candid
 Models 2 and 22 need external renal records with stable exclusions against [UCI CKD](https://archive.ics.uci.edu/dataset/336/chronic+kidney+disease). Model 5 lacks a comparable unexposed Pima cohort. [NHANES laboratory data](https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2003/DataFiles/L10AM_C.htm) alone cannot establish a matching endpoint. Model 8 needs cross-site exclusions and harmonization beyond [UCI heart](https://archive.ics.uci.edu/dataset/45/heart+disease). Model 16 requires pediatric records with verified separation from the [existing image source](https://data.mendeley.com/datasets/rscbjbr9sj/2). Model 24 needs independent subject keys beyond [ILPD](https://archive.ics.uci.edu/dataset/225/ilpd). No new compatible confirmation evidence was established. The VinDr class count remains below the locked threshold. See [dataset register](V5_DATASET_REGISTER.md).
 
 Clinical use remains disabled. Synthetic research demonstration is supported. Durable ingestion requires a trusted encounter resolver. Clinical validation, independent review and authorization are outstanding.
+
+## Five-batch follow-up from 1e28cdb
+
+The latest completion register has 38 completed historical records including two owner exclusions, 93 partial and 19 blocked. Scoped counts are 22 engineering, 14 completed experiments, 38 partial, 58 external data, 10 environment, six human review and two owner exclusions. Two new experiments completed, no blockers resolved. Fifty-two of 67 work items remain open. See [log](V5_COMPLETION_LOG.md).
+
+The 28 original model statuses and metric tuples above continue to apply. New coronary, renal and liver candidates all failed at least one development screen. No independent candidate evaluation. The [model registry](../ai/evaluation/v5/model_registry.json) adds pinned provenance and the [comparison report](V5_MODEL_COMPARISONS.md) gives new candidate metrics.
+
+| Horizon | Adaptive MAE | Same retained persistence | Coverage | Width |
+| --- | --- | --- | --- | --- |
+| 7 | 1.339 | 1.722 | .874 | 4.993 |
+| 30 | 1.521 | 2.846 | .885 | 6.638 |
+| 60 | 1.648 | 3.874 | .871 | 7.096 |
+| 90 | 1.602 | 3.954 | .875 | 6.853 |
+| 180 | 1.742 | 4.960 | .863 | 6.991 |
+
+All horizons miss 90% coverage. Availability .837. [Full interval evidence](V5_FORECAST_ADAPTIVE.md).
+
+Local backend 934 passed, 121 skipped, coverage 71.00%. Authenticated journal controls and server routes are implemented, with synthetic and SQLite tests and distinct PostgreSQL CI verification. Windows Docker cannot be run on this host. Use [installation](V5_INSTALLATION.md) for native demo. Independent clinical validation and broader engineering acceptance remain outstanding.

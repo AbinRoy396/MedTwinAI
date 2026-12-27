@@ -7,14 +7,16 @@
   },
   "after": {
     "ENGINEERING_COMPLETE": 22,
-    "PARTIAL": 40,
+    "PARTIAL": 38,
     "EXTERNAL_DATA_REQUIRED": 58,
-    "EXPERIMENT_COMPLETE": 12,
+    "EXPERIMENT_COMPLETE": 14,
     "HUMAN_REVIEW_REQUIRED": 6,
     "ENVIRONMENT_REQUIRED": 10,
     "OWNER_EXCLUDED": 2
   },
   "recovered": [
+    "4.32",
+    "4.37",
     "5.32",
     "4.41",
     "4.42",
@@ -96,12 +98,14 @@
       "category": "A",
       "status": "PARTIAL",
       "implementation": [
+        "scripts/v5_evidence.py",
         "scripts/v5_evidence.py"
       ],
       "tests": [
-        "backend/tests/test_v4_research.py"
+        "backend/tests/test_v4_research.py",
+        "backend/tests/test_v5_release_contracts.py"
       ],
-      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "commit": "d880820",
       "records": [
         {
           "phase": "4.2",
@@ -110,7 +114,8 @@
           "status": "PARTIAL",
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 2",
           "evidence": [
-            "ai/evaluation/v33/decisions.json"
+            "ai/evaluation/v33/decisions.json",
+            "ai/evaluation/v5/model_registry.json"
           ],
           "verified": "28 hashes match and previous aggregate checks passed",
           "next_action": "Trace each binary to feature and class contracts"
@@ -122,7 +127,8 @@
           "status": "ENGINEERING_COMPLETE",
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 78",
           "evidence": [
-            "docs/V4_MODEL_RESULTS.md"
+            "docs/V4_MODEL_RESULTS.md",
+            "ai/evaluation/v5/model_registry.json"
           ],
           "verified": "28 hashes, retained independent counts 0/14/14",
           "next_action": null
@@ -134,7 +140,8 @@
           "status": "ENGINEERING_COMPLETE",
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 84",
           "evidence": [
-            "docs/V4_MODEL_RESULTS.md"
+            "docs/V4_MODEL_RESULTS.md",
+            "ai/evaluation/v5/model_registry.json"
           ],
           "verified": "28 hashes, retained independent counts 0/14/14",
           "next_action": null
@@ -146,6 +153,7 @@
           "status": "ENGINEERING_COMPLETE",
           "acceptance": "All original digests matched",
           "evidence": [
+            "ai/evaluation/v5/model_registry.json",
             "ai/evaluation/v5/model_registry.json"
           ],
           "verified": "All original digests matched",
@@ -398,12 +406,14 @@
       "category": "A",
       "status": "PARTIAL",
       "implementation": [
-        "scripts/v5_evidence.py"
+        "scripts/v5_evidence.py",
+        "ai/research_binary_contract.py"
       ],
       "tests": [
-        "backend/tests/test_v4_research.py"
+        "backend/tests/test_v4_research.py",
+        "backend/tests/test_v5_release_contracts.py"
       ],
-      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "commit": "c38efc3",
       "records": [
         {
           "phase": "4.9",
@@ -412,7 +422,8 @@
           "status": "PARTIAL",
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 9",
           "evidence": [
-            "ai/evaluation/v33/decisions.json"
+            "ai/evaluation/v33/decisions.json",
+            "ai/evaluation/v5/model_registry.json"
           ],
           "verified": "28 hashes match and previous aggregate checks passed",
           "next_action": "Enforce approved digest and labels at runtime for every loader"
@@ -424,7 +435,8 @@
           "status": "PARTIAL",
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 68",
           "evidence": [
-            "ai/evaluation/v39/development.json"
+            "ai/evaluation/v39/development.json",
+            "ai/evaluation/v5/model_registry.json"
           ],
           "verified": "Line-normalized evidence check and clean offline synthetic run passed",
           "next_action": "Enforce approved digest and labels at runtime for every loader"
@@ -436,6 +448,7 @@
           "status": "PARTIAL",
           "acceptance": "enforce full registry at runtime",
           "evidence": [
+            "ai/evaluation/v5/model_registry.json",
             "ai/evaluation/v5/model_registry.json"
           ],
           "verified": "Hash and decision checks linked to CI",
@@ -1131,12 +1144,14 @@
       "category": "B",
       "status": "PARTIAL",
       "implementation": [
-        "scripts/v5_study.py"
+        "scripts/v5_study.py",
+        "scripts/v5_site_transfer.py"
       ],
       "tests": [
-        "backend/tests/test_v5_methods.py"
+        "backend/tests/test_v5_methods.py",
+        "scripts/test_v5_site_transfer.py"
       ],
-      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "commit": "8130f90",
       "records": [
         {
           "phase": "4.28",
@@ -1145,7 +1160,8 @@
           "status": "PARTIAL",
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 28",
           "evidence": [
-            "ai/evaluation/v36/mortality.json"
+            "ai/evaluation/v36/mortality.json",
+            "ai/evaluation/v5/site_transfer.json"
           ],
           "verified": "Grouped logistic comparison only. Delta AUROC .078, no follow-up",
           "next_action": "Measure ablation and feature stability on identical grouped development splits"
@@ -1157,7 +1173,8 @@
           "status": "PARTIAL",
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 54",
           "evidence": [
-            "ai/evaluation/v38/reliability.json"
+            "ai/evaluation/v38/reliability.json",
+            "ai/evaluation/v5/site_transfer.json"
           ],
           "verified": "Coverage .867. Six out-of-range profiles. 32 positives withheld",
           "next_action": "Measure ablation and feature stability on identical grouped development splits"
@@ -1250,30 +1267,35 @@
       ],
       "priority": 2,
       "category": "B",
-      "status": "PARTIAL",
+      "status": "EXPERIMENT_COMPLETE",
       "implementation": [
-        "scripts/v5_study.py"
+        "scripts/v5_study.py",
+        "scripts/v5_grouped_stack.py"
       ],
       "tests": [
-        "backend/tests/test_v5_methods.py"
+        "backend/tests/test_v5_methods.py",
+        "scripts/test_v5_grouped_stack.py"
       ],
-      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "commit": "ee5d878",
       "records": [
         {
           "phase": "4.32",
           "objective": "ADVANCED TABULAR TRAINING",
           "previous": "PARTIAL",
-          "status": "PARTIAL",
+          "status": "EXPERIMENT_COMPLETE",
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 32",
           "evidence": [
-            "ai/evaluation/v36/mortality.json"
+            "ai/evaluation/v36/mortality.json",
+            "ai/evaluation/v5/grouped_stack.json",
+            "docs/V5_DEVELOPMENT_REPLAY.md",
+            "docs/V5_REMAINING_EXTERNAL_REQUIREMENTS.md"
           ],
-          "verified": "Grouped logistic comparison only. Delta AUROC .078, no follow-up",
-          "next_action": "Compare suitable learners with paired development uncertainty"
+          "verified": "Grouped CKD and liver stack and site-held-out coronary alternatives executed with original screens. No promotion.",
+          "next_action": null
         }
       ],
-      "dependency": "Development evaluation",
-      "next_action": "Compare suitable learners with paired development uncertainty"
+      "dependency": null,
+      "next_action": null
     },
     {
       "id": "signal",
@@ -1391,30 +1413,35 @@
       ],
       "priority": 2,
       "category": "B",
-      "status": "PARTIAL",
+      "status": "EXPERIMENT_COMPLETE",
       "implementation": [
-        "scripts/v5_study.py"
+        "scripts/v5_study.py",
+        "scripts/v5_grouped_stack.py"
       ],
       "tests": [
-        "backend/tests/test_v5_methods.py"
+        "backend/tests/test_v5_methods.py",
+        "scripts/test_v5_grouped_stack.py"
       ],
-      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "commit": "ee5d878",
       "records": [
         {
           "phase": "4.37",
           "objective": "ENSEMBLE LEARNING",
           "previous": "BLOCKED",
-          "status": "PARTIAL",
+          "status": "EXPERIMENT_COMPLETE",
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 37",
           "evidence": [
-            "ai/evaluation/v36/mortality.json"
+            "ai/evaluation/v36/mortality.json",
+            "ai/evaluation/v5/grouped_stack.json",
+            "docs/V5_DEVELOPMENT_REPLAY.md",
+            "docs/V5_REMAINING_EXTERNAL_REQUIREMENTS.md"
           ],
-          "verified": "No new eligible evaluation for this objective. Separate development endpoint. No new independent cohorts",
-          "next_action": "Construct grouped out-of-fold meta-features and measure base error correlation"
+          "verified": "Grouped out-of-fold stack compared with logistic baseline and paired error intervals. Both stack candidates rejected.",
+          "next_action": null
         }
       ],
-      "dependency": "Development evaluation",
-      "next_action": "Construct grouped out-of-fold meta-features and measure base error correlation"
+      "dependency": null,
+      "next_action": null
     },
     {
       "id": "calibration",
@@ -1517,6 +1544,7 @@
       "status": "PARTIAL",
       "implementation": [
         "backend/app/twin_simulation.py",
+        "backend/app/twin_journal_api.py",
         "backend/app/twin_multidisease.py",
         "backend/app/research_longitudinal.py"
       ],
@@ -1525,7 +1553,7 @@
         "backend/tests/test_v41_engineering.py",
         "backend/tests/test_v5_twin_replay.py"
       ],
-      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "commit": "37dc9e8",
       "records": [
         {
           "phase": "4.40",
@@ -1534,7 +1562,8 @@
           "status": "PARTIAL",
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 40",
           "evidence": [
-            "ai/evaluation/v37/forecast.json"
+            "ai/evaluation/v37/forecast.json",
+            "docs/V5_COMPLETION_LOG.md"
           ],
           "verified": "Median increment loses at all four horizons. State checks passed",
           "next_action": "Verify identity and provenance propagation across all event types"
@@ -1546,7 +1575,8 @@
           "status": "PARTIAL",
           "acceptance": "verify cross-modality identity against linked encounters",
           "evidence": [
-            "docs/V5_DIGITAL_TWIN.md"
+            "docs/V5_DIGITAL_TWIN.md",
+            "docs/V5_COMPLETION_LOG.md"
           ],
           "verified": "Scoped snapshots",
           "next_action": "Verify identity and provenance propagation across all event types"
@@ -1604,14 +1634,16 @@
       "status": "ENGINEERING_COMPLETE",
       "implementation": [
         "backend/app/twin_replay.py",
+        "backend/app/twin_journal_api.py",
         "backend/app/twin_multidisease.py",
         "backend/app/research_longitudinal.py"
       ],
       "tests": [
+        "backend/tests/test_twin_simulation.py",
         "backend/tests/test_v41_engineering.py",
         "backend/tests/test_v5_twin_replay.py"
       ],
-      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "commit": "37dc9e8",
       "records": [
         {
           "phase": "4.42",
@@ -1621,6 +1653,7 @@
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 42",
           "evidence": [
             "ai/evaluation/v37/forecast.json",
+            "docs/V5_COMPLETION_LOG.md",
             "docs/V5_DEVELOPMENT_REPLAY.md",
             "docs/V5_REMAINING_EXTERNAL_REQUIREMENTS.md"
           ],
@@ -1634,7 +1667,8 @@
           "status": "ENGINEERING_COMPLETE",
           "acceptance": "verify concurrent ingestion",
           "evidence": [
-            "docs/V5_DEVELOPMENT_REPLAY.md"
+            "docs/V5_DEVELOPMENT_REPLAY.md",
+            "docs/V5_COMPLETION_LOG.md"
           ],
           "verified": "Verified time-scoped corrections and concurrent ingestion in a process-local synthetic encounter buffer",
           "next_action": null
@@ -1742,12 +1776,14 @@
       "category": "H",
       "status": "PARTIAL",
       "implementation": [
-        "scripts/v5_twin_learning.py"
+        "scripts/v5_twin_learning.py",
+        "scripts/v5_forecast_adaptive.py"
       ],
       "tests": [
-        "backend/tests/test_v5_development_review.py"
+        "backend/tests/test_v5_development_review.py",
+        "backend/tests/test_v5_forecast_adaptive.py"
       ],
-      "commit": "008429acca7eff097945ee8d95b4ebc6124ce873",
+      "commit": "206746f",
       "records": [
         {
           "phase": "4.45",
@@ -1757,6 +1793,7 @@
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 45",
           "evidence": [
             "ai/evaluation/v37/forecast.json",
+            "ai/evaluation/v5/forecast_adaptive.json",
             "ai/evaluation/v5/forecast_stress.json"
           ],
           "verified": "Median increment loses at all four horizons. State checks passed",
@@ -1770,6 +1807,7 @@
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 52",
           "evidence": [
             "ai/evaluation/v37/forecast.json",
+            "ai/evaluation/v5/forecast_adaptive.json",
             "ai/evaluation/v5/forecast_stress.json"
           ],
           "verified": "Median increment loses at all four horizons. State checks passed",
@@ -1783,6 +1821,7 @@
           "acceptance": "beat persistence with calibrated coverage",
           "evidence": [
             "ai/evaluation/v5/experiment_results.json",
+            "ai/evaluation/v5/forecast_adaptive.json",
             "ai/evaluation/v5/forecast_stress.json",
             "ai/evaluation/v5/twin_recovery.json"
           ],
@@ -2354,12 +2393,14 @@
       "category": "A",
       "status": "PARTIAL",
       "implementation": [
-        "backend/app/research_routes.py"
+        "backend/app/research_routes.py",
+        "backend/app/main.py"
       ],
       "tests": [
+        "backend/tests/test_api.py",
         "backend/tests/test_v5_service.py"
       ],
-      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "commit": "33e7b0e",
       "records": [
         {
           "phase": "4.64",
@@ -2368,7 +2409,8 @@
           "status": "PARTIAL",
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 64",
           "evidence": [
-            "docs/V4_TEST_RESULTS.md"
+            "docs/V4_TEST_RESULTS.md",
+            "docs/V5_COMPLETION_LOG.md"
           ],
           "verified": "59 passed, 1 skipped. Optional 13 passed. Six browser passes",
           "next_action": "Exercise malformed outputs and unsupported combinations across adapters"
@@ -2380,7 +2422,8 @@
           "status": "PARTIAL",
           "acceptance": "broader payload fuzzing",
           "evidence": [
-            "ai/evaluation/v5/test_summary.json"
+            "ai/evaluation/v5/test_summary.json",
+            "docs/V5_COMPLETION_LOG.md"
           ],
           "verified": "Nested JSON and timestamp tests",
           "next_action": "Exercise malformed outputs and unsupported combinations across adapters"
@@ -2401,12 +2444,14 @@
       "category": "A",
       "status": "PARTIAL",
       "implementation": [
-        "scripts/v5_evidence.py"
+        "scripts/v5_evidence.py",
+        "scripts/v5_candidate.py"
       ],
       "tests": [
-        "backend/tests/test_v4_research.py"
+        "backend/tests/test_v4_research.py",
+        "backend/tests/test_v5_offline_paths.py"
       ],
-      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "commit": "3d54da7",
       "records": [
         {
           "phase": "4.66",
@@ -2415,7 +2460,8 @@
           "status": "ENGINEERING_COMPLETE",
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 66",
           "evidence": [
-            "ai/evaluation/v39/development.json"
+            "ai/evaluation/v39/development.json",
+            "docs/V5_COMPLETION_LOG.md"
           ],
           "verified": "Line-normalized evidence check and clean offline synthetic run passed",
           "next_action": null
@@ -2427,7 +2473,8 @@
           "status": "PARTIAL",
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 67",
           "evidence": [
-            "ai/evaluation/v39/development.json"
+            "ai/evaluation/v39/development.json",
+            "docs/V5_COMPLETION_LOG.md"
           ],
           "verified": "Line-normalized evidence check and clean offline synthetic run passed",
           "next_action": "Replace machine-specific private paths and verify relocatable replay"
@@ -2439,7 +2486,8 @@
           "status": "PARTIAL",
           "acceptance": "portable private replay paths",
           "evidence": [
-            "ai/evaluation/v5/experiment_results.json"
+            "ai/evaluation/v5/experiment_results.json",
+            "docs/V5_COMPLETION_LOG.md"
           ],
           "verified": "Locked protocol and write-once summaries",
           "next_action": "Replace machine-specific private paths and verify relocatable replay"
@@ -2451,7 +2499,8 @@
           "status": "PARTIAL",
           "acceptance": "remove machine-specific research paths",
           "evidence": [
-            "ai/evaluation/v5/test_summary.json"
+            "ai/evaluation/v5/test_summary.json",
+            "docs/V5_COMPLETION_LOG.md"
           ],
           "verified": "Reproducible aggregate checks",
           "next_action": "Replace machine-specific private paths and verify relocatable replay"
@@ -2678,12 +2727,14 @@
       "category": "A",
       "status": "PARTIAL",
       "implementation": [
-        "backend/app/research_routes.py"
+        "backend/app/research_routes.py",
+        "backend/app/twin_journal_api.py"
       ],
       "tests": [
-        "backend/tests/test_v5_service.py"
+        "backend/tests/test_v5_service.py",
+        "backend/tests/test_v5_twin_replay.py"
       ],
-      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "commit": "37dc9e8",
       "records": [
         {
           "phase": "4.74",
@@ -2692,7 +2743,8 @@
           "status": "PARTIAL",
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 74",
           "evidence": [
-            "docs/V4_TEST_RESULTS.md"
+            "docs/V4_TEST_RESULTS.md",
+            "docs/V5_COMPLETION_LOG.md"
           ],
           "verified": "59 passed, 1 skipped. Optional 13 passed. Six browser passes",
           "next_action": "Exercise worker exhaustion, restart and scope rejection across workspace routes"
@@ -2704,7 +2756,8 @@
           "status": "PARTIAL",
           "acceptance": "broader fault injection",
           "evidence": [
-            "ai/evaluation/v5/test_summary.json"
+            "ai/evaluation/v5/test_summary.json",
+            "docs/V5_COMPLETION_LOG.md"
           ],
           "verified": "Nested worker reply fails closed",
           "next_action": "Exercise worker exhaustion, restart and scope rejection across workspace routes"
@@ -2716,7 +2769,8 @@
           "status": "PARTIAL",
           "acceptance": "prolonged worker failure tests",
           "evidence": [
-            "ai/evaluation/v5/test_summary.json"
+            "ai/evaluation/v5/test_summary.json",
+            "docs/V5_COMPLETION_LOG.md"
           ],
           "verified": "Malformed response handling tested",
           "next_action": "Exercise worker exhaustion, restart and scope rejection across workspace routes"
@@ -2728,7 +2782,8 @@
           "status": "PARTIAL",
           "acceptance": "verify all workspace routes",
           "evidence": [
-            "ai/evaluation/v5/test_summary.json"
+            "ai/evaluation/v5/test_summary.json",
+            "docs/V5_COMPLETION_LOG.md"
           ],
           "verified": "Scoped research API tested",
           "next_action": "Exercise worker exhaustion, restart and scope rejection across workspace routes"
@@ -3121,12 +3176,14 @@
       "category": "A",
       "status": "PARTIAL",
       "implementation": [
-        ".github/workflows/ci.yml"
+        ".github/workflows/ci.yml",
+        "frontend/app/twin-simulator.tsx"
       ],
       "tests": [
-        "frontend/e2e/research.spec.ts"
+        "frontend/e2e/research.spec.ts",
+        "frontend/e2e/twin.spec.ts"
       ],
-      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "commit": "a7c0370",
       "records": [
         {
           "phase": "4.87",
@@ -3135,7 +3192,8 @@
           "status": "PARTIAL",
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 87",
           "evidence": [
-            "docs/V4_TEST_RESULTS.md"
+            "docs/V4_TEST_RESULTS.md",
+            "docs/V5_COMPLETION_LOG.md"
           ],
           "verified": "59 passed, 1 skipped. Optional 13 passed. Six browser passes",
           "next_action": "Exercise remaining authenticated scenarios and full guided synthetic demo"
@@ -3147,7 +3205,8 @@
           "status": "PARTIAL",
           "acceptance": "complete remaining authenticated scenarios",
           "evidence": [
-            "docs/V5_INSTALLATION.md"
+            "docs/V5_INSTALLATION.md",
+            "docs/V5_COMPLETION_LOG.md"
           ],
           "verified": "Demo and hosted authenticated subset passed",
           "next_action": "Exercise remaining authenticated scenarios and full guided synthetic demo"
@@ -3159,7 +3218,8 @@
           "status": "PARTIAL",
           "acceptance": "full guided workflow verification",
           "evidence": [
-            "docs/V5_INSTALLATION.md"
+            "docs/V5_INSTALLATION.md",
+            "docs/V5_COMPLETION_LOG.md"
           ],
           "verified": "Two demo health checks",
           "next_action": "Exercise remaining authenticated scenarios and full guided synthetic demo"
@@ -3286,12 +3346,14 @@
       "category": "A",
       "status": "PARTIAL",
       "implementation": [
-        ".github/workflows/ci.yml"
+        ".github/workflows/ci.yml",
+        "frontend/app/twin-simulator.tsx"
       ],
       "tests": [
-        "frontend/e2e/research.spec.ts"
+        "frontend/e2e/research.spec.ts",
+        "frontend/e2e/twin.spec.ts"
       ],
-      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "commit": "a7c0370",
       "records": [
         {
           "phase": "5.56",
@@ -3300,7 +3362,8 @@
           "status": "PARTIAL",
           "acceptance": "audit unsupported UI entry points",
           "evidence": [
-            "docs/V5_SECURITY_AND_RELIABILITY.md"
+            "docs/V5_SECURITY_AND_RELIABILITY.md",
+            "docs/V5_COMPLETION_LOG.md"
           ],
           "verified": "Disabled paths preserved",
           "next_action": "Inspect all entry points for unavailable capabilities and enforce disabled states"

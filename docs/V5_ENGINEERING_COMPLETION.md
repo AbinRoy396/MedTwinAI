@@ -9,3 +9,7 @@ Open work includes optional environment portability, broader route fault testing
 ## Follow-up at 358648d
 
 The ASGI catalogue benchmark issued 500 requests per concurrency level without model files, using a stub for authentication. At 1, 4 and 8 workers, p95 latency fell from 9.86/38.66/94.44 to 5.20/21.32/42.91 ms. Compare catalogue_load.json and catalogue_cached.json. Single runs include host load effects. Only schema metadata is cached. Native execution stays serialized. Tests exercise lock contention, restart after malformed replies and isolation of returned metadata. See [audit](V5_FINAL_COMPLETION_AUDIT.md).
+
+## Five-batch follow-up
+
+Release adapters check fitted binary labels, numeric thresholds, probability shapes, sums and bounds. The supported public predictors and research worker share distribution validation. Static registry provenance now includes artifact filenames and dataset digests. The original three medication restrictions remain. The twin journal adds authenticated research encounter creation and replay. Portable offline refits preserve old defaults and use exclusive output creation. Full application workflow and source exposure checks still have open criteria in the completion register.

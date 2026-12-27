@@ -23,3 +23,11 @@ On exposed sepsis stays the trailing vote reduced alerts from 994 to 925 (1.87 t
 The logistic diabetes refit at the original digest reproduced all 576 development decision scores after preprocessing flattening. Linear SHAP log odds reconstructed to maximum error 8.89e-16, with identical repeat contributions. Alternate-row background changed the leading feature on 19 profiles. These contributions depend on the reference population and ignore dependence between predictors. No independent score. [Refit results](../ai/evaluation/v5/refit_explanation.json).
 
 Medication 12 and 14 mapped probabilities on three numerical fixtures each, while 13 lacked minor severity. The combined system stays withheld. Historical technical statuses describe the original contracts. See [stress and attribution](V5_ATTRIBUTION.md) and [all original results](V5_FINAL_COMPLETION_AUDIT.md).
+
+## New development experiments
+
+[Coronary site holdout](V5_SITE_TRANSFER.md) compared four versus seven features using inner site separation, profile exclusion and tree explanations. Selected sensitivity/specificity by site were .612/.860 Cleveland, .736/.851 Hungarian, .800/.625 Switzerland and .772/.471 VA. None passed all gates.
+
+[Grouped renal/liver stacking](V5_GROUPED_STACK.md) compared logistic and Extra Trees via a logistic meta-model. Renal Brier fell from .13564 to .11185 (paired interval for change -.0366 to -.0119). False negatives increased from 29 to 33 while false positives fell from 24 to six. Liver false negatives went from 68 to 70 and false positives from 40 to 38. Reject both. No new scores for the original artifacts and no independent pass.
+
+The live explanation route now uses complete supported feature contracts and identifies the actual reference-substitution method. Arbitrary partial feature sets cannot select the archived synthetic estimator. The tree Shapley study is offline and uses exposed probes only.

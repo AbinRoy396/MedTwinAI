@@ -99,6 +99,8 @@ FILES = {
 }
 
 RECOVERED = {
+    "4.32": "Grouped CKD and liver stack and site-held-out coronary alternatives executed with original screens. No promotion.",
+    "4.37": "Grouped out-of-fold stack compared with logistic baseline and paired error intervals. Both stack candidates rejected.",
     "5.32": "Exact refit log odds reconstructed for 576 development profiles. Leading feature changed for 19 under alternate background.",
     "4.41": "Temporal cutoffs, feature windows, ordering and gaps verified.",
     "4.42": "Concurrent offline corrections and withdrawals replay deterministically under authorization.",
@@ -135,6 +137,25 @@ def build():
         implementation, test = FILES[suite]
         files = [implementation]
         tests = [test]
+        followups = {
+            "inventory": ("scripts/v5_evidence.py", "backend/tests/test_v5_release_contracts.py", "ai/evaluation/v5/model_registry.json", "d880820"),
+            "registry": ("ai/research_binary_contract.py", "backend/tests/test_v5_release_contracts.py", "ai/evaluation/v5/model_registry.json", "c38efc3"),
+            "safety": ("backend/app/main.py", "backend/tests/test_api.py", "docs/V5_COMPLETION_LOG.md", "33e7b0e"),
+            "api": ("backend/app/twin_journal_api.py", "backend/tests/test_v5_twin_replay.py", "docs/V5_COMPLETION_LOG.md", "37dc9e8"),
+            "updates": ("backend/app/twin_journal_api.py", "backend/tests/test_twin_simulation.py", "docs/V5_COMPLETION_LOG.md", "37dc9e8"),
+            "state": ("backend/app/twin_journal_api.py", "backend/tests/test_twin_simulation.py", "docs/V5_COMPLETION_LOG.md", "37dc9e8"),
+            "features": ("scripts/v5_site_transfer.py", "scripts/test_v5_site_transfer.py", "ai/evaluation/v5/site_transfer.json", "8130f90"),
+            "tabular": ("scripts/v5_grouped_stack.py", "scripts/test_v5_grouped_stack.py", "ai/evaluation/v5/grouped_stack.json", "ee5d878"),
+            "ensemble": ("scripts/v5_grouped_stack.py", "scripts/test_v5_grouped_stack.py", "ai/evaluation/v5/grouped_stack.json", "ee5d878"),
+            "forecast": ("scripts/v5_forecast_adaptive.py", "backend/tests/test_v5_forecast_adaptive.py", "ai/evaluation/v5/forecast_adaptive.json", "206746f"),
+            "tracking": ("scripts/v5_candidate.py", "backend/tests/test_v5_offline_paths.py", "docs/V5_COMPLETION_LOG.md", "3d54da7"),
+            "software": ("frontend/app/twin-simulator.tsx", "frontend/e2e/twin.spec.ts", "docs/V5_COMPLETION_LOG.md", "a7c0370"),
+            "ui": ("frontend/app/twin-simulator.tsx", "frontend/e2e/twin.spec.ts", "docs/V5_COMPLETION_LOG.md", "a7c0370"),
+        }
+        if key in followups:
+            implementation2, test2, evidence2, _ = followups[key]
+            files.append(implementation2)
+            tests.append(test2)
         if key == "shap":
             files += ["scripts/v5_refit_check.py"]
         if suite in ("replay", "twin"):
@@ -148,6 +169,8 @@ def build():
             historical = ref.startswith("4.")
             done = r["status"] == "COMPLETED" or ref in RECOVERED
             evidence = list(r["evidence"]) if historical else [r["evidence"]]
+            if key in followups:
+                evidence.append(followups[key][2])
             if ref == "5.32":
                 evidence.append("ai/evaluation/v5/refit_explanation.json")
             if key == "forecast":
@@ -160,7 +183,7 @@ def build():
             state = STATES.get(category, "PARTIAL")
             if done and category != "F":
                 state = ("EXPERIMENT_COMPLETE" if ref in {
-                    "4.29", "4.31", "4.39", "4.45", "4.52", "4.55", "4.56", "4.59", "4.61",
+                    "4.29", "4.31", "4.32", "4.37", "4.39", "4.45", "4.52", "4.55", "4.56", "4.59", "4.61",
                     "4.71", "4.79", "5.35"} else "ENGINEERING_COMPLETE")
             # The negative result closes the trial, not the original coverage target.
             if category == "H" and not done:
@@ -174,7 +197,7 @@ def build():
         status = (pending or records)[0]["status"]
         work.append(dict(id=key, phases=refs, priority=1 if category == "A" else 2 if category in "BC" else 3,
                          category=category, status=status, implementation=files, tests=sorted(set(tests)),
-                         commit="008429acca7eff097945ee8d95b4ebc6124ce873" if key in ("shap", "forecast", "attribution") else BASE,
+                         commit=followups[key][3] if key in followups else "008429acca7eff097945ee8d95b4ebc6124ce873" if key in ("shap", "attribution") else BASE,
                          records=records, dependency=DEPENDENCY[category] if pending else None,
                          next_action=action if pending else None))
     if sorted(covered) != sorted(source) or len(source) != 150:

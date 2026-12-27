@@ -32,3 +32,9 @@ Days | Method | MAE | RMSE | Bias | Radius | Coverage
 Migration 019 stores scoped revisions with server acceptance time and optimistic version checks. The service requires an encounter ownership resolver. No public write route. Baselines now include median absolute deviation, bounds, prior slope and irregular observation rates. Scenario changes are descriptive.
 
 [Stress results](../ai/evaluation/v5/forecast_stress.json) use 2,800 training and 1,400 calibration profiles, then 500 new profiles per family. Seeds 811–814. Noisy shift was excluded from training and calibration. All predictors see only days through zero. Median of five and Extra Trees reduced aggregate MAE at every horizon. All methods missed nominal 90% coverage on some horizons. No runtime change.
+
+## Authenticated research encounter workflow
+
+Migration 020 binds server-issued research encounter UUIDs to patient ownership. Users with active clinician sessions and relevant patient grants can create a research stream, append observations, correct or withdraw a reading, retry the same request and reconstruct an accepted-time snapshot. Mutations are audited in the same transaction. The dashboard exposes UUID-based reopen and historical replay. Research streams do not amend live clinical records. Local browser fixtures test conflict handling. The API tests independently exercise the server contract.
+
+The [adaptive interval study](V5_FORECAST_ADAPTIVE.md) compares fresh 3,200 point-training, 1,600 scale-training, 1,600 calibration and 5,000 evaluation profiles. Under novelty withholding the available fraction is 83.7%. Coverage was 87.4%, 88.5%, 87.1%, 87.5% and 86.3% from seven to 180 days. The required 90% gate failed. No runtime candidate promoted.

@@ -82,6 +82,8 @@ jobs:
         run: docker compose exec -T backend python -m scripts.evaluate_renal_review
       - name: Exercise synthetic rolling forecasts
         run: docker compose exec -T backend python -m scripts.evaluate_twin
+      - name: Exercise grouped development split and attribution contracts
+        run: docker compose exec -T backend python -m unittest scripts.test_v5_site_transfer scripts.test_v5_grouped_stack
       - run: npm run test:e2e --prefix frontend
         env:
           MEDTWIN_RESTART_COMPOSE: "1"

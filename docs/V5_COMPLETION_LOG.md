@@ -28,3 +28,26 @@ python -m scripts.v5_evidence
 ~~~
 
 For GPU paths see [attribution replay](V5_ATTRIBUTION.md). For startup see [installation](V5_INSTALLATION.md). The owner reported 9,130 verified VinDr entries. No restricted files were opened or downloaded in this execution. The existing pneumonia gate remains 139 eligible positives.
+
+## Five-batch follow-up from 1e28cdb
+
+Batch | Implementation and evidence | Status
+--- | --- | ---
+1 | 37dc9e8 authenticates research encounters and persists revisions, a7c0370 connects controls and replay. 206746f tests noise-aware intervals. | Functional synthetic and scoped SQLite verification, uncertainty objective remains open
+2 | c38efc3 checks served binary output contracts; 8130f90 and ee5d878 compare coronary and grouped renal/liver procedures; d880820 expands original registry provenance. | Negative development results, no new independent score
+3 | 8130f90 exact tree reference explanations, 33e7b0e restricts live explanation to the served contract. | Selected families only
+4 | Local regression, source checksum checks and two browser fixtures. | See test summary
+5 | a04f10d demo preflight, 3d54da7 portable write-once offline utilities. | Clean native startup passed, Windows Docker absent
+
+Current register contains all 67 items and 150 source phases, including 52 still open. Nine previously recovered rows remain credited. Two additional development phases, 4.32 and 4.37, completed their trial objectives. Scientific decisions unchanged.
+
+Commands for portable reproduction, using existing eligible public source files and fresh destinations:
+
+~~~powershell
+python -m scripts.v5_source --archive $PublicArchive --receipt $NewReceipt --offline
+python -m scripts.v5_candidate --artifact $PrivateCandidate --receipt $NewReceipt --study $Study --source $PublicSource
+python -m scripts.v5_refit_check $PrivateCandidate --source $PublicSource
+python -m unittest scripts.test_v5_site_transfer scripts.test_v5_grouped_stack
+~~~
+
+Read [site transfer](V5_SITE_TRANSFER.md), [grouped stack](V5_GROUPED_STACK.md), [forecast uncertainty](V5_FORECAST_ADAPTIVE.md) and [test summary](V5_TEST_RESULTS.md).

@@ -36,11 +36,9 @@ ecg | 4.26, 5.21 | D | Recover training exclusions and five independent label de
 training | 4.27, 4.65, 5.9 | A | Generalize fold-local transformations and selection across remaining endpoints
 features | 4.28, 4.54 | B | Measure ablation and feature stability on identical grouped development splits
 cost | 4.30 | B | Estimate class-specific error costs at prespecified thresholds
-tabular | 4.32 | B | Compare suitable learners with paired development uncertainty
 signal | 4.33, 5.20 | D | Test known recording devices and lead order on independent subjects
 transfer | 4.34 | D | Verify compatible pretrained image weights and a disjoint acquisition site
 survival | 4.36 | D | Obtain censoring and event times before fitting time-to-event models
-ensemble | 4.37 | B | Construct grouped out-of-fold meta-features and measure base error correlation
 calibration | 4.38, 4.58, 5.33 | D | Validate frozen probabilities against new labels with reliability intervals
 state | 4.40, 5.23 | A | Verify identity and provenance propagation across all event types
 forecast | 5.26 | H | Evaluate shift and uncertainty jointly before runtime promotion

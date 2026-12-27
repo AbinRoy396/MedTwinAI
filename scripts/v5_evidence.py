@@ -92,6 +92,7 @@ def compile_results():
             and refit["max_error"]<1e-9 and refit["n"]==576,"refit replay")
     return dict(tabular=results,candidate=read("candidate"),forecast=read("forecast"),
                 completion={k:read(k) for k in ("forecast_stress","refit_explanation","attribution","medication_replay")},
+                five_batches={k:read(k) for k in ("forecast_adaptive","site_transfer","grouped_stack")},
                 alert_policy={k:v for k,v in read("sepsis").items() if k!="hourly"},
                 stress={k:read("stress")[k]["flips"] for k in ("cxr_gamma2","ecg_channel_swap")})
 

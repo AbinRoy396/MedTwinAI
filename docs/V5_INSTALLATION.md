@@ -27,3 +27,7 @@ Workspace validates Compose, waits for db, runs migrations and starts services. 
 ## Revision history
 
 Workspace migration 019 adds the twin revision journal. Apply migrations through Workspace mode before testing the journal. Demo uses temporary storage. For the benchmark and experiment commands see [completion log](V5_COMPLETION_LOG.md).
+
+## Encounter journal update
+
+Workspace mode applies migration 020 for research encounter ownership. Native Demo mode has dependency preflight and explicit occupied-port errors. Journal use requires authenticated persistent storage and the required patient grants. The clean native startup health check passed. Windows Docker Desktop remains unavailable on the evaluation host.

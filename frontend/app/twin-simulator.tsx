@@ -188,6 +188,122 @@ function Comparison({run}:{run:Run}){
   </div>;
 }
 
+type JournalView={revision:number;method_version:string;output:Run["output"]};
+const journalId=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function ResearchJournal({patientId}:{patientId:string}){
+  const url=apiUrl+"/digital-twin/"+encodeURIComponent(patientId)+"/experimental-encounters";
+  const [id,setId]=useState("");
+  const [indicator,setIndicator]=useState("egfr");
+  const [expected,setExpected]=useState<number>();
+  const [view,setView]=useState<JournalView>();
+  const [error,setError]=useState("");
+  const [pending,setPending]=useState(false);
+  const [withdraw,setWithdraw]=useState(false);
+  const request=useRef<AbortController|null>(null);
+  const retry=useRef<{key:string;body:string}|null>(null);
+  const unit=indicators.find(([key])=>key===indicator)![2];
+  useEffect(()=>()=>request.current?.abort(),[]);
+  function reset(next:string){
+    setId(next);setExpected(undefined);setView(undefined);setError("");setWithdraw(false);
+    retry.current=null;
+  }
+  async function send(action:"create"|"replay"|"write",data?:FormData){
+    if(request.current)return;
+    const controller=new AbortController();
+    request.current=controller;
+    setPending(true);setError("");setView(undefined);
+    try{
+      let endpoint=url, body:string;
+      const now=new Date().toISOString();
+      const cutoff=data?.get("cutoff");
+      if(action==="replay"){
+        endpoint+="/"+id+"/snapshot";
+        body=JSON.stringify({cutoff:cutoff?cutoff+"Z":now,settings:{indicator}});
+      }else{
+        const change=action==="write"?{
+          expected,indicator,unit,source:data?.get("source"),reference:data?.get("reference"),
+          measured:data?.get("measured")+"Z",value:withdraw?null:Number(data?.get("value"))
+        }:null;
+        if(change)endpoint+="/"+id+"/revisions";
+        // Repeat the exact request after a lost response, including recording time.
+        const key=JSON.stringify([endpoint,change]);
+        if(retry.current?.key!==key){
+          retry.current={key,body:JSON.stringify({request_id:crypto.randomUUID(),...(change&&{...change,recorded:now})})};
+        }
+        body=retry.current.body;
+      }
+      const response=await apiFetch(endpoint,{method:"POST",body,signal:controller.signal,headers:{"Content-Type":"application/json"}});
+      if(controller.signal.aborted)return;
+      if(!response.ok){
+        if([403,404,409,401].includes(response.status))setExpected(undefined);
+        setError(response.status===409?"Revision conflict. Review the latest readings and check the reference before trying again.":
+          response.status===422?"Check the dates, value, unit and reference. Dates cannot be in the future.":
+          "Journal unavailable. Check the encounter ID and access permissions.");
+        return;
+      }
+      const result=await response.json();
+      if(controller.signal.aborted)return;
+      if(action==="create"){
+        if(!journalId.test(result.encounter_id))throw Error();
+        reset(result.encounter_id);setExpected(0);
+      }else if(action==="replay"){
+        setView(result);
+        setExpected(cutoff?undefined:result.revision);
+      }else{
+        setExpected(result.revision);setWithdraw(false);retry.current=null;
+      }
+    }catch{
+      if(!controller.signal.aborted)setError("Response unavailable. Retry the same request or review the latest readings before editing.");
+    }finally{
+      request.current=null;
+      if(!controller.signal.aborted)setPending(false);
+    }
+  }
+  const output=view?.output;
+  return <details className="rounded-xl border border-slate-700 p-3">
+    <summary className="cursor-pointer text-cyan-200">Research measurement journal</summary>
+    <p className="my-2">Entries are stored separately from the clinical chart. A research encounter groups these readings only. Keep its ID privately to reopen it.</p>
+    <fieldset disabled={pending} className="min-w-0 space-y-3">
+      <button type="button" className={control} onClick={()=>void send("create")}>Create research encounter</button>
+      <label className="grid gap-1">Research encounter ID
+        <input className={control+" min-w-0"} autoComplete="off" value={id} onChange={e=>reset(e.target.value.trim())}/></label>
+      {journalId.test(id)&&<>
+        <label className="grid gap-1">Journal measurement
+          <select className={control+" min-w-0 w-full"} value={indicator} onChange={e=>{setIndicator(e.target.value);setView(undefined);setWithdraw(false);}}>
+            {indicators.map(([key,label])=><option key={key} value={key}>{label}</option>)}
+          </select></label>
+        <button type="button" className={control} onClick={()=>void send("replay")}>Review latest readings</button>
+        <form className="grid gap-2" onSubmit={e=>{e.preventDefault();void send("replay",new FormData(e.currentTarget));}}>
+          <label className="grid gap-1">Historical cutoff (UTC)<input type="datetime-local" step="1" className={control+" min-w-0 w-full"} name="cutoff" required/></label>
+          <button className={control}>Replay at cutoff</button>
+        </form>
+        {expected!=null&&<form className="grid gap-2" key={id+indicator+expected} autoComplete="off" onSubmit={e=>{e.preventDefault();void send("write",new FormData(e.currentTarget));}}>
+          <p role="status">Current revision {expected}</p>
+          <p>Use the same source and reference for a correction or withdrawal. Use a new reference for a new reading. Earlier revisions stay available.</p>
+          <label className="grid gap-1">Measurement source<input name="source" className={control+" min-w-0"} required maxLength={100}/></label>
+          <label className="grid gap-1">Reading reference<input name="reference" className={control+" min-w-0"} required maxLength={100}/></label>
+          <label className="grid gap-1">Measurement time (UTC)<input type="datetime-local" step="1" name="measured" className={control+" min-w-0 w-full"} required/></label>
+          <label><input type="checkbox" checked={withdraw} onChange={e=>setWithdraw(e.target.checked)}/> Withdraw this reference</label>
+          {!withdraw&&<label className="grid gap-1">Recorded value ({unit})<input name="value" type="number" step="any" className={control+" min-w-0"} required/></label>}
+          <button className={control}>{withdraw?"Confirm withdrawal":"Add or correct reading"}</button>
+        </form>}
+      </>}
+    </fieldset>
+    {error&&<p role="alert" className="text-amber-200">{error}</p>}
+    {pending&&<p role="status">Updating journal…</p>}
+    {view&&output&&<section aria-label="Journal replay" className="mt-3 space-y-2 break-words">
+      <h4>Research revision {view.revision} · {output.history.length} readings</h4>
+      <p>Through {output.evidence?.cutoff}. Review latest readings before editing a historical snapshot.</p>
+      <ol className="max-h-48 overflow-auto">{output.history.map((h,i)=><li key={i}>{h.measured_at} · {h.value} {output.unit}</li>)}</ol>
+      {output.evidence?.personal_baseline&&<p>Prior mean {+output.evidence.personal_baseline.prior_mean.toFixed(3)} {output.unit}</p>}
+      {output.reason?<p>Projection unavailable · {output.reason}</p>:<p>Projected trend with uncalibrated illustrative ranges</p>}
+      {output.baseline.points.map(p=><p key={p.date}>{p.date} · {p.estimate} {output.unit} ({p.illustrative_lower} – {p.illustrative_upper})</p>)}
+      <p>{output.disclaimer}</p>
+    </section>}
+  </details>;
+}
+
 export default function TwinSimulator({patientId,name}:{patientId:string;name?:string}){
   const url=apiUrl+"/digital-twin/"+encodeURIComponent(patientId)+"/experimental-simulation";
   const [indicator,setIndicator]=useState("egfr");
@@ -237,6 +353,7 @@ export default function TwinSimulator({patientId,name}:{patientId:string;name?:s
     <div className="mt-4 space-y-4">
       <p>Research only · {name || "Selected patient"} · Uses dated twin measurements. Each comparison saves a snapshot, including insufficient data.</p>
       <Anatomy/>
+      {open&&<ResearchJournal key={patientId} patientId={patientId}/>}
       <form onSubmit={e=>{e.preventDefault();const data=new FormData(e.currentTarget);
         void load("",{indicator,horizon_days:Number(data.get("days")),step_days:Number(data.get("step")),slope_multiplier:Number(data.get("factor"))});}}>
         <fieldset disabled={busy} className="grid gap-3 sm:grid-cols-2">

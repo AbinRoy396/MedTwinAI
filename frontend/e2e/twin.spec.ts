@@ -2,6 +2,60 @@ import {expect, test} from "@playwright/test";
 
 import AxeBuilder from "@axe-core/playwright";
 const sizes=[[320,568],[360,800],[390,844],[430,932],[768,1024],[1024,768],[1366,768],[1440,900],[1920,1080]];
+test("research journal preserves retry identity, distinguishes historical replay and handles conflicts", async ({page})=>{
+  const web=process.env.MEDTWIN_WEB_URL??"http://localhost:3000";
+  expect(["localhost","127.0.0.1"]).toContain(new URL(web).hostname);
+  const encounter="26d26da0-14cf-45cd-87ce-7dd61b00158a";
+  const writes:Record<string,unknown>[]=[];
+  await page.route("**/*",async route=>{
+    const req=route.request(),path=new URL(req.url()).pathname;
+    if(!["fetch","xhr"].includes(req.resourceType()))return route.continue();
+    const headers={"access-control-allow-origin":new URL(web).origin,"access-control-allow-credentials":"true"};
+    const answer=(json:unknown,status=200)=>route.fulfill({headers,json,status});
+    if(path==="/auth/session")return answer({enabled:true,user:{username:"demo",role:"clinician_reviewer"}});
+    if(path==="/patients")return answer([{patient_id:"safety-One",display_name:"Synthetic fixture",age:50}]);
+    if(path.endsWith("/experimental-simulation"))return answer([]);
+    if(path.endsWith("/experimental-encounters"))return answer({encounter_id:encounter,research_only:true});
+    if(path.endsWith(encounter+"/revisions")){
+      writes.push(req.postDataJSON());
+      if(writes.length===1)return route.abort();
+      return writes.length===2?answer({revision:1}):answer({},409);
+    }
+    if(path.endsWith(encounter+"/snapshot")){
+      const cutoff=req.postDataJSON().cutoff;
+      return answer({revision:1,output:{history:[{measured_at:"2025-01-01",value:80}],unit:"mL/min/1.73 m²",
+        reason:"Insufficient observations",evidence:{cutoff},baseline:{points:[]},disclaimer:"Research only"}});
+    }
+    return answer({},403);
+  });
+  await page.goto(web);
+  await page.getByRole("button",{name:"Review trends",exact:true}).click();
+  await page.getByText("Research measurement journal").click();
+  await page.getByRole("button",{name:"Create research encounter"}).click();
+  await expect(page.getByLabel("Research encounter ID")).toHaveValue(encounter);
+  async function identify(){
+    await page.getByLabel("Measurement source").fill("fixture");
+    await page.getByLabel("Reading reference").fill("r1");
+    await page.getByLabel("Measurement time (UTC)").fill("2025-01-01T00:00:00");
+  }
+  await identify();
+  await page.getByLabel(/Recorded value/).fill("80");
+  await page.getByRole("button",{name:"Add or correct reading"}).click();
+  await expect(page.getByText(/Response unavailable/)).toBeVisible();
+  await page.getByRole("button",{name:"Add or correct reading"}).click();
+  await expect(page.getByText("Current revision 1")).toBeVisible();
+  expect(writes[0]).toEqual(writes[1]);
+  await page.getByLabel("Historical cutoff (UTC)").fill("2025-01-02T00:00:00");
+  await page.getByRole("button",{name:"Replay at cutoff"}).click();
+  await expect(page.getByRole("region",{name:"Journal replay"})).toContainText("2025-01-02T00:00");
+  await expect(page.getByLabel("Reading reference")).toHaveCount(0);
+  await page.getByRole("button",{name:"Review latest readings"}).click();
+  await identify();
+  await page.getByLabel("Withdraw this reference").check();
+  await page.getByRole("button",{name:"Confirm withdrawal"}).click();
+  await expect(page.getByText(/Revision conflict/)).toBeVisible();
+  expect(writes[2]).toMatchObject({expected:1,value:null,reference:"r1"});
+});
 test("synthetic twin snapshot distinguishes measured history from uncalibrated scenarios", async ({page}) => {
   const web = process.env.MEDTWIN_WEB_URL ?? "http://localhost:3000";
   expect(["localhost","127.0.0.1"]).toContain(new URL(web).hostname);

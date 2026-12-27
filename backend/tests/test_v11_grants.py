@@ -58,6 +58,9 @@ def test_doctor_grants(monkeypatch):
         screening = f"/digital-twin/{pid}/experimental-medication-screen"
         assert client.get(screening).status_code == 403
         runs = f"/digital-twin/{pid}/experimental-simulation"
+        encounters = f"/digital-twin/{pid}/experimental-encounters"
+        stream = {"request_id":"cd71e7ca-eb1f-43ae-a693-f66de7e44d11"}
+        assert client.post(encounters, json=stream).status_code == 403
         saved = runs + "/" + client.post(runs, json={"indicator": "egfr"}).json()["simulation_id"]
         assert client.get(saved).status_code == 200
         assert client.get(path).status_code == 200
@@ -87,6 +90,7 @@ def test_doctor_grants(monkeypatch):
         assert client.get(ecg).status_code == 403
         assert client.get(path).status_code == 403
         grant = approve(["records:read", "clinical_records:amend", "medications:manage"])
+        assert client.post(encounters, json=stream).status_code == 200
         ecg_saved = ecg + "/" + client.post(ecg, json=demo).json()["analysis_id"]
         assert client.get(ecg_saved).status_code == 200
         assert client.get(screening).status_code == 200
@@ -98,6 +102,7 @@ def test_doctor_grants(monkeypatch):
             conn.execute(text("""UPDATE medtwin_access_grants SET granted_at=now()-interval '2 days',
                 expires_at=now()-interval '1 day' WHERE grant_id=:g"""), dict(g=grant))
         assert client.get(ecg_saved).status_code == 403
+        assert client.post(encounters, json=stream).status_code == 403
         assert client.get(screening).status_code == 403
         assert client.get(saved).status_code == 403
         assert client.get(path).status_code == 403

@@ -8,6 +8,73 @@ from app.twin_simulation import Result
 NOW = datetime(2025, 6, 1, tzinfo=timezone.utc)
 
 
+def test_journal_api_requires_session():
+    from fastapi.testclient import TestClient
+    from app.main import app
+    url = "/digital-twin/p/experimental-encounters"
+    with TestClient(app, base_url="https://testserver") as client:
+        for suffix in ("", "/fake/revisions", "/fake/snapshot"):
+            assert client.post(url+suffix, json={}).status_code == 401
+
+
+def test_journal_api_scope_and_atomic_audit(tmp_path, monkeypatch):
+    from pathlib import Path
+    from uuid import UUID, uuid4
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+    from sqlalchemy import create_engine, event
+    from app import postgres_store, workspace
+    from app.twin_journal_api import mount_journal
+
+    db = create_engine("sqlite:///" + str(tmp_path/"streams.db"))
+    @event.listens_for(db, "before_cursor_execute", retval=True)
+    def uuid_adapter(connection, cursor, statement, params, context, many):
+        return statement, tuple(str(p) if isinstance(p, UUID) else p for p in params)
+    migrations = Path(__file__).parents[1]/"migrations"
+    with db.begin() as conn:
+        conn.exec_driver_sql((migrations/"019_twin_revisions.sql").read_text())
+        for sql in (migrations/"020_twin_research_encounters.sql").read_text().replace(
+                "clock_timestamp()", "CURRENT_TIMESTAMP").split(";"):
+            if sql.strip():
+                conn.exec_driver_sql(sql)
+    monkeypatch.setattr(postgres_store, "workspace_transaction", lambda *_: db.begin())
+    app = FastAPI()
+    mount_journal(app, lambda *_: "synthetic")
+    url = "/digital-twin/p/experimental-encounters"
+    with TestClient(app) as client:
+        create = {"request_id": str(uuid4())}
+        stream = client.post(url, json=create).json()
+        assert client.post(url, json=create).json() == stream
+        prefix = url+"/"+stream["encounter_id"]
+        write = prefix+"/revisions"
+        row = dict(request_id=str(uuid4()), expected=0, source="fixture", reference="r",
+                   indicator="egfr", unit="ml/min/1.73m2", value=90,
+                   measured=NOW.isoformat(), recorded=NOW.isoformat())
+        for change in (dict(expected=True), dict(value=True), dict(source=" "), dict(unit="mg"),
+                       dict(indicator="stroke"), dict(patient="q"), dict(recorded="2020-01-01")):
+            assert client.post(write, json={**row, **change}).status_code == 422
+        assert client.post(write.replace("/p/", "/q/"), json=row).status_code == 404
+        def refuse(*_):
+            raise RuntimeError("audit unavailable")
+        with monkeypatch.context() as patch:
+            patch.setattr(workspace, "audit_mutation", refuse)
+            with pytest.raises(RuntimeError, match="audit unavailable"):
+                client.post(write, json=row)
+        snapshot = prefix+"/snapshot"
+        def current():
+            payload = dict(settings={"indicator":"egfr"}, cutoff=datetime.now(timezone.utc).isoformat())
+            return client.post(snapshot, json=payload).json()
+        assert current()["revision"] == 0
+        assert client.post(write, json=row).json()["revision"] == 1
+        assert client.post(write, json=row).json()["revision"] == 1
+        assert client.post(write, json=dict(row, value=91)).status_code == 409
+        duplicate = dict(row, expected=1, recorded=(NOW+timedelta(days=1)).isoformat(),
+                         request_id=str(uuid4()))
+        assert client.post(write, json=duplicate).status_code == 409
+        assert current()["output"]["history"][0]["value"] == 90
+    db.dispose()
+
+
 def test_durable_revisions(tmp_path, monkeypatch):
     from pathlib import Path
     from sqlalchemy import create_engine
@@ -17,6 +84,7 @@ def test_durable_revisions(tmp_path, monkeypatch):
     migration = Path(__file__).parents[1]/"migrations"/"019_twin_revisions.sql"
     with db.begin() as conn:
         conn.exec_driver_sql(migration.read_text())
+        conn.exec_driver_sql("ALTER TABLE medtwin_twin_revisions ADD COLUMN request_id uuid")
     monkeypatch.setattr(postgres_store, "workspace_transaction", lambda *_: db.begin())
     def journal():
         return RevisionJournal("p", "e", authorize=lambda *_: "fixture")

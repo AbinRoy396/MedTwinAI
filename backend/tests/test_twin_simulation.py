@@ -1,6 +1,7 @@
 from contextlib import ExitStack
 from datetime import datetime, timedelta, timezone
 from secrets import token_hex, token_urlsafe
+from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
@@ -96,6 +97,40 @@ def test_runs():
         revision, chart = journal().snapshot(cutoff, Settings(indicator="egfr"))
         assert revision == 1 and chart.history[0].value == 90
         path = f"/digital-twin/{pid}/experimental-"
+        encounters = path+"encounters"
+        create = {"request_id": str(uuid4())}
+        for client in (other, patient):
+            assert client.post(encounters, json=create).status_code == 403
+        stream = clinician.post(encounters, json=create).json()
+        assert stream["research_only"] is True
+        assert clinician.post(encounters, json=create).json() == stream
+        prefix = encounters+"/"+stream["encounter_id"]
+        write = prefix+"/revisions"
+        event_body = dict(request_id=str(uuid4()), expected=0, source="synthetic", reference="r1",
+                          indicator="egfr", value=80., unit="ml/min/1.73m2",
+                          measured="2025-01-01T00:00:00Z", recorded="2025-01-01T00:00:00Z")
+        assert clinician.post(write.replace(pid, second), json=event_body).status_code == 404
+        assert clinician.post(write, json=dict(event_body, unit="lb")).status_code == 422
+        assert clinician.post(write, json=dict(event_body, patient=second)).status_code == 422
+        assert clinician.post(write, json=event_body).json()["revision"] == 1
+        assert clinician.post(write, json=event_body).json()["revision"] == 1
+        assert clinician.post(write, json=dict(event_body, value=100.)).status_code == 409
+        def snapshot_body():
+            return dict(cutoff=datetime.now(timezone.utc).isoformat(), settings={"indicator":"egfr"})
+        old = snapshot_body()
+        snapshot = prefix+"/snapshot"
+        assert other.post(snapshot, json=old).status_code == 403
+        assert clinician.post(snapshot.replace(pid, second), json=old).status_code == 404
+        correction = dict(event_body, value=81., recorded="2025-01-02T00:00:00Z",
+                          request_id=str(uuid4()), expected=1)
+        assert clinician.post(write, json=correction).json()["revision"] == 2
+        assert clinician.post(snapshot, json=snapshot_body()).json()["output"]["history"][0]["value"] == 81.
+        withdrawal = dict(event_body, value=None, recorded="2025-01-03T00:00:00Z",
+                          request_id=str(uuid4()), expected=2)
+        assert clinician.post(write, json=withdrawal).json()["revision"] == 3
+        assert clinician.post(snapshot, json=snapshot_body()).json()["output"]["history"] == []
+        assert clinician.post(snapshot, json=old).json()["output"]["history"][0]["value"] == 80.
+        assert clinician.post(write, json=event_body).json()["revision"] == 1
         url = path+"simulation"
         assert TestClient(main.app).get(url).status_code == 401
         for client in (other, patient):

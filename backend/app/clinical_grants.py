@@ -38,6 +38,7 @@ GRANTS = {
             "medtwin_patient_symptoms", "medtwin_patient_medications", "medtwin_clinician_reviews",
             "medtwin_medication_safety_alerts", "medtwin_twin_simulations", "medtwin_ecg_analyses",
             "medtwin_medication_screens", "medtwin_ecg_reviews", "medtwin_twin_revisions",
+            "medtwin_twin_encounters",
             "medtwin_benchmark_runs", "medtwin_benchmark_reviews",
         )),
         ("SELECT, INSERT", "medtwin_clinical_idempotency"), ("INSERT", "medtwin_review_revisions"), AUDIT,

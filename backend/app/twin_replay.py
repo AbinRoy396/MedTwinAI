@@ -120,7 +120,7 @@ class RevisionJournal:
             history.append(row)
         return history
 
-    def append(self, row: Revision, *, expected: int) -> int:
+    def append(self, row: Revision, *, expected: int, request_id=None, audit=None) -> int:
         from sqlalchemy import text
         from . import postgres_store
         if type(expected) is not int or expected < 0 or not isinstance(row, Revision):
@@ -131,6 +131,17 @@ class RevisionJournal:
         row = Revision.model_validate(row.model_dump())
         with postgres_store.workspace_transaction(True, self.patient) as conn:
             actor = self._actor(conn, True)
+            if request_id is not None:
+                prior = conn.execute(text("""
+                    SELECT revision,payload FROM medtwin_twin_revisions
+                    WHERE patient_id=:p AND encounter=:e AND username=:user AND request_id=:key"""),
+                    dict(p=self.patient, e=self.encounter, user=actor, key=str(request_id))).first()
+                if prior is not None:
+                    if prior.revision != expected + 1 or Revision.model_validate_json(prior.payload) != row:
+                        raise ValueError("conflicting request")
+                    if audit:
+                        audit(conn)
+                    return prior.revision
             now = (conn.execute(text("SELECT clock_timestamp()")).scalar_one()
                    if conn.dialect.name == "postgresql" else datetime.now(timezone.utc))
             if row.recorded.astimezone(timezone.utc) > now:
@@ -142,16 +153,26 @@ class RevisionJournal:
                              if (r.source, r.reference) == (row.source, row.reference)), None)
             if previous is not None:
                 if (previous.indicator != row.indicator
+                        or (previous.value == row.value and previous.unit == row.unit
+                            and previous.measured.astimezone(timezone.utc) == row.measured.astimezone(timezone.utc))
                         or previous.recorded.astimezone(timezone.utc) >= row.recorded.astimezone(timezone.utc)):
                     raise ValueError("duplicate or conflicting revision")
             if row.value is None and (previous is None or previous.value is None):
                 raise ValueError("no measurement to withdraw")
+            if row.value is not None and (previous is None or previous.value is None):
+                # Preserve the ability to replay every accepted stream at the simulation limit.
+                active = {(r.source, r.reference): r.value is not None for r in history
+                          if r.indicator == row.indicator}
+                if sum(active.values()) >= 1000:
+                    raise ValueError("measurement capacity reached")
             conn.execute(text("""
                 INSERT INTO medtwin_twin_revisions
-                (patient_id,encounter,revision,accepted_at,username,payload)
-                VALUES (:p,:e,:r,:at,:user,:payload)"""),
+                (patient_id,encounter,revision,accepted_at,username,payload,request_id)
+                VALUES (:p,:e,:r,:at,:user,:payload,:key)"""),
                 dict(p=self.patient, e=self.encounter, r=expected+1, at=now,
-                     user=actor, payload=row.model_dump_json()))
+                     user=actor, payload=row.model_dump_json(), key=str(request_id) if request_id else None))
+            if audit:
+                audit(conn)
             return expected+1
 
     def snapshot(self, cutoff, settings):

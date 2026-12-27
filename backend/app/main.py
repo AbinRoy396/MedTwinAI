@@ -1202,6 +1202,7 @@ def _phase11_actor(request: Request, patient_id: str,
 mount_safety(app, _phase11_actor)
 
 from .twin_simulation import mount_simulations
+from .twin_journal_api import mount_journal
 from .ecg_api import mount_ecg
 from .medication_screen_api import mount_medication_screen
 from .benchmark_api import mount_benchmarks
@@ -1209,6 +1210,7 @@ mount_ecg(app, _phase11_actor)
 mount_medication_screen(app, _phase11_actor)
 mount_benchmarks(app, _phase11_actor)
 mount_simulations(app, _phase11_actor, lambda patient: _convert_to_digital_twin(patient))
+mount_journal(app, _phase11_actor)
 
 
 def _validate_manual_patient_id(patient_id: str) -> None:

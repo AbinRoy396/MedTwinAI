@@ -3,7 +3,7 @@ import argparse
 from collections import Counter
 import hashlib
 import json
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 import re
 from scripts.v39_evidence import audit, require
 from scripts.v167_policy import assess
@@ -44,9 +44,15 @@ def registry():
     require(set(medication)=={12,13,14},"medication replay")
     for old,r,pin in zip(read("../v31/audit"),result,pins,strict=True):
         require(old["sha256"]==r["sha256"],"identity")
-        require(pin["model_id"]==r["name"] and (ROOT/pin["artifact"]).resolve().is_relative_to(ROOT),
-                "artifact path")
-        r["artifact"]=pin["artifact"]
+        require(pin["model_id"]==r["name"],"artifact identity")
+        location=PureWindowsPath(pin["artifact"])
+        if location.is_absolute():
+            r["artifact"]=location.name
+            r["artifact_location"]="operator research artifact root"
+        else:
+            require(".." not in location.parts,"artifact path")
+            r["artifact"]=location.as_posix()
+            r["artifact_location"]="repository"
         r["dataset_sha256"]=pin["dataset_sha256"]
         r["contract_evidence"]="ai/evaluation/v31/audit.json"
         r["class_order_verified"]=bool(old["fitted_labels"]) and old["operating_point_verified"] is True

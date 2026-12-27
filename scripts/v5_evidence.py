@@ -55,7 +55,7 @@ def registry():
             r["artifact_location"]="repository"
         r["dataset_sha256"]=pin["dataset_sha256"]
         r["contract_evidence"]="ai/evaluation/v31/audit.json"
-        r["class_order_verified"]=bool(old["fitted_labels"]) and old["operating_point_verified"] is True
+        r["fitted_class_order_recorded"]=bool(old["fitted_labels"])
         r["replacement_decision"]="retain historical restrictions"
         for field in ("preprocessing","horizon","modality","fitted_labels","operating_point_verified",
                       "training_exclusion_proven","historical_metrics"):

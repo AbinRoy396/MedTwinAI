@@ -18,7 +18,7 @@ from fastapi.openapi.utils import get_openapi
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
 
-from ai.model_artifacts import MODEL_ROOT, load_verified_joblib
+from ai.model_artifacts import MODEL_ROOT
 from app.config import get_settings
 from app.medication_reference import router as medication_reference_router
 from app.safety_review import mount_safety
@@ -2442,123 +2442,50 @@ def summarize_report(payload: ReportSummarizationInput):
     }
 
 
-def _load_tabular_model_artifact(disease_id: str) -> Dict:
-    """Load the actual sklearn model artifact from joblib."""
-    from pathlib import Path
-    
-    model_name = disease_id.replace("-", "_")
-    model_path = Path(__file__).resolve().parents[2] / 'ai' / 'models' / f'{model_name}_model.joblib'
-    
-    if not model_path.exists():
-        raise FileNotFoundError(f"Model artifact not found: {model_path}")
-    
-    data = load_verified_joblib(model_path)
-    return {
-        'model': data['model'],
-        'imputer': data.get('imputer'),
-        'scaler': data.get('scaler'),
-        'feature_names': data.get('feature_names', []),
-        'metrics': data.get('metrics', {}),
-    }
-
-
 @app.post("/explain", response_model=dict, tags=["explainable AI"])
 def explain_prediction(payload: ExplainabilityInput):
-    """Generate explanation for a model prediction using SHAP or LIME."""
-    import numpy as np
-    
+    """Explain the exact served public benchmark using its training reference."""
     if payload.model_type == "multimodal":
         _require_imaging_model(fusion_model, "Multimodal explanations")
-    
-    instance = np.array([list(payload.instance_data.values())], dtype=np.float32)
-    feature_names = list(payload.instance_data.keys())
-    
-    background = None
-    if payload.background_data is not None:
-        background = np.array(payload.background_data, dtype=np.float32)
-    
-    if payload.model_type == "tabular":
-        # Load the actual sklearn model artifact for proper SHAP explanations
-        disease_id = _infer_disease_from_features(feature_names)
-        public_model = {
-            "heart-disease": heart_model, "diabetes": diabetes_model,
-            "chronic-kidney-disease": ckd_model, "liver-disease": liver_model,
-        }.get(disease_id)
-        if public_model is not None:
-            return {
-                "method": "Built-in",
-                "feature_importance": {
-                    item["feature"]: item["value"] for item in public_model.contributions(payload.instance_data)
-                },
-                "metadata": {"disease_model": disease_id, "units": "log-odds relative to reference"},
-            }
-        if disease_id:
-            artifact = _load_tabular_model_artifact(disease_id)
-            sklearn_model = artifact['model']
-            imputer = artifact['imputer']
-            scaler = artifact['scaler']
-            model_feature_names = artifact['feature_names']
-            
-            # Transform instance through imputer and scaler if available
-            transformed_instance = instance.copy()
-            if imputer:
-                transformed_instance = imputer.transform(transformed_instance)
-            if scaler:
-                transformed_instance = scaler.transform(transformed_instance)
-            
-            # Use dedicated tabular explainer (no imaging dependencies)
-            explainer = create_tabular_explainer(
-                model=sklearn_model,
-                feature_names=model_feature_names,
-                background_data=background,
-            )
-            result = explainer.explain_instance(transformed_instance, method=payload.method)
-            
-            return {
-                "method": result.method,
-                "feature_importance": result.feature_importance,
-                "local_explanation": result.local_explanation,
-                "visualization_base64": result.visualization_base64,
-                "metadata": {
-                    "num_features": len(model_feature_names),
-                    "disease_model": disease_id,
-                    "sklearn_model_type": type(sklearn_model).__name__,
-                },
-            }
-        else:
-            return {"error": "Could not determine disease model from features"}
-    
-    elif payload.model_type == "multimodal":
-        explainer = MultimodalExplainer(
-            fusion_model=fusion_model.fusion_model,
-            tabular_feature_names=feature_names,
-            ecg_feature_dim=256,
-            cxr_feature_dim=1024,
-        )
-        result = explainer.explain_modality_contributions(instance)
-        return {
-            "method": result.method,
-            "modality_contributions": result.feature_importance,
-            "local_explanation": result.local_explanation,
-            "metadata": result.metadata,
-        }
-    else:
-        return {"error": f"Model type {payload.model_type} not yet supported for explanations"}
-
-
-def _infer_disease_from_features(feature_names: List[str]) -> Optional[str]:
-    """Infer which disease model based on feature names."""
-    from ai.diseases.feature_schemas import MODEL_FEATURE_SCHEMAS
-    
-    feature_set = set(feature_names)
-    for disease_id, schema in MODEL_FEATURE_SCHEMAS.items():
-        schema_features = set(schema["features"])
-        if feature_set == schema_features:
-            return disease_id
-        # Also check if it's a subset (for partial explanations)
-        if feature_set.issubset(schema_features) and len(feature_set) > 3:
-            return disease_id
-    return None
+    if payload.model_type != "tabular":
+        raise HTTPException(422, "Explanation unavailable for this model family.")
+    contracts = (
+        ("heart-disease", heart_model, HeartDiseaseFeatures),
+        ("diabetes", diabetes_model, DiabetesFeatures),
+        ("chronic-kidney-disease", ckd_model, CKDFeatures),
+        ("liver-disease", liver_model, LiverDiseaseFeatures),
+    )
+    keys = set(payload.instance_data)
+    matches = [(name, model, schema) for name, model, schema in contracts
+               if set(model.feature_names) <= keys <= set(schema.model_fields)]
+    if len(matches) != 1:
+        raise HTTPException(422, "A complete unambiguous model input is required.")
+    disease_id, model, schema = matches[0]
+    if any(type(payload.instance_data[k]) not in (int, float) for k in keys):
+        raise HTTPException(422, "Explanation requires numeric model inputs.")
+    # The legacy heart form contains additional measurements the served model ignores.
+    # Validate only the provided fields against their established schema constraints.
+    from pydantic import TypeAdapter, ValidationError
+    from typing import Annotated
+    try:
+        inputs = {}
+        for name in keys:
+            field = schema.model_fields[name]
+            annotation = Annotated[field.annotation, *field.metadata] if field.metadata else field.annotation
+            inputs[name] = TypeAdapter(annotation).validate_python(payload.instance_data[name])
+    except (ValidationError, ValueError, TypeError):
+        raise HTTPException(422, "Invalid explanation input.") from None
+    try:
+        contributions = model.contributions(inputs)
+    except (ValueError, TypeError, KeyError, ArithmeticError):
+        raise HTTPException(503, "Explanation unavailable.") from None
+    return {
+        "method": "Built-in",
+        "feature_importance": {item["feature"]: item["value"] for item in contributions},
+        "metadata": {"disease_model": disease_id, "units": "log-odds relative to reference",
+                     "research_only": True, "method_detail": "Single-feature reference substitution",
+                     "background": "frozen training reference", "clinical_validation": "unestablished"},
+    }
 
 
 @app.get("/imaging/conditions", tags=["medical imaging"])

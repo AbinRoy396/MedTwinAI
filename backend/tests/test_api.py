@@ -290,6 +290,23 @@ def test_explanation_rejects_non_model_features():
     assert response.status_code in {200, 422}
 
 
+def test_explanation_rejects_partial_or_non_numeric_contract():
+    from app.main import heart_model
+    partial = {"age": 60, "cp": 0, "thal": 2, "restecg": 0}
+    assert client.post("/explain", json={"model_type": "tabular",
+                        "instance_data": partial}).status_code == 422
+    exact = {name: heart_model.reference[name] for name in heart_model.feature_names}
+    exact = {k: float(v) for k, v in exact.items()}
+    exact.update(trestbps=120, age=60, cp=0, thal=2, restecg=0, ca=0, oldpeak=1)
+    exact = {k: exact[k] for k in heart_model.feature_names}
+    response = client.post("/explain", json={"model_type": "tabular", "instance_data": exact})
+    assert response.status_code == 200
+    assert response.json()["metadata"]["research_only"] is True
+    exact["age"] = True
+    assert client.post("/explain", json={"model_type": "tabular",
+                        "instance_data": exact}).status_code == 422
+
+
 def test_model_calibration_metadata():
     """Test that model metadata includes calibration information."""
     from ai.diseases.feature_schemas import MODEL_FEATURE_SCHEMAS

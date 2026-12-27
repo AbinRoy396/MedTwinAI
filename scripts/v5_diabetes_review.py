@@ -61,6 +61,35 @@ def metrics(y, p, cut):
                 brier=brier_score_loss(y, p))
 
 
+def risk_curve(y, p, cut, age):
+    """Fixed retrospective coverage, including every withheld label."""
+    if (y.ndim != 1 or not len(y) or not set(y) <= {0, 1}
+            or any(v.shape != y.shape or not np.isfinite(v).all() for v in (age, p, cut))
+            or any(np.any((v < 0) | (v > 1)) for v in (p, cut))):
+        raise ValueError("invalid panel")
+    order = np.argsort(-abs(p-cut), kind="stable")
+    curve = []
+    for target in (100, 95, 90, 80, 70):
+        keep = np.zeros(len(y), dtype=bool)
+        keep[order[:len(y)*target//100]] = True
+        if not keep.any():
+            raise ValueError("insufficient panel")
+        decision = p >= cut
+        fp = int((keep & decision & (y == 0)).sum())
+        fn = int((keep & ~decision & (y == 1)).sum())
+        subgroups = {}
+        for key, mask in (("under60", age < 60), ("older", age >= 60)):
+            subgroups[key] = dict(n=int(mask.sum()), withheld=int((mask & ~keep).sum()),
+                                  abstention=float((~keep[mask]).mean()) if mask.any() else None)
+        curve.append(dict(target_percent=target, coverage=float(keep.mean()), retained=int(keep.sum()),
+                          fp=fp, fn=fn, retained_risk=(fp+fn)/int(keep.sum()),
+                          withheld_positive=int((~keep & (y == 1)).sum()),
+                          withheld_negative=int((~keep & (y == 0)).sum()),
+                          full_panel_correct=int((keep & (decision == y)).sum()),
+                          subgroups=subgroups))
+    return curve
+
+
 def study(path):
     x, y, g = development(path)
     scores = np.zeros((2, len(y)))
@@ -94,7 +123,9 @@ def study(path):
     rng = np.random.default_rng(817)
     delta = (scores[1]-y)**2 - (scores[0]-y)**2
     boot = rng.choice(delta, (2000, len(y))).mean(axis=1)
-    return dict(source_sha256=SOURCE, n=len(y), independent=False, promoted=False,
+    return dict(selective={key: risk_curve(y, scores[i], cuts[i], x.age.to_numpy())
+                           for i, key in enumerate(("reference", "stronger_l2"))},
+                source_sha256=SOURCE, n=len(y), independent=False, promoted=False,
                 reference=metrics(y, scores[0], cuts[0]), stronger_l2=metrics(y, scores[1], cuts[1]),
                 paired_brier_difference_interval=np.quantile(boot, [.025,.975]).tolist(),
                 mean_absolute_log_odds=dict(zip(x, np.mean(importance, axis=0))),

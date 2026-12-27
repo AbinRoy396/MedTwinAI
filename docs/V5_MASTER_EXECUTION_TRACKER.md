@@ -2,6 +2,17 @@
 
 Baseline 13714e8 on feature/v16-independent-validation, PR #8. Completion applies to the measured scope only. A engineering and B authorized research can continue locally. C needs compute, D data or permissions, E human review and F is excluded. Categories describe the primary workstream. Additional dependencies still apply. See [phase records](../ai/evaluation/v5/blockers.json) for commands, references, dependencies and outstanding checks. Hosted outcomes live on the commit checks.
 
+## Engineering follow-up
+
+[Reproduction and limitations](V5_DEVELOPMENT_REPLAY.md). The V4 rows below preserve their original research classifications. The following scoped completions supplement those records. They do not close independent validation.
+
+- V4 phase 41 — Cutoff, recency, rolling means, gaps and trends for ten indicators
+- V4 phase 42 — Deterministic authorized replay with corrections, withdrawals, conflicts and ordering tests
+- V4 phase 43 — Source, age, missing units, invalid ranges and contradictory dates checked
+- V4 phase 44 — Prior-only mean, median, SD, change and gaps tested on linked synthetic fixtures
+- V4 phase 48 — Bounded scenario differences, extrapolation flags and missing evidence on ten indicators
+- V4 phase 53 — Local linear SHAP and global summaries with fold-local background and failure tests
+
 ## Current work
 
 Phase | Version | Objective | Status | Class | Verified scope | Outstanding check | Evidence
@@ -11,7 +22,7 @@ Phase | Version | Objective | Status | Class | Verified scope | Outstanding chec
 3 | 4.2 | Complete 28-model inventory | COMPLETED | A | All original digests matched | - | ai/evaluation/v5/model_registry.json
 4 | 4.2 | Technical inference recovery | PARTIAL | D | 25 executable contracts | recover three incompatible contracts with provenance | ai/evaluation/v5/model_registry.json
 5 | 4.2 | Backend defect elimination | PARTIAL | A | Nested worker reply fails closed | broader fault injection | ai/evaluation/v5/test_summary.json
-6 | 4.2 | Automated regression recovery | PARTIAL | A | Local suite and optional replay | check hosted isolation runs | ai/evaluation/v5/test_summary.json
+6 | 4.2 | Automated regression recovery | COMPLETED | A | Hosted isolation checked in run 51251577708, 88 isolated tests and one concurrent writer test passed | - | docs/V5_DEVELOPMENT_REPLAY.md
 7 | 4.2 | Engineering baseline | COMPLETED | A | Baseline 848 passed with 121 skips and 69.1% coverage | - | ai/evaluation/v5/test_summary.json
 8 | 4.3 | Dataset audit | PARTIAL | D | Public coronary headers audited | obtain compatible mapped inputs | docs/V5_DATASET_REGISTER.md
 9 | 4.3 | Unified training framework | PARTIAL | B | Fold-local learner and threshold selection | extend beyond four endpoints | ai/evaluation/v5/experiment_results.json
@@ -29,7 +40,7 @@ Phase | Version | Objective | Status | Class | Verified scope | Outstanding chec
 21 | 4.4 | ECG model improvement | PARTIAL | D | Binary reference unstable | recover five-label training exclusions | ai/evaluation/v5/stress.json
 22 | 4.4 | Imaging and ECG explainability | PARTIAL | E | Decision flips measured | blinded localization and explanation review | ai/evaluation/v5/stress.json
 23 | 4.5 | Unified patient state | PARTIAL | A | Scoped snapshots | verify cross-modality identity against linked encounters | docs/V5_DIGITAL_TWIN.md
-24 | 4.5 | Longitudinal state management | PARTIAL | A | Invalid dates distinguished | verify concurrent ingestion | docs/V5_DIGITAL_TWIN.md
+24 | 4.5 | Longitudinal state management | COMPLETED | A | Verified time-scoped corrections and concurrent ingestion in a process-local synthetic encounter buffer | - | docs/V5_DEVELOPMENT_REPLAY.md
 25 | 4.5 | Patient-specific baselines | COMPLETED | A | Prior-only baseline persisted and tested in simulation 1.4 | - | docs/V5_DIGITAL_TWIN.md
 26 | 4.5 | Digital twin forecasting | PARTIAL | B | Five horizons tested | beat persistence with calibrated coverage | ai/evaluation/v5/experiment_results.json
 27 | 4.5 | Research scenario simulation | PARTIAL | B | Existing scenarios retained | test external trajectories | docs/V5_DIGITAL_TWIN.md
@@ -40,7 +51,7 @@ Phase | Version | Objective | Status | Class | Verified scope | Outstanding chec
 32 | 4.6 | Tabular explainability | PARTIAL | B | Prior explanations retained | verify stability on new refit | docs/V4_EXPLAINABILITY.md
 33 | 4.6 | Calibration and confidence | PARTIAL | B | Brier and binned ECE recorded | validate calibration on new subjects | ai/evaluation/v5/experiment_results.json
 34 | 4.6 | Out-of-distribution detection | PARTIAL | D | Existing drift checks | site shift challenge set | docs/V5_SECURITY_AND_RELIABILITY.md
-35 | 4.6 | Selective prediction | PARTIAL | D | Prior abstention policy retained | measure risk at locked coverage | docs/V5_SECURITY_AND_RELIABILITY.md
+35 | 4.6 | Selective prediction | COMPLETED | D | Measured retained risk, withheld labels and subgroup coverage at five locked fractions on development data | - | docs/V5_DEVELOPMENT_REPLAY.md
 36 | 4.6 | Data and model drift | PARTIAL | B | V4.1 drift checks retained | prospective alarm verification | docs/V5_SECURITY_AND_RELIABILITY.md
 37 | 4.7 | Centralized model management | PARTIAL | A | Hash and decision checks linked to CI | enforce full registry at runtime | ai/evaluation/v5/model_registry.json
 38 | 4.7 | Inference orchestration | PARTIAL | A | Malformed response handling tested | prolonged worker failure tests | ai/evaluation/v5/test_summary.json

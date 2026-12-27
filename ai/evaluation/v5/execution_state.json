@@ -62,13 +62,13 @@
   {
     "id": 6,
     "objective": "Automated regression recovery",
-    "status": "PARTIAL",
+    "status": "COMPLETED",
     "version": "4.2",
     "baseline": "13714e8",
     "category": "A",
-    "observed": "Local suite and optional replay",
-    "remaining": "check hosted isolation runs",
-    "evidence": "ai/evaluation/v5/test_summary.json",
+    "observed": "Hosted isolation checked in run 51251577708, 88 isolated tests and one concurrent writer test passed",
+    "remaining": "",
+    "evidence": "docs/V5_DEVELOPMENT_REPLAY.md",
     "criteria": "check hosted isolation runs"
   },
   {
@@ -278,13 +278,13 @@
   {
     "id": 24,
     "objective": "Longitudinal state management",
-    "status": "PARTIAL",
+    "status": "COMPLETED",
     "version": "4.5",
     "baseline": "13714e8",
     "category": "A",
-    "observed": "Invalid dates distinguished",
-    "remaining": "verify concurrent ingestion",
-    "evidence": "docs/V5_DIGITAL_TWIN.md",
+    "observed": "Verified time-scoped corrections and concurrent ingestion in a process-local synthetic encounter buffer",
+    "remaining": "",
+    "evidence": "docs/V5_DEVELOPMENT_REPLAY.md",
     "criteria": "verify concurrent ingestion"
   },
   {
@@ -410,13 +410,13 @@
   {
     "id": 35,
     "objective": "Selective prediction",
-    "status": "PARTIAL",
+    "status": "COMPLETED",
     "version": "4.6",
     "baseline": "13714e8",
     "category": "D",
-    "observed": "Prior abstention policy retained",
-    "remaining": "measure risk at locked coverage",
-    "evidence": "docs/V5_SECURITY_AND_RELIABILITY.md",
+    "observed": "Measured retained risk, withheld labels and subgroup coverage at five locked fractions on development data",
+    "remaining": "",
+    "evidence": "docs/V5_DEVELOPMENT_REPLAY.md",
     "criteria": "measure risk at locked coverage"
   },
   {

@@ -76,7 +76,31 @@ def personal_baseline(series):
                             previous_gap_days=gaps[-1])
 
 
+class MeasurementQuality(BaseModel):
+    # Aggregate only. Never echo user-entered source names.
+    available_sources: int
+    unknown_source_count: int
+    repeated_utc_dates: int
+    conflicting_utc_dates: int
+    missing_units: int
+
+
+def quality_summary(available, series):
+    dates = {}
+    for stamp, value in series:
+        dates.setdefault(utc(stamp).date(), []).append(value)
+    sources = [getattr(m, "source", None) for m in available]
+    known = [s.strip().casefold() for s in sources if isinstance(s, str) and s.strip()]
+    return MeasurementQuality(
+        available_sources=len(set(known)), unknown_source_count=len(sources)-len(known),
+        repeated_utc_dates=sum(len(v) > 1 for v in dates.values()),
+        conflicting_utc_dates=sum(len(set(v)) > 1 for v in dates.values()),
+        missing_units=sum(not isinstance(m.unit, str) or not m.unit.strip() for m in available),
+    )
+
+
 class Evidence(BaseModel):
+    quality: MeasurementQuality | None = None
     personal_baseline: PersonalBaseline | None = None
     invalid_measurements: int | None = None
     cutoff: datetime
@@ -180,6 +204,7 @@ def simulate(measurements: list[VitalSign], settings: Settings, *, cutoff: datet
             raise ValueError("A timezone-aware cutoff is required")
         relevant = [m for m in relevant if all(isinstance(t, datetime) and t.utcoffset() is not None
                     and utc(t) <= cutoff for t in (m.measured_at, m.recorded_at))]
+    available_rows = relevant
     available = len(relevant)
     relevant = [m for m in relevant if type(m.value) in (int, float) and isinstance(m.unit, str)
                 and (cutoff is None or utc(m.measured_at) <= utc(m.recorded_at))]
@@ -214,7 +239,8 @@ def simulate(measurements: list[VitalSign], settings: Settings, *, cutoff: datet
     )
     evidence = None
     if cutoff is not None:
-        evidence = Evidence(cutoff=utc(cutoff), unavailable_at_cutoff=total-available,
+        evidence = Evidence(quality=quality_summary(available_rows, series),
+                            cutoff=utc(cutoff), unavailable_at_cutoff=total-available,
                             invalid_measurements=available-len(series),
                             personal_baseline=personal_baseline(series),
                             days_since_reading=(utc(cutoff)-times[-1]).days if times else None,

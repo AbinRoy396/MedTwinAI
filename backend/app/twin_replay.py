@@ -57,3 +57,31 @@ def replay(patient, encounter, cutoff: datetime, settings: Settings, *, authoriz
             points.append(VitalSign(row.indicator, row.value, row.unit, row.measured,
                                     source=row.source, recorded_at=row.recorded))
     return simulate(points, settings, cutoff=cutoff)
+
+
+class RevisionBuffer:
+    """Single-encounter synthetic/offline replay. Process-local, no shared cache."""
+
+    def __init__(self, patient, encounter):
+        from threading import Lock
+        self._scope = (patient, encounter)
+        self._events = {}
+        self._lock = Lock()
+
+    def append(self, row, *, authorize):
+        if authorize(*self._scope) is not True:
+            raise PermissionError("encounter write unavailable")
+        if not isinstance(row, Revision) or (row.patient, row.encounter) != self._scope:
+            raise ValueError("scope mismatch")
+        key = row.source, row.reference, row.recorded.astimezone(timezone.utc)
+        with self._lock:
+            existing = self._events.get(key)
+            if existing is not None and existing != row:
+                raise ValueError("conflicting revisions")
+            self._events[key] = row
+
+    def snapshot(self, cutoff, settings, *, authorize):
+        def load(*_):
+            with self._lock:
+                return tuple(self._events.values())
+        return replay(*self._scope, cutoff, settings, authorize=authorize, load=load)

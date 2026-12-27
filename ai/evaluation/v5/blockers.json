@@ -1566,7 +1566,12 @@
       "category": "B",
       "autonomous": true,
       "remaining": "12 synthetic trajectories only. No linked multimodal outcomes",
-      "missing_test": "Verify time-aware features against V4_MASTER_SPECIFICATION.md phase 41 with 12 synthetic trajectories only. No linked multimodal outcomes"
+      "missing_test": "Verify time-aware features against V4_MASTER_SPECIFICATION.md phase 41 with 12 synthetic trajectories only. No linked multimodal outcomes",
+      "engineering_followup": {
+        "status": "COMPLETED",
+        "scope": "Cutoff, recency, rolling means, gaps and trends for ten indicators",
+        "evidence": "docs/V5_DEVELOPMENT_REPLAY.md"
+      }
     },
     {
       "phase": 42,
@@ -1606,7 +1611,12 @@
       "category": "B",
       "autonomous": true,
       "remaining": "12 synthetic trajectories only. No linked multimodal outcomes",
-      "missing_test": "Verify dynamic patient-state updates against V4_MASTER_SPECIFICATION.md phase 42 with 12 synthetic trajectories only. No linked multimodal outcomes"
+      "missing_test": "Verify dynamic patient-state updates against V4_MASTER_SPECIFICATION.md phase 42 with 12 synthetic trajectories only. No linked multimodal outcomes",
+      "engineering_followup": {
+        "status": "COMPLETED",
+        "scope": "Deterministic authorized replay with corrections, withdrawals, conflicts and ordering tests",
+        "evidence": "docs/V5_DEVELOPMENT_REPLAY.md"
+      }
     },
     {
       "phase": 43,
@@ -1646,7 +1656,12 @@
       "category": "B",
       "autonomous": true,
       "remaining": "12 synthetic trajectories only. No linked multimodal outcomes",
-      "missing_test": "Verify measurement reliability against V4_MASTER_SPECIFICATION.md phase 43 with 12 synthetic trajectories only. No linked multimodal outcomes"
+      "missing_test": "Verify measurement reliability against V4_MASTER_SPECIFICATION.md phase 43 with 12 synthetic trajectories only. No linked multimodal outcomes",
+      "engineering_followup": {
+        "status": "COMPLETED",
+        "scope": "Source, age, missing units, invalid ranges and contradictory dates checked",
+        "evidence": "docs/V5_DEVELOPMENT_REPLAY.md"
+      }
     },
     {
       "phase": 44,
@@ -1686,7 +1701,12 @@
       "category": "B",
       "autonomous": true,
       "remaining": "12 synthetic trajectories only. No linked multimodal outcomes",
-      "missing_test": "Verify patient-specific baselines against V4_MASTER_SPECIFICATION.md phase 44 with 12 synthetic trajectories only. No linked multimodal outcomes"
+      "missing_test": "Verify patient-specific baselines against V4_MASTER_SPECIFICATION.md phase 44 with 12 synthetic trajectories only. No linked multimodal outcomes",
+      "engineering_followup": {
+        "status": "COMPLETED",
+        "scope": "Prior-only mean, median, SD, change and gaps tested on linked synthetic fixtures",
+        "evidence": "docs/V5_DEVELOPMENT_REPLAY.md"
+      }
     },
     {
       "phase": 45,
@@ -1840,7 +1860,12 @@
       "category": "B",
       "autonomous": true,
       "remaining": "12 synthetic trajectories only. No linked multimodal outcomes",
-      "missing_test": "Verify scenario sensitivity analysis against V4_MASTER_SPECIFICATION.md phase 48 with 12 synthetic trajectories only. No linked multimodal outcomes"
+      "missing_test": "Verify scenario sensitivity analysis against V4_MASTER_SPECIFICATION.md phase 48 with 12 synthetic trajectories only. No linked multimodal outcomes",
+      "engineering_followup": {
+        "status": "COMPLETED",
+        "scope": "Bounded scenario differences, extrapolation flags and missing evidence on ten indicators",
+        "evidence": "docs/V5_DEVELOPMENT_REPLAY.md"
+      }
     },
     {
       "phase": 49,
@@ -2034,7 +2059,12 @@
       "category": "B",
       "autonomous": true,
       "remaining": "No site generalization",
-      "missing_test": "Verify tabular explainability against V4_MASTER_SPECIFICATION.md phase 53 with No site generalization"
+      "missing_test": "Verify tabular explainability against V4_MASTER_SPECIFICATION.md phase 53 with No site generalization",
+      "engineering_followup": {
+        "status": "COMPLETED",
+        "scope": "Local linear SHAP and global summaries with fold-local background and failure tests",
+        "evidence": "docs/V5_DEVELOPMENT_REPLAY.md"
+      }
     },
     {
       "phase": 54,
@@ -3543,18 +3573,6 @@
       "criteria": "broader fault injection"
     },
     {
-      "id": 6,
-      "objective": "Automated regression recovery",
-      "status": "PARTIAL",
-      "version": "4.2",
-      "baseline": "13714e8",
-      "category": "A",
-      "observed": "Local suite and optional replay",
-      "remaining": "check hosted isolation runs",
-      "evidence": "ai/evaluation/v5/test_summary.json",
-      "criteria": "check hosted isolation runs"
-    },
-    {
       "id": 8,
       "objective": "Dataset audit",
       "status": "PARTIAL",
@@ -3747,18 +3765,6 @@
       "criteria": "verify cross-modality identity against linked encounters"
     },
     {
-      "id": 24,
-      "objective": "Longitudinal state management",
-      "status": "PARTIAL",
-      "version": "4.5",
-      "baseline": "13714e8",
-      "category": "A",
-      "observed": "Invalid dates distinguished",
-      "remaining": "verify concurrent ingestion",
-      "evidence": "docs/V5_DIGITAL_TWIN.md",
-      "criteria": "verify concurrent ingestion"
-    },
-    {
       "id": 26,
       "objective": "Digital twin forecasting",
       "status": "PARTIAL",
@@ -3865,18 +3871,6 @@
       "remaining": "site shift challenge set",
       "evidence": "docs/V5_SECURITY_AND_RELIABILITY.md",
       "criteria": "site shift challenge set"
-    },
-    {
-      "id": 35,
-      "objective": "Selective prediction",
-      "status": "PARTIAL",
-      "version": "4.6",
-      "baseline": "13714e8",
-      "category": "D",
-      "observed": "Prior abstention policy retained",
-      "remaining": "measure risk at locked coverage",
-      "evidence": "docs/V5_SECURITY_AND_RELIABILITY.md",
-      "criteria": "measure risk at locked coverage"
     },
     {
       "id": 36,

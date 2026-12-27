@@ -17,3 +17,19 @@ Use five outer profile-grouped folds and four inner folds. Compare the V5 select
 ## Twin learning
 
 Run python -m scripts.v5_twin_learning for the initial study. The second study is exploratory after the initial shift failure. It uses disjoint seeds and a mixed training population. Both studies use simulated oscillations, noise and linear change. Split conformal bands are marginal. Coverage can differ substantially across populations. All models remain offline.
+
+## Results and limitations
+
+The stronger penalty increased missed positives from 42 to 44 and false positives from 107 to 110. Reject promotion. On this development split, the strongest mean absolute contribution was glucose. A one-unit glucose increase changed the leading attribution for 8 of 576 profiles. The reported background shift is the fold mean absolute difference in contributions when retaining alternate training rows. The explanations describe the fitted model. They cannot establish causality or accuracy. The private V5 refit still requires its own replay.
+
+At the prespecified 80% target the reference retained 460 of 576 profiles, made 79 false positive and 22 false negative decisions and withheld 38 positives and 78 negatives. The retained risk of 101/460 excludes 116 withheld cases. See [all five coverage targets](../ai/evaluation/v5/diabetes_review.json).
+
+Run python -m scripts.v5_twin_learning --recovery for the [mixed training study](../ai/evaluation/v5/twin_recovery.json). Extra Trees reduced MAE versus persistence for all five horizons on each of two synthetic panels of 1,000 profiles. Matched 60-day coverage was 87.2% and shifted 90-day coverage was 86.6%, below 90%. Reject runtime promotion. The earlier [direct ridge comparison](../ai/evaluation/v5/twin_learning.json) shows large errors under shift. The shifted recovery panel uses a pattern family included during recovery training, with separate profile seeds.
+
+## Engineering checks
+
+The authenticated simulation output now includes the applied multiplier, input bounds, per-horizon changes, clipping and extrapolation flags. The quality summary counts source diversity, unknown sources, missing units and ambiguous UTC days without returning source identifiers. Previously stored snapshots may lack those fields. The existing bands remain illustrative.
+
+Use app.twin_replay.RevisionBuffer in an authorized single-encounter offline process. Each append requires write authorization and each snapshot requires read authorization. A later record with the same source and reference supersedes the prior one as of its recording time. An explicit null withdraws the value. The buffer has no durable storage. Concurrent replay tests cover threads in one process. Production event ingestion and external patient linkage are outside this test.
+
+Run python -m pytest backend/tests/test_v5_twin_replay.py backend/tests/test_v5_development_review.py backend/tests/test_twin_forecast.py backend/tests/test_twin_multidisease.py from the repository root with backend on PYTHONPATH. Hosted isolation evidence for the original checkpoint is [run 51251577708](https://github.com/AbinRoy396/MedTwinAI/actions/runs/51251577708). Optional hardware and environment skips remain separately tracked.

@@ -67,3 +67,68 @@ def test_clipped_and_bad_dates():
                    {"recorded": NOW-timedelta(days=120)}, {"measured": NOW.replace(tzinfo=None)}):
         with pytest.raises(ValueError):
             Revision(**{**rows[0].model_dump(), **update})
+
+
+def test_concurrent_revision_ingestion():
+    from concurrent.futures import ThreadPoolExecutor
+    from app.twin_replay import RevisionBuffer
+
+    buffer = RevisionBuffer("p", "e")
+    rows = data()
+    cfg = Settings(indicator="egfr", slope_multiplier=1.5, horizon_days=120)
+    correction = Revision(**{**rows[1].model_dump(), "recorded": NOW+timedelta(days=1), "value": 19})
+    with pytest.raises(PermissionError):
+        buffer.append(rows[0], authorize=lambda *_: False)
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        list(pool.map(lambda row: buffer.append(row, authorize=lambda *_: True),
+                      ([correction] + rows[::-1])*30))
+    for d in (0, 1):
+        assert buffer.snapshot(NOW+timedelta(days=d), cfg, authorize=lambda *_: True) == run(rows+[correction], d)
+    with pytest.raises(PermissionError):
+        buffer.snapshot(NOW, cfg, authorize=lambda *_: False)
+    with pytest.raises(ValueError):
+        buffer.append(Revision(**{**rows[0].model_dump(), "value": 7}), authorize=lambda *_: True)
+
+
+def test_deterministic_settings_mutations():
+    from random import Random
+    from pydantic import ValidationError
+
+    rng = Random(812)
+    for _ in range(500):
+        field = rng.choice(["step_days", "horizon_days", "slope_multiplier"])
+        bad = rng.choice([None, False, True, "1", {}, [], -rng.randrange(1, 10**6),
+                          rng.randrange(366, 10**8), float("nan"), float("inf")])
+        with pytest.raises(ValidationError):
+            Settings.model_validate({"indicator": "egfr", field: bad})
+
+
+@pytest.mark.parametrize("key", ["egfr", *INDICATORS])
+def test_invalid_measurements_and_conflicting_dates(key):
+    rows = data(key)
+    wrong = [Revision(**{**rows[-1].model_dump(), "reference": "bad", **update})
+             for update in ({"unit": "unknown"}, {"value": -1}, {"value": 9999})]
+    for item in wrong:
+        result = run(rows + [item], key=key)
+        assert result.evidence.invalid_measurements == 1
+        assert result.baseline == run(rows, key=key).baseline
+    collision = Revision(**{**rows[-1].model_dump(), "reference": "other", "value": 12})
+    assert run(rows + [collision], key=key).status == "insufficient_data"
+
+
+def test_quality_only_counts_available_sources():
+    from ai.digital_twin.models import VitalSign
+    from app.twin_simulation import simulate
+
+    def reading(value, source, unit="mg/dL", recorded=NOW):
+        return VitalSign(VitalType.GLUCOSE, value, unit, NOW, source=source, recorded_at=recorded)
+
+    rows = [reading(90, "private-name"), reading(95, "manual"), reading(60, "", ""),
+            reading(101, "future", recorded=NOW+timedelta(days=2))]
+    out = simulate(rows, Settings(indicator="glucose"), cutoff=NOW)
+    quality = out.evidence.quality
+    assert quality.available_sources == 2
+    assert quality.unknown_source_count == quality.missing_units == 1
+    assert quality.repeated_utc_dates == quality.conflicting_utc_dates == 1
+    assert "private-name" not in out.model_dump_json()
+    assert out.status == "insufficient_data"

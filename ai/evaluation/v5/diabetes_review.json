@@ -1,4 +1,240 @@
 {
+  "selective": {
+    "reference": [
+      {
+        "target_percent": 100,
+        "coverage": 1.0,
+        "retained": 576,
+        "fp": 107,
+        "fn": 42,
+        "retained_risk": 0.2586805555555556,
+        "withheld_positive": 0,
+        "withheld_negative": 0,
+        "full_panel_correct": 427,
+        "subgroups": {
+          "under60": {
+            "n": 551,
+            "withheld": 0,
+            "abstention": 0.0
+          },
+          "older": {
+            "n": 25,
+            "withheld": 0,
+            "abstention": 0.0
+          }
+        }
+      },
+      {
+        "target_percent": 95,
+        "coverage": 0.9496527777777778,
+        "retained": 547,
+        "fp": 101,
+        "fn": 38,
+        "retained_risk": 0.25411334552102377,
+        "withheld_positive": 10,
+        "withheld_negative": 19,
+        "full_panel_correct": 408,
+        "subgroups": {
+          "under60": {
+            "n": 551,
+            "withheld": 28,
+            "abstention": 0.050816696914700546
+          },
+          "older": {
+            "n": 25,
+            "withheld": 1,
+            "abstention": 0.04
+          }
+        }
+      },
+      {
+        "target_percent": 90,
+        "coverage": 0.8993055555555556,
+        "retained": 518,
+        "fp": 94,
+        "fn": 33,
+        "retained_risk": 0.24517374517374518,
+        "withheld_positive": 19,
+        "withheld_negative": 39,
+        "full_panel_correct": 391,
+        "subgroups": {
+          "under60": {
+            "n": 551,
+            "withheld": 56,
+            "abstention": 0.10163339382940109
+          },
+          "older": {
+            "n": 25,
+            "withheld": 2,
+            "abstention": 0.08
+          }
+        }
+      },
+      {
+        "target_percent": 80,
+        "coverage": 0.7986111111111112,
+        "retained": 460,
+        "fp": 79,
+        "fn": 22,
+        "retained_risk": 0.21956521739130436,
+        "withheld_positive": 38,
+        "withheld_negative": 78,
+        "full_panel_correct": 359,
+        "subgroups": {
+          "under60": {
+            "n": 551,
+            "withheld": 110,
+            "abstention": 0.1996370235934664
+          },
+          "older": {
+            "n": 25,
+            "withheld": 6,
+            "abstention": 0.24
+          }
+        }
+      },
+      {
+        "target_percent": 70,
+        "coverage": 0.6996527777777778,
+        "retained": 403,
+        "fp": 65,
+        "fn": 15,
+        "retained_risk": 0.19851116625310175,
+        "withheld_positive": 51,
+        "withheld_negative": 122,
+        "full_panel_correct": 323,
+        "subgroups": {
+          "under60": {
+            "n": 551,
+            "withheld": 165,
+            "abstention": 0.29945553539019965
+          },
+          "older": {
+            "n": 25,
+            "withheld": 8,
+            "abstention": 0.32
+          }
+        }
+      }
+    ],
+    "stronger_l2": [
+      {
+        "target_percent": 100,
+        "coverage": 1.0,
+        "retained": 576,
+        "fp": 110,
+        "fn": 44,
+        "retained_risk": 0.2673611111111111,
+        "withheld_positive": 0,
+        "withheld_negative": 0,
+        "full_panel_correct": 422,
+        "subgroups": {
+          "under60": {
+            "n": 551,
+            "withheld": 0,
+            "abstention": 0.0
+          },
+          "older": {
+            "n": 25,
+            "withheld": 0,
+            "abstention": 0.0
+          }
+        }
+      },
+      {
+        "target_percent": 95,
+        "coverage": 0.9496527777777778,
+        "retained": 547,
+        "fp": 101,
+        "fn": 39,
+        "retained_risk": 0.25594149908592323,
+        "withheld_positive": 9,
+        "withheld_negative": 20,
+        "full_panel_correct": 407,
+        "subgroups": {
+          "under60": {
+            "n": 551,
+            "withheld": 28,
+            "abstention": 0.050816696914700546
+          },
+          "older": {
+            "n": 25,
+            "withheld": 1,
+            "abstention": 0.04
+          }
+        }
+      },
+      {
+        "target_percent": 90,
+        "coverage": 0.8993055555555556,
+        "retained": 518,
+        "fp": 91,
+        "fn": 32,
+        "retained_risk": 0.23745173745173745,
+        "withheld_positive": 19,
+        "withheld_negative": 39,
+        "full_panel_correct": 395,
+        "subgroups": {
+          "under60": {
+            "n": 551,
+            "withheld": 56,
+            "abstention": 0.10163339382940109
+          },
+          "older": {
+            "n": 25,
+            "withheld": 2,
+            "abstention": 0.08
+          }
+        }
+      },
+      {
+        "target_percent": 80,
+        "coverage": 0.7986111111111112,
+        "retained": 460,
+        "fp": 77,
+        "fn": 23,
+        "retained_risk": 0.21739130434782608,
+        "withheld_positive": 39,
+        "withheld_negative": 77,
+        "full_panel_correct": 360,
+        "subgroups": {
+          "under60": {
+            "n": 551,
+            "withheld": 110,
+            "abstention": 0.1996370235934664
+          },
+          "older": {
+            "n": 25,
+            "withheld": 6,
+            "abstention": 0.24
+          }
+        }
+      },
+      {
+        "target_percent": 70,
+        "coverage": 0.6996527777777778,
+        "retained": 403,
+        "fp": 63,
+        "fn": 15,
+        "retained_risk": 0.1935483870967742,
+        "withheld_positive": 57,
+        "withheld_negative": 116,
+        "full_panel_correct": 325,
+        "subgroups": {
+          "under60": {
+            "n": 551,
+            "withheld": 166,
+            "abstention": 0.30127041742286753
+          },
+          "older": {
+            "n": 25,
+            "withheld": 7,
+            "abstention": 0.28
+          }
+        }
+      }
+    ]
+  },
   "source_sha256": "06f5b7c2cd7bca686fda4f92eab5f61e7ff6426a9acefa2e3dda04fc54293cf5",
   "n": 576,
   "independent": false,

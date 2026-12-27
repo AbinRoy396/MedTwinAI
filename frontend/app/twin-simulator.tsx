@@ -16,9 +16,18 @@ type Point = {date:string; estimate:number; illustrative_lower:number; illustrat
 type Projection = {points:Point[]; slope_per_day:number|null};
 type Summary = {simulation_id:string; created_at:string; status:string; method_version:string; configuration:Config};
 type Run = Summary & {output:{
+  explanation?:{measurement_bounds:[number,number];relative_percent?:(number|null)[]|null}|null;
   sources?:{version:string;measurement_days:number;medication_records:number;research_events:number;waveform_link:"unverified";image_link:"unverified"}|null;
   timeline?:{date:string;category:string}[]|null;
   evidence?: {
+    personal_baseline?:{
+      prior_count:number; prior_mean:number; prior_sd:number; prior_median?:number|null;
+      prior_min?:number|null; prior_max?:number|null; prior_mad?:number|null;
+      prior_slope_per_day?:number|null; latest_change:number; previous_change?:number|null;
+      latest_rate_per_day?:number|null; recent_three_mean:number; recent_three_sd?:number|null;
+      intervals_per_30_days?:number|null;
+    }|null;
+    quality?:{conflicting_utc_dates:number; unknown_source_count:number; missing_units:number}|null;
     days_since_reading?:number|null; horizon_elapsed?:boolean|null;
     cutoff:string; unavailable_at_cutoff:number; observed_span_days:number;
     longest_gap_days:number; horizon_exceeds_history:boolean; calibrated:false;
@@ -36,6 +45,10 @@ function Comparison({run}:{run:Run}){
   const events=o.timeline?.filter(e=>filter==="all"||e.category.startsWith(filter));
   const a=o.baseline.points,b=o.alternative.points;
   const history=o.history;
+  const reference=o.evidence?.personal_baseline;
+  const quality=o.evidence?.quality;
+  const relative=o.explanation?.relative_percent?.at(-1);
+  const format=(v?:number|null)=>v==null?"Unavailable":String(+v.toFixed(4));
   const start=history[0]?.measured_at ?? "", last=history.at(-1)?.measured_at ?? "";
   const end=a.at(-1)?.date||last;
   const values=[...history.map(h=>h.value),...[...a,...b].flatMap(p=>[p.illustrative_lower,p.illustrative_upper])];
@@ -115,6 +128,23 @@ function Comparison({run}:{run:Run}){
       </dl>
       {o.evidence.horizon_elapsed && <p className="mb-3 rounded-lg bg-amber-950 p-3 text-sm text-amber-100">Historical scenario only. The simulation ended on or before the cutoff date.</p>}
       {!history.length && <p>No eligible readings were available at this cutoff.</p>}
+      {quality && <p className="my-2 text-sm text-amber-100">Days with conflicting values {quality.conflicting_utc_dates} · Unknown sources {quality.unknown_source_count} · Missing units {quality.missing_units}</p>}
+      {reference ? <details className="my-3">
+        <summary className="cursor-pointer text-cyan-200">Personal baseline</summary>
+        <p className="my-2 text-sm">The prior {reference.prior_count} readings exclude the latest observation. Values are in {o.unit}. Variation describes recorded measurements and does not quantify measurement error.</p>
+        <dl className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
+          {Object.entries({
+            "Prior mean":reference.prior_mean,"Prior median":reference.prior_median,
+            "Prior standard deviation":reference.prior_sd,"Prior median absolute deviation":reference.prior_mad,
+            "Prior minimum":reference.prior_min,"Prior maximum":reference.prior_max,
+            "Prior linear slope per day":reference.prior_slope_per_day,
+            "Latest minus prior mean":reference.latest_change,"Latest minus previous":reference.previous_change,
+            "Latest change per day":reference.latest_rate_per_day,
+            "Last three mean":reference.recent_three_mean,"Last three standard deviation":reference.recent_three_sd,
+            "Average intervals per 30 days":reference.intervals_per_30_days
+          }).map(([label,value])=><div key={label}><dt>{label}</dt><dd className="text-cyan-200">{format(value)}</dd></div>)}
+        </dl>
+      </details> : <p className="my-2 text-sm">No personal baseline in this snapshot. Calculation requires four usable readings at least 24 hours apart.</p>}
       <p className="text-xs text-slate-300">Only readings measured and recorded by <time dateTime={o.evidence.cutoff}>{new Date(o.evidence.cutoff).toUTCString()}</time> were eligible. Durations show whole days.</p>
       {!o.reason && o.evidence.horizon_exceeds_history && <p className="mt-2 text-sm text-amber-200">The simulated horizon is longer than the observed history. The trend may not persist over this distance.</p>}
     </section> : <p className="text-sm text-amber-200">This earlier snapshot has no verified observation cutoff.</p>}
@@ -145,7 +175,9 @@ function Comparison({run}:{run:Run}){
           <p className={i?"text-violet-300":"text-cyan-300"}>{i?"B · Hypothetical":"A · Baseline"}</p>
           <strong className="text-xl">{p.estimate} {o.unit}</strong><p>Illustrative range {p.illustrative_lower} – {p.illustrative_upper}</p>
           <p>Trend {(i?o.alternative:o.baseline).slope_per_day} {o.unit} per day</p></div>)}</div>
-        <p className="mt-3">At day {c.horizon_days}, B is {o.direction} · B − A = {o.difference} {o.unit}</p></>}
+        <p className="mt-3">At day {c.horizon_days}, B is {o.direction} · B − A = {o.difference} {o.unit}</p>
+        {o.explanation && <p>Projection bounds {o.explanation.measurement_bounds.join(" – ")} {o.unit}.
+          {relative!=null ? " Change relative to A "+relative+"%." : relative===null ? " Relative change is undefined at zero." : ""}</p>}</>}
     </div>}
     <details><summary className="cursor-pointer">Recorded observations and projection table</summary>
       {history.map((h,i)=><p key={i}>{h.measured_at} · {h.value} {o.unit}</p>)}

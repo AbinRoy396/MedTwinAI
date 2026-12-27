@@ -28,6 +28,12 @@ def test_sensitivity(key):
     base = r.evidence.personal_baseline
     assert base.prior_median == base.prior_mean == 11 and base.prior_sd == 1
     assert base.latest_change == 2 and base.previous_gap_days == 30
+    assert (base.prior_min, base.prior_max, base.prior_mad) == (10, 12, 1)
+    assert base.prior_slope_per_day == pytest.approx(1/30)
+    assert base.recent_three_sd == base.previous_change == base.intervals_per_30_days == 1
+    assert base.latest_rate_per_day == pytest.approx(1/30)
+    for a, b, percent in zip(r.baseline.points, r.alternative.points, r.explanation.relative_percent, strict=True):
+        assert percent == round((b.estimate-a.estimate)*100/a.estimate, 2)
     assert r.explanation.differences[-1] == r.difference
     assert r.explanation.beyond_history == [False, False, False, True]
     assert r.explanation.compared_days == [30, 60, 90, 120]
@@ -47,6 +53,19 @@ def test_delayed_revision_and_withdrawal():
     assert len(run(stream, 2).history) == 3
     assert run([], 2).explanation.missing_evidence
     assert run(rows[:2]).explanation.differences == []
+
+
+def test_irregular_baseline_and_zero_denominator():
+    rows = data()
+    readings = [r.model_copy(update={"value": float(90-30*i)}) for i, r in enumerate(rows)]
+    result = run(readings)
+    assert result.baseline.points[-1].estimate == 0
+    assert result.explanation.relative_percent[-1] is None
+    rows[-1] = rows[-1].model_copy(update={"measured": NOW-timedelta(days=15), "value": 150.})
+    b = run(rows).evidence.personal_baseline
+    assert b.prior_max == 12
+    assert b.latest_rate_per_day == pytest.approx(138/15)
+    assert b.intervals_per_30_days == pytest.approx(90/75)
 
 
 def test_ambiguous_and_unauthorized():

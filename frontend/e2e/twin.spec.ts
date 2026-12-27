@@ -6,7 +6,7 @@ test("synthetic twin snapshot distinguishes measured history from uncalibrated s
   const web = process.env.MEDTWIN_WEB_URL ?? "http://localhost:3000";
   expect(["localhost","127.0.0.1"]).toContain(new URL(web).hostname);
   const summary = {
-    simulation_id:"demo", method_version:"median_pairwise_slope/1.3", status:"experimental",
+    simulation_id:"demo", method_version:"median_pairwise_slope/1.5", status:"experimental",
     created_at:"2025-03-03T08:00:00Z",
     configuration:{indicator:"egfr",horizon_days:90,step_days:30,slope_multiplier:1.2},
   };
@@ -18,15 +18,18 @@ test("synthetic twin snapshot distinguishes measured history from uncalibrated s
     }),
   });
   const output = {
-    sources:{version:"chart/1",measurement_days:3,medication_records:1,research_events:0,waveform_link:"unverified",image_link:"unverified"},
+    explanation:{measurement_bounds:[0,200],relative_percent:[-1.48,-2.31,-3.2]},
+    sources:{version:"chart/1",measurement_days:4,medication_records:1,research_events:0,waveform_link:"unverified",image_link:"unverified"},
     timeline:[{date:"2025-02-19",category:"lab_result"},{date:"2025-01-01",category:"medication_start"}],
-    history:["2025-01-01","2025-01-31","2025-03-02"].map((date,i)=>({
-      measured_at:date+"T00:00:00Z",value:90-3*i,
+    history:["2025-01-01","2025-01-21","2025-02-10","2025-03-02"].map((date,i)=>({
+      measured_at:date+"T00:00:00Z",value:90-2*i,
     })),
     unit:"mL/min/1.73 m2",excluded:1,difference:-2.4,direction:"lower",
     baseline:projection(.1),alternative:projection(.12),disclaimer:"Synthetic fixture only.",
     evidence:{cutoff:summary.created_at,unavailable_at_cutoff:1,observed_span_days:60,
-      days_since_reading:1,horizon_elapsed:false,longest_gap_days:30,horizon_exceeds_history:true,calibrated:false},
+      quality:{conflicting_utc_dates:0,unknown_source_count:1,missing_units:0},
+      personal_baseline:{prior_count:3,prior_mean:88,prior_median:88,prior_sd:2,latest_change:-4,recent_three_mean:86},
+      days_since_reading:1,horizon_elapsed:false,longest_gap_days:20,horizon_exceeds_history:true,calibrated:false},
   };
   await page.route("**/*", async route=>{
     const req=route.request(), path=new URL(req.url()).pathname;
@@ -105,6 +108,10 @@ test("synthetic twin snapshot distinguishes measured history from uncalibrated s
   await expect(evidence.getByText(/Uncalibrated/)).toBeVisible();
   await expect(evidence.getByText(/longer than the observed history/)).toBeVisible();
   await expect(evidence.getByText("60 days")).toBeVisible();
+  await evidence.getByText("Personal baseline").click();
+  await expect(evidence.getByText("Prior mean",{exact:true}).locator("..").getByText("88")).toBeVisible();
+  await expect(evidence.getByText(/Unknown sources 1/)).toBeVisible();
+  await expect(page.getByText(/Change relative to A -3.2%/)).toBeVisible();
   if(process.env.TWIN_FIXTURE_SCREENSHOT)
     await evidence.locator("..").screenshot({path:process.env.TWIN_FIXTURE_SCREENSHOT});
   await page.getByText("Measurement gaps").click();

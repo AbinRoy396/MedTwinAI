@@ -2,7 +2,7 @@
 from datetime import date, datetime, timezone
 from hashlib import sha256
 import json
-from statistics import mean, median, stdev
+from statistics import linear_regression, mean, median, stdev
 from typing import Callable, Literal
 from uuid import UUID, uuid4
 
@@ -18,7 +18,7 @@ Indicator = Literal["egfr", "glucose", "hba1c", "blood_pressure_systolic", "ldl_
                     "alt", "ast", "bilirubin", "oxygen_saturation", "respiratory_rate"]
 NOTICE = ("This scenario modifies mathematical trend assumptions only. It does not estimate "
           "treatment effects or predict individual clinical outcomes.")
-VERSION = "median_pairwise_slope/1.4"
+VERSION = "median_pairwise_slope/1.5"
 BASE = "/digital-twin/{patient_id}/experimental-simulation"
 
 
@@ -51,6 +51,14 @@ class Projection(BaseModel):
 class PersonalBaseline(BaseModel):
     """Descriptive within-profile variability. No reference range or clinical score."""
     prior_median: float | None = None
+    prior_mad: float | None = None
+    prior_min: float | None = None
+    prior_max: float | None = None
+    prior_slope_per_day: float | None = None
+    recent_three_sd: float | None = None
+    previous_change: float | None = None
+    latest_rate_per_day: float | None = None
+    intervals_per_30_days: float | None = None
     prior_count: int
     prior_mean: float
     prior_sd: float
@@ -70,7 +78,17 @@ def personal_baseline(series):
         return None
     prior = [v for _, v in series[:-1]]
     center = mean(prior)
-    return PersonalBaseline(prior_median=median(prior), prior_count=len(prior), prior_mean=center, prior_sd=stdev(prior),
+    mid = median(prior)
+    days = [(t - stamps[0]).total_seconds() / 86400 for t in stamps[:-1]]
+    previous_change = series[-1][1] - prior[-1]
+    return PersonalBaseline(prior_median=mid, prior_count=len(prior), prior_mean=center, prior_sd=stdev(prior),
+                            prior_mad=median(abs(v-mid) for v in prior),
+                            prior_min=min(prior), prior_max=max(prior),
+                            prior_slope_per_day=linear_regression(days, prior).slope,
+                            recent_three_sd=stdev(v for _, v in series[-3:]),
+                            previous_change=previous_change,
+                            latest_rate_per_day=previous_change/gaps[-1],
+                            intervals_per_30_days=30*len(gaps)/sum(gaps),
                             latest_change=series[-1][1] - center,
                             recent_three_mean=mean(v for _, v in series[-3:]),
                             previous_gap_days=gaps[-1])
@@ -159,6 +177,7 @@ class ScenarioExplanation(BaseModel):
     applied_multiplier: float
     compared_days: list[int]
     differences: list[float]
+    relative_percent: list[float | None] | None = None
     beyond_history: list[bool]
     missing_evidence: str | None = None
     calibrated: Literal[False] = False
@@ -234,6 +253,8 @@ def simulate(measurements: list[VitalSign], settings: Settings, *, cutoff: datet
         compared_days=offsets,
         differences=[round(b.estimate - a.estimate, 2)
                      for a, b in zip(baseline.points, alternative.points, strict=True)],
+        relative_percent=[round(100*(b.estimate-a.estimate)/a.estimate, 2) if a.estimate else None
+                          for a, b in zip(baseline.points, alternative.points, strict=True)],
         beyond_history=[day > span for day in offsets],
         missing_evidence=reason,
     )

@@ -3,6 +3,7 @@ from typing import Dict, List, Optional
 from pathlib import Path
 
 from ai.model_artifacts import load_verified_joblib
+from ai.research_binary_contract import checked_threshold, binary_score
 import numpy as np
 import pandas as pd
 
@@ -46,6 +47,9 @@ class BaseDiseaseModel:
             self.scaler = data.get('scaler')
             if 'feature_names' in data:
                 self.feature_names = data['feature_names']
+            checked_threshold(self.model.classes_, .5)
+            if self.model.n_features_in_ != len(self.feature_names):
+                raise ValueError("Model feature width mismatch.")
         else:
             raise FileNotFoundError(f"Model not found: {model_path}")
     
@@ -68,9 +72,12 @@ class BaseDiseaseModel:
 
     def predict(self, payload: Dict[str, float]) -> DiseasePredictionResult:
         features = self._features(payload)
-        label = int(self.model.predict(features)[0])
-        probs = self.model.predict_proba(features)[0]
-        confidence = int(round(max(probs) * 100))
+        checked_threshold(self.model.classes_, .5)
+        probability = binary_score(self.model.predict_proba(features))
+        label = self.model.predict(features)[0]
+        if label not in (0, 1) or label != int(probability > .5) and probability != .5:
+            raise ValueError("Inconsistent model decision.")
+        confidence = int(round(max(probability, 1-probability) * 100))
         
         if label == 1:
             prediction = self.positive_label
@@ -96,7 +103,7 @@ class PublicTabularModel(BaseDiseaseModel):
         self.model = artifact["model"]
         self.feature_names = artifact["feature_names"]
         self.reference = artifact["reference"]
-        self.threshold = float(artifact.get("threshold", 0.5))
+        self.threshold = checked_threshold(self.model.classes_, artifact["threshold"])
         if list(self.model.feature_names_in_) != self.feature_names:
             raise ValueError(f"{condition} benchmark metadata does not match the fitted input columns.")
 
@@ -112,6 +119,8 @@ class PublicTabularModel(BaseDiseaseModel):
         # one feature to its reference isolates that feature's log-odds effect.
         rows = [payload] + [{**payload, name: self.reference[name]} for name in self.feature_names]
         scores = self.model.decision_function(self._frame(rows))
+        if np.shape(scores) != (len(rows),) or not np.isfinite(scores).all():
+            raise ValueError("Invalid model explanation.")
         values = [{"feature": name, "value": float(scores[0] - score)}
                   for name, score in zip(self.feature_names, scores[1:])]
         return sorted(values, key=lambda item: abs(item["value"]), reverse=True)
@@ -121,7 +130,8 @@ class PublicTabularModel(BaseDiseaseModel):
             raise ValueError("Required benchmark inputs are missing.")
         if not np.isfinite([float(payload[name]) for name in self.feature_names]).all():
             raise ValueError("Model inputs must be finite.")
-        probability = float(self.model.predict_proba(self._frame([payload]))[0, 1])
+        checked_threshold(self.model.classes_, self.threshold)
+        probability = binary_score(self.model.predict_proba(self._frame([payload])))
         positive = probability >= self.threshold
         return DiseasePredictionResult(
             prediction=self.positive_label if positive else self.negative_label,
@@ -161,14 +171,20 @@ class PneumoniaModel(BaseDiseaseModel):
         name = get_model_metadata("pneumonia")["artifact"]
         artifact = load_verified_joblib(Path(__file__).resolve().parents[1] / "models" / name)
         self.model = artifact["model"]
-        self.threshold = float(artifact.get("threshold", 0.5))
+        self.threshold = checked_threshold(self.model.classes_, artifact["threshold"])
+        if self.model.n_features_in_ != 784:
+            raise ValueError("Model feature width mismatch.")
 
     @staticmethod
     def _pixels(payload):
-        return np.asarray(payload["pixels"], dtype=float).reshape(1, 784) / 255
+        values = np.asarray(payload["pixels"])
+        if values.shape != (784,) or values.dtype.kind not in "iuf" or not np.all((values >= 0) & (values <= 255)):
+            raise ValueError("Invalid image input.")
+        return values.astype(float).reshape(1, 784) / 255
 
     def predict(self, payload):
-        probability = float(self.model.predict_proba(self._pixels(payload))[0, 1])
+        checked_threshold(self.model.classes_, self.threshold)
+        probability = binary_score(self.model.predict_proba(self._pixels(payload)))
         positive = probability >= self.threshold
         return DiseasePredictionResult(
             prediction="Pneumonia pattern" if positive else "Normal pattern",

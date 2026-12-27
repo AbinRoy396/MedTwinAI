@@ -8,7 +8,7 @@ from pathlib import Path
 import stat
 import sys
 
-from ai.research_binary_contract import checked_threshold
+from ai.research_binary_contract import checked_threshold, binary_score
 from ai.research_inputs import CONTRACTS, features_for, validate_inputs
 from ai.research_registry import load_research_registry
 
@@ -41,17 +41,6 @@ def unique_fields(pairs):
             raise ValueError("ambiguous_input")
         result[key] = value
     return result
-
-
-def binary_score(scores):
-    import numpy as np
-
-    values = np.asarray(scores)
-    if (values.shape != (1, 2) or values.dtype.kind not in "fiu"
-            or not np.all((values >= 0) & (values <= 1))
-            or not math.isclose(float(values.sum()), 1., abs_tol=1e-6)):
-        raise ValueError("invalid_model_output")
-    return float(values[0, 1])
 
 
 def single_logit_score(output):

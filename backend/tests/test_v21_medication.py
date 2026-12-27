@@ -20,6 +20,22 @@ def test_fitted_order_not_display_order():
     )
 
 
+@pytest.mark.parametrize("key", ["labels", "feature_names"])
+def test_mapping_keys_cannot_impersonate_model_metadata(key):
+    data = bundle(med.ADR_LABELS, med.ADR_LABELS, [0.7, 0.2, 0.1])
+    data[key] = dict.fromkeys(data[key])
+    with pytest.raises(med.MedicationEvidenceError):
+        med._probabilities(data, pd.Series({"age": 40}), med.ADR_LABELS)
+
+
+@pytest.mark.parametrize("field", [None, " ", 1])
+def test_reject_ambiguous_feature_name(field):
+    data = bundle(med.ADR_LABELS, med.ADR_LABELS, [0.7, 0.2, 0.1])
+    data["feature_names"] = [field]
+    with pytest.raises(med.MedicationEvidenceError):
+        med._probabilities(data, pd.Series([40], index=[field]), med.ADR_LABELS)
+
+
 @pytest.mark.parametrize(
     "classes,p",
     [

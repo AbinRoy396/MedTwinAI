@@ -37,7 +37,13 @@ def _checked_probabilities(bundle, row, expected):
     classes = list(model.classes_)
     labels = list(bundle["labels"])
     if (
-        not row.index.is_unique
+        not isinstance(bundle["labels"], (list, tuple))
+        or not isinstance(bundle["feature_names"], (list, tuple))
+        or not isinstance(row, pd.Series)
+        or row.empty
+        or not row.index.is_unique
+        or any(not isinstance(k, str) or not k.strip() for k in row.index)
+        or any(not isinstance(k, str) for k in classes)
         or row.dtype.kind not in "iuf"
         or not np.isfinite(row.to_numpy(dtype=float)).all()
         or list(getattr(model, "feature_names_in_", row.index)) != list(row.index)

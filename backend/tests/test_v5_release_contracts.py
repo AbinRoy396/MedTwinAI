@@ -55,3 +55,22 @@ def test_prediction_route_rejects_duplicate_and_coerced_fields():
     assert client.post(url, content=raw, headers={"Content-Type": "application/json"}).status_code == 422
     assert client.post("/explain", content='{"model_type":"tabular","instance_data":{"age":NaN}}',
                        headers={"Content-Type": "application/json"}).status_code == 422
+
+
+def test_every_served_numeric_field_rejects_malformed_payloads():
+    from app.main import CONDITION_BY_ID
+    from ai.diseases.feature_schemas import FEATURE_MODELS
+    from pydantic import ValidationError
+    for condition, schema in FEATURE_MODELS.items():
+        sample = {"pixels": [128]*784} if condition == "pneumonia" else {
+            k: CONDITION_BY_ID[condition].example[k] for k in schema.model_fields
+        }
+        schema.model_validate(sample)
+        for field in schema.model_fields:
+            for invalid in (True, False, None, "1", np.nan, np.inf, {}, []):
+                with pytest.raises(ValidationError):
+                    schema.model_validate(dict(sample, **{field: invalid}))
+            with pytest.raises(ValidationError):
+                schema.model_validate({k: v for k, v in sample.items() if k != field})
+        with pytest.raises(ValidationError):
+            schema.model_validate(dict(sample, unrecognized=1))

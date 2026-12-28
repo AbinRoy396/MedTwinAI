@@ -146,6 +146,13 @@ def test_durable_revisions(tmp_path, monkeypatch):
     assert journal().append(change, expected=4) == 5
     assert len(journal().snapshot(datetime.now(timezone.utc), opts)[1].history) == 3
     assert len(journal().snapshot(stamp, opts, through_revision=4)[1].history) == 4
+    revision, comparisons = journal().snapshot_many(
+        stamp, [opts.model_copy(update={"slope_multiplier": m}) for m in (.75, 1., 1.25)],
+        through_revision=4)
+    assert revision == 4 and all(result.baseline == comparisons[0].baseline for result in comparisons)
+    assert comparisons[0].difference < comparisons[1].difference < comparisons[2].difference
+    with pytest.raises(ValueError, match="scenario count"):
+        journal().snapshot_many(stamp, [])
 
 
 def data(key="egfr"):

@@ -1,5 +1,9 @@
 """Thread-safe initialization of the fixed set of approved disease adapters."""
 from threading import RLock
+from hashlib import sha256
+
+from ai.model_artifacts import MODEL_ROOT, verified_artifact
+from ai.model_registry import get_model_metadata
 
 
 class ModelUnavailable(RuntimeError):
@@ -7,19 +11,50 @@ class ModelUnavailable(RuntimeError):
 
 
 class LazyDiseaseModel:
-    def __init__(self, factory):
+    def __init__(self, factory, *, artifact_check=None):
         self._factory = factory
+        self._artifact_check = artifact_check
         self._instance = None
+        self._version = None
         self._lock = RLock()
+
+    @classmethod
+    def approved(cls, factory, condition):
+        def check():
+            path = MODEL_ROOT / get_model_metadata(condition)["artifact"]
+            return sha256(verified_artifact(path).getbuffer()).hexdigest()
+        return cls(factory, artifact_check=check)
+
+    def _check(self):
+        try:
+            version = self._artifact_check() if self._artifact_check else None
+        except Exception:
+            self._instance = self._version = None
+            raise ModelUnavailable("Model unavailable.") from None
+        if version != self._version:
+            self._instance = None
+        return version
+
+    def availability(self):
+        with self._lock:
+            try:
+                self._check()
+            except ModelUnavailable:
+                return "unavailable"
+            return "initialized" if self._instance is not None else "checksum_verified"
 
     def _get(self):
         with self._lock:
+            version = self._check()
             if self._instance is None:
                 try:
                     instance = self._factory()
+                    if self._artifact_check and self._artifact_check() != version:
+                        raise ModelUnavailable("Artifact changed during initialization.")
                 except Exception:
                     raise ModelUnavailable("Model unavailable.") from None
                 self._instance = instance
+                self._version = version
             return self._instance
 
     def __getattr__(self, name):

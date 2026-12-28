@@ -294,6 +294,7 @@ class Condition(BaseModel):
     model_status: str = "candidate"
     data_source: str = "unknown"
     warning: str | None = None
+    artifact_status: Literal["unavailable", "checksum_verified", "initialized"] | None = None
 
 
 class PredictionDetails(BaseModel):
@@ -627,13 +628,13 @@ class SyntheticDemoResponse(BaseModel):
     clinician_review: ClinicianReview
 
 
-heart_model = LazyDiseaseModel(HeartDiseaseModel)
-diabetes_model = LazyDiseaseModel(DiabetesModel)
-ckd_model = LazyDiseaseModel(CKDModel)
-pneumonia_model = LazyDiseaseModel(PneumoniaModel)
-stroke_model = LazyDiseaseModel(StrokeRiskModel)
-sepsis_model = LazyDiseaseModel(SepsisModel)
-liver_model = LazyDiseaseModel(LiverDiseaseModel)
+heart_model = LazyDiseaseModel.approved(HeartDiseaseModel, "heart-disease")
+diabetes_model = LazyDiseaseModel.approved(DiabetesModel, "diabetes")
+ckd_model = LazyDiseaseModel.approved(CKDModel, "chronic-kidney-disease")
+pneumonia_model = LazyDiseaseModel.approved(PneumoniaModel, "pneumonia")
+stroke_model = LazyDiseaseModel.approved(StrokeRiskModel, "stroke-risk")
+sepsis_model = LazyDiseaseModel.approved(SepsisModel, "sepsis")
+liver_model = LazyDiseaseModel.approved(LiverDiseaseModel, "liver-disease")
 
 ecg_model = ECGModel(model_path=MODEL_ROOT / "ecg_model_ptbxl.pt") if IMAGING_AVAILABLE else None
 cxr_model = ChestXrayModel(model_path=MODEL_ROOT / "cxr_model_chexpert.pt") if IMAGING_AVAILABLE else None
@@ -980,7 +981,11 @@ def _parse_ehr_import_records(payload: EHRImportRequest) -> List[Dict[str, Any]]
 @app.get("/conditions", response_model=List[Condition], tags=["catalog"])
 def list_conditions():
     """List every supported condition, endpoint, accepted fields, and a runnable example."""
-    return CONDITIONS
+    adapters = {"heart-disease": heart_model, "diabetes": diabetes_model,
+                "chronic-kidney-disease": ckd_model, "pneumonia": pneumonia_model,
+                "stroke-risk": stroke_model, "sepsis": sepsis_model, "liver-disease": liver_model}
+    return [condition.model_copy(update={"artifact_status": adapters[condition.id].availability()})
+            for condition in CONDITIONS]
 
 
 @app.post("/ehr/ingest", response_model=EHRIngestionResult, tags=["ehr"])

@@ -54,3 +54,34 @@ def test_unavailable_adapter_has_safe_http_response(monkeypatch):
     response = test_client(main.app).post("/predict/diabetes", json=payload)
     assert response.status_code == 503
     assert response.json() == {"detail": "Research model unavailable."}
+
+
+def test_approved_artifact_change_invalidates_loaded_adapter(tmp_path, monkeypatch):
+    import json
+    from hashlib import sha256
+    from ai import lazy_disease, model_artifacts
+    path = tmp_path / "fixture.joblib"
+    manifest = tmp_path / "manifest.json"
+    authorized = b"synthetic fixture"
+    path.write_bytes(authorized)
+    manifest.write_text(json.dumps({path.name: sha256(authorized).hexdigest()}))
+    monkeypatch.setattr(model_artifacts, "MODEL_ROOT", tmp_path)
+    monkeypatch.setattr(model_artifacts, "MANIFEST", manifest)
+    monkeypatch.setattr(lazy_disease, "MODEL_ROOT", tmp_path)
+    monkeypatch.setattr(lazy_disease, "get_model_metadata", lambda _: {"artifact": path.name})
+    loads = []
+    def factory():
+        loads.append(1)
+        return SimpleNamespace(predict=lambda _: 7)
+    model = LazyDiseaseModel.approved(factory, "fixture")
+    assert model.availability() == "checksum_verified"
+    assert loads == []
+    assert model.predict({}) == 7
+    assert model.availability() == "initialized"
+    path.write_bytes(b"modified")
+    assert model.availability() == "unavailable"
+    with pytest.raises(ModelUnavailable):
+        model.predict({})
+    path.write_bytes(authorized)
+    assert model.predict({}) == 7
+    assert loads == [1, 1]

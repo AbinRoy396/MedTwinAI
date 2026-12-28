@@ -1,41 +1,39 @@
-"""Union statement execution across runs of the same source tree.
-
-Inputs are coverage.py JSON reports from separate synthetic test environments.
-Each file must have identical executable statement and exclusion sets.
-"""
+"""Combine coverage.py data collected from the same CI source tree."""
 import argparse
 import json
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 
-def union(reports):
-    if not reports or not reports[0]["files"]:
-        raise ValueError("coverage reports required")
-    sources = reports[0]["files"]
-    if any(set(r["files"]) != set(sources) for r in reports):
-        raise ValueError("source inventory mismatch")
-    files = {}
-    for path, source in sources.items():
-        statements = set(source["executed_lines"]) | set(source["missing_lines"])
-        excluded = set(source["excluded_lines"])
-        covered = set()
-        for report in reports:
-            record = report["files"][path]
-            executed, missing = set(record["executed_lines"]), set(record["missing_lines"])
-            if executed & missing or executed | missing != statements or set(record["excluded_lines"]) != excluded:
-                raise ValueError(f"statement inventory mismatch: {path}")
-            covered |= executed
-        count = len(statements)
-        files[path] = dict(covered_lines=len(covered), num_statements=count,
-                           missing_lines=sorted(statements-covered),
-                           percent_covered=100*len(covered)/count if count else 100.)
-    covered = sum(r["covered_lines"] for r in files.values())
-    total = sum(r["num_statements"] for r in files.values())
-    if not total:
-        raise ValueError("no executable statements")
-    return dict(runs=len(reports), totals=dict(covered_lines=covered, num_statements=total,
-                                               percent_covered=100*covered/total),
-                files=files)
+def combine(reports, output, *, source="app"):
+    paths = [Path(p).resolve() for p in reports]
+    output = Path(output).resolve()
+    if not paths or len(set(paths)) != len(paths) or output in paths:
+        raise ValueError("Distinct coverage inputs and output required")
+    if output.exists():
+        raise FileExistsError(output)
+    if any(not p.is_file() or p.stat().st_size == 0 for p in paths):
+        raise ValueError("Missing coverage data")
+    from coverage import Coverage, CoverageData
+
+    for path in paths:
+        data = CoverageData(basename=str(path))
+        data.read()
+        if not data.measured_files():
+            raise ValueError("Empty execution data")
+    with TemporaryDirectory() as temp:
+        cov = Coverage(data_file=str(Path(temp)/".coverage"), source=[source])
+        cov.combine(data_paths=[str(p) for p in paths], strict=True, keep=True)
+        cov.save()
+        report = Path(temp)/"combined.json"
+        cov.json_report(outfile=str(report))
+        result = json.loads(report.read_text(encoding="utf8"))
+        if not result["totals"]["num_statements"]:
+            raise ValueError("No measured source statements")
+        with output.open("x", encoding="utf8") as out:
+            json.dump(result, out, indent=2, allow_nan=False)
+            out.write("\n")
+    return result
 
 
 if __name__ == "__main__":
@@ -43,8 +41,4 @@ if __name__ == "__main__":
     parser.add_argument("reports", type=Path, nargs="+")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    result = union([json.loads(p.read_text(encoding="utf8")) for p in args.reports])
-    with args.out.open("x", encoding="utf8") as out:
-        json.dump(result, out, indent=2, allow_nan=False)
-        out.write("\n")
-    print(json.dumps(result["totals"]))
+    print(json.dumps(combine(args.reports, args.out)["totals"]))

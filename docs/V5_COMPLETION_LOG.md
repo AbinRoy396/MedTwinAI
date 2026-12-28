@@ -85,7 +85,7 @@ Use the existing tabular research environment for quantile fitting. The source a
 - f54ae9a experiments with diabetes missingness and elastic-net regularization. Rejected.
 - 0e421d6 tests mixed synthetic training families and a fresh delayed-jump family. Rejected.
 - Current all-original synthetic replay produced 28 repeated probes identical to the historical aggregate arrays. The first interpreter lacked wfdb. The existing CPU research environment completed the replay.
-- d124331 instruments isolated and authenticated CI tests with coverage and validates the statement union.
+- d124331 instruments isolated and authenticated CI tests with coverage and collects separate test execution data. A follow-up uses coverage.py native combination after the initial JSON union rejected differing line representations.
 - d280f10 connects artifact availability to prediction controls.
 
 Reconciliation credits two further scoped phase records (4.72 and 4.83). All 67 grouped items and 150 original rows are retained. Fifty grouped items remain open.

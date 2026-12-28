@@ -23,8 +23,8 @@ run_tests() {
   local -a coverage_args=()
   if [[ -n "${MEDTWIN_CI_COVERAGE_DIR:-}" ]]; then
     coverage_args=(--mount "type=bind,source=$MEDTWIN_CI_COVERAGE_DIR,target=/coverage-output"
-      -e "CI_COVERAGE_OUTPUT=/coverage-output/postgres-$auth.json"
-      -e COVERAGE_FILE=/tmp/.coverage)
+      -e "CI_COVERAGE_OUTPUT=1"
+      -e "COVERAGE_FILE=/coverage-output/.coverage.pg-$auth")
   fi
   docker run --rm --read-only --tmpfs /tmp --cap-drop ALL \
     --security-opt no-new-privileges --network "container:$database" \
@@ -33,7 +33,6 @@ run_tests() {
     "${coverage_args[@]}" "$image" sh -ec '
       if [ -n "${CI_COVERAGE_OUTPUT:-}" ]; then
         python -m coverage run --source=app -m pytest -q -rs -p no:cacheprovider --junitxml=/tmp/results.xml "$@"
-        python -m coverage json -o "$CI_COVERAGE_OUTPUT"
       else
         python -m pytest -q -rs -p no:cacheprovider --junitxml=/tmp/results.xml "$@"
       fi

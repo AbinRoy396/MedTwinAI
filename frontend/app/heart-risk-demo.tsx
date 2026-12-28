@@ -19,6 +19,18 @@ type Prediction = {
   clinician_review: { status: string };
 };
 
+type ReferenceExplanation = {
+  artifact_sha256: string;
+  model_id?: number;
+  model_version?: string;
+  metadata?: {disease_model: string; model_version: string; method_detail: string; units: string; research_only: boolean};
+  method: string;
+  units?: string;
+  research_only?: boolean;
+  feature_importance?: Record<string, number>;
+  quadrant_changes?: Record<string, number>;
+};
+
 const reviewLabels: Record<string, string> = {
   pending: "Pending",
   accepted: "Accepted",
@@ -126,6 +138,8 @@ function PredictionDemo({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [artifactStatus, setArtifactStatus] = useState<string>("unknown");
+  const [explainInput, setExplainInput] = useState<{id:string; data:Record<string, number | number[]>}>();
+  const [explanation, setExplanation] = useState<{id:string; result:ReferenceExplanation}>();
   const unavailable = artifactStatus === "unavailable";
 
   useEffect(() => {
@@ -219,6 +233,8 @@ function PredictionDemo({
       }
       if (!response.ok) throw new Error("Prediction failed");
       const result: Prediction = await response.json();
+      setExplainInput({id:result.prediction_id,data:payload});
+      setExplanation(undefined);
       setHistory((items) => [result, ...items]);
       setSelectedId(result.prediction_id);
       onSaved();
@@ -233,6 +249,32 @@ function PredictionDemo({
   function submitInputs(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     void runPrediction(Object.fromEntries(fields.map(({ key }) => [key, Number(inputs[key])])));
+  }
+
+  async function explainCurrent(item: Prediction) {
+    if (explainInput?.id !== item.prediction_id) return;
+    setBusy(true);
+    setError("");
+    setExplanation(undefined);
+    try {
+      const response = await apiFetch(`${apiUrl}/explain`, {
+        method: "POST", headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({model_type: imageDemo ? "pneumonia_benchmark" : "tabular",
+          instance_data: explainInput.data, method:"reference"}),
+      });
+      if (!response.ok) throw new Error("Explanation unavailable");
+      const result: ReferenceExplanation = await response.json();
+      const identified = imageDemo ? result.model_id === 16 && result.research_only && result.model_version === item.model_version
+        : result.metadata?.disease_model === condition && result.metadata.research_only && result.metadata.model_version === item.model_version;
+      const effects = imageDemo ? result.quadrant_changes : result.feature_importance;
+      if (!identified || !item.model_version || !/^[a-f0-9]{64}$/.test(result.artifact_sha256) ||
+          !effects || !Object.values(effects).every(Number.isFinite)) throw new Error("Incompatible explanation");
+      setExplanation({id:item.prediction_id,result});
+    } catch {
+      setError("Research explanation unavailable. Retry the current prediction if needed.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function submitReview(predictionId: string) {
@@ -374,6 +416,16 @@ function PredictionDemo({
               </ul>
             </div>
           )}
+          {explainInput?.id === prediction.prediction_id && <button type="button" className={buttonClass}
+            disabled={busy || unavailable} onClick={()=>void explainCurrent(prediction)}>Explain current prediction</button>}
+          {explanation?.id === prediction.prediction_id && <section aria-label="Research reference explanation" className="space-y-2">
+            <h3 className="font-semibold">Reference explanation</h3>
+            <p>{explanation.result.metadata?.method_detail ?? explanation.result.method} · {explanation.result.metadata?.units ?? explanation.result.units}</p>
+            <p className="text-amber-200">Research only. Model sensitivity to the fixed reference does not establish causation or medical localization.</p>
+            <ul className="list-disc pl-5">{Object.entries(explanation.result.feature_importance ?? explanation.result.quadrant_changes ?? {})
+              .map(([key,value])=><li key={key}>{key.replaceAll("_"," ")}: {value.toPrecision(3)}</li>)}</ul>
+            <p className="break-all">Artifact SHA-256 {explanation.result.artifact_sha256}</p>
+          </section>}
           <p role="status">Demo review: {reviewLabels[prediction.clinician_review.status]}</p>
           {canReview && <form className="flex flex-wrap items-end gap-3" onSubmit={(event) => {
             event.preventDefault();

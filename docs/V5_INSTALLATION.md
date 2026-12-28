@@ -35,3 +35,5 @@ Workspace mode applies migration 020 for research encounter ownership. Native De
 ## Local completion check
 
 The native Windows launcher rebuilt and started both loopback services successfully using the existing clean pinned environment. The CI-only Docker stage adds coverage tooling. The standard Workspace mode still uses the ordinary demo target. Local Docker and PostgreSQL executables are unavailable on the current host.
+
+Fresh environment: py -3.12 -m venv, pinned requirements install, pip check, npm ci, and Start-MedTwinAI.ps1 -Mode Demo -SmokeTest succeeded. The production build and subsequent nine browser tests passed on the synthetic demo. The authenticated Windows Docker workspace still requires a locally installed engine.

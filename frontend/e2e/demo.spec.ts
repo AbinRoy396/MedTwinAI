@@ -44,6 +44,8 @@ pt-1001,"A. Smith",68,female,,,"glucose:110",,,"2026-08-31T09:00:00Z"`);
   await expect(heartRisk.getByText(/% assigned-category score/)).toBeVisible();
   await expect(heartRisk.getByText("Unvalidated public benchmark", { exact: true })).toBeVisible();
   await expect(heartRisk.getByRole("heading", { name: "Top contributing features" })).toBeVisible();
+  await heartRisk.getByRole("button", {name:"Explain current prediction"}).click();
+  await expect(heartRisk.getByRole("region", {name:"Research reference explanation"})).toContainText("Single-feature reference substitution");
   await expect(review).toHaveText("Demo review: Pending");
   await heartRisk.getByLabel("Review decision").selectOption("needs_more_information");
   await heartRisk.getByRole("button", { name: "Save demo review" }).click();
@@ -85,6 +87,8 @@ pt-1001,"A. Smith",68,female,,,"glucose:110",,,"2026-08-31T09:00:00Z"`);
     await demo.getByLabel(entry.field, { exact: true }).fill(entry.value);
     await demo.getByRole("button", { name: /^Run .* prediction$/ }).click();
     await expect(demo.getByText(/% assigned-category score/)).toBeVisible();
+    await demo.getByRole("button", {name:"Explain current prediction"}).click();
+    await expect(demo.getByRole("region", {name:"Research reference explanation"})).toContainText("Artifact SHA-256");
     await demo.getByRole("button", { name: "Save demo review" }).click();
     await expect(demo.getByRole("status")).toHaveText("Demo review: Accepted");
   }
@@ -109,6 +113,8 @@ pt-1001,"A. Smith",68,female,,,"glucose:110",,,"2026-08-31T09:00:00Z"`);
   expect(submitted.patient_id).toBe("pt-1001");
   expect(submitted.pixels).toEqual(Array(784).fill(128));
   await expect(pneumonia.getByText(/% assigned-category score/)).toBeVisible();
+  await pneumonia.getByRole("button", {name:"Explain current prediction"}).click();
+  await expect(pneumonia.getByRole("region", {name:"Research reference explanation"})).toContainText("linear pixel contributions");
   await pneumonia.getByRole("button", { name: "Save demo review" }).click();
   await expect(pneumonia.getByRole("status")).toHaveText("Demo review: Accepted");
 
@@ -119,6 +125,7 @@ pt-1001,"A. Smith",68,female,,,"glucose:110",,,"2026-08-31T09:00:00Z"`);
   await expect(history.getByText(/Change from previous reading/)).toHaveCount(0);
   await expect(heartRisk.getByRole("button", { name: "Run sample prediction" })).toBeEnabled();
   await expect(heartRisk.getByLabel("Prediction history")).toHaveCount(0);
+  await expect(heartRisk.getByRole("region", {name:"Research reference explanation"})).toHaveCount(0);
 
   await expect(check.getByText("Saved patient context", { exact: true })).toBeVisible();
   await expect(check.getByText(/Current medications: warfarin, atorvastatin/)).toBeVisible();

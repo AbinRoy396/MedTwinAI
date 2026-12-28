@@ -1381,6 +1381,24 @@
       "could not import 'pydicom': No module named 'pydicom'": 1,
       "Requires the authenticated PostgreSQL workspace": 3
     },
-    "scope": "Windows synthetic backend; optional PostgreSQL, Linux and ML tests skipped"
+    "scope": "Windows synthetic backend; optional PostgreSQL, Linux and ML tests skipped",
+    "browser": {
+      "passed": 9,
+      "skipped": 3,
+      "seconds": 16.5,
+      "command": "npx playwright test --reporter=line"
+    },
+    "clean_install": {
+      "python": "3.12",
+      "pip_check": "passed",
+      "npm_ci": "passed",
+      "production_build": "passed",
+      "native_smoke": "passed"
+    },
+    "original_artifacts": {
+      "verified": 28,
+      "repository": 21,
+      "operator_existing_research": 7
+    }
   }
 }

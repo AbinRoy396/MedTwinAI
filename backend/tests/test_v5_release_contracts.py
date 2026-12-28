@@ -38,3 +38,20 @@ def test_public_adapter_refuses_invalid_output_before_explanation():
 def test_bad_pneumonia_inputs(pixels):
     with pytest.raises(ValueError):
         PneumoniaModel._pixels({"pixels": pixels})
+
+
+def test_prediction_route_rejects_duplicate_and_coerced_fields():
+    import json
+    from app.main import app
+    from conftest import test_client
+    client = test_client(app)
+    payload = dict(pregnancies=2, glucose=100, blood_pressure=75,
+                   skin_thickness=20, insulin=80, bmi=26, diabetes_pedigree=.4, age=47)
+    url = "/predict/diabetes"
+    assert client.post(url, json=payload).status_code == 200
+    for bad in (True, "47", 47.5):
+        assert client.post(url, json=dict(payload, age=bad)).status_code == 422
+    raw = json.dumps(payload)[:-1] + ', "age": 48}'
+    assert client.post(url, content=raw, headers={"Content-Type": "application/json"}).status_code == 422
+    assert client.post("/explain", content='{"model_type":"tabular","instance_data":{"age":NaN}}',
+                       headers={"Content-Type": "application/json"}).status_code == 422

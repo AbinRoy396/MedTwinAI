@@ -55,6 +55,7 @@ from ai.diseases.models import (
 )
 from ai.model_registry import MODEL_REGISTRY, get_model_metadata
 from ai.lazy_disease import LazyDiseaseModel, ModelUnavailable
+from .strict_model_route import StrictModelRoute
 
 try:
     from ai.tabular.explainability import TabularExplainer, TabularExplanationResult, create_tabular_explainer, explain_tabular_prediction
@@ -103,6 +104,7 @@ app = FastAPI(
     description="Prototype clinical decision-support API. Outputs are not a diagnosis and require clinician review.",
     dependencies=[Depends(workspace.authorize)],
 )
+app.router.route_class = StrictModelRoute
 app.include_router(workspace.router)
 app.include_router(medication_reference_router)
 app.include_router(patient_access.router)

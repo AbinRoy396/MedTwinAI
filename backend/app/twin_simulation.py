@@ -12,7 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from ai.digital_twin.medical_history import chart_measurements, utc
 from ai.digital_twin.models import VitalSign
-from .twin_forecast import egfr_series, forecast_egfr
+from .twin_forecast import egfr_series, forecast_egfr, utc_timestamp
 from .twin_multidisease import INDICATORS, forecast_indicator, indicator_series
 
 Indicator = Literal["egfr", "glucose", "hba1c", "blood_pressure_systolic", "ldl_cholesterol",
@@ -233,10 +233,11 @@ def simulate(measurements: list[VitalSign], settings: Settings, *, cutoff: datet
     relevant = [m for m in measurements if m.vital_type.value == key]
     total = len(relevant)
     if cutoff is not None:
-        if cutoff.utcoffset() is None:
+        cutoff = utc_timestamp(cutoff)
+        if cutoff is None:
             raise ValueError("A timezone-aware cutoff is required")
-        relevant = [m for m in relevant if all(isinstance(t, datetime) and t.utcoffset() is not None
-                    and utc(t) <= cutoff for t in (m.measured_at, m.recorded_at))]
+        relevant = [m for m in relevant if all(t is not None and t <= cutoff for t in
+                    map(utc_timestamp, (m.measured_at, m.recorded_at)))]
     available_rows = relevant
     available = len(relevant)
     relevant = [m for m in relevant if type(m.value) in (int, float) and isinstance(m.unit, str)

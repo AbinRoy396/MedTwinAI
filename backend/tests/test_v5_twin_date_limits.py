@@ -20,3 +20,13 @@ def test_unrepresentable_utc_and_forecast_horizon(key, unit, series, forecast):
     points = [row(anchor-timedelta(days=d)) for d in (90, 60, 0)]
     result = forecast(points)
     assert result["status"] == "insufficient_data" and result["points"] == []
+
+
+def test_simulation_excludes_unrepresentable_utc():
+    from ai.digital_twin.models import VitalSign, VitalType
+    from app.twin_simulation import simulate, Settings
+    extreme = datetime.min.replace(tzinfo=timezone(timedelta(hours=1)))
+    row = VitalSign(VitalType.GLUCOSE, 90., "mg/dL", extreme, recorded_at=extreme)
+    result = simulate([row], Settings(indicator="glucose"), cutoff=datetime.now(timezone.utc))
+    assert result.status == "insufficient_data"
+    assert result.evidence.unavailable_at_cutoff == 1

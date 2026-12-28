@@ -1399,6 +1399,15 @@
       "verified": 28,
       "repository": 21,
       "operator_existing_research": 7
+    },
+    "frontend_dependency_audit": {
+      "before": "moderate GHSA-67xj-gfww-g738",
+      "dependency": "postcss-selector-parser",
+      "from": "6.1.5",
+      "to": "6.1.6",
+      "npm_ci": "passed",
+      "npm_audit_vulnerabilities": 0,
+      "production_build": "passed"
     }
   }
 }

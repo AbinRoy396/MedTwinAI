@@ -19,3 +19,5 @@ A served artifact that fails checksum verification invalidates the initialized a
 ## Recovery safeguards
 
 Legacy ECG, CXR and fusion routes withhold inference even when optional model libraries are present. Input validation still handles malformed uploads and waveform payloads. Bounded model admission prevents an unbounded wait queue. Journal evidence is patient-authorized, typed and no-store; scope is server acceptance cutoff and optional exact revision. Withdrawals and missing linked modalities remain explicit. Occupied native demonstration ports fail before dependency imports and listeners are preserved.
+
+The frontend dependency audit identified GHSA-67xj-gfww-g738 in postcss-selector-parser 6.1.5. The pinned override was updated to 6.1.6, the patched release. A clean npm ci, npm audit --audit-level=moderate (zero vulnerabilities) and production build all succeeded. The advisory concerns synchronous parsing of untrusted selector input; the application uses the package in build tooling. [Advisory](https://github.com/advisories/GHSA-67xj-gfww-g738).

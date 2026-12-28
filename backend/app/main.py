@@ -2462,6 +2462,8 @@ def explain_prediction(payload: ExplainabilityInput):
         _require_imaging_model(fusion_model, "Multimodal explanations")
     if payload.model_type != "tabular":
         raise HTTPException(422, "Explanation unavailable for this model family.")
+    if payload.method not in {"auto", "shap", "reference"} or payload.background_data is not None:
+        raise HTTPException(422, "Only the frozen reference explanation is available.")
     contracts = (
         ("heart-disease", heart_model, HeartDiseaseFeatures),
         ("diabetes", diabetes_model, DiabetesFeatures),
@@ -2497,6 +2499,7 @@ def explain_prediction(payload: ExplainabilityInput):
         "feature_importance": {item["feature"]: item["value"] for item in contributions},
         "metadata": {"disease_model": disease_id, "units": "log-odds relative to reference",
                      "research_only": True, "method_detail": "Single-feature reference substitution",
+                     "requested_method": payload.method,
                      "background": "frozen training reference", "clinical_validation": "unestablished"},
     }
 

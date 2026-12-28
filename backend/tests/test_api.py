@@ -302,6 +302,10 @@ def test_explanation_rejects_partial_or_non_numeric_contract():
     response = client.post("/explain", json={"model_type": "tabular", "instance_data": exact})
     assert response.status_code == 200
     assert response.json()["metadata"]["research_only"] is True
+    assert client.post("/explain", json={"model_type": "tabular", "instance_data": exact,
+                        "method": "lime"}).status_code == 422
+    assert client.post("/explain", json={"model_type": "tabular", "instance_data": exact,
+                        "background_data": [[0.]]}).status_code == 422
     exact["age"] = True
     assert client.post("/explain", json={"model_type": "tabular",
                         "instance_data": exact}).status_code == 422

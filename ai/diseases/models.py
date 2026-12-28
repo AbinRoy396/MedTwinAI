@@ -195,6 +195,10 @@ class PneumoniaModel(BaseDiseaseModel):
             decision_threshold=self.threshold,
         )
 
+    def explain_pixels(self, pixels):
+        from ai.pixel_attribution import explain_image
+        return explain_image(self, pixels)
+
 
 class StrokeRiskModel(BaseDiseaseModel):
     def __init__(self):

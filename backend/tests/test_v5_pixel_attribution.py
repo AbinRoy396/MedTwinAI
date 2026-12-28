@@ -27,3 +27,17 @@ def test_pinned_public_image_synthetic_explanation():
     for bad in ([True]*784, [256]*784, [128]*783):
         with pytest.raises(ValueError):
             explain_image(model, bad)
+
+
+def test_public_benchmark_explanation_endpoint():
+    from app.main import app
+    from conftest import test_client
+    client = test_client(app)
+    payload = {"model_type": "pneumonia_benchmark", "instance_data": {"pixels": [128]*784}}
+    result = client.post("/explain", json=payload)
+    assert result.status_code == 200
+    assert result.json()["research_only"] is True and result.json()["model_id"] == 16
+    assert result.json()["reconstruction_error"] < 1e-9
+    for bad in ([True]*784, [256]*784, [128]*783):
+        assert client.post("/explain", json=dict(payload, instance_data={"pixels": bad})).status_code == 422
+    assert client.post("/explain", json=dict(payload, method="shap")).status_code == 422

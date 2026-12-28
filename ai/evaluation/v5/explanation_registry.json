@@ -260,9 +260,10 @@
     ],
     "evidence": [
       "ai/evaluation/v31/probes.json",
-      "ai/evaluation/v5/pixel_explanation.json"
+      "ai/evaluation/v5/pixel_explanation.json",
+      "backend/tests/test_v5_pixel_attribution.py"
     ],
-    "interface": "offline research only",
+    "interface": "/explain",
     "technical": "PASS",
     "clinical": false,
     "limitations": "Pediatric benchmark reused. No independently resolved subjects"

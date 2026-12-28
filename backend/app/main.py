@@ -2463,6 +2463,14 @@ def summarize_report(payload: ReportSummarizationInput):
 @app.post("/explain", response_model=dict, tags=["explainable AI"])
 def explain_prediction(payload: ExplainabilityInput):
     """Explain the exact served public benchmark using its training reference."""
+    if payload.model_type == "pneumonia_benchmark":
+        if payload.method not in {"auto", "reference"} or payload.background_data is not None:
+            raise HTTPException(422, "Only the fixed image reference is available.")
+        try:
+            inputs = PneumoniaFeatures.model_validate(payload.instance_data)
+        except ValueError:
+            raise HTTPException(422, "Invalid benchmark image pixels.") from None
+        return pneumonia_model.explain_pixels(inputs.pixels)
     if payload.model_type == "multimodal":
         _require_imaging_model(fusion_model, "Multimodal explanations")
     if payload.model_type != "tabular":

@@ -79,3 +79,12 @@ class LazyDiseaseModel:
                 raise
             except Exception:
                 raise ModelUnavailable("Explanation unavailable.") from None
+
+    def explain_pixels(self, pixels):
+        with self._lock:
+            try:
+                return self._get().explain_pixels(pixels)
+            except ModelUnavailable:
+                raise
+            except Exception:
+                raise ModelUnavailable("Explanation unavailable.") from None

@@ -5,6 +5,7 @@ These projections are not disease forecasts, causal simulations or treatment pre
 from datetime import datetime, timedelta, timezone
 from math import isfinite
 from statistics import median
+from .twin_forecast import utc_timestamp
 
 # Exact recorded units only. No implicit conversions or clinical thresholds.
 INDICATORS = {
@@ -34,10 +35,10 @@ def indicator_series(measurements, indicator):
             continue
         if not isinstance(getattr(item, "unit", None), str) or item.unit.strip() not in spec["units"]:
             continue
-        timestamp = getattr(item, "measured_at", None)
-        if not isinstance(timestamp, datetime) or timestamp.utcoffset() is None:
+        timestamp = utc_timestamp(getattr(item, "measured_at", None))
+        if timestamp is None:
             continue
-        series.append((timestamp.astimezone(timezone.utc), float(value)))
+        series.append((timestamp, float(value)))
     series.sort(key=lambda x: x[0])
     return series
 
@@ -62,6 +63,8 @@ def forecast_indicator(measurements, indicator, *, horizon_days=90, step_days=30
     if len(series) < 3 or (series[-1][0] - series[0][0]).total_seconds() < 60 * 86400:
         return {"status": "insufficient_data", "reason": "At least three readings over 60 days required", "points": []}
     anchor = series[-1][0]
+    if (datetime.max.replace(tzinfo=timezone.utc) - anchor).days < horizon_days:
+        return {"status": "insufficient_data", "reason": "Forecast date exceeds supported range", "points": []}
     days = [(t - anchor).total_seconds() / 86400 for t, _ in series]
     slopes = [(series[j][1] - series[i][1]) / (days[j] - days[i])
               for i in range(len(series)) for j in range(i + 1, len(series)) if days[j] > days[i]]

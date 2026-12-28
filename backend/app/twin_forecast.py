@@ -6,6 +6,15 @@ from datetime import datetime, timedelta, timezone
 from math import isfinite
 from statistics import median
 
+
+def utc_timestamp(timestamp):
+    if not isinstance(timestamp, datetime):
+        return None
+    try:
+        return timestamp.astimezone(timezone.utc) if timestamp.utcoffset() is not None else None
+    except (OverflowError, ValueError):
+        return None
+
 def egfr_series(measurements):
     series = []
     for point in measurements:
@@ -17,10 +26,10 @@ def egfr_series(measurements):
             "ml/min/1.73m2", "ml/min/1.73m²"
         }:
             continue
-        timestamp = getattr(point, "measured_at", None)
-        if not isinstance(timestamp, datetime) or timestamp.utcoffset() is None:
+        timestamp = utc_timestamp(getattr(point, "measured_at", None))
+        if timestamp is None:
             continue
-        series.append((timestamp.astimezone(timezone.utc), float(value)))
+        series.append((timestamp, float(value)))
     series.sort(key=lambda p: p[0])
     return series
 
@@ -42,6 +51,8 @@ def forecast_egfr(measurements, *, horizon_days=90, step_days=30, slope_multipli
     if len(series) < 3 or (series[-1][0] - series[0][0]).days < 60:
         return {"status": "insufficient_data", "reason": "At least three observations spanning 60 days required", "points": []}
     anchor = series[-1][0]
+    if (datetime.max.replace(tzinfo=timezone.utc) - anchor).days < horizon_days:
+        return {"status": "insufficient_data", "reason": "Forecast date exceeds supported range", "points": []}
     days = [(t - anchor).total_seconds() / 86400 for t, _ in series]
     slopes = [(series[j][1] - series[i][1]) / (days[j] - days[i])
               for i in range(len(series)) for j in range(i + 1, len(series))

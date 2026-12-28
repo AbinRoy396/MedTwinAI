@@ -1,6 +1,6 @@
 """Authenticated research measurements in patient-owned research streams."""
 from datetime import datetime, timezone
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, HTTPException, Query, Request, Response
@@ -73,6 +73,25 @@ class EncounterSummary(BaseModel):
     encounter_id: UUID
     created_at: AwareDatetime
     revision: int
+
+
+class ModalitySummary(BaseModel):
+    count: int
+    withheld: int
+    latest: AwareDatetime | None
+
+
+class EncounterEvidence(BaseModel):
+    revision: int
+    as_of: AwareDatetime
+    modalities: dict[str, ModalitySummary]
+    present: dict[str, bool]
+    age_seconds: dict[str, float | None]
+    fusion_available: Literal[False]
+    diagnostic_approval: Literal[False]
+    withdrawn: int
+    superseded: int
+    scope: str
 
 
 class HistoricalReading(BaseModel):
@@ -192,7 +211,7 @@ def mount_journal(app, actor):
             workspace.audit_mutation(request, conn)
             return {"encounter_id": encounter, "research_only": True}
 
-    @router.get(BASE + "/{encounter_id}/evidence")
+    @router.get(BASE + "/{encounter_id}/evidence", response_model=EncounterEvidence)
     def evidence_inventory(patient_id: str, encounter_id: UUID, request: Request, response: Response,
                            cutoff: AwareDatetime | None = None,
                            through_revision: int | None = Query(None, ge=1, le=2147483647)):

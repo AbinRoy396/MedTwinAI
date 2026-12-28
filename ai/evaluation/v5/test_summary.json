@@ -787,5 +787,600 @@
       "could not import 'pydicom': No module named 'pydicom'": 1,
       "Requires the authenticated PostgreSQL workspace": 3
     }
+  },
+  "remaining_recovery": {
+    "passed": 972,
+    "skipped": 121,
+    "warnings": 91,
+    "seconds": 98.28,
+    "coverage": {
+      "covered_lines": 7393,
+      "num_statements": 10293,
+      "percent_covered": 71.82551248421257,
+      "percent_covered_display": "72",
+      "missing_lines": 2900,
+      "excluded_lines": 65
+    },
+    "files": {
+      "backend/app/__init__.py": {
+        "covered_lines": 0,
+        "num_statements": 0,
+        "percent_covered": 100.0,
+        "percent_covered_display": "100",
+        "missing_lines": 0,
+        "excluded_lines": 0
+      },
+      "backend/app/benchmark_api.py": {
+        "covered_lines": 108,
+        "num_statements": 134,
+        "percent_covered": 80.59701492537313,
+        "percent_covered_display": "81",
+        "missing_lines": 26,
+        "excluded_lines": 0
+      },
+      "backend/app/clinical_api_adapter.py": {
+        "covered_lines": 20,
+        "num_statements": 51,
+        "percent_covered": 39.21568627450981,
+        "percent_covered_display": "39",
+        "missing_lines": 31,
+        "excluded_lines": 0
+      },
+      "backend/app/clinical_api_contracts.py": {
+        "covered_lines": 164,
+        "num_statements": 165,
+        "percent_covered": 99.39393939393939,
+        "percent_covered_display": "99",
+        "missing_lines": 1,
+        "excluded_lines": 0
+      },
+      "backend/app/clinical_evidence.py": {
+        "covered_lines": 144,
+        "num_statements": 164,
+        "percent_covered": 87.8048780487805,
+        "percent_covered_display": "88",
+        "missing_lines": 20,
+        "excluded_lines": 0
+      },
+      "backend/app/clinical_grants.py": {
+        "covered_lines": 19,
+        "num_statements": 125,
+        "percent_covered": 15.2,
+        "percent_covered_display": "15",
+        "missing_lines": 106,
+        "excluded_lines": 0
+      },
+      "backend/app/clinical_history_projection.py": {
+        "covered_lines": 54,
+        "num_statements": 236,
+        "percent_covered": 22.88135593220339,
+        "percent_covered_display": "23",
+        "missing_lines": 182,
+        "excluded_lines": 0
+      },
+      "backend/app/clinical_publication.py": {
+        "covered_lines": 153,
+        "num_statements": 171,
+        "percent_covered": 89.47368421052632,
+        "percent_covered_display": "89",
+        "missing_lines": 18,
+        "excluded_lines": 16
+      },
+      "backend/app/clinical_publication_postgres.py": {
+        "covered_lines": 28,
+        "num_statements": 119,
+        "percent_covered": 23.529411764705884,
+        "percent_covered_display": "24",
+        "missing_lines": 91,
+        "excluded_lines": 0
+      },
+      "backend/app/config.py": {
+        "covered_lines": 34,
+        "num_statements": 37,
+        "percent_covered": 91.89189189189189,
+        "percent_covered_display": "92",
+        "missing_lines": 3,
+        "excluded_lines": 0
+      },
+      "backend/app/create_account.py": {
+        "covered_lines": 0,
+        "num_statements": 14,
+        "percent_covered": 0.0,
+        "percent_covered_display": "0",
+        "missing_lines": 14,
+        "excluded_lines": 0
+      },
+      "backend/app/database.py": {
+        "covered_lines": 9,
+        "num_statements": 13,
+        "percent_covered": 69.23076923076923,
+        "percent_covered_display": "69",
+        "missing_lines": 4,
+        "excluded_lines": 0
+      },
+      "backend/app/deployment_readiness.py": {
+        "covered_lines": 58,
+        "num_statements": 105,
+        "percent_covered": 55.23809523809524,
+        "percent_covered_display": "55",
+        "missing_lines": 47,
+        "excluded_lines": 0
+      },
+      "backend/app/disease_risk_readiness.py": {
+        "covered_lines": 122,
+        "num_statements": 127,
+        "percent_covered": 96.06299212598425,
+        "percent_covered_display": "96",
+        "missing_lines": 5,
+        "excluded_lines": 0
+      },
+      "backend/app/disease_risk_verification.py": {
+        "covered_lines": 61,
+        "num_statements": 66,
+        "percent_covered": 92.42424242424242,
+        "percent_covered_display": "92",
+        "missing_lines": 5,
+        "excluded_lines": 0
+      },
+      "backend/app/document_extraction_routes.py": {
+        "covered_lines": 16,
+        "num_statements": 85,
+        "percent_covered": 18.823529411764707,
+        "percent_covered_display": "19",
+        "missing_lines": 69,
+        "excluded_lines": 0
+      },
+      "backend/app/document_integration.py": {
+        "covered_lines": 186,
+        "num_statements": 214,
+        "percent_covered": 86.91588785046729,
+        "percent_covered_display": "87",
+        "missing_lines": 28,
+        "excluded_lines": 17
+      },
+      "backend/app/document_lifecycle.py": {
+        "covered_lines": 48,
+        "num_statements": 48,
+        "percent_covered": 100.0,
+        "percent_covered_display": "100",
+        "missing_lines": 0,
+        "excluded_lines": 11
+      },
+      "backend/app/document_postgres.py": {
+        "covered_lines": 57,
+        "num_statements": 239,
+        "percent_covered": 23.84937238493724,
+        "percent_covered_display": "24",
+        "missing_lines": 182,
+        "excluded_lines": 0
+      },
+      "backend/app/document_review.py": {
+        "covered_lines": 182,
+        "num_statements": 203,
+        "percent_covered": 89.65517241379311,
+        "percent_covered_display": "90",
+        "missing_lines": 21,
+        "excluded_lines": 21
+      },
+      "backend/app/document_routes.py": {
+        "covered_lines": 219,
+        "num_statements": 233,
+        "percent_covered": 93.99141630901288,
+        "percent_covered_display": "94",
+        "missing_lines": 14,
+        "excluded_lines": 0
+      },
+      "backend/app/document_storage.py": {
+        "covered_lines": 21,
+        "num_statements": 84,
+        "percent_covered": 25.0,
+        "percent_covered_display": "25",
+        "missing_lines": 63,
+        "excluded_lines": 0
+      },
+      "backend/app/ecg_api.py": {
+        "covered_lines": 74,
+        "num_statements": 123,
+        "percent_covered": 60.16260162601626,
+        "percent_covered_display": "60",
+        "missing_lines": 49,
+        "excluded_lines": 0
+      },
+      "backend/app/ecg_signal.py": {
+        "covered_lines": 115,
+        "num_statements": 129,
+        "percent_covered": 89.14728682170542,
+        "percent_covered_display": "89",
+        "missing_lines": 14,
+        "excluded_lines": 0
+      },
+      "backend/app/encounter_evidence.py": {
+        "covered_lines": 47,
+        "num_statements": 47,
+        "percent_covered": 100.0,
+        "percent_covered_display": "100",
+        "missing_lines": 0,
+        "excluded_lines": 0
+      },
+      "backend/app/evaluate_release.py": {
+        "covered_lines": 38,
+        "num_statements": 83,
+        "percent_covered": 45.78313253012048,
+        "percent_covered_display": "46",
+        "missing_lines": 45,
+        "excluded_lines": 0
+      },
+      "backend/app/heart_benchmark_routes.py": {
+        "covered_lines": 19,
+        "num_statements": 51,
+        "percent_covered": 37.254901960784316,
+        "percent_covered_display": "37",
+        "missing_lines": 32,
+        "excluded_lines": 0
+      },
+      "backend/app/local_document_workflow.py": {
+        "covered_lines": 24,
+        "num_statements": 77,
+        "percent_covered": 31.16883116883117,
+        "percent_covered_display": "31",
+        "missing_lines": 53,
+        "excluded_lines": 0
+      },
+      "backend/app/longitudinal_risk_inputs.py": {
+        "covered_lines": 77,
+        "num_statements": 86,
+        "percent_covered": 89.53488372093024,
+        "percent_covered_display": "90",
+        "missing_lines": 9,
+        "excluded_lines": 0
+      },
+      "backend/app/longitudinal_state.py": {
+        "covered_lines": 224,
+        "num_statements": 236,
+        "percent_covered": 94.91525423728814,
+        "percent_covered_display": "95",
+        "missing_lines": 12,
+        "excluded_lines": 0
+      },
+      "backend/app/longitudinal_trends.py": {
+        "covered_lines": 79,
+        "num_statements": 80,
+        "percent_covered": 98.75,
+        "percent_covered_display": "99",
+        "missing_lines": 1,
+        "excluded_lines": 0
+      },
+      "backend/app/main.py": {
+        "covered_lines": 1621,
+        "num_statements": 1875,
+        "percent_covered": 86.45333333333333,
+        "percent_covered_display": "86",
+        "missing_lines": 254,
+        "excluded_lines": 0
+      },
+      "backend/app/manual_clinical_entry.py": {
+        "covered_lines": 95,
+        "num_statements": 154,
+        "percent_covered": 61.688311688311686,
+        "percent_covered_display": "62",
+        "missing_lines": 59,
+        "excluded_lines": 0
+      },
+      "backend/app/medical_file_routes.py": {
+        "covered_lines": 26,
+        "num_statements": 98,
+        "percent_covered": 26.53061224489796,
+        "percent_covered_display": "27",
+        "missing_lines": 72,
+        "excluded_lines": 0
+      },
+      "backend/app/medical_file_service.py": {
+        "covered_lines": 63,
+        "num_statements": 187,
+        "percent_covered": 33.68983957219251,
+        "percent_covered_display": "34",
+        "missing_lines": 124,
+        "excluded_lines": 0
+      },
+      "backend/app/medical_file_validation.py": {
+        "covered_lines": 97,
+        "num_statements": 164,
+        "percent_covered": 59.146341463414636,
+        "percent_covered_display": "59",
+        "missing_lines": 67,
+        "excluded_lines": 0
+      },
+      "backend/app/medication_evidence.py": {
+        "covered_lines": 57,
+        "num_statements": 116,
+        "percent_covered": 49.13793103448276,
+        "percent_covered_display": "49",
+        "missing_lines": 59,
+        "excluded_lines": 0
+      },
+      "backend/app/medication_expansion.py": {
+        "covered_lines": 22,
+        "num_statements": 22,
+        "percent_covered": 100.0,
+        "percent_covered_display": "100",
+        "missing_lines": 0,
+        "excluded_lines": 0
+      },
+      "backend/app/medication_reconciliation.py": {
+        "covered_lines": 261,
+        "num_statements": 275,
+        "percent_covered": 94.9090909090909,
+        "percent_covered_display": "95",
+        "missing_lines": 14,
+        "excluded_lines": 0
+      },
+      "backend/app/medication_reference.py": {
+        "covered_lines": 75,
+        "num_statements": 75,
+        "percent_covered": 100.0,
+        "percent_covered_display": "100",
+        "missing_lines": 0,
+        "excluded_lines": 0
+      },
+      "backend/app/medication_screen.py": {
+        "covered_lines": 136,
+        "num_statements": 140,
+        "percent_covered": 97.14285714285714,
+        "percent_covered_display": "97",
+        "missing_lines": 4,
+        "excluded_lines": 0
+      },
+      "backend/app/medication_screen_api.py": {
+        "covered_lines": 25,
+        "num_statements": 69,
+        "percent_covered": 36.231884057971016,
+        "percent_covered_display": "36",
+        "missing_lines": 44,
+        "excluded_lines": 0
+      },
+      "backend/app/migrate.py": {
+        "covered_lines": 0,
+        "num_statements": 18,
+        "percent_covered": 0.0,
+        "percent_covered_display": "0",
+        "missing_lines": 18,
+        "excluded_lines": 0
+      },
+      "backend/app/model_evaluation.py": {
+        "covered_lines": 170,
+        "num_statements": 185,
+        "percent_covered": 91.89189189189189,
+        "percent_covered_display": "92",
+        "missing_lines": 15,
+        "excluded_lines": 0
+      },
+      "backend/app/patient_access.py": {
+        "covered_lines": 110,
+        "num_statements": 378,
+        "percent_covered": 29.1005291005291,
+        "percent_covered_display": "29",
+        "missing_lines": 268,
+        "excluded_lines": 0
+      },
+      "backend/app/patient_evidence_view.py": {
+        "covered_lines": 77,
+        "num_statements": 141,
+        "percent_covered": 54.60992907801418,
+        "percent_covered_display": "55",
+        "missing_lines": 64,
+        "excluded_lines": 0
+      },
+      "backend/app/postgres_store.py": {
+        "covered_lines": 32,
+        "num_statements": 134,
+        "percent_covered": 23.880597014925375,
+        "percent_covered_display": "24",
+        "missing_lines": 102,
+        "excluded_lines": 0
+      },
+      "backend/app/reconciled_medication_safety.py": {
+        "covered_lines": 196,
+        "num_statements": 203,
+        "percent_covered": 96.55172413793103,
+        "percent_covered_display": "97",
+        "missing_lines": 7,
+        "excluded_lines": 0
+      },
+      "backend/app/refresh_safety.py": {
+        "covered_lines": 0,
+        "num_statements": 18,
+        "percent_covered": 0.0,
+        "percent_covered_display": "0",
+        "missing_lines": 18,
+        "excluded_lines": 0
+      },
+      "backend/app/research_drift.py": {
+        "covered_lines": 50,
+        "num_statements": 51,
+        "percent_covered": 98.03921568627452,
+        "percent_covered_display": "98",
+        "missing_lines": 1,
+        "excluded_lines": 0
+      },
+      "backend/app/research_longitudinal.py": {
+        "covered_lines": 101,
+        "num_statements": 108,
+        "percent_covered": 93.51851851851852,
+        "percent_covered_display": "94",
+        "missing_lines": 7,
+        "excluded_lines": 0
+      },
+      "backend/app/research_routes.py": {
+        "covered_lines": 148,
+        "num_statements": 155,
+        "percent_covered": 95.48387096774194,
+        "percent_covered_display": "95",
+        "missing_lines": 7,
+        "excluded_lines": 0
+      },
+      "backend/app/research_state.py": {
+        "covered_lines": 30,
+        "num_statements": 33,
+        "percent_covered": 90.9090909090909,
+        "percent_covered_display": "91",
+        "missing_lines": 3,
+        "excluded_lines": 0
+      },
+      "backend/app/safety_chart.py": {
+        "covered_lines": 49,
+        "num_statements": 50,
+        "percent_covered": 98.0,
+        "percent_covered_display": "98",
+        "missing_lines": 1,
+        "excluded_lines": 0
+      },
+      "backend/app/safety_fixtures.py": {
+        "covered_lines": 39,
+        "num_statements": 40,
+        "percent_covered": 97.5,
+        "percent_covered_display": "98",
+        "missing_lines": 1,
+        "excluded_lines": 0
+      },
+      "backend/app/safety_review.py": {
+        "covered_lines": 53,
+        "num_statements": 122,
+        "percent_covered": 43.442622950819676,
+        "percent_covered_display": "43",
+        "missing_lines": 69,
+        "excluded_lines": 0
+      },
+      "backend/app/safety_rules.py": {
+        "covered_lines": 176,
+        "num_statements": 186,
+        "percent_covered": 94.6236559139785,
+        "percent_covered_display": "95",
+        "missing_lines": 10,
+        "excluded_lines": 0
+      },
+      "backend/app/safety_store.py": {
+        "covered_lines": 16,
+        "num_statements": 66,
+        "percent_covered": 24.242424242424242,
+        "percent_covered_display": "24",
+        "missing_lines": 50,
+        "excluded_lines": 0
+      },
+      "backend/app/scan_report_association.py": {
+        "covered_lines": 84,
+        "num_statements": 181,
+        "percent_covered": 46.408839779005525,
+        "percent_covered_display": "46",
+        "missing_lines": 97,
+        "excluded_lines": 0
+      },
+      "backend/app/seed_safety.py": {
+        "covered_lines": 9,
+        "num_statements": 28,
+        "percent_covered": 32.142857142857146,
+        "percent_covered_display": "32",
+        "missing_lines": 19,
+        "excluded_lines": 0
+      },
+      "backend/app/serve.py": {
+        "covered_lines": 20,
+        "num_statements": 26,
+        "percent_covered": 76.92307692307692,
+        "percent_covered_display": "77",
+        "missing_lines": 6,
+        "excluded_lines": 0
+      },
+      "backend/app/state_store.py": {
+        "covered_lines": 112,
+        "num_statements": 130,
+        "percent_covered": 86.15384615384616,
+        "percent_covered_display": "86",
+        "missing_lines": 18,
+        "excluded_lines": 0
+      },
+      "backend/app/strict_model_route.py": {
+        "covered_lines": 28,
+        "num_statements": 28,
+        "percent_covered": 100.0,
+        "percent_covered_display": "100",
+        "missing_lines": 0,
+        "excluded_lines": 0
+      },
+      "backend/app/treatment_option_comparison.py": {
+        "covered_lines": 203,
+        "num_statements": 215,
+        "percent_covered": 94.4186046511628,
+        "percent_covered_display": "94",
+        "missing_lines": 12,
+        "excluded_lines": 0
+      },
+      "backend/app/twin_forecast.py": {
+        "covered_lines": 53,
+        "num_statements": 56,
+        "percent_covered": 94.64285714285714,
+        "percent_covered_display": "95",
+        "missing_lines": 3,
+        "excluded_lines": 0
+      },
+      "backend/app/twin_journal_api.py": {
+        "covered_lines": 171,
+        "num_statements": 176,
+        "percent_covered": 97.1590909090909,
+        "percent_covered_display": "97",
+        "missing_lines": 5,
+        "excluded_lines": 0
+      },
+      "backend/app/twin_multidisease.py": {
+        "covered_lines": 56,
+        "num_statements": 59,
+        "percent_covered": 94.91525423728814,
+        "percent_covered_display": "95",
+        "missing_lines": 3,
+        "excluded_lines": 0
+      },
+      "backend/app/twin_replay.py": {
+        "covered_lines": 164,
+        "num_statements": 180,
+        "percent_covered": 91.11111111111111,
+        "percent_covered_display": "91",
+        "missing_lines": 16,
+        "excluded_lines": 0
+      },
+      "backend/app/twin_simulation.py": {
+        "covered_lines": 203,
+        "num_statements": 228,
+        "percent_covered": 89.03508771929825,
+        "percent_covered_display": "89",
+        "missing_lines": 25,
+        "excluded_lines": 0
+      },
+      "backend/app/workspace.py": {
+        "covered_lines": 165,
+        "num_statements": 378,
+        "percent_covered": 43.65079365079365,
+        "percent_covered_display": "44",
+        "missing_lines": 213,
+        "excluded_lines": 0
+      }
+    },
+    "skip_reasons": {
+      "Requires a disposable loopback PostgreSQL 16 server (MEDTWIN_DOCUMENT_TEST_DATABASE_URL)": 88,
+      "Requires opt-in non-root Linux deployment verification with Bubblewrap and disposable PostgreSQL 16": 4,
+      "Requires authenticated PostgreSQL": 1,
+      "Authenticated PostgreSQL required": 3,
+      "Requires authenticated PostgreSQL workspace": 4,
+      "Requires non-root Linux Tesseract and PostgreSQL": 1,
+      "could not import 'torch': No module named 'torch'": 3,
+      "Requires explicit trusted artifact roots and offline ML dependencies": 7,
+      "Requires non-root POSIX with local OCR": 1,
+      "Requires opt-in non-root Linux and isolated PDF workers": 1,
+      "Requires POSIX FIFO": 1,
+      "Opt in on a migrated synthetic workspace after building Next.js": 1,
+      "Requires migrated synthetic PostgreSQL workspace": 1,
+      "Requires authenticated synthetic PostgreSQL": 1,
+      "could not import 'pydicom': No module named 'pydicom'": 1,
+      "Requires the authenticated PostgreSQL workspace": 3
+    },
+    "scope": "Windows synthetic backend; optional PostgreSQL, Linux and ML tests skipped"
   }
 }

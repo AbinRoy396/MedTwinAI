@@ -35,14 +35,12 @@ medication | 4.25, 5.30 | D | Obtain dose, timing, interaction adjudication and 
 ecg | 4.26, 5.21 | D | Recover training exclusions and five independent label definitions with lead contracts
 training | 4.27, 4.65, 5.9 | A | Generalize fold-local transformations and selection across remaining endpoints
 features | 4.28, 4.54 | B | Measure ablation and feature stability on identical grouped development splits
-cost | 4.30 | B | Estimate class-specific error costs at prespecified thresholds
 signal | 4.33, 5.20 | D | Test known recording devices and lead order on independent subjects
 transfer | 4.34 | D | Verify compatible pretrained image weights and a disjoint acquisition site
 survival | 4.36 | D | Obtain censoring and event times before fitting time-to-event models
 calibration | 4.38, 4.58, 5.33 | D | Validate frozen probabilities against new labels with reliability intervals
 state | 4.40, 5.23 | A | Verify identity and provenance propagation across all event types
 forecast | 5.26 | H | Evaluate shift and uncertainty jointly before runtime promotion
-filter | 4.46 | B | Compare noise models for irregular time gaps and report sensitivity
 sequence | 4.47 | D | Obtain enough linked longitudinal histories for disjoint sequence learning
 simulation | 5.27 | D | Verify bounded comparisons on external longitudinal trajectories
 encoders | 4.49 | A | Verify timestamped modality encoders and missing masks
@@ -56,7 +54,6 @@ safety | 4.64 | A | Exercise malformed outputs and unsupported combinations acro
 tracking | 4.67, 5.40, 5.59 | A | Replace machine-specific private paths and verify relocatable replay
 linux | 4.69, 5.2, 5.46, 5.47 | C | Reproduce optional Linux OCR, isolated workers and artifact-driven checks in a disposable environment
 hardware | 4.70, 5.39 | C | Benchmark sustained mixed precision and memory pressure on a second GPU
-cache | 4.73 | A | Verify model revalidation on configured artifact replacement and worker memory under prolonged load
 api | 4.74, 5.5, 5.38, 5.41 | A | Extend worker exhaustion and scope rejection checks to remaining workspace routes
 workspace | 4.77, 5.42, 5.49, 5.57 | C | Reproduce clean Windows Docker Desktop startup and migration with disposable volumes
 external | 4.80, 5.51, 5.54 | D | Freeze each endpoint and obtain previously unseen cohorts with subject exclusion proof

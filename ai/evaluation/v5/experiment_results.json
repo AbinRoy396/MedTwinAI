@@ -26127,6 +26127,55 @@
           "flips": 12
         }
       }
+    },
+    "queue_benchmark": {
+      "scope": "in-process synthetic CPU input; eight admissions; five-second lock wait",
+      "workloads": {
+        "1": {
+          "requests": 64,
+          "accepted": 64,
+          "busy": 0,
+          "accepted_per_second": 21.94804315190835,
+          "mean_ms": 45.52867187498322,
+          "p50_ms": 43.87965000000804,
+          "p95_ms": 57.29669999982434,
+          "p99_ms": 82.58190500027922,
+          "max_rejected_ms": 0.0
+        },
+        "4": {
+          "requests": 64,
+          "accepted": 64,
+          "busy": 0,
+          "accepted_per_second": 21.62607907799069,
+          "mean_ms": 178.7857203125185,
+          "p50_ms": 177.84994999988157,
+          "p95_ms": 559.6553249998806,
+          "p99_ms": 785.1105600003392,
+          "max_rejected_ms": 0.0
+        },
+        "8": {
+          "requests": 64,
+          "accepted": 64,
+          "busy": 0,
+          "accepted_per_second": 22.0510425819051,
+          "mean_ms": 341.9816000000182,
+          "p50_ms": 352.33545000005506,
+          "p95_ms": 963.3270999997876,
+          "p99_ms": 1417.0432050000725,
+          "max_rejected_ms": 0.0
+        },
+        "16": {
+          "requests": 64,
+          "accepted": 8,
+          "busy": 56,
+          "accepted_per_second": 19.592764392098196,
+          "mean_ms": 235.37499999997635,
+          "p50_ms": 241.78169999981947,
+          "p95_ms": 427.95848000062045,
+          "p99_ms": 445.4564960007746,
+          "max_rejected_ms": 0.021100000139995245
+        }
+      }
     }
   },
   "alert_policy": {

@@ -123,3 +123,18 @@ ID | Original | Algorithm | Historical tuple | Current synthetic replay | Techni
 28 | research:stroke_status_research_v1 | Pipeline | 0.848 / 0.360 / 0.864 / 0.816 / 0.104 / 0.192 | passed | PASS | FAIL | FAIL | Underlying estimator research only | offline research only
 
 Local backend 960 passed, 121 skipped, statement coverage 71.40%. Native synthetic build and startup passed. The latest per-file report includes the local skips. Broader engineering work remains. The checkpoint preserves exact original criteria and the executable next actions. [Test evidence](V5_TEST_RESULTS.md) · [Execution log](V5_COMPLETION_LOG.md) · [Remaining requirements](V5_REMAINING_EXTERNAL_REQUIREMENTS.md).
+
+## Remaining-priority recovery assessment
+
+Original model inventory and scientific decisions remain unchanged: 0 independent PASS, 14 FAIL and 14 BLOCKED under the retained criteria. The seven supported demonstration adapters now provide vectorized bounded batch inference and reference-based explanations; the other original checkpoints remain offline or withheld. Historical benchmark performance is retained. Legacy ECG, release medical imaging and fusion prediction endpoints explicitly withhold diagnosis even with optional dependencies installed. The encounter evidence inventory reports patient-linked and time-scoped journal laboratory/vital evidence and missing modalities. No fusion inference is authorized.
+
+| Scope | Closed | Total |
+| --- | ---: | ---: |
+| Consolidated work | 20 | 67 |
+| Local engineering | 10 | 23 |
+| Development research | 9 | 11 |
+| Environment | 0 | 3 |
+| External and human review | 0 | 29 |
+| Owner exclusion | 1 | 1 |
+
+Local backend ran 972 passed and 121 skipped (7393/10293 statements, 71.83%). The local engineering and digital twin objectives remain partial. No model promotion or clinical authorization. See the updated machine-readable register for remaining executable work.

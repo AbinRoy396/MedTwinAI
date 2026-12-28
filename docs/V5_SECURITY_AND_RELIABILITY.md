@@ -15,3 +15,7 @@ Duplicate JSON fields, NaN and infinity are rejected before model request valida
 ## Local engineering refinements
 
 A served artifact that fails checksum verification invalidates the initialized adapter. The catalogue reports initialized, checksum verified or unavailable. The UI disables known unavailable predictors. Bounded batch inference returns only successful complete results. Scenario comparisons share authorized historical revision inputs. No model promotion or clinical activation.
+
+## Recovery safeguards
+
+Legacy ECG, CXR and fusion routes withhold inference even when optional model libraries are present. Input validation still handles malformed uploads and waveform payloads. Bounded model admission prevents an unbounded wait queue. Journal evidence is patient-authorized, typed and no-store; scope is server acceptance cutoff and optional exact revision. Withdrawals and missing linked modalities remain explicit. Occupied native demonstration ports fail before dependency imports and listeners are preserved.

@@ -60,3 +60,9 @@ Days | Persistence MAE | Quantile MAE | Overall coverage | Delayed jump coverage
 180 | 6.077 | 3.235 | 0.812 | 0.000 | 12.512
 
 Point error and interval score improved and widths were no worse than persistence overall. Delayed jumps had zero coverage at 60, 90 and 180 days. The coverage gate failed. No runtime promotion. [Full study](V5_FORECAST_SHIFT_MIX.md).
+
+## Encounter evidence and state-space study
+
+The authenticated encounter evidence endpoint returns accepted and withheld observation counts, missing modalities, withdrawn and superseded entries and revision-bound chronology. The journal exposes the inventory in its research interface. Fusion remains unavailable. This is bounded journal evidence, and clinical longitudinal outcomes and independently linked multimodal data remain external dependencies.
+
+The prespecified robust local-level state-space study used fresh synthetic samples (800 training, 800 tuning, 1200 calibration, 2700 evaluation). MAE at 7/30/60/90/180 days was 1.347/2.440/4.508/4.391/5.456; coverage .910/.899/.804/.795/.803. Point error and interval score improved, but width and coverage gates failed. No runtime promotion. See V5_STATE_SPACE_STUDY.md and state_space.json.

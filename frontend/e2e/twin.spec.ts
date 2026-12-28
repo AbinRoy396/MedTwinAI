@@ -26,6 +26,9 @@ test("research journal preserves retry identity, distinguishes historical replay
       return answer({revision:1,output:{history:[{measured_at:"2025-01-01",value:80}],unit:"mL/min/1.73 m²",
         reason:"Insufficient observations",evidence:{cutoff},baseline:{points:[]},disclaimer:"Research only"}});
     }
+    if(path.endsWith(encounter+"/evidence"))return answer({revision:1,as_of:"2025-01-02T00:00:00Z",
+      modalities:{lab:{count:1,withheld:0,latest:"2025-01-01"},image:{count:0,withheld:0,latest:null}},
+      withdrawn:0,superseded:0,fusion_available:false});
     return answer({},403);
   });
   await page.goto(web);
@@ -55,6 +58,11 @@ test("research journal preserves retry identity, distinguishes historical replay
   await page.getByRole("button",{name:"Confirm withdrawal"}).click();
   await expect(page.getByText(/Revision conflict/)).toBeVisible();
   expect(writes[2]).toMatchObject({expected:1,value:null,reference:"r1"});
+  await page.getByRole("button",{name:"Evidence inventory"}).click();
+  const evidence=page.getByRole("region",{name:"Research encounter evidence"});
+  await expect(evidence).toContainText("lab: 1 accepted, 0 withheld");
+  await expect(evidence).toContainText("image: 0 accepted, 0 withheld");
+  await expect(evidence).toContainText("Fusion remains unavailable.");
 });
 test("synthetic twin snapshot distinguishes measured history from uncalibrated scenarios", async ({page}) => {
   const web = process.env.MEDTWIN_WEB_URL ?? "http://localhost:3000";

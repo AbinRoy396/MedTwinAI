@@ -180,3 +180,7 @@ Phase | Objective | Historical | Class | Evidence observed | Remaining
 88 | FINAL IEEE MANUSCRIPT | COMPLETED | F | 7 pages, 18 references. Internal critique only | Owner excluded
 89 | FINAL B.TECH PROJECT DELIVERABLES | COMPLETED | F | 19 report pages, 20 editable slides with notes and 120 viva entries | Owner excluded
 90 | FINAL V4.0 RESEARCH EDITION AUDIT | PARTIAL | A | 28 hashes, retained independent counts 0/14/14 | No new eligible confirmation cohort
+
+## Remaining-priority recovery
+
+The machine-readable completion state records 45/150 completed phase records (including two owner exclusions), 86 partial and 19 blocked. The consolidated register contains 20/67 closed items, including one owner exclusion, and 47 open. Local engineering is 10/23 closed, development research 9/11, environment 0/3 and external dependencies 0/29. Phase 4.30 (cost-sensitive development), 4.46 (state-space study) and 4.73 (bounded concurrency) gained scoped completion evidence. Negative findings remain recorded. See the completion state for exact pending IDs and implementation links.

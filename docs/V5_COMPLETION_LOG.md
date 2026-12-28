@@ -102,3 +102,7 @@ python -m scripts.v5_ecg_gain --out $FreshECG
 ~~~
 
 Original replay uses the CPU research interpreter with wfdb. GPU stress uses the existing CUDA interpreter and pinned exposed artifacts. Forecast and diabetes scripts use the existing public development environment. No new medical data was acquired.
+
+## Remaining-priority recovery commits
+
+Completed source changes c871183 (seven served adapters), d5ab2d1 (legacy withholding), b9eb431 (state-space), c0f7860 (prior stroke), 8371b48 and 1fef747 (encounter evidence), ecdfbfa and fd735fa (imaging stress and candidate), eca3074 (bounded admission), 33881af (28-row operating registry), 43e8702 (group splits), 8e88d07 (port preflight). Aggregate-only experiments are recorded under ai/evaluation/v5. Original binaries were preserved. No new clinical or independent validation evidence was claimed.

@@ -99,6 +99,9 @@ FILES = {
 }
 
 RECOVERED = {
+    "4.30": "Compared class-weighted sigmoid-calibrated prior-stroke model against grouped natural-prevalence logistic predictions with paired false-alarm and sensitivity results.",
+    "4.46": "Selected local-level process variance and robust innovations on separate synthetic tuning profiles; calibrated and tested irregular-history intervals against persistence. Rejected missed coverage.",
+    "4.73": "Verified lazy loading, fixed adapter cache invalidation, bounded batch and admission, wait timeout, busy recovery and CPU peak memory under synthetic workload.",
     "4.72": "Measured scalar and vector CPU latency, throughput, cold load and native peak memory; GPU peak and clean parity measured on exposed ECG.",
     "4.83": "Consolidated missingness, site transfer, image and temporal stress and added five gain levels and lead loss on exposed ECG folds.",
     "5.43": "Catalogue and direct synthetic CPU workloads report concurrent p50, p95 and p99 at one, four and eight workers.",
@@ -143,18 +146,21 @@ def build():
         tests = [test]
         followups = {
             "inventory": ("scripts/v5_evidence.py", "backend/tests/test_v5_release_contracts.py", "ai/evaluation/v5/model_registry.json", "d880820"),
-            "registry": ("ai/lazy_disease.py", "backend/tests/test_v5_lazy_models.py", "ai/evaluation/v5/model_registry.json", "c0558f4"),
+            "registry": ("ai/lazy_disease.py", "backend/tests/test_v5_complete_served_adapters.py", "ai/evaluation/v5/model_registry.json", "33881af"),
             "safety": ("backend/app/strict_model_route.py", "backend/tests/test_v5_release_contracts.py", "docs/V5_COMPLETION_LOG.md", "cab9526"),
-            "api": ("backend/app/twin_journal_api.py", "backend/tests/test_v5_twin_replay.py", "docs/V5_COMPLETION_LOG.md", "824b2f8"),
+            "api": ("backend/app/twin_journal_api.py", "backend/tests/test_v5_twin_replay.py", "docs/V5_COMPLETION_LOG.md", "8371b48"),
             "updates": ("backend/app/twin_journal_api.py", "backend/tests/test_v5_twin_replay.py", "docs/V5_COMPLETION_LOG.md", "b6c675d"),
-            "state": ("backend/app/twin_journal_api.py", "backend/tests/test_twin_simulation.py", "docs/V5_COMPLETION_LOG.md", "824b2f8"),
+            "state": ("backend/app/twin_journal_api.py", "backend/tests/test_v5_twin_replay.py", "docs/V5_COMPLETION_LOG.md", "8371b48"),
+            "encoders": ("backend/app/twin_replay.py", "backend/tests/test_v5_twin_replay.py", "docs/V5_COMPLETION_LOG.md", "8371b48"),
+            "filter": ("scripts/v5_state_space.py", "backend/tests/test_v5_state_space.py", "ai/evaluation/v5/state_space.json", "b9eb431"),
+            "cost": ("scripts/v5_prior_stroke_cost.py", "backend/tests/test_v5_local_research_methods.py", "ai/evaluation/v5/prior_stroke_cost.json", "c0f7860"),
             "features": ("scripts/v5_site_transfer.py", "scripts/test_v5_site_transfer.py", "ai/evaluation/v5/site_transfer.json", "8130f90"),
             "tabular": ("scripts/v5_grouped_stack.py", "scripts/test_v5_grouped_stack.py", "ai/evaluation/v5/grouped_stack.json", "ee5d878"),
             "ensemble": ("scripts/v5_grouped_stack.py", "scripts/test_v5_grouped_stack.py", "ai/evaluation/v5/grouped_stack.json", "ee5d878"),
             "forecast": ("scripts/v5_forecast_cqr.py", "backend/tests/test_v5_forecast_cqr.py", "ai/evaluation/v5/forecast_cqr.json", "2ae99dd"),
-            "cache": ("ai/lazy_disease.py", "backend/tests/test_v5_lazy_models.py", "ai/evaluation/v5/release_batch_memory.json", "c0558f4"),
+            "cache": ("ai/lazy_disease.py", "backend/tests/test_v5_lazy_models.py", "ai/evaluation/v5/queue_benchmark.json", "eca3074"),
             "throughput": ("scripts/v5_release_batch_benchmark.py", "backend/tests/test_v5_release_batch.py", "ai/evaluation/v5/release_batch_benchmark.json", "89f67c9"),
-            "attribution": ("ai/pixel_attribution.py", "backend/tests/test_v5_pixel_attribution.py", "ai/evaluation/v5/explanation_registry.json", "0ead223"),
+            "attribution": ("ai/diseases/models.py", "backend/tests/test_v5_complete_served_adapters.py", "ai/evaluation/v5/explanation_registry.json", "c871183"),
             "robustness": ("scripts/v5_ecg_gain.py", "backend/tests/test_v5_local_research_methods.py", "ai/evaluation/v5/ecg_gain.json", "d124331"),
             "training": ("scripts/v5_diabetes_missingness.py", "backend/tests/test_v5_local_research_methods.py", "ai/evaluation/v5/diabetes_missingness.json", "f54ae9a"),
             "tracking": ("scripts/v5_candidate.py", "backend/tests/test_v5_offline_paths.py", "docs/V5_COMPLETION_LOG.md", "3d54da7"),
@@ -192,7 +198,7 @@ def build():
             state = STATES.get(category, "PARTIAL")
             if done and category != "F":
                 state = ("EXPERIMENT_COMPLETE" if ref in {
-                    "4.29", "4.31", "4.32", "4.37", "4.39", "4.45", "4.52", "4.55", "4.56", "4.59", "4.61",
+                    "4.29", "4.30", "4.31", "4.32", "4.37", "4.39", "4.45", "4.46", "4.52", "4.55", "4.56", "4.59", "4.61",
                     "4.71", "4.79", "4.83", "5.35"} else "ENGINEERING_COMPLETE")
             # The negative result closes the trial, not the original coverage target.
             if category == "H" and not done:
@@ -209,6 +215,9 @@ def build():
                          commit=followups[key][3] if key in followups else "008429acca7eff097945ee8d95b4ebc6124ce873" if key in ("shap", "attribution") else BASE,
                          records=records, dependency=DEPENDENCY[category] if pending else None,
                          engineering_evidence=followups[key][2] if key in followups else None,
+                         current_scope=("owner deferred" if category=="F" else "external deferred" if category in "DE"
+                                        else "environment" if category=="C" else "local engineering" if category=="A"
+                                        else "development research"),
                          next_action=action if pending else None))
     if sorted(covered) != sorted(source) or len(source) != 150:
         raise ValueError((set(source)-set(covered), Counter(covered).most_common(1)))
@@ -220,8 +229,16 @@ def build():
     before = Counter(r["previous"] for r in records)
     if before != dict(COMPLETED=27, PARTIAL=104, BLOCKED=19):
         raise ValueError("Review changed baseline before reconciling")
+    def counts(items):
+        return dict(total=len(items), completed=sum(not item["next_action"] for item in items),
+                    open=sum(bool(item["next_action"]) for item in items))
+    scope_counts={"all":counts(work), "local_engineering":counts([w for w in work if w["category"]=="A"]),
+                  "development_research":counts([w for w in work if w["category"] in "BH"]),
+                  "environment":counts([w for w in work if w["category"]=="C"]),
+                  "external_deferred":counts([w for w in work if w["category"] in "DE"]),
+                  "owner_deferred":counts([w for w in work if w["category"]=="F"])}
     return dict(revision=BASE, before=before, after=Counter(r["status"] for r in records),
-                recovered=list(RECOVERED), work=work)
+                recovered=list(RECOVERED), scope_counts=scope_counts, work=work)
 
 
 def report(result):

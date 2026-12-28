@@ -106,20 +106,64 @@ class RevisionJournal:
             raise PermissionError("encounter access unavailable")
         return user
 
-    def _rows(self, connection, cutoff, through_revision=None):
+    def _entries(self, connection, cutoff, through_revision=None):
         from sqlalchemy import text
         rows = connection.execute(text("""
-            SELECT revision, payload FROM medtwin_twin_revisions
+            SELECT revision, payload, accepted_at FROM medtwin_twin_revisions
             WHERE patient_id=:p AND encounter=:e AND accepted_at<=:at AND revision<=:last
             ORDER BY revision"""), dict(p=self.patient, e=self.encounter, at=cutoff,
                                        last=through_revision if through_revision is not None else 2147483647))
         history = []
-        for index, payload in rows:
+        for index, payload, accepted_at in rows:
             row = Revision.model_validate_json(payload)
             if index != len(history)+1 or (row.patient, row.encounter) != (self.patient, self.encounter):
                 raise ValueError("invalid revision history")
-            history.append(row)
+            if isinstance(accepted_at, str):
+                accepted_at = datetime.fromisoformat(accepted_at)
+                if accepted_at.tzinfo is None:
+                    accepted_at = accepted_at.replace(tzinfo=timezone.utc)
+            accepted_at = accepted_at.astimezone(timezone.utc)
+            if row.recorded > accepted_at or accepted_at > cutoff:
+                raise ValueError("invalid revision chronology")
+            history.append((row, accepted_at))
         return history
+
+    def _rows(self, connection, cutoff, through_revision=None):
+        return [row for row, _ in self._entries(connection, cutoff, through_revision)]
+
+    def evidence_snapshot(self, cutoff, *, through_revision=None):
+        from . import postgres_store
+        from .encounter_evidence import EvidenceLink, snapshot
+        if not isinstance(cutoff, datetime) or cutoff.utcoffset() is None:
+            raise ValueError("invalid cutoff")
+        at = cutoff.astimezone(timezone.utc)
+        with postgres_store.workspace_transaction(False, self.patient) as conn:
+            self._actor(conn, False)
+            entries = self._entries(conn, at, through_revision)
+            if through_revision is not None and len(entries) != through_revision:
+                raise ValueError("revision unavailable at cutoff")
+        current = {(row.source, row.reference): (row, accepted) for row, accepted in entries}
+        lab = {"egfr", "glucose", "hba1c", "ldl_cholesterol", "alt", "ast", "bilirubin"}
+        from .twin_forecast import egfr_series
+        from .twin_multidisease import INDICATORS, indicator_series
+        from collections import Counter
+        active = [(row, accepted) for row, accepted in current.values() if row.value is not None]
+        days = Counter((row.indicator, row.measured.astimezone(timezone.utc).date()) for row, _ in active)
+        links = []
+        for row, accepted in active:
+            key = row.indicator.value
+            point = VitalSign(row.indicator, row.value, row.unit, row.measured,
+                              source=row.source, recorded_at=row.recorded)
+            values = egfr_series([point]) if key == "egfr" else indicator_series([point], key) if key in INDICATORS else []
+            quality = "accepted" if values and days[(row.indicator, row.measured.astimezone(timezone.utc).date())] == 1 else "rejected"
+            links.append(EvidenceLink(patient=self.patient, encounter=self.encounter,
+                                      reference=row.reference, source=row.source,
+                                      modality="lab" if key in lab else "vital",
+                                      observed=row.measured, available=accepted, quality=quality))
+        output = snapshot(self.patient, self.encounter, at, lambda *_: links,
+                          authorize=lambda p, e: (p, e) == (self.patient, self.encounter))
+        return {**output, "revision": len(entries), "withdrawn": sum(row.value is None for row, _ in current.values()),
+                "superseded": len(entries)-len(current), "scope": "research encounter observations only"}
 
     def append(self, row: Revision, *, expected: int, request_id=None, audit=None) -> int:
         from sqlalchemy import text

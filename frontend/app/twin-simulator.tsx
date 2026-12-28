@@ -194,6 +194,8 @@ function Comparison({run}:{run:Run}){
 
 type JournalView={revision:number;method_version:string;output:Run["output"];
   comparisons?: {multiplier:number;projection:Run["output"]["alternative"];difference:number|null;reason:string|null}[]};
+type JournalEvidence={revision:number;as_of:string;withdrawn:number;superseded:number;
+  modalities:Record<string,{count:number;withheld:number;latest:string|null}>;fusion_available:false};
 type Encounter={encounter_id:string;created_at:string;revision:number};
 type Revision={revision:number;accepted_at:string;source:string;reference:string;measured:string;recorded:string;indicator:string;value:number|null;unit:string};
 const journalId=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -209,6 +211,7 @@ function ResearchJournal({patientId}:{patientId:string}){
   const [withdraw,setWithdraw]=useState(false);
   const [streams,setStreams]=useState<Encounter[]>();
   const [changes,setChanges]=useState<Revision[]>();
+  const [evidence,setEvidence]=useState<JournalEvidence>();
   const [offset,setOffset]=useState(0);
   const request=useRef<AbortController|null>(null);
   const retry=useRef<{key:string;body:string}|null>(null);
@@ -216,24 +219,31 @@ function ResearchJournal({patientId}:{patientId:string}){
   useEffect(()=>()=>request.current?.abort(),[]);
   function reset(next:string){
     setId(next);setExpected(undefined);setView(undefined);setError("");setWithdraw(false);
-    setChanges(undefined);setStreams(undefined);
+    setChanges(undefined);setStreams(undefined);setEvidence(undefined);
     retry.current=null;
   }
-  async function browse(target:"streams"|"changes",cursor=0){
+  async function browse(target:"streams"|"changes"|"evidence",cursor=0){
     if(request.current)return;
     const controller=new AbortController();
     request.current=controller;
-    setPending(true);setError("");setStreams(undefined);setChanges(undefined);setView(undefined);
+    setPending(true);setError("");setStreams(undefined);setChanges(undefined);setView(undefined);setEvidence(undefined);
     try{
-      const path=target==="streams"?"?limit=6&offset="+cursor:
+      const cutoff=view?.output.evidence?.cutoff;
+      const query=cutoff?"?"+new URLSearchParams({cutoff,...(view.revision>0?{through_revision:String(view.revision)}:{})}):"";
+      const path=target==="evidence"?"/"+id+"/evidence"+query:target==="streams"?"?limit=6&offset="+cursor:
         "/"+id+"/revisions?limit=6"+(cursor?"&before="+cursor:"");
       const response=await apiFetch(url+path,{signal:controller.signal,cache:"no-store"});
       if(!response.ok)throw Error();
       const items=await response.json();
-      if(!Array.isArray(items))throw Error();
       if(controller.signal.aborted)return;
-      if(target==="streams"){setOffset(cursor);setStreams(items);}
-      else setChanges(items);
+      if(target==="evidence"){
+        if(!items||typeof items.modalities!=="object")throw Error();
+        setEvidence(items);
+      }else{
+        if(!Array.isArray(items))throw Error();
+        if(target==="streams"){setOffset(cursor);setStreams(items);}
+        else setChanges(items);
+      }
     }catch{
       if(!controller.signal.aborted){setExpected(undefined);setError("Journal history unavailable. Check access and try again.");}
     }finally{
@@ -245,7 +255,7 @@ function ResearchJournal({patientId}:{patientId:string}){
     if(request.current)return;
     const controller=new AbortController();
     request.current=controller;
-    setPending(true);setError("");setView(undefined);setChanges(undefined);setStreams(undefined);
+    setPending(true);setError("");setView(undefined);setChanges(undefined);setStreams(undefined);setEvidence(undefined);
     try{
       let endpoint=url, body:string;
       const now=new Date().toISOString();
@@ -320,6 +330,13 @@ function ResearchJournal({patientId}:{patientId:string}){
         <button type="button" className={control} onClick={()=>void send("replay")}>Review latest readings</button>
         <button type="button" className={control} onClick={()=>void send("replay",undefined,undefined,true)}>Compare trend assumptions</button>
         <button type="button" className={control} onClick={()=>void browse("changes")}>Revision history</button>
+        <button type="button" className={control} onClick={()=>void browse("evidence")}>Evidence inventory</button>
+        {evidence&&<section aria-label="Research encounter evidence" className="rounded-lg bg-slate-950 p-3 space-y-2">
+          <p>Research revision {evidence.revision} · Evidence through {evidence.as_of}</p>
+          {Object.entries(evidence.modalities).map(([name,row])=><p key={name}>{name}: {row.count} accepted, {row.withheld} withheld</p>)}
+          <p>{evidence.withdrawn} withdrawn · {evidence.superseded} superseded revisions</p>
+          <p>Counts cover this research stream. Missing modalities have no linked evidence. Fusion remains unavailable.</p>
+        </section>}
         {changes&&<section aria-label="Journal revisions" className="space-y-2">
           {!changes.length&&<p>No revisions in this encounter.</p>}
           {changes.slice(0,5).map(r=><div key={r.revision} className="break-words rounded-lg bg-slate-950 p-2">

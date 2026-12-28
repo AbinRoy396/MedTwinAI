@@ -102,6 +102,13 @@ def test_journal_api_scope_and_atomic_audit(tmp_path, monkeypatch):
         assert client.get(write, params=cutoff).json() == [before]
         assert client.get(url, params=cutoff).json()[0]["revision"] == 1
         assert current()["output"]["history"] == []
+        evidence = client.get(prefix+"/evidence")
+        assert evidence.status_code == 200 and "no-store" in evidence.headers["cache-control"]
+        assert evidence.json()["withdrawn"] == 1 and evidence.json()["modalities"]["lab"]["count"] == 0
+        historic = client.get(prefix+"/evidence", params={"cutoff":before["accepted_at"],"through_revision":1})
+        assert historic.status_code == 200 and historic.json()["modalities"]["lab"]["count"] == 1
+        assert not historic.json()["present"]["image"] and not historic.json()["fusion_available"]
+        assert client.get((prefix+"/evidence").replace("/p/","/q/")).status_code == 404
         comparisons = client.post(snapshot, json={"settings": {"indicator": "egfr"},
             "cutoff": before["accepted_at"], "through_revision": 1, "multipliers": [.75, 1.25]})
         assert comparisons.status_code == 200

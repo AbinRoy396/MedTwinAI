@@ -192,6 +192,18 @@ def mount_journal(app, actor):
             workspace.audit_mutation(request, conn)
             return {"encounter_id": encounter, "research_only": True}
 
+    @router.get(BASE + "/{encounter_id}/evidence")
+    def evidence_inventory(patient_id: str, encounter_id: UUID, request: Request, response: Response,
+                           cutoff: AwareDatetime | None = None,
+                           through_revision: int | None = Query(None, ge=1, le=2147483647)):
+        response.headers["Cache-Control"] = "private, no-store"
+        at = _cutoff(cutoff)
+        try:
+            return scoped(request, patient_id, encounter_id, at).evidence_snapshot(
+                at, through_revision=through_revision)
+        except (ValueError, OverflowError):
+            raise HTTPException(409, "Journal evidence unavailable.") from None
+
     @router.post(BASE + "/{encounter_id}/revisions")
     def record_observation(patient_id: str, encounter_id: UUID, request: Request, payload: Observation):
         """Append a reading, correct its source/reference pair or withdraw it with null."""

@@ -71,6 +71,22 @@ def registry():
                       "training_exclusion_proven","historical_metrics"):
             r[field]=old[field]
         r["availability"]="withheld" if r["technical"]!="PASS" else "historical research replay only"
+        served={2:"chronic-kidney-disease",5:"diabetes",8:"heart-disease",11:"liver-disease",
+                16:"pneumonia",17:"sepsis",18:"stroke-risk"}
+        i=r["id"]
+        if i in served:
+            r["operational_classification"]="application-supported"
+            r["served_endpoint"]="/predict/"+served[i]
+            r["application_explanation"]="/explain"
+            r["bounded_batch_supported"]=True
+        elif r["technical"]=="BLOCKED":
+            r["operational_classification"]="technically blocked"
+        elif i in (3,6,7):
+            r["operational_classification"]="withheld"
+        elif i>=20:
+            r["operational_classification"]="offline research-only"
+        else:
+            r["operational_classification"]="archived"
         r["new_explanation_evidence"]={
             4:"ai/evaluation/v5/refit_explanation.json (separate development candidate)",
             16:"ai/evaluation/v5/pixel_explanation.json",
@@ -106,6 +122,7 @@ def compile_results():
                 five_batches={k:read(k) for k in ("forecast_adaptive","site_transfer","grouped_stack")},
                 engineering_followup={k:read(k) for k in ("forecast_cqr","pixel_explanation","lazy_benchmark")},
                 local_engineering={k:read(k) for k in ("diabetes_missingness","forecast_shift_mix","release_batch_benchmark","release_batch_memory","ecg_gain")},
+                completion_recovery={k:read(k) for k in ("state_space","prior_stroke_cost","image_resolution","cxr_spatial_candidate")},
                 alert_policy={k:v for k,v in read("sepsis").items() if k!="hourly"},
                 stress={k:read("stress")[k]["flips"] for k in ("cxr_gamma2","ecg_channel_swap")})
 

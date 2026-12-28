@@ -38,6 +38,9 @@ def test_receipts(path):
 
 def registry():
     result=read("../v4/registry")
+    replay=read("original_replay")
+    prior_probes=read("../v31/probes")
+    require(set(replay)==set(prior_probes)==set(map(str,range(1,29))),"replay coverage")
     pins=json.loads((ROOT/"scripts/v163_pins.json").read_text())["models"]
     require(len(pins)==len(result)==28,"original inventory")
     medication={x["id"]: x for x in read("medication_replay")["checks"]}
@@ -57,12 +60,20 @@ def registry():
         r["contract_evidence"]="ai/evaluation/v31/audit.json"
         r["fitted_class_order_recorded"]=bool(old["fitted_labels"])
         r["replacement_decision"]="retain historical restrictions"
+        fresh=replay[str(r["id"])]
+        require(fresh["synthetic_only"] is True and fresh["repeated"] is True and
+                len(fresh["max_absolute_output_change"])==len(prior_probes[str(r["id"])]["max_absolute_output_change"]),
+                "synthetic replay")
+        r["current_synthetic_replay"]="passed"
+        r["synthetic_replay_evidence"]="ai/evaluation/v5/original_replay.json"
+        r["replay_agrees_with_historical_probe"]=fresh==prior_probes[str(r["id"])]
         for field in ("preprocessing","horizon","modality","fitted_labels","operating_point_verified",
                       "training_exclusion_proven","historical_metrics"):
             r[field]=old[field]
         r["availability"]="withheld" if r["technical"]!="PASS" else "historical research replay only"
         r["new_explanation_evidence"]={
             4:"ai/evaluation/v5/refit_explanation.json (separate development candidate)",
+            16:"ai/evaluation/v5/pixel_explanation.json",
             25:"ai/evaluation/v5/attribution.json (exposed original checkpoint)",
         }.get(r["id"])
         if r["id"] in medication:
@@ -94,6 +105,7 @@ def compile_results():
                 completion={k:read(k) for k in ("forecast_stress","refit_explanation","attribution","medication_replay")},
                 five_batches={k:read(k) for k in ("forecast_adaptive","site_transfer","grouped_stack")},
                 engineering_followup={k:read(k) for k in ("forecast_cqr","pixel_explanation","lazy_benchmark")},
+                local_engineering={k:read(k) for k in ("diabetes_missingness","forecast_shift_mix","release_batch_benchmark")},
                 alert_policy={k:v for k,v in read("sepsis").items() if k!="hourly"},
                 stress={k:read("stress")[k]["flips"] for k in ("cxr_gamma2","ecg_channel_swap")})
 

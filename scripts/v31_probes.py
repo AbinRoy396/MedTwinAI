@@ -1,4 +1,5 @@
 """Original estimator interface and synthetic local perturbation checks only."""
+import argparse
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -28,7 +29,9 @@ def score(i, obj, x):
     return m.predict_proba(x)
 
 
-def audit():
+def audit(output):
+    if output.exists():
+        raise FileExistsError(output)
     torch.set_num_threads(2)
     out = {}
     rows = json.loads(Path("ai/evaluation/v170/replay.json").read_text())
@@ -71,9 +74,14 @@ def audit():
         print(i,unit,flush=True)
     if len(out)!=28:
         raise ValueError("partial probes")
-    Path("ai/evaluation/v31/probes.json").write_text(json.dumps(out,indent=2,allow_nan=False)+"\n")
+    with output.open("x", encoding="utf8") as stream:
+        json.dump(out, stream, indent=2, allow_nan=False)
+        stream.write("\n")
 
 
 if __name__=="__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out", type=Path, required=True)
+    args = parser.parse_args()
     with threadpool_limits(1):
-        audit()
+        audit(args.out)

@@ -24,21 +24,25 @@ def stop(child):
             child.wait()
 
 
-def run(smoke):
-    node=shutil.which("node")
-    next_js=FRONT/"node_modules/next/dist/bin/next"
-    if not node or not next_js.is_file():
-        raise RuntimeError("Requires Node.js and npm ci in frontend")
-    subprocess.run([sys.executable, "-m", "pip", "check"], check=True)
-    subprocess.run([sys.executable, "-c",
-                    "import fastapi, uvicorn, sqlalchemy, sklearn, pandas, joblib, numpy, PIL"],
-                   check=True)
-    for port in (3000,8000):
+def ensure_loopback_ports(ports=(3000,8000)):
+    for port in ports:
         with socket.socket() as s:
             try:
                 s.bind(("127.0.0.1",port))
             except OSError as exc:
                 raise RuntimeError(f"Loopback port {port} unavailable. Stop the existing service or use Check mode.") from exc
+
+
+def run(smoke):
+    node=shutil.which("node")
+    next_js=FRONT/"node_modules/next/dist/bin/next"
+    if not node or not next_js.is_file():
+        raise RuntimeError("Requires Node.js and npm ci in frontend")
+    ensure_loopback_ports()
+    subprocess.run([sys.executable, "-m", "pip", "check"], check=True)
+    subprocess.run([sys.executable, "-c",
+                    "import fastapi, uvicorn, sqlalchemy, sklearn, pandas, joblib, numpy, PIL"],
+                   check=True)
     env={k:v for k,v in os.environ.items() if k.upper() in {
         "SYSTEMROOT","SYSTEMDRIVE","WINDIR","PATH","PATHEXT","TEMP","TMP","USERPROFILE",
         "LOCALAPPDATA","APPDATA","COMSPEC","HOME","LANG"}}

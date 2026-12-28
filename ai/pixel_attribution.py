@@ -2,7 +2,7 @@
 import numpy as np
 from sklearn.linear_model import LogisticRegression
 
-from ai.research_binary_contract import checked_threshold
+from ai.research_binary_contract import checked_threshold, binary_score
 
 
 def decompose(model, x, reference):
@@ -45,7 +45,9 @@ def explain_image(adapter, pixels):
         direction = "increases" if value > 0 else "decreases"
         text = (f"The {labels[k]} quadrant {direction} the model log odds by "
                 f"{abs(value):.4g} relative to black pixels.")
+    score = binary_score(adapter.model.predict_proba(x))
     return dict(model_id=16, method="linear pixel contributions", units="log odds",
+                score=score, threshold=adapter.threshold,
                 reference="all black", reference_log_odds=base, research_only=True,
                 quadrant_changes=dict(zip(labels, quadrants.tolist())), reconstruction_error=err,
                 explanation=text + " Research attribution only. Localization and prediction uncertainty are unverified.")

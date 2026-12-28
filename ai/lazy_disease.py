@@ -85,7 +85,8 @@ class LazyDiseaseModel:
     def explain_pixels(self, pixels):
         with self._lock:
             try:
-                return self._get().explain_pixels(pixels)
+                result = self._get().explain_pixels(pixels)
+                return {**result, "artifact_sha256": self._version}
             except ModelUnavailable:
                 raise
             except Exception:
@@ -99,3 +100,13 @@ class LazyDiseaseModel:
                 raise
             except Exception:
                 raise ModelUnavailable("Batch prediction unavailable.") from None
+
+    def explain_reference(self, payload, reference):
+        with self._lock:
+            try:
+                result = self._get().explain_reference(payload, reference)
+                return {**result, "artifact_sha256": self._version}
+            except ModelUnavailable:
+                raise
+            except Exception:
+                raise ModelUnavailable("Explanation unavailable.") from None

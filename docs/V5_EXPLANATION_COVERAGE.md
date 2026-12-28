@@ -1,6 +1,6 @@
 # Original model explanation coverage
 
-All 28 originals have historical masking probes. These use synthetic estimator inputs. Four currently served tabular benchmark contracts have reference-substitution explanations. Model 16 adds an image reference explanation API and exact pixel contributions on exposed development images. Historical synthetic probes establish numerical behavior only. No explanation establishes medical causation or localization.
+All 28 originals have historical masking probes. These use synthetic estimator inputs. Four currently served tabular benchmark contracts have reference-substitution explanations. Model 16 adds an image reference explanation API and exact pixel contributions on exposed development images. Models 17 and 18 expose fixed synthetic example reference substitutions for their existing demo contracts. Historical synthetic probes establish numerical behavior only. No explanation establishes medical causation or localization.
 
 ID | Artifact | Methods | Interface | Technical status
 --- | --- | --- | --- | ---
@@ -20,8 +20,8 @@ ID | Artifact | Methods | Interface | Technical status
 14 | release:medication_outcome_model.joblib | synthetic estimator-space masking | offline research only | BLOCKED
 15 | release:pneumonia_model.joblib | synthetic estimator-space masking, synthetic permutation Shapley | offline research only | PASS
 16 | release:pneumonia_public.joblib | synthetic estimator-space masking, exposed image linear log-odds contributions | /explain | PASS
-17 | release:sepsis_model.joblib | synthetic estimator-space masking, synthetic permutation Shapley | offline research only | PASS
-18 | release:stroke_model.joblib | synthetic estimator-space masking, synthetic permutation Shapley | offline research only | PASS
+17 | release:sepsis_model.joblib | synthetic estimator-space masking, synthetic permutation Shapley, synthetic example reference substitution | /explain | PASS
+18 | release:stroke_model.joblib | synthetic estimator-space masking, synthetic permutation Shapley, synthetic example reference substitution | /explain | PASS
 19 | release:tabular_model_hgb.joblib | synthetic estimator-space masking, synthetic permutation Shapley | offline research only | PASS
 20 | research-v15:sepsis | synthetic estimator-space masking, synthetic permutation Shapley | offline research only | PASS
 21 | research-v15:stroke | synthetic estimator-space masking, synthetic permutation Shapley | offline research only | PASS

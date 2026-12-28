@@ -37,12 +37,15 @@ def build():
                 raise ValueError("image explanation receipt")
             methods.append("exposed image linear log-odds contributions")
             evidence.append("ai/evaluation/v5/pixel_explanation.json")
-        api = i in (2, 5, 8, 11, 16)
+        api = i in (2, 5, 8, 11, 16, 17, 18)
         if i in (2, 5, 8, 11):
             methods.append("frozen training reference substitution")
             evidence.append("backend/tests/test_api.py")
         if i == 16:
             evidence.append("backend/tests/test_v5_pixel_attribution.py")
+        if i in (17, 18):
+            methods.append("synthetic example reference substitution")
+            evidence.append("backend/tests/test_v5_complete_served_adapters.py")
         rows.append(dict(id=i, name=model["name"], sha256=model["sha256"],
                          methods=methods, evidence=evidence,
                          interface="/explain" if api else "offline research only",
@@ -56,6 +59,7 @@ def render(rows):
             "All 28 originals have historical masking probes. These use synthetic estimator inputs. "
             "Four currently served tabular benchmark contracts have reference-substitution explanations. "
             "Model 16 adds an image reference explanation API and exact pixel contributions on exposed development images. "
+            "Models 17 and 18 expose fixed synthetic example reference substitutions for their existing demo contracts. "
             "Historical synthetic probes establish numerical behavior only. "
             "No explanation establishes medical causation or localization.\n\n"
             "ID | Artifact | Methods | Interface | Technical status\n"

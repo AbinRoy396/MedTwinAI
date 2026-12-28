@@ -2463,6 +2463,21 @@ def summarize_report(payload: ReportSummarizationInput):
 @app.post("/explain", response_model=dict, tags=["explainable AI"])
 def explain_prediction(payload: ExplainabilityInput):
     """Explain the exact served public benchmark using its training reference."""
+    synthetic = {"stroke_demo": ("stroke-risk", stroke_model, StrokeFeatures),
+                 "sepsis_demo": ("sepsis", sepsis_model, SepsisFeatures)}
+    if payload.model_type in synthetic:
+        if payload.method not in {"auto", "reference"} or payload.background_data is not None:
+            raise HTTPException(422, "Only the fixed synthetic reference is available.")
+        condition, model, schema = synthetic[payload.model_type]
+        try:
+            inputs = schema.model_validate(payload.instance_data).model_dump()
+            reference = schema.model_validate(CONDITION_BY_ID[condition].example).model_dump()
+        except ValueError:
+            raise HTTPException(422, "Invalid synthetic demonstration input.") from None
+        result = model.explain_reference(inputs, reference)
+        return {**result, "model_id": condition, "model_version": get_model_metadata(condition)["version"],
+                "synthetic_only": True, "research_only": True, "diagnostic_approval": False,
+                "limitation": "Synthetic model behavior only. Feature effects are non-additive substitutions."}
     if payload.model_type == "pneumonia_benchmark":
         if payload.method not in {"auto", "reference"} or payload.background_data is not None:
             raise HTTPException(422, "Only the fixed image reference is available.")
@@ -2470,7 +2485,8 @@ def explain_prediction(payload: ExplainabilityInput):
             inputs = PneumoniaFeatures.model_validate(payload.instance_data)
         except ValueError:
             raise HTTPException(422, "Invalid benchmark image pixels.") from None
-        return pneumonia_model.explain_pixels(inputs.pixels)
+        result = pneumonia_model.explain_pixels(inputs.pixels)
+        return {**result, "model_version": get_model_metadata("pneumonia")["version"]}
     if payload.model_type == "multimodal":
         _require_imaging_model(fusion_model, "Multimodal explanations")
     if payload.model_type != "tabular":
@@ -2504,13 +2520,14 @@ def explain_prediction(payload: ExplainabilityInput):
     except (ValidationError, ValueError, TypeError):
         raise HTTPException(422, "Invalid explanation input.") from None
     try:
-        contributions = model.contributions(inputs)
+        explanation = model.explain_reference(inputs, None)
     except (ValueError, TypeError, KeyError, ArithmeticError):
         raise HTTPException(503, "Explanation unavailable.") from None
     return {
         "method": "Built-in",
-        "feature_importance": {item["feature"]: item["value"] for item in contributions},
+        **explanation,
         "metadata": {"disease_model": disease_id, "units": "log-odds relative to reference",
+                     "model_version": get_model_metadata(disease_id)["version"],
                      "research_only": True, "method_detail": "Single-feature reference substitution",
                      "requested_method": payload.method,
                      "background": "frozen training reference", "clinical_validation": "unestablished"},

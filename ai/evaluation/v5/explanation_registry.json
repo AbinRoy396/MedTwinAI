@@ -274,13 +274,15 @@
     "sha256": "fdf4648051ee0f44dc318ca422bbc96a659d6f5f423489e7d56ac6b2782cec2a",
     "methods": [
       "synthetic estimator-space masking",
-      "synthetic permutation Shapley"
+      "synthetic permutation Shapley",
+      "synthetic example reference substitution"
     ],
     "evidence": [
       "ai/evaluation/v31/probes.json",
-      "ai/evaluation/v31/synthetic_shapley.json"
+      "ai/evaluation/v31/synthetic_shapley.json",
+      "backend/tests/test_v5_complete_served_adapters.py"
     ],
-    "interface": "offline research only",
+    "interface": "/explain",
     "technical": "PASS",
     "clinical": false,
     "limitations": "Release endpoint lacks onset timing and compatible longitudinal fields"
@@ -291,13 +293,15 @@
     "sha256": "23f1bd1ec4a8073c1adc89968a5523c74b43058cbe8947a48e49e814d4c7cd3a",
     "methods": [
       "synthetic estimator-space masking",
-      "synthetic permutation Shapley"
+      "synthetic permutation Shapley",
+      "synthetic example reference substitution"
     ],
     "evidence": [
       "ai/evaluation/v31/probes.json",
-      "ai/evaluation/v31/synthetic_shapley.json"
+      "ai/evaluation/v31/synthetic_shapley.json",
+      "backend/tests/test_v5_complete_served_adapters.py"
     ],
-    "interface": "offline research only",
+    "interface": "/explain",
     "technical": "PASS",
     "clinical": false,
     "limitations": "Prospective index and incident stroke unavailable"

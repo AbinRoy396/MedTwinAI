@@ -2,6 +2,7 @@
 from datetime import date, datetime, timezone
 from hashlib import sha256
 import json
+from math import isfinite
 from statistics import linear_regression, mean, median, stdev
 from typing import Callable, Literal
 from uuid import UUID, uuid4
@@ -18,7 +19,7 @@ Indicator = Literal["egfr", "glucose", "hba1c", "blood_pressure_systolic", "ldl_
                     "alt", "ast", "bilirubin", "oxygen_saturation", "respiratory_rate"]
 NOTICE = ("This scenario modifies mathematical trend assumptions only. It does not estimate "
           "treatment effects or predict individual clinical outcomes.")
-VERSION = "median_pairwise_slope/1.5"
+VERSION = "median_pairwise_slope/1.6"
 BASE = "/digital-twin/{patient_id}/experimental-simulation"
 
 
@@ -59,6 +60,9 @@ class PersonalBaseline(BaseModel):
     previous_change: float | None = None
     latest_rate_per_day: float | None = None
     intervals_per_30_days: float | None = None
+    previous_change_percent: float | None = None
+    baseline_change_percent: float | None = None
+    outside_prior_range: bool | None = None
     prior_count: int
     prior_mean: float
     prior_sd: float
@@ -67,6 +71,13 @@ class PersonalBaseline(BaseModel):
     previous_gap_days: float
     measurement_error: None = None
     diagnostic_approval: Literal[False] = False
+
+
+def _percent_change(latest, reference):
+    if not reference:
+        return None
+    result = 100 * (latest-reference) / reference
+    return result if isfinite(result) else None
 
 
 def personal_baseline(series):
@@ -87,6 +98,9 @@ def personal_baseline(series):
                             prior_slope_per_day=linear_regression(days, prior).slope,
                             recent_three_sd=stdev(v for _, v in series[-3:]),
                             previous_change=previous_change,
+                            previous_change_percent=_percent_change(series[-1][1], prior[-1]),
+                            baseline_change_percent=_percent_change(series[-1][1], center),
+                            outside_prior_range=not min(prior) <= series[-1][1] <= max(prior),
                             latest_rate_per_day=previous_change/gaps[-1],
                             intervals_per_30_days=30*len(gaps)/sum(gaps),
                             latest_change=series[-1][1] - center,

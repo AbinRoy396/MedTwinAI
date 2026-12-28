@@ -2,7 +2,7 @@
 from datetime import datetime, timezone
 from uuid import UUID, uuid4
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, HTTPException, Query, Request, Response
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StrictFloat, StrictInt
 from sqlalchemy import text
 
@@ -50,6 +50,7 @@ class ReplayRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     cutoff: AwareDatetime
     settings: Settings
+    through_revision: StrictInt | None = Field(default=None, ge=1, le=2147483647)
 
 
 class Snapshot(BaseModel):
@@ -58,19 +59,111 @@ class Snapshot(BaseModel):
     output: Result
 
 
+class EncounterSummary(BaseModel):
+    encounter_id: UUID
+    created_at: AwareDatetime
+    revision: int
+
+
+class HistoricalReading(BaseModel):
+    revision: int
+    accepted_at: AwareDatetime
+    source: str
+    reference: str
+    indicator: Indicator
+    measured: AwareDatetime
+    recorded: AwareDatetime
+    value: float | None
+    unit: str
+
+
+def _cutoff(value):
+    now = datetime.now(timezone.utc)
+    if value is None:
+        return now
+    try:
+        at = value.astimezone(timezone.utc)
+    except (OverflowError, ValueError):
+        raise HTTPException(422, "Invalid cutoff.") from None
+    if at > now:
+        raise HTTPException(422, "Future cutoff.")
+    return at
+
+
+def _stored_time(value):
+    # SQLite test fixtures use UTC CURRENT_TIMESTAMP. PostgreSQL returns aware datetimes.
+    if isinstance(value, str):
+        value = datetime.fromisoformat(value)
+        if value.tzinfo is None:
+            value = value.replace(tzinfo=timezone.utc)
+    return value.astimezone(timezone.utc)
+
+
 def mount_journal(app, actor):
     router = APIRouter(tags=["digital twin"])
 
-    def scoped(request, patient_id, encounter_id):
+    def check(conn, request, patient, encounter, at=None):
+        username = actor(request, patient, ROLES)
+        created = conn.execute(text("""
+            SELECT created_at FROM medtwin_twin_encounters
+            WHERE patient_id=:p AND encounter_id=:e"""),
+            dict(p=patient, e=encounter)).scalar_one_or_none()
+        if created is None or (at is not None and _stored_time(created) > at):
+            raise HTTPException(404, "Research encounter unavailable.")
+        return username
+
+    def scoped(request, patient_id, encounter_id, at=None):
         def authorize(conn, patient, encounter, write):
-            username = actor(request, patient, ROLES)
-            if not conn.execute(text("""
-                SELECT 1 FROM medtwin_twin_encounters
-                WHERE patient_id=:p AND encounter_id=:e"""),
-                dict(p=patient, e=encounter_id)).scalar_one_or_none():
-                raise HTTPException(404, "Research encounter unavailable.")
-            return username
+            return check(conn, request, patient, encounter_id, at)
         return RevisionJournal(patient_id, str(encounter_id), authorize=authorize)
+
+    @router.get(BASE)
+    def encounters(patient_id: str, request: Request, response: Response,
+                   cutoff: AwareDatetime | None = None, limit: int = Query(10, ge=1, le=50),
+                   offset: int = Query(0, ge=0, le=100000)) -> list[EncounterSummary]:
+        """Discover this patient's research streams and their last visible revisions."""
+        response.headers["Cache-Control"] = "private, no-store"
+        at = _cutoff(cutoff)
+        with postgres_store.workspace_transaction(False, patient_id) as conn:
+            actor(request, patient_id, ROLES)
+            rows = conn.execute(text("""
+                SELECT e.encounter_id, e.created_at, COALESCE((
+                    SELECT max(r.revision) FROM medtwin_twin_revisions r
+                    WHERE r.patient_id=e.patient_id AND r.encounter=CAST(e.encounter_id AS text)
+                    AND r.accepted_at<=:at), 0) AS revision
+                FROM medtwin_twin_encounters e WHERE e.patient_id=:p AND e.created_at<=:at
+                ORDER BY e.created_at DESC, e.encounter_id DESC LIMIT :n OFFSET :skip"""),
+                dict(p=patient_id, at=at, n=limit, skip=offset))
+            return [EncounterSummary(encounter_id=r.encounter_id, created_at=_stored_time(r.created_at),
+                                     revision=r.revision) for r in rows]
+
+    @router.get(BASE + "/{encounter_id}/revisions")
+    def revisions(patient_id: str, encounter_id: UUID, request: Request, response: Response,
+                  cutoff: AwareDatetime | None = None, limit: int = Query(10, ge=1, le=50),
+                  before: int = Query(2_147_483_648, ge=1, le=2_147_483_648)) -> list[HistoricalReading]:
+        """Read changes in descending revision order. A null value means withdrawal."""
+        response.headers["Cache-Control"] = "private, no-store"
+        at = _cutoff(cutoff)
+        with postgres_store.workspace_transaction(False, patient_id) as conn:
+            check(conn, request, patient_id, encounter_id, at)
+            rows = conn.execute(text("""
+                SELECT revision, accepted_at, payload FROM medtwin_twin_revisions
+                WHERE patient_id=:p AND encounter=:e AND accepted_at<=:at AND revision<:before
+                ORDER BY revision DESC LIMIT :n"""),
+                dict(p=patient_id, e=str(encounter_id), at=at, n=limit, before=before))
+            items = []
+            for r in rows:
+                try:
+                    row = Revision.model_validate_json(r.payload)
+                    accepted = _stored_time(r.accepted_at)
+                    if ((row.patient, row.encounter) != (patient_id, str(encounter_id))
+                            or row.recorded > accepted or accepted > at):
+                        raise ValueError("invalid revision")
+                    items.append(HistoricalReading(revision=r.revision, accepted_at=accepted,
+                        **row.model_dump(mode="json", exclude={"patient", "encounter"})))
+                except (ValueError, OverflowError):
+                    raise HTTPException(409, "Journal history is inconsistent.") from None
+            return items
 
     @router.post(BASE)
     def create_encounter(patient_id: str, request: Request, payload: NewResearchEncounter):
@@ -108,10 +201,9 @@ def mount_journal(app, actor):
     def research_snapshot(patient_id: str, encounter_id: UUID, request: Request, payload: ReplayRequest) -> Snapshot:
         """Reconstruct observations accepted by the cutoff. The live chart is excluded."""
         try:
-            if payload.cutoff.astimezone(timezone.utc) > datetime.now(timezone.utc):
-                raise ValueError("future cutoff")
-            revision, result = scoped(request, patient_id, encounter_id).snapshot(
-                payload.cutoff, payload.settings)
+            at = _cutoff(payload.cutoff)
+            revision, result = scoped(request, patient_id, encounter_id, at).snapshot(
+                at, payload.settings, through_revision=payload.through_revision)
         except (ValueError, OverflowError):
             raise HTTPException(422, "Cannot reconstruct this snapshot.") from None
         return Snapshot(revision=revision, output=result, method_version=VERSION)

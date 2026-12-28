@@ -101,6 +101,7 @@ def test_runs():
         create = {"request_id": str(uuid4())}
         for client in (other, patient):
             assert client.post(encounters, json=create).status_code == 403
+            assert client.get(encounters).status_code == 403
         stream = clinician.post(encounters, json=create).json()
         assert stream["research_only"] is True
         assert clinician.post(encounters, json=create).json() == stream
@@ -128,6 +129,12 @@ def test_runs():
         withdrawal = dict(event_body, value=None, recorded="2025-01-03T00:00:00Z",
                           request_id=str(uuid4()), expected=2)
         assert clinician.post(write, json=withdrawal).json()["revision"] == 3
+        assert clinician.get(encounters).json()[0]["revision"] == 3
+        assert clinician.get(encounters, params={"cutoff":old["cutoff"]}).json()[0]["revision"] == 1
+        assert other.get(write).status_code == patient.get(write).status_code == 403
+        assert clinician.get(write.replace(pid, second)).status_code == 404
+        assert [r["value"] for r in clinician.get(write).json()] == [None,81.,80.]
+        assert [r["value"] for r in clinician.get(write, params={"before":3,"limit":1}).json()] == [81.]
         assert clinician.post(snapshot, json=snapshot_body()).json()["output"]["history"] == []
         assert clinician.post(snapshot, json=old).json()["output"]["history"][0]["value"] == 80.
         assert clinician.post(write, json=event_body).json()["revision"] == 1

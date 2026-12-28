@@ -106,12 +106,13 @@ class RevisionJournal:
             raise PermissionError("encounter access unavailable")
         return user
 
-    def _rows(self, connection, cutoff):
+    def _rows(self, connection, cutoff, through_revision=None):
         from sqlalchemy import text
         rows = connection.execute(text("""
             SELECT revision, payload FROM medtwin_twin_revisions
-            WHERE patient_id=:p AND encounter=:e AND accepted_at<=:at
-            ORDER BY revision"""), dict(p=self.patient, e=self.encounter, at=cutoff))
+            WHERE patient_id=:p AND encounter=:e AND accepted_at<=:at AND revision<=:last
+            ORDER BY revision"""), dict(p=self.patient, e=self.encounter, at=cutoff,
+                                       last=through_revision if through_revision is not None else 2147483647))
         history = []
         for index, payload in rows:
             row = Revision.model_validate_json(payload)
@@ -175,13 +176,15 @@ class RevisionJournal:
                 audit(conn)
             return expected+1
 
-    def snapshot(self, cutoff, settings):
+    def snapshot(self, cutoff, settings, *, through_revision=None):
         from . import postgres_store
         if not isinstance(cutoff, datetime) or cutoff.utcoffset() is None:
             raise ValueError("invalid cutoff")
         with postgres_store.workspace_transaction(False, self.patient) as conn:
             self._actor(conn, False)
-            rows = self._rows(conn, cutoff.astimezone(timezone.utc))
+            rows = self._rows(conn, cutoff.astimezone(timezone.utc), through_revision)
+            if through_revision is not None and len(rows) != through_revision:
+                raise ValueError("revision unavailable at cutoff")
         result = replay(self.patient, self.encounter, cutoff, settings,
                         authorize=lambda p, e: (p, e) == (self.patient, self.encounter),
                         load=lambda *_: rows)

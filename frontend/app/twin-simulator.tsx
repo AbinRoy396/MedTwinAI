@@ -25,6 +25,7 @@ type Run = Summary & {output:{
       prior_min?:number|null; prior_max?:number|null; prior_mad?:number|null;
       prior_slope_per_day?:number|null; latest_change:number; previous_change?:number|null;
       latest_rate_per_day?:number|null; recent_three_mean:number; recent_three_sd?:number|null;
+      previous_change_percent?:number|null; baseline_change_percent?:number|null; outside_prior_range?:boolean|null;
       intervals_per_30_days?:number|null;
     }|null;
     quality?:{conflicting_utc_dates:number; unknown_source_count:number; missing_units:number}|null;
@@ -139,11 +140,14 @@ function Comparison({run}:{run:Run}){
             "Prior minimum":reference.prior_min,"Prior maximum":reference.prior_max,
             "Prior linear slope per day":reference.prior_slope_per_day,
             "Latest minus prior mean":reference.latest_change,"Latest minus previous":reference.previous_change,
+            "Change from prior mean (%)":reference.baseline_change_percent,
+            "Change from previous (%)":reference.previous_change_percent,
             "Latest change per day":reference.latest_rate_per_day,
             "Last three mean":reference.recent_three_mean,"Last three standard deviation":reference.recent_three_sd,
             "Average intervals per 30 days":reference.intervals_per_30_days
           }).map(([label,value])=><div key={label}><dt>{label}</dt><dd className="text-cyan-200">{format(value)}</dd></div>)}
         </dl>
+        {reference.outside_prior_range && <p>The latest reading is outside this patient's earlier range. This comparison uses only the recorded history.</p>}
       </details> : <p className="my-2 text-sm">No personal baseline in this snapshot. Calculation requires four usable readings at least 24 hours apart.</p>}
       <p className="text-xs text-slate-300">Only readings measured and recorded by <time dateTime={o.evidence.cutoff}>{new Date(o.evidence.cutoff).toUTCString()}</time> were eligible. Durations show whole days.</p>
       {!o.reason && o.evidence.horizon_exceeds_history && <p className="mt-2 text-sm text-amber-200">The simulated horizon is longer than the observed history. The trend may not persist over this distance.</p>}
@@ -189,6 +193,8 @@ function Comparison({run}:{run:Run}){
 }
 
 type JournalView={revision:number;method_version:string;output:Run["output"]};
+type Encounter={encounter_id:string;created_at:string;revision:number};
+type Revision={revision:number;accepted_at:string;source:string;reference:string;measured:string;recorded:string;indicator:string;value:number|null;unit:string};
 const journalId=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function ResearchJournal({patientId}:{patientId:string}){
@@ -200,26 +206,55 @@ function ResearchJournal({patientId}:{patientId:string}){
   const [error,setError]=useState("");
   const [pending,setPending]=useState(false);
   const [withdraw,setWithdraw]=useState(false);
+  const [streams,setStreams]=useState<Encounter[]>();
+  const [changes,setChanges]=useState<Revision[]>();
+  const [offset,setOffset]=useState(0);
   const request=useRef<AbortController|null>(null);
   const retry=useRef<{key:string;body:string}|null>(null);
   const unit=indicators.find(([key])=>key===indicator)![2];
   useEffect(()=>()=>request.current?.abort(),[]);
   function reset(next:string){
     setId(next);setExpected(undefined);setView(undefined);setError("");setWithdraw(false);
+    setChanges(undefined);setStreams(undefined);
     retry.current=null;
   }
-  async function send(action:"create"|"replay"|"write",data?:FormData){
+  async function browse(target:"streams"|"changes",cursor=0){
     if(request.current)return;
     const controller=new AbortController();
     request.current=controller;
-    setPending(true);setError("");setView(undefined);
+    setPending(true);setError("");setStreams(undefined);setChanges(undefined);setView(undefined);
+    try{
+      const path=target==="streams"?"?limit=6&offset="+cursor:
+        "/"+id+"/revisions?limit=6"+(cursor?"&before="+cursor:"");
+      const response=await apiFetch(url+path,{signal:controller.signal,cache:"no-store"});
+      if(!response.ok)throw Error();
+      const items=await response.json();
+      if(!Array.isArray(items))throw Error();
+      if(controller.signal.aborted)return;
+      if(target==="streams"){setOffset(cursor);setStreams(items);}
+      else setChanges(items);
+    }catch{
+      if(!controller.signal.aborted){setExpected(undefined);setError("Journal history unavailable. Check access and try again.");}
+    }finally{
+      request.current=null;
+      if(!controller.signal.aborted)setPending(false);
+    }
+  }
+  async function send(action:"create"|"replay"|"write",data?:FormData,asOf?:Revision){
+    if(request.current)return;
+    const controller=new AbortController();
+    request.current=controller;
+    setPending(true);setError("");setView(undefined);setChanges(undefined);setStreams(undefined);
     try{
       let endpoint=url, body:string;
       const now=new Date().toISOString();
-      const cutoff=data?.get("cutoff");
+      const entered=data?.get("cutoff");
+      const cutoff=asOf?.accepted_at||(entered?entered+"Z":undefined);
       if(action==="replay"){
+        if(cutoff)setExpected(undefined);
+        if(asOf)setIndicator(asOf.indicator);
         endpoint+="/"+id+"/snapshot";
-        body=JSON.stringify({cutoff:cutoff?cutoff+"Z":now,settings:{indicator}});
+        body=JSON.stringify({cutoff:cutoff||now,settings:{indicator:asOf?.indicator??indicator},...(asOf?{through_revision:asOf.revision}:{})});
       }else{
         const change=action==="write"?{
           expected,indicator,unit,source:data?.get("source"),reference:data?.get("reference"),
@@ -263,9 +298,17 @@ function ResearchJournal({patientId}:{patientId:string}){
   const output=view?.output;
   return <details className="rounded-xl border border-slate-700 p-3">
     <summary className="cursor-pointer text-cyan-200">Research measurement journal</summary>
-    <p className="my-2">Entries are stored separately from the clinical chart. A research encounter groups these readings only. Keep its ID privately to reopen it.</p>
+    <p className="my-2">Entries are stored separately from the clinical chart. Open a saved research encounter for this patient or create one to group new readings.</p>
     <fieldset disabled={pending} className="min-w-0 space-y-3">
+      <button type="button" className={control} onClick={()=>void browse("streams")}>Find saved encounters</button>{" "}
       <button type="button" className={control} onClick={()=>void send("create")}>Create research encounter</button>
+      {streams&&<section aria-label="Saved research encounters" className="space-y-2">
+        {!streams.length&&<p>No encounters on this page.</p>}
+        {streams.slice(0,5).map(s=><button type="button" key={s.encounter_id} className={control+" block w-full break-all text-left"}
+          onClick={()=>reset(s.encounter_id)}>Open {new Date(s.created_at).toLocaleString()} · revision {s.revision} · {s.encounter_id}</button>)}
+        {offset>0&&<button className={control} onClick={()=>void browse("streams",offset-5)}>Newer encounters</button>}
+        {streams.length>5&&<button className={control} onClick={()=>void browse("streams",offset+5)}>Older encounters</button>}
+      </section>}
       <label className="grid gap-1">Research encounter ID
         <input className={control+" min-w-0"} autoComplete="off" value={id} onChange={e=>reset(e.target.value.trim())}/></label>
       {journalId.test(id)&&<>
@@ -274,6 +317,17 @@ function ResearchJournal({patientId}:{patientId:string}){
             {indicators.map(([key,label])=><option key={key} value={key}>{label}</option>)}
           </select></label>
         <button type="button" className={control} onClick={()=>void send("replay")}>Review latest readings</button>
+        <button type="button" className={control} onClick={()=>void browse("changes")}>Revision history</button>
+        {changes&&<section aria-label="Journal revisions" className="space-y-2">
+          {!changes.length&&<p>No revisions in this encounter.</p>}
+          {changes.slice(0,5).map(r=><div key={r.revision} className="break-words rounded-lg bg-slate-950 p-2">
+            <p>Revision {r.revision} · {r.indicator} · {r.value==null?"Withdrawn":r.value+" "+r.unit}</p>
+            <p>Source {r.source} · Reference {r.reference}</p>
+            <p>Measured {r.measured} · Recorded {r.recorded} · Accepted {r.accepted_at}</p>
+            <button type="button" className={control} onClick={()=>void send("replay",undefined,r)}>Replay through revision {r.revision}</button>
+          </div>)}
+          {changes.length>5&&<button className={control} onClick={()=>void browse("changes",changes[4].revision)}>Earlier revisions</button>}
+        </section>}
         <form className="grid gap-2" onSubmit={e=>{e.preventDefault();void send("replay",new FormData(e.currentTarget));}}>
           <label className="grid gap-1">Historical cutoff (UTC)<input type="datetime-local" step="1" className={control+" min-w-0 w-full"} name="cutoff" required/></label>
           <button className={control}>Replay at cutoff</button>
@@ -296,7 +350,9 @@ function ResearchJournal({patientId}:{patientId:string}){
       <h4>Research revision {view.revision} · {output.history.length} readings</h4>
       <p>Through {output.evidence?.cutoff}. Review latest readings before editing a historical snapshot.</p>
       <ol className="max-h-48 overflow-auto">{output.history.map((h,i)=><li key={i}>{h.measured_at} · {h.value} {output.unit}</li>)}</ol>
-      {output.evidence?.personal_baseline&&<p>Prior mean {+output.evidence.personal_baseline.prior_mean.toFixed(3)} {output.unit}</p>}
+      {output.evidence?.personal_baseline&&<p>Prior mean {+output.evidence.personal_baseline.prior_mean.toFixed(3)} {output.unit}
+        {output.evidence.personal_baseline.baseline_change_percent!=null&&" · Latest change from prior mean "+Number(output.evidence.personal_baseline.baseline_change_percent.toFixed(2))+"%"}
+        {output.evidence.personal_baseline.outside_prior_range&&" · Outside earlier observed range"}</p>}
       {output.reason?<p>Projection unavailable · {output.reason}</p>:<p>Projected trend with uncalibrated illustrative ranges</p>}
       {output.baseline.points.map(p=><p key={p.date}>{p.date} · {p.estimate} {output.unit} ({p.illustrative_lower} – {p.illustrative_upper})</p>)}
       <p>{output.disclaimer}</p>

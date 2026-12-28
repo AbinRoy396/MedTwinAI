@@ -13,6 +13,8 @@ def test_journal_api_requires_session():
     from app.main import app
     url = "/digital-twin/p/experimental-encounters"
     with TestClient(app, base_url="https://testserver") as client:
+        assert client.get(url).status_code == 401
+        assert client.get(url+"/fake/revisions").status_code == 401
         for suffix in ("", "/fake/revisions", "/fake/snapshot"):
             assert client.post(url+suffix, json={}).status_code == 401
 
@@ -47,6 +49,15 @@ def test_journal_api_scope_and_atomic_audit(tmp_path, monkeypatch):
         assert client.post(url, json=create).json() == stream
         prefix = url+"/"+stream["encounter_id"]
         write = prefix+"/revisions"
+        assert client.get(url, params={"cutoff":NOW.isoformat()}).json() == []
+        assert client.get(url, params={"limit":51}).status_code == 422
+        assert client.get(url, params={"cutoff":"2025-01-01"}).status_code == 422
+        assert client.get(url, params={"cutoff":"2999-01-01T00:00:00Z"}).status_code == 422
+        assert client.get(url.replace("/p/", "/q/")).json() == []
+        assert client.get(write.replace("/p/", "/q/")).status_code == 404
+        assert client.get(write, params={"cutoff":NOW.isoformat()}).status_code == 404
+        assert client.get(write).json() == []
+        assert client.get(url).json()[0]["revision"] == 0
         row = dict(request_id=str(uuid4()), expected=0, source="fixture", reference="r",
                    indicator="egfr", unit="ml/min/1.73m2", value=90,
                    measured=NOW.isoformat(), recorded=NOW.isoformat())
@@ -72,6 +83,28 @@ def test_journal_api_scope_and_atomic_audit(tmp_path, monkeypatch):
                          request_id=str(uuid4()))
         assert client.post(write, json=duplicate).status_code == 409
         assert current()["output"]["history"][0]["value"] == 90
+        db.dispose()
+        result = client.get(url)
+        assert "no-store" in result.headers["cache-control"]
+        assert result.json()[0]["encounter_id"] == stream["encounter_id"]
+        assert result.json()[0]["revision"] == 1
+        assert client.get(url, params={"offset":1}).json() == []
+        before = client.get(write).json()[0]
+        assert before["reference"] == "r" and before["value"] == 90
+        assert not {"patient","encounter","username","request_id"} & before.keys()
+        assert client.post(write, json=dict(duplicate, value=80)).status_code == 200
+        withdrawn = dict(row, expected=2, recorded=(NOW+timedelta(days=2)).isoformat(),
+                         request_id=str(uuid4()), value=None)
+        assert client.post(write, json=withdrawn).status_code == 200
+        assert client.get(write, params={"limit":1}).json()[0]["value"] is None
+        assert [r["revision"] for r in client.get(write, params={"before":3}).json()] == [2,1]
+        cutoff={"cutoff":before["accepted_at"]}
+        assert client.get(write, params=cutoff).json() == [before]
+        assert client.get(url, params=cutoff).json()[0]["revision"] == 1
+        assert current()["output"]["history"] == []
+        with db.begin() as conn:
+            conn.exec_driver_sql("UPDATE medtwin_twin_revisions SET payload='{}' WHERE revision=1")
+        assert client.get(write).status_code == 409
     db.dispose()
 
 
@@ -104,7 +137,7 @@ def test_durable_revisions(tmp_path, monkeypatch):
     change = rows[-1].model_copy(update={"value": None, "recorded": NOW+timedelta(days=2)})
     assert journal().append(change, expected=4) == 5
     assert len(journal().snapshot(datetime.now(timezone.utc), opts)[1].history) == 3
-    assert len(journal().snapshot(stamp, opts)[1].history) == 4
+    assert len(journal().snapshot(stamp, opts, through_revision=4)[1].history) == 4
 
 
 def data(key="egfr"):
@@ -131,6 +164,9 @@ def test_sensitivity(key):
     assert base.prior_slope_per_day == pytest.approx(1/30)
     assert base.recent_three_sd == base.previous_change == base.intervals_per_30_days == 1
     assert base.latest_rate_per_day == pytest.approx(1/30)
+    assert base.previous_change_percent == pytest.approx(100/12)
+    assert base.baseline_change_percent == pytest.approx(200/11)
+    assert base.outside_prior_range
     for a, b, percent in zip(r.baseline.points, r.alternative.points, r.explanation.relative_percent, strict=True):
         assert percent == round((b.estimate-a.estimate)*100/a.estimate, 2)
     assert r.explanation.differences[-1] == r.difference
@@ -165,6 +201,9 @@ def test_irregular_baseline_and_zero_denominator():
     assert b.prior_max == 12
     assert b.latest_rate_per_day == pytest.approx(138/15)
     assert b.intervals_per_30_days == pytest.approx(90/75)
+    flat = run([r.model_copy(update={"value":0.}) for r in rows]).evidence.personal_baseline
+    assert flat.previous_change_percent is None and flat.baseline_change_percent is None
+    assert flat.outside_prior_range is False
 
 
 def test_ambiguous_and_unauthorized():

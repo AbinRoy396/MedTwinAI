@@ -20,12 +20,23 @@ url="postgresql+psycopg://postgres:$password@127.0.0.1:5432/fixture"
 run_tests() {
   local auth="$1"
   shift
+  local -a coverage_args=()
+  if [[ -n "${MEDTWIN_CI_COVERAGE_DIR:-}" ]]; then
+    coverage_args=(--mount "type=bind,source=$MEDTWIN_CI_COVERAGE_DIR,target=/coverage-output"
+      -e "CI_COVERAGE_OUTPUT=/coverage-output/postgres-$auth.json"
+      -e COVERAGE_FILE=/tmp/.coverage)
+  fi
   docker run --rm --read-only --tmpfs /tmp --cap-drop ALL \
     --security-opt no-new-privileges --network "container:$database" \
     -e MEDTWIN_AUTH="$auth" -e MEDTWIN_LOCAL_DEVELOPMENT=1 \
     -e DATABASE_URL="$url" -e MEDTWIN_DOCUMENT_TEST_DATABASE_URL="$url" \
-    "$image" sh -ec '
-      python -m pytest -q -rs -p no:cacheprovider --junitxml=/tmp/results.xml "$@"
+    "${coverage_args[@]}" "$image" sh -ec '
+      if [ -n "${CI_COVERAGE_OUTPUT:-}" ]; then
+        python -m coverage run --source=app -m pytest -q -rs -p no:cacheprovider --junitxml=/tmp/results.xml "$@"
+        python -m coverage json -o "$CI_COVERAGE_OUTPUT"
+      else
+        python -m pytest -q -rs -p no:cacheprovider --junitxml=/tmp/results.xml "$@"
+      fi
       python -c "import xml.etree.ElementTree as ET; root=ET.parse(\"/tmp/results.xml\"); assert not root.findall(\".//skipped\"), \"Unexpected PostgreSQL skip\""
     ' test "$@"
 }

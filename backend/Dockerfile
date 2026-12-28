@@ -23,6 +23,11 @@ USER 10001:10001
 EXPOSE 8000
 CMD ["python", "-m", "app.serve"]
 
+FROM demo AS ci
+USER root
+RUN pip install --no-cache-dir coverage==7.10.7
+USER 10001:10001
+
 FROM base AS research
 COPY backend/requirements.txt /app/backend/requirements.txt
 RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu \

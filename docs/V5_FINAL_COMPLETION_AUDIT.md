@@ -74,3 +74,13 @@ The 28 original model statuses and metric tuples above continue to apply. New co
 All horizons miss 90% coverage. Availability .837. [Full interval evidence](V5_FORECAST_ADAPTIVE.md).
 
 Local backend 934 passed, 121 skipped, coverage 71.00%. Authenticated journal controls and server routes are implemented, with synthetic and SQLite tests and distinct PostgreSQL CI verification. Windows Docker cannot be run on this host. Use [installation](V5_INSTALLATION.md) for native demo. Independent clinical validation and broader engineering acceptance remain outstanding.
+
+## Engineering recovery follow-up
+
+The register contains 40 completed historical records (including two owner exclusions), 91 partial and 19 blocked. Two more scoped engineering records closed. The 52 open grouped items still contain broader criteria. The explanation matrix covers all 28 original models and remains explicit about interface limitations. No numerical or independent status changes.
+
+The journal is discoverable and supports revision-bound replay. Strict input checks and lazy model loading were verified. Local backend 947 passed, 121 skipped, 71.32% statement coverage. The broad-field mutation selection added after collection passed 17 tests separately. The native Windows startup check passed. No local Docker engine is installed.
+
+[Engineering evidence](V5_ENGINEERING_COMPLETION.md) · [Explanation inventory](V5_EXPLANATION_COVERAGE.md) · [Test evidence](V5_TEST_RESULTS.md) · [Phase register](V5_MASTER_EXECUTION_TRACKER.md).
+
+All engineering phases have been revisited within the existing checkpoint, but the remaining executable work has not been fully exhausted. Clinical and independent validation remain outside the current engineering scope.

@@ -6,8 +6,8 @@
     "BLOCKED": 19
   },
   "after": {
-    "ENGINEERING_COMPLETE": 22,
-    "PARTIAL": 38,
+    "ENGINEERING_COMPLETE": 24,
+    "PARTIAL": 36,
     "EXTERNAL_DATA_REQUIRED": 58,
     "EXPERIMENT_COMPLETE": 14,
     "HUMAN_REVIEW_REQUIRED": 6,
@@ -15,6 +15,8 @@
     "OWNER_EXCLUDED": 2
   },
   "recovered": [
+    "5.43",
+    "5.45",
     "4.32",
     "4.37",
     "5.32",
@@ -84,6 +86,7 @@
         }
       ],
       "dependency": null,
+      "engineering_evidence": null,
       "next_action": null
     },
     {
@@ -161,6 +164,7 @@
         }
       ],
       "dependency": "Engineering verification",
+      "engineering_evidence": "ai/evaluation/v5/model_registry.json",
       "next_action": "Trace each binary to feature and class contracts"
     },
     {
@@ -193,6 +197,7 @@
         }
       ],
       "dependency": null,
+      "engineering_evidence": null,
       "next_action": null
     },
     {
@@ -303,6 +308,7 @@
         }
       ],
       "dependency": "Authorized data or provenance",
+      "engineering_evidence": null,
       "next_action": "Obtain custodian verification of patient exclusions and at least 139 compatible pneumonia positives before freeze"
     },
     {
@@ -348,6 +354,7 @@
         }
       ],
       "dependency": "Authorized data or provenance",
+      "engineering_evidence": null,
       "next_action": "Compare authorized CR and DX acquisitions against frozen quality rules"
     },
     {
@@ -393,6 +400,7 @@
         }
       ],
       "dependency": "Engineering verification",
+      "engineering_evidence": null,
       "next_action": "Link every legacy candidate to its archived transform and threshold"
     },
     {
@@ -456,6 +464,7 @@
         }
       ],
       "dependency": "Engineering verification",
+      "engineering_evidence": "ai/evaluation/v5/model_registry.json",
       "next_action": "Enforce approved digest and labels at runtime for every loader"
     },
     {
@@ -501,6 +510,7 @@
         }
       ],
       "dependency": "Authorized data or provenance",
+      "engineering_evidence": null,
       "next_action": "Recover authoritative missing preprocessing and label contracts from original trainers"
     },
     {
@@ -559,6 +569,7 @@
         }
       ],
       "dependency": "Engineering verification",
+      "engineering_evidence": null,
       "next_action": "Cross-check all historical decisions against source definitions and resolve differences"
     },
     {
@@ -643,6 +654,7 @@
         }
       ],
       "dependency": "Authorized data or provenance",
+      "engineering_evidence": null,
       "next_action": "Register a permitted source with equivalent features, codes, units and subject exclusions"
     },
     {
@@ -688,6 +700,7 @@
         }
       ],
       "dependency": "Engineering verification",
+      "engineering_evidence": null,
       "next_action": "Extend identity and exposure validation to all acquisition adapters"
     },
     {
@@ -733,6 +746,7 @@
         }
       ],
       "dependency": "Authorized data or provenance",
+      "engineering_evidence": null,
       "next_action": "Acquire an external renal panel with verified reference outcomes and aligned assay units"
     },
     {
@@ -791,6 +805,7 @@
         }
       ],
       "dependency": "Authorized data or provenance",
+      "engineering_evidence": null,
       "next_action": "Replicate locked refit tradeoffs on disjoint diabetes subjects after verifying input representation"
     },
     {
@@ -836,6 +851,7 @@
         }
       ],
       "dependency": "Authorized data or provenance",
+      "engineering_evidence": null,
       "next_action": "Verify chest pain, resting ECG and cholesterol mappings across an unseen coronary site"
     },
     {
@@ -881,6 +897,7 @@
         }
       ],
       "dependency": "Authorized data or provenance",
+      "engineering_evidence": null,
       "next_action": "Verify liver assays and disease definition at a new site"
     },
     {
@@ -926,6 +943,7 @@
         }
       ],
       "dependency": "Authorized data or provenance",
+      "engineering_evidence": null,
       "next_action": "Obtain incident stroke dates after index with pre-index features and censoring"
     },
     {
@@ -984,6 +1002,7 @@
         }
       ],
       "dependency": "Authorized data or provenance",
+      "engineering_evidence": null,
       "next_action": "Obtain external stays with onset, timestamps and patient-days for alert and delay analysis"
     },
     {
@@ -1029,6 +1048,7 @@
         }
       ],
       "dependency": "Authorized data or provenance",
+      "engineering_evidence": null,
       "next_action": "Obtain dose, timing, interaction adjudication and observed response follow-up"
     },
     {
@@ -1074,6 +1094,7 @@
         }
       ],
       "dependency": "Authorized data or provenance",
+      "engineering_evidence": null,
       "next_action": "Recover training exclusions and five independent label definitions with lead contracts"
     },
     {
@@ -1132,6 +1153,7 @@
         }
       ],
       "dependency": "Engineering verification",
+      "engineering_evidence": null,
       "next_action": "Generalize fold-local transformations and selection across remaining endpoints"
     },
     {
@@ -1181,6 +1203,7 @@
         }
       ],
       "dependency": "Development evaluation",
+      "engineering_evidence": "ai/evaluation/v5/site_transfer.json",
       "next_action": "Measure ablation and feature stability on identical grouped development splits"
     },
     {
@@ -1226,6 +1249,7 @@
         }
       ],
       "dependency": null,
+      "engineering_evidence": null,
       "next_action": null
     },
     {
@@ -1258,6 +1282,7 @@
         }
       ],
       "dependency": "Development evaluation",
+      "engineering_evidence": null,
       "next_action": "Estimate class-specific error costs at prespecified thresholds"
     },
     {
@@ -1295,6 +1320,7 @@
         }
       ],
       "dependency": null,
+      "engineering_evidence": "ai/evaluation/v5/grouped_stack.json",
       "next_action": null
     },
     {
@@ -1340,6 +1366,7 @@
         }
       ],
       "dependency": "Authorized data or provenance",
+      "engineering_evidence": null,
       "next_action": "Test known recording devices and lead order on independent subjects"
     },
     {
@@ -1372,6 +1399,7 @@
         }
       ],
       "dependency": "Authorized data or provenance",
+      "engineering_evidence": null,
       "next_action": "Verify compatible pretrained image weights and a disjoint acquisition site"
     },
     {
@@ -1404,6 +1432,7 @@
         }
       ],
       "dependency": "Authorized data or provenance",
+      "engineering_evidence": null,
       "next_action": "Obtain censoring and event times before fitting time-to-event models"
     },
     {
@@ -1441,6 +1470,7 @@
         }
       ],
       "dependency": null,
+      "engineering_evidence": "ai/evaluation/v5/grouped_stack.json",
       "next_action": null
     },
     {
@@ -1499,6 +1529,7 @@
         }
       ],
       "dependency": "Authorized data or provenance",
+      "engineering_evidence": null,
       "next_action": "Validate frozen probabilities against new labels with reliability intervals"
     },
     {
@@ -1531,6 +1562,7 @@
         }
       ],
       "dependency": null,
+      "engineering_evidence": null,
       "next_action": null
     },
     {
@@ -1553,7 +1585,7 @@
         "backend/tests/test_v41_engineering.py",
         "backend/tests/test_v5_twin_replay.py"
       ],
-      "commit": "37dc9e8",
+      "commit": "824b2f8",
       "records": [
         {
           "phase": "4.40",
@@ -1583,6 +1615,7 @@
         }
       ],
       "dependency": "Engineering verification",
+      "engineering_evidence": "docs/V5_COMPLETION_LOG.md",
       "next_action": "Verify identity and provenance propagation across all event types"
     },
     {
@@ -1621,6 +1654,7 @@
         }
       ],
       "dependency": null,
+      "engineering_evidence": null,
       "next_action": null
     },
     {
@@ -1643,7 +1677,7 @@
         "backend/tests/test_v41_engineering.py",
         "backend/tests/test_v5_twin_replay.py"
       ],
-      "commit": "37dc9e8",
+      "commit": "824b2f8",
       "records": [
         {
           "phase": "4.42",
@@ -1675,6 +1709,7 @@
         }
       ],
       "dependency": null,
+      "engineering_evidence": "docs/V5_COMPLETION_LOG.md",
       "next_action": null
     },
     {
@@ -1712,6 +1747,7 @@
         }
       ],
       "dependency": null,
+      "engineering_evidence": null,
       "next_action": null
     },
     {
@@ -1763,6 +1799,7 @@
         }
       ],
       "dependency": null,
+      "engineering_evidence": null,
       "next_action": null
     },
     {
@@ -1777,13 +1814,13 @@
       "status": "PARTIAL",
       "implementation": [
         "scripts/v5_twin_learning.py",
-        "scripts/v5_forecast_adaptive.py"
+        "scripts/v5_forecast_cqr.py"
       ],
       "tests": [
         "backend/tests/test_v5_development_review.py",
-        "backend/tests/test_v5_forecast_adaptive.py"
+        "backend/tests/test_v5_forecast_cqr.py"
       ],
-      "commit": "206746f",
+      "commit": "2ae99dd",
       "records": [
         {
           "phase": "4.45",
@@ -1793,7 +1830,7 @@
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 45",
           "evidence": [
             "ai/evaluation/v37/forecast.json",
-            "ai/evaluation/v5/forecast_adaptive.json",
+            "ai/evaluation/v5/forecast_cqr.json",
             "ai/evaluation/v5/forecast_stress.json"
           ],
           "verified": "Median increment loses at all four horizons. State checks passed",
@@ -1807,7 +1844,7 @@
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 52",
           "evidence": [
             "ai/evaluation/v37/forecast.json",
-            "ai/evaluation/v5/forecast_adaptive.json",
+            "ai/evaluation/v5/forecast_cqr.json",
             "ai/evaluation/v5/forecast_stress.json"
           ],
           "verified": "Median increment loses at all four horizons. State checks passed",
@@ -1821,7 +1858,7 @@
           "acceptance": "beat persistence with calibrated coverage",
           "evidence": [
             "ai/evaluation/v5/experiment_results.json",
-            "ai/evaluation/v5/forecast_adaptive.json",
+            "ai/evaluation/v5/forecast_cqr.json",
             "ai/evaluation/v5/forecast_stress.json",
             "ai/evaluation/v5/twin_recovery.json"
           ],
@@ -1830,6 +1867,7 @@
         }
       ],
       "dependency": "Negative development result",
+      "engineering_evidence": "ai/evaluation/v5/forecast_cqr.json",
       "next_action": "Evaluate shift and uncertainty jointly before runtime promotion"
     },
     {
@@ -1862,6 +1900,7 @@
         }
       ],
       "dependency": "Development evaluation",
+      "engineering_evidence": null,
       "next_action": "Compare noise models for irregular time gaps and report sensitivity"
     },
     {
@@ -1894,6 +1933,7 @@
         }
       ],
       "dependency": "Authorized data or provenance",
+      "engineering_evidence": null,
       "next_action": "Obtain enough linked longitudinal histories for disjoint sequence learning"
     },
     {
@@ -1945,6 +1985,7 @@
         }
       ],
       "dependency": "Authorized data or provenance",
+      "engineering_evidence": null,
       "next_action": "Verify bounded comparisons on external longitudinal trajectories"
     },
     {
@@ -1981,6 +2022,7 @@
         }
       ],
       "dependency": "Engineering verification",
+      "engineering_evidence": null,
       "next_action": "Verify timestamped modality encoders and missing masks"
     },
     {
@@ -2043,6 +2085,7 @@
         }
       ],
       "dependency": "Authorized data or provenance",
+      "engineering_evidence": null,
       "next_action": "Obtain consented patient and encounter linkage with aligned outcomes and modality timestamps"
     },
     {
@@ -2094,6 +2137,7 @@
         }
       ],
       "dependency": null,
+      "engineering_evidence": null,
       "next_action": null
     },
     {
@@ -2108,12 +2152,14 @@
       "category": "E",
       "status": "HUMAN_REVIEW_REQUIRED",
       "implementation": [
-        "scripts/v5_stress.py"
+        "scripts/v5_stress.py",
+        "ai/pixel_attribution.py"
       ],
       "tests": [
-        "backend/tests/test_torch_artifacts.py"
+        "backend/tests/test_torch_artifacts.py",
+        "backend/tests/test_v5_pixel_attribution.py"
       ],
-      "commit": "008429acca7eff097945ee8d95b4ebc6124ce873",
+      "commit": "2947e6d",
       "records": [
         {
           "phase": "4.55",
@@ -2123,6 +2169,7 @@
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 55",
           "evidence": [
             "ai/evaluation/v38/stability.json",
+            "ai/evaluation/v5/explanation_registry.json",
             "ai/evaluation/v5/attribution.json"
           ],
           "verified": "Synthetic CPU attribution and GPU parity. No threshold flips",
@@ -2136,6 +2183,7 @@
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 56",
           "evidence": [
             "ai/evaluation/v38/stability.json",
+            "ai/evaluation/v5/explanation_registry.json",
             "ai/evaluation/v5/attribution.json"
           ],
           "verified": "Synthetic CPU attribution and GPU parity. No threshold flips",
@@ -2149,6 +2197,7 @@
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 57",
           "evidence": [
             "ai/evaluation/v38/stability.json",
+            "ai/evaluation/v5/explanation_registry.json",
             "ai/evaluation/v5/attribution.json"
           ],
           "verified": "Synthetic CPU attribution and GPU parity. No threshold flips",
@@ -2162,6 +2211,7 @@
           "acceptance": "blinded localization and explanation review",
           "evidence": [
             "ai/evaluation/v5/stress.json",
+            "ai/evaluation/v5/explanation_registry.json",
             "ai/evaluation/v5/attribution.json"
           ],
           "verified": "Decision flips measured",
@@ -2169,6 +2219,7 @@
         }
       ],
       "dependency": "Independent review",
+      "engineering_evidence": "ai/evaluation/v5/explanation_registry.json",
       "next_action": "Obtain blinded expert localization review against reference annotations"
     },
     {
@@ -2214,6 +2265,7 @@
         }
       ],
       "dependency": "Authorized data or provenance",
+      "engineering_evidence": null,
       "next_action": "Measure empirical coverage on external linked histories"
     },
     {
@@ -2259,6 +2311,7 @@
         }
       ],
       "dependency": "Authorized data or provenance",
+      "engineering_evidence": null,
       "next_action": "Obtain a site-shift challenge set with separate reference and monitoring periods"
     },
     {
@@ -2304,6 +2357,7 @@
         }
       ],
       "dependency": null,
+      "engineering_evidence": null,
       "next_action": null
     },
     {
@@ -2336,6 +2390,7 @@
         }
       ],
       "dependency": "Authorized data or provenance",
+      "engineering_evidence": null,
       "next_action": "Obtain sufficient subgroup counts and verified outcomes for uncertainty bounds"
     },
     {
@@ -2381,6 +2436,7 @@
         }
       ],
       "dependency": "Authorized data or provenance",
+      "engineering_evidence": null,
       "next_action": "Verify drift alarm timing prospectively on representative windows"
     },
     {
@@ -2394,13 +2450,13 @@
       "status": "PARTIAL",
       "implementation": [
         "backend/app/research_routes.py",
-        "backend/app/main.py"
+        "backend/app/strict_model_route.py"
       ],
       "tests": [
-        "backend/tests/test_api.py",
+        "backend/tests/test_v5_release_contracts.py",
         "backend/tests/test_v5_service.py"
       ],
-      "commit": "33e7b0e",
+      "commit": "cab9526",
       "records": [
         {
           "phase": "4.64",
@@ -2419,17 +2475,20 @@
           "phase": "5.45",
           "objective": "Input robustness",
           "previous": "PARTIAL",
-          "status": "PARTIAL",
+          "status": "ENGINEERING_COMPLETE",
           "acceptance": "broader payload fuzzing",
           "evidence": [
             "ai/evaluation/v5/test_summary.json",
-            "docs/V5_COMPLETION_LOG.md"
+            "docs/V5_COMPLETION_LOG.md",
+            "docs/V5_DEVELOPMENT_REPLAY.md",
+            "docs/V5_REMAINING_EXTERNAL_REQUIREMENTS.md"
           ],
-          "verified": "Nested JSON and timestamp tests",
-          "next_action": "Exercise malformed outputs and unsupported combinations across adapters"
+          "verified": "All seven served feature schemas exercised missing, boolean, string, nonfinite and malformed values. API duplicate fields rejected.",
+          "next_action": null
         }
       ],
       "dependency": "Engineering verification",
+      "engineering_evidence": "docs/V5_COMPLETION_LOG.md",
       "next_action": "Exercise malformed outputs and unsupported combinations across adapters"
     },
     {
@@ -2507,6 +2566,7 @@
         }
       ],
       "dependency": "Engineering verification",
+      "engineering_evidence": "docs/V5_COMPLETION_LOG.md",
       "next_action": "Replace machine-specific private paths and verify relocatable replay"
     },
     {
@@ -2578,6 +2638,7 @@
         }
       ],
       "dependency": "Environment",
+      "engineering_evidence": null,
       "next_action": "Reproduce optional Linux OCR, isolated workers and artifact-driven checks in a disposable environment"
     },
     {
@@ -2636,6 +2697,7 @@
         }
       ],
       "dependency": "Environment",
+      "engineering_evidence": null,
       "next_action": "Benchmark sustained mixed precision and memory pressure on a second GPU"
     },
     {
@@ -2648,12 +2710,14 @@
       "category": "A",
       "status": "PARTIAL",
       "implementation": [
-        "backend/app/research_routes.py"
+        "backend/app/research_routes.py",
+        "scripts/v5_lazy_benchmark.py"
       ],
       "tests": [
+        "backend/tests/test_v5_lazy_models.py",
         "backend/tests/test_v5_service.py"
       ],
-      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "commit": "56e4c2d",
       "records": [
         {
           "phase": "4.72",
@@ -2662,7 +2726,8 @@
           "status": "PARTIAL",
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 72",
           "evidence": [
-            "ai/evaluation/v38/stability.json"
+            "ai/evaluation/v38/stability.json",
+            "ai/evaluation/v5/lazy_benchmark.json"
           ],
           "verified": "Synthetic CPU attribution and GPU parity. No threshold flips",
           "next_action": "Measure latency percentiles under sustained concurrent requests"
@@ -2671,16 +2736,20 @@
           "phase": "5.43",
           "objective": "Performance optimization",
           "previous": "PARTIAL",
-          "status": "PARTIAL",
+          "status": "ENGINEERING_COMPLETE",
           "acceptance": "sustained concurrent latency measurements",
           "evidence": [
-            "ai/evaluation/v5/stress.json"
+            "ai/evaluation/v5/stress.json",
+            "ai/evaluation/v5/lazy_benchmark.json",
+            "docs/V5_DEVELOPMENT_REPLAY.md",
+            "docs/V5_REMAINING_EXTERNAL_REQUIREMENTS.md"
           ],
-          "verified": "Per-batch timings recorded",
-          "next_action": "Measure latency percentiles under sustained concurrent requests"
+          "verified": "Catalogue and direct synthetic CPU workloads report concurrent p50, p95 and p99 at one, four and eight workers.",
+          "next_action": null
         }
       ],
       "dependency": "Engineering verification",
+      "engineering_evidence": "ai/evaluation/v5/lazy_benchmark.json",
       "next_action": "Measure latency percentiles under sustained concurrent requests"
     },
     {
@@ -2692,12 +2761,14 @@
       "category": "A",
       "status": "PARTIAL",
       "implementation": [
-        "backend/app/research_routes.py"
+        "backend/app/research_routes.py",
+        "ai/lazy_disease.py"
       ],
       "tests": [
+        "backend/tests/test_v5_lazy_models.py",
         "backend/tests/test_v5_service.py"
       ],
-      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "commit": "56e4c2d",
       "records": [
         {
           "phase": "4.73",
@@ -2706,14 +2777,16 @@
           "status": "PARTIAL",
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 73",
           "evidence": [
-            "docs/V4_TEST_RESULTS.md"
+            "docs/V4_TEST_RESULTS.md",
+            "ai/evaluation/v5/lazy_benchmark.json"
           ],
           "verified": "59 passed, 1 skipped. Optional 13 passed. Six browser passes",
-          "next_action": "Measure cache eviction, model revalidation and worker cleanup under pressure"
+          "next_action": "Verify model revalidation on configured artifact replacement and worker memory under prolonged load"
         }
       ],
       "dependency": "Engineering verification",
-      "next_action": "Measure cache eviction, model revalidation and worker cleanup under pressure"
+      "engineering_evidence": "ai/evaluation/v5/lazy_benchmark.json",
+      "next_action": "Verify model revalidation on configured artifact replacement and worker memory under prolonged load"
     },
     {
       "id": "api",
@@ -2734,7 +2807,7 @@
         "backend/tests/test_v5_service.py",
         "backend/tests/test_v5_twin_replay.py"
       ],
-      "commit": "37dc9e8",
+      "commit": "824b2f8",
       "records": [
         {
           "phase": "4.74",
@@ -2747,7 +2820,7 @@
             "docs/V5_COMPLETION_LOG.md"
           ],
           "verified": "59 passed, 1 skipped. Optional 13 passed. Six browser passes",
-          "next_action": "Exercise worker exhaustion, restart and scope rejection across workspace routes"
+          "next_action": "Extend worker exhaustion and scope rejection checks to remaining workspace routes"
         },
         {
           "phase": "5.5",
@@ -2760,7 +2833,7 @@
             "docs/V5_COMPLETION_LOG.md"
           ],
           "verified": "Nested worker reply fails closed",
-          "next_action": "Exercise worker exhaustion, restart and scope rejection across workspace routes"
+          "next_action": "Extend worker exhaustion and scope rejection checks to remaining workspace routes"
         },
         {
           "phase": "5.38",
@@ -2773,7 +2846,7 @@
             "docs/V5_COMPLETION_LOG.md"
           ],
           "verified": "Malformed response handling tested",
-          "next_action": "Exercise worker exhaustion, restart and scope rejection across workspace routes"
+          "next_action": "Extend worker exhaustion and scope rejection checks to remaining workspace routes"
         },
         {
           "phase": "5.41",
@@ -2786,11 +2859,12 @@
             "docs/V5_COMPLETION_LOG.md"
           ],
           "verified": "Scoped research API tested",
-          "next_action": "Exercise worker exhaustion, restart and scope rejection across workspace routes"
+          "next_action": "Extend worker exhaustion and scope rejection checks to remaining workspace routes"
         }
       ],
       "dependency": "Engineering verification",
-      "next_action": "Exercise worker exhaustion, restart and scope rejection across workspace routes"
+      "engineering_evidence": "docs/V5_COMPLETION_LOG.md",
+      "next_action": "Extend worker exhaustion and scope rejection checks to remaining workspace routes"
     },
     {
       "id": "automation",
@@ -2863,6 +2937,7 @@
         }
       ],
       "dependency": null,
+      "engineering_evidence": null,
       "next_action": null
     },
     {
@@ -2899,6 +2974,7 @@
         }
       ],
       "dependency": null,
+      "engineering_evidence": null,
       "next_action": null
     },
     {
@@ -2970,6 +3046,7 @@
         }
       ],
       "dependency": "Environment",
+      "engineering_evidence": null,
       "next_action": "Reproduce clean Windows Docker Desktop startup and migration with disposable volumes"
     },
     {
@@ -3028,6 +3105,7 @@
         }
       ],
       "dependency": "Authorized data or provenance",
+      "engineering_evidence": null,
       "next_action": "Freeze each endpoint and obtain previously unseen cohorts with subject exclusion proof"
     },
     {
@@ -3086,6 +3164,7 @@
         }
       ],
       "dependency": "Authorized data or provenance",
+      "engineering_evidence": null,
       "next_action": "Obtain paired predictions by independent subject and compute patient-level intervals"
     },
     {
@@ -3118,6 +3197,7 @@
         }
       ],
       "dependency": "Development evaluation",
+      "engineering_evidence": null,
       "next_action": "Repeat ablations on multiple development perturbation levels"
     },
     {
@@ -3163,6 +3243,7 @@
         }
       ],
       "dependency": "Independent review",
+      "engineering_evidence": null,
       "next_action": "Obtain independent engineering and scientific sign-off with documented findings"
     },
     {
@@ -3226,6 +3307,7 @@
         }
       ],
       "dependency": "Engineering verification",
+      "engineering_evidence": "docs/V5_COMPLETION_LOG.md",
       "next_action": "Exercise remaining authenticated scenarios and full guided synthetic demo"
     },
     {
@@ -3271,6 +3353,7 @@
         }
       ],
       "dependency": null,
+      "engineering_evidence": null,
       "next_action": null
     },
     {
@@ -3303,6 +3386,7 @@
         }
       ],
       "dependency": "Independent review",
+      "engineering_evidence": null,
       "next_action": "Obtain independent pharmacist review of each rule and withholding reason"
     },
     {
@@ -3335,6 +3419,7 @@
         }
       ],
       "dependency": "Independent review",
+      "engineering_evidence": null,
       "next_action": "Obtain independent application security and access-control review"
     },
     {
@@ -3370,6 +3455,7 @@
         }
       ],
       "dependency": "Engineering verification",
+      "engineering_evidence": "docs/V5_COMPLETION_LOG.md",
       "next_action": "Inspect all entry points for unavailable capabilities and enforce disabled states"
     }
   ]

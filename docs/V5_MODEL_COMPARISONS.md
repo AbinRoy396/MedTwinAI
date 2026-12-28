@@ -31,3 +31,7 @@ Medication 12 and 14 mapped probabilities on three numerical fixtures each, whil
 [Grouped renal/liver stacking](V5_GROUPED_STACK.md) compared logistic and Extra Trees via a logistic meta-model. Renal Brier fell from .13564 to .11185 (paired interval for change -.0366 to -.0119). False negatives increased from 29 to 33 while false positives fell from 24 to six. Liver false negatives went from 68 to 70 and false positives from 40 to 38. Reject both. No new scores for the original artifacts and no independent pass.
 
 The live explanation route now uses complete supported feature contracts and identifies the actual reference-substitution method. Arbitrary partial feature sets cannot select the archived synthetic estimator. The tree Shapley study is offline and uses exposed probes only.
+
+## Explanation coverage
+
+[The exact 28-row inventory](V5_EXPLANATION_COVERAGE.md) distinguishes historical synthetic probes from executable live reference substitution and offline attribution. The frozen model 16 study used 393 exposed images. Maximum reconstruction error was 2e-14. Changing the black reference to the training mean changed the strongest quadrant on 267 images; noise changed it on five. No clinical localization inference. [Aggregate evidence](../ai/evaluation/v5/pixel_explanation.json). Original performance and replacement decisions remain unchanged.

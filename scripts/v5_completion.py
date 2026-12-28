@@ -66,8 +66,8 @@ tracking 66,67 40,59 A audit Replace machine-specific private paths and verify r
 linux 69 2,46,47 C ci Reproduce optional Linux OCR, isolated workers and artifact-driven checks in a disposable environment
 hardware 70,71 39 C stress Benchmark sustained mixed precision and memory pressure on a second GPU
 throughput 72 43 A service Measure latency percentiles under sustained concurrent requests
-cache 73 - A service Measure cache eviction, model revalidation and worker cleanup under pressure
-api 74 5,38,41 A service Exercise worker exhaustion, restart and scope rejection across workspace routes
+cache 73 - A service Verify model revalidation on configured artifact replacement and worker memory under prolonged load
+api 74 5,38,41 A service Extend worker exhaustion and scope rejection checks to remaining workspace routes
 automation 75 6,48,50 A ci Verify evidence, dependency, browser, database and backend jobs on both triggers
 restore 76 - A db Verify isolated migration, authorization, concurrency, retention, rollback and recovery
 workspace 77 42,49,57 C db Reproduce clean Windows Docker Desktop startup and migration with disposable volumes
@@ -99,6 +99,8 @@ FILES = {
 }
 
 RECOVERED = {
+    "5.43": "Catalogue and direct synthetic CPU workloads report concurrent p50, p95 and p99 at one, four and eight workers.",
+    "5.45": "All seven served feature schemas exercised missing, boolean, string, nonfinite and malformed values. API duplicate fields rejected.",
     "4.32": "Grouped CKD and liver stack and site-held-out coronary alternatives executed with original screens. No promotion.",
     "4.37": "Grouped out-of-fold stack compared with logistic baseline and paired error intervals. Both stack candidates rejected.",
     "5.32": "Exact refit log odds reconstructed for 576 development profiles. Leading feature changed for 19 under alternate background.",
@@ -140,14 +142,17 @@ def build():
         followups = {
             "inventory": ("scripts/v5_evidence.py", "backend/tests/test_v5_release_contracts.py", "ai/evaluation/v5/model_registry.json", "d880820"),
             "registry": ("ai/research_binary_contract.py", "backend/tests/test_v5_release_contracts.py", "ai/evaluation/v5/model_registry.json", "c38efc3"),
-            "safety": ("backend/app/main.py", "backend/tests/test_api.py", "docs/V5_COMPLETION_LOG.md", "33e7b0e"),
-            "api": ("backend/app/twin_journal_api.py", "backend/tests/test_v5_twin_replay.py", "docs/V5_COMPLETION_LOG.md", "37dc9e8"),
-            "updates": ("backend/app/twin_journal_api.py", "backend/tests/test_twin_simulation.py", "docs/V5_COMPLETION_LOG.md", "37dc9e8"),
-            "state": ("backend/app/twin_journal_api.py", "backend/tests/test_twin_simulation.py", "docs/V5_COMPLETION_LOG.md", "37dc9e8"),
+            "safety": ("backend/app/strict_model_route.py", "backend/tests/test_v5_release_contracts.py", "docs/V5_COMPLETION_LOG.md", "cab9526"),
+            "api": ("backend/app/twin_journal_api.py", "backend/tests/test_v5_twin_replay.py", "docs/V5_COMPLETION_LOG.md", "824b2f8"),
+            "updates": ("backend/app/twin_journal_api.py", "backend/tests/test_twin_simulation.py", "docs/V5_COMPLETION_LOG.md", "824b2f8"),
+            "state": ("backend/app/twin_journal_api.py", "backend/tests/test_twin_simulation.py", "docs/V5_COMPLETION_LOG.md", "824b2f8"),
             "features": ("scripts/v5_site_transfer.py", "scripts/test_v5_site_transfer.py", "ai/evaluation/v5/site_transfer.json", "8130f90"),
             "tabular": ("scripts/v5_grouped_stack.py", "scripts/test_v5_grouped_stack.py", "ai/evaluation/v5/grouped_stack.json", "ee5d878"),
             "ensemble": ("scripts/v5_grouped_stack.py", "scripts/test_v5_grouped_stack.py", "ai/evaluation/v5/grouped_stack.json", "ee5d878"),
-            "forecast": ("scripts/v5_forecast_adaptive.py", "backend/tests/test_v5_forecast_adaptive.py", "ai/evaluation/v5/forecast_adaptive.json", "206746f"),
+            "forecast": ("scripts/v5_forecast_cqr.py", "backend/tests/test_v5_forecast_cqr.py", "ai/evaluation/v5/forecast_cqr.json", "2ae99dd"),
+            "cache": ("ai/lazy_disease.py", "backend/tests/test_v5_lazy_models.py", "ai/evaluation/v5/lazy_benchmark.json", "56e4c2d"),
+            "throughput": ("scripts/v5_lazy_benchmark.py", "backend/tests/test_v5_lazy_models.py", "ai/evaluation/v5/lazy_benchmark.json", "56e4c2d"),
+            "attribution": ("ai/pixel_attribution.py", "backend/tests/test_v5_pixel_attribution.py", "ai/evaluation/v5/explanation_registry.json", "2947e6d"),
             "tracking": ("scripts/v5_candidate.py", "backend/tests/test_v5_offline_paths.py", "docs/V5_COMPLETION_LOG.md", "3d54da7"),
             "software": ("frontend/app/twin-simulator.tsx", "frontend/e2e/twin.spec.ts", "docs/V5_COMPLETION_LOG.md", "a7c0370"),
             "ui": ("frontend/app/twin-simulator.tsx", "frontend/e2e/twin.spec.ts", "docs/V5_COMPLETION_LOG.md", "a7c0370"),
@@ -199,6 +204,7 @@ def build():
                          category=category, status=status, implementation=files, tests=sorted(set(tests)),
                          commit=followups[key][3] if key in followups else "008429acca7eff097945ee8d95b4ebc6124ce873" if key in ("shap", "attribution") else BASE,
                          records=records, dependency=DEPENDENCY[category] if pending else None,
+                         engineering_evidence=followups[key][2] if key in followups else None,
                          next_action=action if pending else None))
     if sorted(covered) != sorted(source) or len(source) != 150:
         raise ValueError((set(source)-set(covered), Counter(covered).most_common(1)))

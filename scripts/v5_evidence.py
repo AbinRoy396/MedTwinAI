@@ -93,6 +93,7 @@ def compile_results():
     return dict(tabular=results,candidate=read("candidate"),forecast=read("forecast"),
                 completion={k:read(k) for k in ("forecast_stress","refit_explanation","attribution","medication_replay")},
                 five_batches={k:read(k) for k in ("forecast_adaptive","site_transfer","grouped_stack")},
+                engineering_followup={k:read(k) for k in ("forecast_cqr","pixel_explanation","lazy_benchmark")},
                 alert_policy={k:v for k,v in read("sepsis").items() if k!="hourly"},
                 stress={k:read("stress")[k]["flips"] for k in ("cxr_gamma2","ecg_channel_swap")})
 

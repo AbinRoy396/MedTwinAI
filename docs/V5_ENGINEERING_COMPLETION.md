@@ -13,3 +13,9 @@ The ASGI catalogue benchmark issued 500 requests per concurrency level without m
 ## Five-batch follow-up
 
 Release adapters check fitted binary labels, numeric thresholds, probability shapes, sums and bounds. The supported public predictors and research worker share distribution validation. Static registry provenance now includes artifact filenames and dataset digests. The original three medication restrictions remain. The twin journal adds authenticated research encounter creation and replay. Portable offline refits preserve old defaults and use exclusive output creation. Full application workflow and source exposure checks still have open criteria in the completion register.
+
+## Lazy adapter and strict input recovery
+
+The seven served disease adapters initialize on first request and serialize work per adapter with a lock. Initialization failures do not poison the cache. No patient results are stored by the adapter. Model availability errors are sanitized. Strict numeric schemas reject booleans and strings. The custom model route rejects duplicate JSON fields and nonfinite literals before validation.
+
+The [synthetic CPU benchmark](../ai/evaluation/v5/lazy_benchmark.json) recorded 7,735 ms eager initialization versus 0.045 ms lazy wrapper construction in one run. The eager arm includes first imports. First inference took 30.5 ms eager and 87.2 ms lazy. Eight-worker throughput was 68.5 and 97.2 requests/s respectively, with p95 latency 190.8 and 298.8 ms. Serialization adds queueing, and tracemalloc only measures Python allocations. This benchmark does not establish authenticated network or database performance. No new GPU measurements were needed for these CPU adapters.

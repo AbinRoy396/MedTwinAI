@@ -38,3 +38,9 @@ Migration 019 stores scoped revisions with server acceptance time and optimistic
 Migration 020 binds server-issued research encounter UUIDs to patient ownership. Users with active clinician sessions and relevant patient grants can create a research stream, append observations, correct or withdraw a reading, retry the same request and reconstruct an accepted-time snapshot. Mutations are audited in the same transaction. The dashboard exposes UUID-based reopen and historical replay. Research streams do not amend live clinical records. Local browser fixtures test conflict handling. The API tests independently exercise the server contract.
 
 The [adaptive interval study](V5_FORECAST_ADAPTIVE.md) compares fresh 3,200 point-training, 1,600 scale-training, 1,600 calibration and 5,000 evaluation profiles. Under novelty withholding the available fraction is 83.7%. Coverage was 87.4%, 88.5%, 87.1%, 87.5% and 86.3% from seven to 180 days. The required 90% gate failed. No runtime candidate promoted.
+
+## Discovery and exact version replay
+
+Authenticated journal discovery lists only research encounters owned by the selected patient and available through a cutoff. Revision history pages provide source, reference, measured, recorded and accepted times with no-store response headers. The snapshot accepts an optional exact revision limit. Replaying an earlier revision remains deterministic when acceptance timestamps tie. Prior-range flags and percentage changes are descriptive. Forecast overflow or unrepresentable timestamps cause unavailable output or exclusion.
+
+[Conditional quantile protocol](V5_FORECAST_CQR.md) and [fresh synthetic results](../ai/evaluation/v5/forecast_cqr.json) retain the unchanged 90% gate. The selective stratified candidate covered 82.9%, 89.0%, 90.4%, 87.4% and 83.3% across the five horizons at 87.1% availability. No runtime changes to the forecasting method.

@@ -7,3 +7,7 @@ Demo disables authentication on loopback. Never use real records. Operational en
 ## Five-batch verification
 
 Research encounter UUIDs are created on the server and bound to the patient. Active clinician roles and patient grants are checked for append and snapshot operations. The journal rejects stale versions, handles idempotent retries and logs changes in the transaction. The explanation endpoint rejects partial and non-numeric model input. Archived synthetic fallback is removed from this route. See [regression evidence](V5_TEST_RESULTS.md).
+
+## Model input and journal discovery
+
+Duplicate JSON fields, NaN and infinity are rejected before model request validation. Strict feature schemas reject coerced numeric types. The explanation route discloses the requested method and the method actually used, rejecting custom backgrounds and unsupported methods. Journal history is patient-scoped and no-store, with revision-bound replay. No original diagnosis-withholding or medication policy has changed.

@@ -52,13 +52,13 @@ intervals | 5.29 | D | Measure empirical coverage on external linked histories
 shift | 4.60, 5.34 | D | Obtain a site-shift challenge set with separate reference and monitoring periods
 subgroups | 4.62 | D | Obtain sufficient subgroup counts and verified outcomes for uncertainty bounds
 monitoring | 4.63, 5.36 | D | Verify drift alarm timing prospectively on representative windows
-safety | 4.64, 5.45 | A | Exercise malformed outputs and unsupported combinations across adapters
+safety | 4.64 | A | Exercise malformed outputs and unsupported combinations across adapters
 tracking | 4.67, 5.40, 5.59 | A | Replace machine-specific private paths and verify relocatable replay
 linux | 4.69, 5.2, 5.46, 5.47 | C | Reproduce optional Linux OCR, isolated workers and artifact-driven checks in a disposable environment
 hardware | 4.70, 5.39 | C | Benchmark sustained mixed precision and memory pressure on a second GPU
-throughput | 4.72, 5.43 | A | Measure latency percentiles under sustained concurrent requests
-cache | 4.73 | A | Measure cache eviction, model revalidation and worker cleanup under pressure
-api | 4.74, 5.5, 5.38, 5.41 | A | Exercise worker exhaustion, restart and scope rejection across workspace routes
+throughput | 4.72 | A | Measure latency percentiles under sustained concurrent requests
+cache | 4.73 | A | Verify model revalidation on configured artifact replacement and worker memory under prolonged load
+api | 4.74, 5.5, 5.38, 5.41 | A | Extend worker exhaustion and scope rejection checks to remaining workspace routes
 workspace | 4.77, 5.42, 5.49, 5.57 | C | Reproduce clean Windows Docker Desktop startup and migration with disposable volumes
 external | 4.80, 5.51, 5.54 | D | Freeze each endpoint and obtain previously unseen cohorts with subject exclusion proof
 statistics | 4.81, 4.82, 5.16 | D | Obtain paired predictions by independent subject and compute patient-level intervals

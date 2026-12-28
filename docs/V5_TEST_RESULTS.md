@@ -63,3 +63,29 @@ Count | Local skip reason
 1 | Requires authenticated synthetic PostgreSQL
 1 | could not import 'pydicom': No module named 'pydicom'
 3 | Requires the authenticated PostgreSQL workspace
+
+## Engineering recovery
+
+Windows Python 3.12, same temporary synthetic backend coverage command. 947 passed, 121 skipped, 87 warnings in 80.66s. Statements 7299/10234 (71.32%). Additional 17 contract tests passed after the last broad-field mutation test was added. Test runs overlap. TypeScript passed and the clean native build and startup check passed. Prior hosted revision 2947e6d [push](https://github.com/AbinRoy396/MedTwinAI/actions/runs/52291137574) and [PR](https://github.com/AbinRoy396/MedTwinAI/actions/runs/52291143564) both passed with 944 backend, 88 PostgreSQL and 9 browser passes.
+
+Local skips:
+
+
+| Count | Reason |
+| --- | --- |
+| 88 | Requires a disposable loopback PostgreSQL 16 server (MEDTWIN_DOCUMENT_TEST_DATABASE_URL) |
+| 4 | Requires opt-in non-root Linux deployment verification with Bubblewrap and disposable PostgreSQL 16 |
+| 1 | Requires authenticated PostgreSQL |
+| 3 | Authenticated PostgreSQL required |
+| 4 | Requires authenticated PostgreSQL workspace |
+| 1 | Requires non-root Linux Tesseract and PostgreSQL |
+| 3 | could not import 'torch': No module named 'torch' |
+| 7 | Requires explicit trusted artifact roots and offline ML dependencies |
+| 1 | Requires non-root POSIX with local OCR |
+| 1 | Requires opt-in non-root Linux and isolated PDF workers |
+| 1 | Requires POSIX FIFO |
+| 1 | Opt in on a migrated synthetic workspace after building Next.js |
+| 1 | Requires migrated synthetic PostgreSQL workspace |
+| 1 | Requires authenticated synthetic PostgreSQL |
+| 1 | could not import 'pydicom': No module named 'pydicom' |
+| 3 | Requires the authenticated PostgreSQL workspace |

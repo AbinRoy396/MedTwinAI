@@ -51,3 +51,27 @@ python -m unittest scripts.test_v5_site_transfer scripts.test_v5_grouped_stack
 ~~~
 
 Read [site transfer](V5_SITE_TRANSFER.md), [grouped stack](V5_GROUPED_STACK.md), [forecast uncertainty](V5_FORECAST_ADAPTIVE.md) and [test summary](V5_TEST_RESULTS.md).
+
+## Engineering recovery from b45bf39
+
+- ad6e2af initializes the seven approved disease adapters on demand using per-model locks and sanitized unavailable errors. Concurrent initialization and failure recovery tested.
+- 824b2f8 adds authorized journal discovery, paginated revision history, point-in-time lookup and exact revision replay when timestamps coincide. Baseline percentages and prior range evidence are displayed in the dashboard.
+- 2ae99dd executes the locked synthetic conditional quantile study. No runtime promotion.
+- 56e4c2d measures direct synthetic CPU concurrency. The eager arm runs first in one interpreter, so its initial cost includes first imports. Recorded Python allocation peaks exclude native memory.
+- 2947e6d builds the 28-row explanation inventory and tests model 16 exact linear pixel contributions.
+- d11363e and cab9526 reject duplicate JSON keys, non-finite values and coercions. Every served numeric feature schema exercised.
+- Forecast dates outside the supported range withhold projections. Unrepresentable UTC timestamps are excluded before time-scoped simulation.
+
+Two scoped partial records (5.43 and 5.45) completed with benchmark and input robustness evidence. Both grouped work items retain broader original criteria. No external dataset work was performed.
+
+Reproduction:
+~~~powershell
+python -m scripts.v5_lazy_benchmark
+python -m scripts.v5_forecast_cqr --out $FreshAggregate
+python -m scripts.v5_pixel_explanation $ExistingPublicPneumoniaArchive --out $FreshAggregate
+python -m scripts.v5_explanation_registry
+python -m scripts.v5_completion
+python -m scripts.v5_evidence
+~~~
+
+Use the existing tabular research environment for quantile fitting. The source archive is the previously approved exposed public PneumoniaMNIST dataset. Existing output files are not overwritten.

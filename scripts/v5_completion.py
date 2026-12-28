@@ -99,6 +99,8 @@ FILES = {
 }
 
 RECOVERED = {
+    "4.72": "Measured scalar and vector CPU latency, throughput, cold load and native peak memory; GPU peak and clean parity measured on exposed ECG.",
+    "4.83": "Consolidated missingness, site transfer, image and temporal stress and added five gain levels and lead loss on exposed ECG folds.",
     "5.43": "Catalogue and direct synthetic CPU workloads report concurrent p50, p95 and p99 at one, four and eight workers.",
     "5.45": "All seven served feature schemas exercised missing, boolean, string, nonfinite and malformed values. API duplicate fields rejected.",
     "4.32": "Grouped CKD and liver stack and site-held-out coronary alternatives executed with original screens. No promotion.",
@@ -141,18 +143,20 @@ def build():
         tests = [test]
         followups = {
             "inventory": ("scripts/v5_evidence.py", "backend/tests/test_v5_release_contracts.py", "ai/evaluation/v5/model_registry.json", "d880820"),
-            "registry": ("ai/research_binary_contract.py", "backend/tests/test_v5_release_contracts.py", "ai/evaluation/v5/model_registry.json", "c38efc3"),
+            "registry": ("ai/lazy_disease.py", "backend/tests/test_v5_lazy_models.py", "ai/evaluation/v5/model_registry.json", "c0558f4"),
             "safety": ("backend/app/strict_model_route.py", "backend/tests/test_v5_release_contracts.py", "docs/V5_COMPLETION_LOG.md", "cab9526"),
             "api": ("backend/app/twin_journal_api.py", "backend/tests/test_v5_twin_replay.py", "docs/V5_COMPLETION_LOG.md", "824b2f8"),
-            "updates": ("backend/app/twin_journal_api.py", "backend/tests/test_twin_simulation.py", "docs/V5_COMPLETION_LOG.md", "824b2f8"),
+            "updates": ("backend/app/twin_journal_api.py", "backend/tests/test_v5_twin_replay.py", "docs/V5_COMPLETION_LOG.md", "b6c675d"),
             "state": ("backend/app/twin_journal_api.py", "backend/tests/test_twin_simulation.py", "docs/V5_COMPLETION_LOG.md", "824b2f8"),
             "features": ("scripts/v5_site_transfer.py", "scripts/test_v5_site_transfer.py", "ai/evaluation/v5/site_transfer.json", "8130f90"),
             "tabular": ("scripts/v5_grouped_stack.py", "scripts/test_v5_grouped_stack.py", "ai/evaluation/v5/grouped_stack.json", "ee5d878"),
             "ensemble": ("scripts/v5_grouped_stack.py", "scripts/test_v5_grouped_stack.py", "ai/evaluation/v5/grouped_stack.json", "ee5d878"),
             "forecast": ("scripts/v5_forecast_cqr.py", "backend/tests/test_v5_forecast_cqr.py", "ai/evaluation/v5/forecast_cqr.json", "2ae99dd"),
-            "cache": ("ai/lazy_disease.py", "backend/tests/test_v5_lazy_models.py", "ai/evaluation/v5/lazy_benchmark.json", "56e4c2d"),
-            "throughput": ("scripts/v5_lazy_benchmark.py", "backend/tests/test_v5_lazy_models.py", "ai/evaluation/v5/lazy_benchmark.json", "56e4c2d"),
-            "attribution": ("ai/pixel_attribution.py", "backend/tests/test_v5_pixel_attribution.py", "ai/evaluation/v5/explanation_registry.json", "2947e6d"),
+            "cache": ("ai/lazy_disease.py", "backend/tests/test_v5_lazy_models.py", "ai/evaluation/v5/release_batch_memory.json", "c0558f4"),
+            "throughput": ("scripts/v5_release_batch_benchmark.py", "backend/tests/test_v5_release_batch.py", "ai/evaluation/v5/release_batch_benchmark.json", "89f67c9"),
+            "attribution": ("ai/pixel_attribution.py", "backend/tests/test_v5_pixel_attribution.py", "ai/evaluation/v5/explanation_registry.json", "0ead223"),
+            "robustness": ("scripts/v5_ecg_gain.py", "backend/tests/test_v5_local_research_methods.py", "ai/evaluation/v5/ecg_gain.json", "d124331"),
+            "training": ("scripts/v5_diabetes_missingness.py", "backend/tests/test_v5_local_research_methods.py", "ai/evaluation/v5/diabetes_missingness.json", "f54ae9a"),
             "tracking": ("scripts/v5_candidate.py", "backend/tests/test_v5_offline_paths.py", "docs/V5_COMPLETION_LOG.md", "3d54da7"),
             "software": ("frontend/app/twin-simulator.tsx", "frontend/e2e/twin.spec.ts", "docs/V5_COMPLETION_LOG.md", "a7c0370"),
             "ui": ("frontend/app/twin-simulator.tsx", "frontend/e2e/twin.spec.ts", "docs/V5_COMPLETION_LOG.md", "a7c0370"),
@@ -189,7 +193,7 @@ def build():
             if done and category != "F":
                 state = ("EXPERIMENT_COMPLETE" if ref in {
                     "4.29", "4.31", "4.32", "4.37", "4.39", "4.45", "4.52", "4.55", "4.56", "4.59", "4.61",
-                    "4.71", "4.79", "5.35"} else "ENGINEERING_COMPLETE")
+                    "4.71", "4.79", "4.83", "5.35"} else "ENGINEERING_COMPLETE")
             # The negative result closes the trial, not the original coverage target.
             if category == "H" and not done:
                 state = "PARTIAL"

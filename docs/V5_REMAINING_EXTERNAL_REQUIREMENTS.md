@@ -56,13 +56,11 @@ safety | 4.64 | A | Exercise malformed outputs and unsupported combinations acro
 tracking | 4.67, 5.40, 5.59 | A | Replace machine-specific private paths and verify relocatable replay
 linux | 4.69, 5.2, 5.46, 5.47 | C | Reproduce optional Linux OCR, isolated workers and artifact-driven checks in a disposable environment
 hardware | 4.70, 5.39 | C | Benchmark sustained mixed precision and memory pressure on a second GPU
-throughput | 4.72 | A | Measure latency percentiles under sustained concurrent requests
 cache | 4.73 | A | Verify model revalidation on configured artifact replacement and worker memory under prolonged load
 api | 4.74, 5.5, 5.38, 5.41 | A | Extend worker exhaustion and scope rejection checks to remaining workspace routes
 workspace | 4.77, 5.42, 5.49, 5.57 | C | Reproduce clean Windows Docker Desktop startup and migration with disposable volumes
 external | 4.80, 5.51, 5.54 | D | Freeze each endpoint and obtain previously unseen cohorts with subject exclusion proof
 statistics | 4.81, 4.82, 5.16 | D | Obtain paired predictions by independent subject and compute patient-level intervals
-robustness | 4.83 | B | Repeat ablations on multiple development perturbation levels
 review | 4.86, 5.60 | E | Obtain independent engineering and scientific sign-off with documented findings
 software | 4.87, 5.55, 5.58 | A | Exercise remaining authenticated scenarios and full guided synthetic demo
 rules | 5.31 | E | Obtain independent pharmacist review of each rule and withholding reason

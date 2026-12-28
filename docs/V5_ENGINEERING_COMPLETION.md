@@ -19,3 +19,11 @@ Release adapters check fitted binary labels, numeric thresholds, probability sha
 The seven served disease adapters initialize on first request and serialize work per adapter with a lock. Initialization failures do not poison the cache. No patient results are stored by the adapter. Model availability errors are sanitized. Strict numeric schemas reject booleans and strings. The custom model route rejects duplicate JSON fields and nonfinite literals before validation.
 
 The [synthetic CPU benchmark](../ai/evaluation/v5/lazy_benchmark.json) recorded 7,735 ms eager initialization versus 0.045 ms lazy wrapper construction in one run. The eager arm includes first imports. First inference took 30.5 ms eager and 87.2 ms lazy. Eight-worker throughput was 68.5 and 97.2 requests/s respectively, with p95 latency 190.8 and 298.8 ms. Serialization adds queueing, and tracemalloc only measures Python allocations. This benchmark does not establish authenticated network or database performance. No new GPU measurements were needed for these CPU adapters.
+
+## Batch and registry integration
+
+All 28 original artifact interfaces were replayed on synthetic arrays with historical aggregate agreement, including the three blocked medication models at the estimator level. Original technical statuses are unchanged. Served model bytes are revalidated before use and cached model objects dropped when unavailable. Catalog availability is displayed in the prediction panel, and known unavailable controls are disabled. The five public explanation interfaces include the pediatric image benchmark.
+
+The vectorized batch adapter validates up to 64 inputs and compares synthetic outputs against scalar results. At 64 cases the measured throughput was 21.89 scalar versus 1185.20 batch cases/s, including checksum guards. The benchmark was in-process and used a single heart model. Process peak resident memory was 276,762,624 bytes after the 64-case batch. No confidential results cached. The GPU ECG gain run took .538 seconds for the measured perturbation loops, peak allocation 45,577,728 bytes.
+
+The latest combined CI coverage is collected from separate isolated synthetic test groups. No Docker installation was available locally. See [test methodology](V5_TEST_RESULTS.md).

@@ -84,3 +84,42 @@ The journal is discoverable and supports revision-bound replay. Strict input che
 [Engineering evidence](V5_ENGINEERING_COMPLETION.md) · [Explanation inventory](V5_EXPLANATION_COVERAGE.md) · [Test evidence](V5_TEST_RESULTS.md) · [Phase register](V5_MASTER_EXECUTION_TRACKER.md).
 
 All engineering phases have been revisited within the existing checkpoint, but the remaining executable work has not been fully exhausted. Clinical and independent validation remain outside the current engineering scope.
+
+## Local completion follow-up after 67cff04
+
+The checkpoint now contains 42 completed historical records including two owner exclusions, 89 partial and 19 blocked. Scoped classifications are 25 engineering, 15 completed experiments, 34 partial, 58 external data, 10 environment, six human review and two owner exclusions. Fifty of 67 consolidated items remain open. Engineering evidence is linked per work item. Independent validation and deployment remain outside the current local engineering scope.
+
+All 28 original binary hashes matched and all 28 current synthetic estimator probes matched the previous aggregate exactly. This exercises the underlying estimator interface. The status of the original clinical input contract remains distinct. Historic tuple order is accuracy, sensitivity, specificity, AUROC, average precision and Brier score. No new original medical outcome scoring. Original and candidate results are described in [V5_MODEL_COMPARISONS.md](V5_MODEL_COMPARISONS.md).
+
+ID | Original | Algorithm | Historical tuple | Current synthetic replay | Technical | Numerical | Independent | Current application or research interface | Explanation
+--- | --- | --- | --- | --- | --- | --- | --- | --- | ---
+1 | release:ckd_model.joblib | HistGradientBoostingClassifier | 0.620 / 0.992 / 0.000 / 0.327 / 0.511 / 0.287 | passed | PASS | FAIL | FAIL | Underlying estimator research only | offline research only
+2 | release:ckd_public.joblib | Pipeline | 0.990 / 0.984 / 1.000 / 1.000 / 1.000 / 0.009 | passed | PASS | PASS | BLOCKED | CKD public | /explain
+3 | release:cxr_model_chexpert.pt | chest X-ray | 0.572 / 0.429 / 0.571 / 0.476 / 0.203 / 0.270 | passed | PASS | FAIL | FAIL | Underlying estimator research only | offline research only
+4 | release:diabetes_model.joblib | HistGradientBoostingClassifier | 0.349 / 1.000 / 0.000 / 0.536 / 0.337 / 0.549 | passed | PASS | FAIL | FAIL | Underlying estimator research only | offline research only
+5 | release:diabetes_public.joblib | Pipeline | 0.719 / 0.776 / 0.688 / 0.824 / 0.696 / 0.170 | passed | PASS | PASS | BLOCKED | Diabetes public | /explain
+6 | release:ecg_model_ptbxl.pt | ECG | 0.829 / 0.553 / 0.883 / 0.850 / 0.675 / 0.122 | passed | PASS | BLOCKED | BLOCKED | ECG diagnosis withheld | offline research only
+7 | release:fusion_model_gbdt.joblib | HistGradientBoostingClassifier | — / — / — / — / — / — | passed | PASS | BLOCKED | BLOCKED | Fusion withheld | offline research only
+8 | release:heart_disease_benchmark.joblib | Pipeline | 0.802 / 0.762 / 0.824 / 0.835 / 0.712 / 0.153 | passed | PASS | PASS | BLOCKED | Heart public | /explain
+9 | release:heart_disease_model.joblib | HistGradientBoostingClassifier | 0.934 / 0.929 / 0.939 / 0.992 / 0.991 / 0.036 | passed | PASS | FAIL | FAIL | Underlying estimator research only | offline research only
+10 | release:liver_disease_model.joblib | HistGradientBoostingClassifier | 0.286 / 0.000 / 1.000 / 0.612 / 0.772 / 0.367 | passed | PASS | FAIL | FAIL | Underlying estimator research only | offline research only
+11 | release:liver_disease_public.joblib | Pipeline | 0.671 / 0.578 / 0.902 / 0.752 / 0.907 / 0.173 | passed | PASS | FAIL | FAIL | Liver public | /explain
+12 | release:medication_adr_model.joblib | RandomForestClassifier | — / — / — / — / — / — | passed | BLOCKED | BLOCKED | BLOCKED | Medication combined score withheld | offline research only
+13 | release:medication_ddi_model.joblib | RandomForestClassifier | — / — / — / — / — / — | passed | BLOCKED | BLOCKED | BLOCKED | Medication combined score withheld | offline research only
+14 | release:medication_outcome_model.joblib | RandomForestClassifier | — / — / — / — / — / — | passed | BLOCKED | BLOCKED | BLOCKED | Medication combined score withheld | offline research only
+15 | release:pneumonia_model.joblib | HistGradientBoostingClassifier | — / — / — / — / — / — | passed | PASS | BLOCKED | BLOCKED | Underlying estimator research only | offline research only
+16 | release:pneumonia_public.joblib | LogisticRegression | 0.873 / 0.974 / 0.705 / 0.924 / 0.923 / 0.123 | passed | PASS | PASS | BLOCKED | Pneumonia benchmark | /explain
+17 | release:sepsis_model.joblib | HistGradientBoostingClassifier | — / — / — / — / — / — | passed | PASS | BLOCKED | BLOCKED | Sepsis synthetic | offline research only
+18 | release:stroke_model.joblib | HistGradientBoostingClassifier | — / — / — / — / — / — | passed | PASS | BLOCKED | BLOCKED | Stroke synthetic | offline research only
+19 | release:tabular_model_hgb.joblib | HistGradientBoostingClassifier | 0.902 / 0.929 / 0.879 / 0.963 / 0.963 / 0.077 | passed | PASS | FAIL | FAIL | Underlying estimator research only | offline research only
+20 | research-v15:sepsis | median, missing flags, standardization, logistic | 0.816 / 0.429 / 0.819 / 0.719 / 0.014 / 0.005 | passed | PASS | FAIL | FAIL | Underlying estimator research only | offline research only
+21 | research-v15:stroke | median, missing flags, standardization, logistic | 0.624 / 0.783 / 0.617 / 0.751 / 0.098 / 0.039 | passed | PASS | FAIL | FAIL | Underlying estimator research only | offline research only
+22 | research:phase22-ckd-extratrees | Pipeline | 0.970 / 0.952 / 1.000 / 1.000 / 1.000 / 0.020 | passed | PASS | PASS | BLOCKED | Underlying estimator research only | offline research only
+23 | research:phase22-diabetes-529-extratrees | Pipeline | 0.829 / 0.955 / 0.605 / 0.958 / 0.980 / 0.081 | passed | PASS | FAIL | FAIL | Underlying estimator research only | offline research only
+24 | research:phase22-ilpd-extratrees | Pipeline | 0.762 / 0.804 / 0.659 / 0.781 / 0.898 / 0.187 | passed | PASS | PASS | BLOCKED | Underlying estimator research only | offline research only
+25 | research:phase22-pneumoniamnist-cxr | cxr | 0.835 / 0.966 / 0.645 / 0.915 / 0.904 / 0.130 | passed | PASS | FAIL | FAIL | Underlying estimator research only | offline research only
+26 | research:phase22-ptbxl-ecg | ecg | 0.708 / 0.583 / 0.833 / 0.781 / 0.783 / 0.227 | passed | PASS | FAIL | FAIL | Underlying estimator research only | offline research only
+27 | research:sepsis_research_v1 | Pipeline | 0.848 / 0.364 / 0.854 / 0.638 / 0.046 / 0.214 | passed | PASS | FAIL | FAIL | Underlying estimator research only | offline research only
+28 | research:stroke_status_research_v1 | Pipeline | 0.848 / 0.360 / 0.864 / 0.816 / 0.104 / 0.192 | passed | PASS | FAIL | FAIL | Underlying estimator research only | offline research only
+
+Local backend 960 passed, 121 skipped, statement coverage 71.40%. Native synthetic build and startup passed. The latest per-file report includes the local skips. Broader engineering work remains. The checkpoint preserves exact original criteria and the executable next actions. [Test evidence](V5_TEST_RESULTS.md) · [Execution log](V5_COMPLETION_LOG.md) · [Remaining requirements](V5_REMAINING_EXTERNAL_REQUIREMENTS.md).

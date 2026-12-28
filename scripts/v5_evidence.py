@@ -105,7 +105,7 @@ def compile_results():
                 completion={k:read(k) for k in ("forecast_stress","refit_explanation","attribution","medication_replay")},
                 five_batches={k:read(k) for k in ("forecast_adaptive","site_transfer","grouped_stack")},
                 engineering_followup={k:read(k) for k in ("forecast_cqr","pixel_explanation","lazy_benchmark")},
-                local_engineering={k:read(k) for k in ("diabetes_missingness","forecast_shift_mix","release_batch_benchmark")},
+                local_engineering={k:read(k) for k in ("diabetes_missingness","forecast_shift_mix","release_batch_benchmark","release_batch_memory","ecg_gain")},
                 alert_policy={k:v for k,v in read("sepsis").items() if k!="hourly"},
                 stress={k:read("stress")[k]["flips"] for k in ("cxr_gamma2","ecg_channel_swap")})
 

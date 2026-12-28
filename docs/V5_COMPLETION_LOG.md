@@ -75,3 +75,30 @@ python -m scripts.v5_evidence
 ~~~
 
 Use the existing tabular research environment for quantile fitting. The source archive is the previously approved exposed public PneumoniaMNIST dataset. Existing output files are not overwritten.
+
+## Local engineering cycle from 67cff04
+
+- c0558f4 verifies approved bytes on each served use, drops stale or invalid cached adapters and returns integrity status without eager loading.
+- 0ead223 exposes the exact public image attribution on the existing explanation endpoint. Seven served predictors remain covered by their original restrictions.
+- 89f67c9 adds bounded vectorized tabular inference with scalar equivalence tests. d0411d3 measures resident peak memory.
+- b6c675d compares multiple hypothetical slopes from a single journal revision.
+- f54ae9a experiments with diabetes missingness and elastic-net regularization. Rejected.
+- 0e421d6 tests mixed synthetic training families and a fresh delayed-jump family. Rejected.
+- Current all-original synthetic replay produced 28 repeated probes identical to the historical aggregate arrays. The first interpreter lacked wfdb. The existing CPU research environment completed the replay.
+- d124331 instruments isolated and authenticated CI tests with coverage and validates the statement union.
+- d280f10 connects artifact availability to prediction controls.
+
+Reconciliation credits two further scoped phase records (4.72 and 4.83). All 67 grouped items and 150 original rows are retained. Fifty grouped items remain open.
+
+Reproduction:
+~~~powershell
+python -m scripts.v31_probes --out $FreshOriginalReplay
+python -m scripts.v5_diabetes_missingness --out $FreshDiabetes
+python -m scripts.v5_forecast_shift_mix --out $FreshForecast
+python -m scripts.v5_release_batch_benchmark
+python -m scripts.v5_release_batch_benchmark --memory-only
+$env:CUBLAS_WORKSPACE_CONFIG=':4096:8'
+python -m scripts.v5_ecg_gain --out $FreshECG
+~~~
+
+Original replay uses the CPU research interpreter with wfdb. GPU stress uses the existing CUDA interpreter and pinned exposed artifacts. Forecast and diabetes scripts use the existing public development environment. No new medical data was acquired.

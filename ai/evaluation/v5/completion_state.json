@@ -6,15 +6,17 @@
     "BLOCKED": 19
   },
   "after": {
-    "ENGINEERING_COMPLETE": 24,
-    "PARTIAL": 36,
+    "ENGINEERING_COMPLETE": 25,
+    "PARTIAL": 34,
     "EXTERNAL_DATA_REQUIRED": 58,
-    "EXPERIMENT_COMPLETE": 14,
+    "EXPERIMENT_COMPLETE": 15,
     "HUMAN_REVIEW_REQUIRED": 6,
     "ENVIRONMENT_REQUIRED": 10,
     "OWNER_EXCLUDED": 2
   },
   "recovered": [
+    "4.72",
+    "4.83",
     "5.43",
     "5.45",
     "4.32",
@@ -415,13 +417,13 @@
       "status": "PARTIAL",
       "implementation": [
         "scripts/v5_evidence.py",
-        "ai/research_binary_contract.py"
+        "ai/lazy_disease.py"
       ],
       "tests": [
         "backend/tests/test_v4_research.py",
-        "backend/tests/test_v5_release_contracts.py"
+        "backend/tests/test_v5_lazy_models.py"
       ],
-      "commit": "c38efc3",
+      "commit": "c0558f4",
       "records": [
         {
           "phase": "4.9",
@@ -1108,12 +1110,14 @@
       "category": "A",
       "status": "PARTIAL",
       "implementation": [
-        "scripts/v5_study.py"
+        "scripts/v5_study.py",
+        "scripts/v5_diabetes_missingness.py"
       ],
       "tests": [
+        "backend/tests/test_v5_local_research_methods.py",
         "backend/tests/test_v5_methods.py"
       ],
-      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "commit": "f54ae9a",
       "records": [
         {
           "phase": "4.27",
@@ -1122,7 +1126,8 @@
           "status": "PARTIAL",
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 27",
           "evidence": [
-            "ai/evaluation/v36/mortality.json"
+            "ai/evaluation/v36/mortality.json",
+            "ai/evaluation/v5/diabetes_missingness.json"
           ],
           "verified": "Grouped logistic comparison only. Delta AUROC .078, no follow-up",
           "next_action": "Generalize fold-local transformations and selection across remaining endpoints"
@@ -1134,7 +1139,8 @@
           "status": "PARTIAL",
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 65",
           "evidence": [
-            "ai/evaluation/v39/development.json"
+            "ai/evaluation/v39/development.json",
+            "ai/evaluation/v5/diabetes_missingness.json"
           ],
           "verified": "Line-normalized evidence check and clean offline synthetic run passed",
           "next_action": "Generalize fold-local transformations and selection across remaining endpoints"
@@ -1146,14 +1152,15 @@
           "status": "PARTIAL",
           "acceptance": "extend beyond four endpoints",
           "evidence": [
-            "ai/evaluation/v5/experiment_results.json"
+            "ai/evaluation/v5/experiment_results.json",
+            "ai/evaluation/v5/diabetes_missingness.json"
           ],
           "verified": "Fold-local learner and threshold selection",
           "next_action": "Generalize fold-local transformations and selection across remaining endpoints"
         }
       ],
       "dependency": "Engineering verification",
-      "engineering_evidence": null,
+      "engineering_evidence": "ai/evaluation/v5/diabetes_missingness.json",
       "next_action": "Generalize fold-local transformations and selection across remaining endpoints"
     },
     {
@@ -1673,11 +1680,10 @@
         "backend/app/research_longitudinal.py"
       ],
       "tests": [
-        "backend/tests/test_twin_simulation.py",
         "backend/tests/test_v41_engineering.py",
         "backend/tests/test_v5_twin_replay.py"
       ],
-      "commit": "824b2f8",
+      "commit": "b6c675d",
       "records": [
         {
           "phase": "4.42",
@@ -2159,7 +2165,7 @@
         "backend/tests/test_torch_artifacts.py",
         "backend/tests/test_v5_pixel_attribution.py"
       ],
-      "commit": "2947e6d",
+      "commit": "0ead223",
       "records": [
         {
           "phase": "4.55",
@@ -2708,29 +2714,31 @@
       ],
       "priority": 1,
       "category": "A",
-      "status": "PARTIAL",
+      "status": "ENGINEERING_COMPLETE",
       "implementation": [
         "backend/app/research_routes.py",
-        "scripts/v5_lazy_benchmark.py"
+        "scripts/v5_release_batch_benchmark.py"
       ],
       "tests": [
-        "backend/tests/test_v5_lazy_models.py",
+        "backend/tests/test_v5_release_batch.py",
         "backend/tests/test_v5_service.py"
       ],
-      "commit": "56e4c2d",
+      "commit": "89f67c9",
       "records": [
         {
           "phase": "4.72",
           "objective": "BATCH INFERENCE OPTIMIZATION",
           "previous": "PARTIAL",
-          "status": "PARTIAL",
+          "status": "ENGINEERING_COMPLETE",
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 72",
           "evidence": [
             "ai/evaluation/v38/stability.json",
-            "ai/evaluation/v5/lazy_benchmark.json"
+            "ai/evaluation/v5/release_batch_benchmark.json",
+            "docs/V5_DEVELOPMENT_REPLAY.md",
+            "docs/V5_REMAINING_EXTERNAL_REQUIREMENTS.md"
           ],
-          "verified": "Synthetic CPU attribution and GPU parity. No threshold flips",
-          "next_action": "Measure latency percentiles under sustained concurrent requests"
+          "verified": "Measured scalar and vector CPU latency, throughput, cold load and native peak memory; GPU peak and clean parity measured on exposed ECG.",
+          "next_action": null
         },
         {
           "phase": "5.43",
@@ -2740,7 +2748,7 @@
           "acceptance": "sustained concurrent latency measurements",
           "evidence": [
             "ai/evaluation/v5/stress.json",
-            "ai/evaluation/v5/lazy_benchmark.json",
+            "ai/evaluation/v5/release_batch_benchmark.json",
             "docs/V5_DEVELOPMENT_REPLAY.md",
             "docs/V5_REMAINING_EXTERNAL_REQUIREMENTS.md"
           ],
@@ -2748,9 +2756,9 @@
           "next_action": null
         }
       ],
-      "dependency": "Engineering verification",
-      "engineering_evidence": "ai/evaluation/v5/lazy_benchmark.json",
-      "next_action": "Measure latency percentiles under sustained concurrent requests"
+      "dependency": null,
+      "engineering_evidence": "ai/evaluation/v5/release_batch_benchmark.json",
+      "next_action": null
     },
     {
       "id": "cache",
@@ -2768,7 +2776,7 @@
         "backend/tests/test_v5_lazy_models.py",
         "backend/tests/test_v5_service.py"
       ],
-      "commit": "56e4c2d",
+      "commit": "c0558f4",
       "records": [
         {
           "phase": "4.73",
@@ -2778,14 +2786,14 @@
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 73",
           "evidence": [
             "docs/V4_TEST_RESULTS.md",
-            "ai/evaluation/v5/lazy_benchmark.json"
+            "ai/evaluation/v5/release_batch_memory.json"
           ],
           "verified": "59 passed, 1 skipped. Optional 13 passed. Six browser passes",
           "next_action": "Verify model revalidation on configured artifact replacement and worker memory under prolonged load"
         }
       ],
       "dependency": "Engineering verification",
-      "engineering_evidence": "ai/evaluation/v5/lazy_benchmark.json",
+      "engineering_evidence": "ai/evaluation/v5/release_batch_memory.json",
       "next_action": "Verify model revalidation on configured artifact replacement and worker memory under prolonged load"
     },
     {
@@ -3174,31 +3182,36 @@
       ],
       "priority": 2,
       "category": "B",
-      "status": "PARTIAL",
+      "status": "EXPERIMENT_COMPLETE",
       "implementation": [
-        "scripts/v5_stress.py"
+        "scripts/v5_stress.py",
+        "scripts/v5_ecg_gain.py"
       ],
       "tests": [
-        "backend/tests/test_torch_artifacts.py"
+        "backend/tests/test_torch_artifacts.py",
+        "backend/tests/test_v5_local_research_methods.py"
       ],
-      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "commit": "d124331",
       "records": [
         {
           "phase": "4.83",
           "objective": "FINAL ABLATION AND ROBUSTNESS",
           "previous": "PARTIAL",
-          "status": "PARTIAL",
+          "status": "EXPERIMENT_COMPLETE",
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 83",
           "evidence": [
-            "docs/V4_MODEL_RESULTS.md"
+            "docs/V4_MODEL_RESULTS.md",
+            "ai/evaluation/v5/ecg_gain.json",
+            "docs/V5_DEVELOPMENT_REPLAY.md",
+            "docs/V5_REMAINING_EXTERNAL_REQUIREMENTS.md"
           ],
-          "verified": "28 hashes, retained independent counts 0/14/14",
-          "next_action": "Repeat ablations on multiple development perturbation levels"
+          "verified": "Consolidated missingness, site transfer, image and temporal stress and added five gain levels and lead loss on exposed ECG folds.",
+          "next_action": null
         }
       ],
-      "dependency": "Development evaluation",
-      "engineering_evidence": null,
-      "next_action": "Repeat ablations on multiple development perturbation levels"
+      "dependency": null,
+      "engineering_evidence": "ai/evaluation/v5/ecg_gain.json",
+      "next_action": null
     },
     {
       "id": "review",

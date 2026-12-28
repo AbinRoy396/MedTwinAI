@@ -11,3 +11,7 @@ Research encounter UUIDs are created on the server and bound to the patient. Act
 ## Model input and journal discovery
 
 Duplicate JSON fields, NaN and infinity are rejected before model request validation. Strict feature schemas reject coerced numeric types. The explanation route discloses the requested method and the method actually used, rejecting custom backgrounds and unsupported methods. Journal history is patient-scoped and no-store, with revision-bound replay. No original diagnosis-withholding or medication policy has changed.
+
+## Local engineering refinements
+
+A served artifact that fails checksum verification invalidates the initialized adapter. The catalogue reports initialized, checksum verified or unavailable. The UI disables known unavailable predictors. Bounded batch inference returns only successful complete results. Scenario comparisons share authorized historical revision inputs. No model promotion or clinical activation.

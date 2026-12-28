@@ -44,3 +44,19 @@ The [adaptive interval study](V5_FORECAST_ADAPTIVE.md) compares fresh 3,200 poin
 Authenticated journal discovery lists only research encounters owned by the selected patient and available through a cutoff. Revision history pages provide source, reference, measured, recorded and accepted times with no-store response headers. The snapshot accepts an optional exact revision limit. Replaying an earlier revision remains deterministic when acceptance timestamps tie. Prior-range flags and percentage changes are descriptive. Forecast overflow or unrepresentable timestamps cause unavailable output or exclusion.
 
 [Conditional quantile protocol](V5_FORECAST_CQR.md) and [fresh synthetic results](../ai/evaluation/v5/forecast_cqr.json) retain the unchanged 90% gate. The selective stratified candidate covered 82.9%, 89.0%, 90.4%, 87.4% and 83.3% across the five horizons at 87.1% availability. No runtime changes to the forecasting method.
+
+## Multi-scenario comparison and mixed-family uncertainty
+
+The journal snapshot now accepts up to five different trend multipliers alongside its primary settings. The server authorizes and reads one bounded revision history before running all comparisons. The dashboard exposes comparative trend assumptions. The exact revision replay remains read-only and uses the same observations and cutoff.
+
+Fresh synthetic results use 2,000 training, 1,200 calibration and 2,750 evaluation profiles including delayed jumps. The previous exposed shift families are now in training and calibration. The delayed jump is new and has no advance signal in observed history. No withholding in this experiment.
+
+Days | Persistence MAE | Quantile MAE | Overall coverage | Delayed jump coverage | Width
+--- | --- | --- | --- | --- | ---
+7 | 2.629 | 1.888 | 0.924 | 0.968 | 8.026
+30 | 3.254 | 1.982 | 0.916 | 0.996 | 10.063
+60 | 4.930 | 2.962 | 0.838 | 0.000 | 11.370
+90 | 5.235 | 3.055 | 0.815 | 0.000 | 10.569
+180 | 6.077 | 3.235 | 0.812 | 0.000 | 12.512
+
+Point error and interval score improved and widths were no worse than persistence overall. Delayed jumps had zero coverage at 60, 90 and 180 days. The coverage gate failed. No runtime promotion. [Full study](V5_FORECAST_SHIFT_MIX.md).

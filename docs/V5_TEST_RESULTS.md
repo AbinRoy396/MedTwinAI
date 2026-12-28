@@ -89,3 +89,18 @@ Local skips:
 | 1 | Requires authenticated synthetic PostgreSQL |
 | 1 | could not import 'pydicom': No module named 'pydicom' |
 | 3 | Requires the authenticated PostgreSQL workspace |
+
+## Local engineering verification after 67cff04
+
+Windows synthetic suite 960 passed, 121 skipped, 88 warnings in 84.94s. 7326/10260 statements (71.40%). Previous local 71.32%. Additional focused 12 lazy, batch and pixel explanation tests passed after the guard change and 30 journal tests passed after the exact comparison regression. Runs overlap. Native demo health and TypeScript checked. Per-file coverage and skip reasons are in test_summary.json.
+
+Module | Coverage
+--- | ---
+twin_journal_api.py | 97.39%
+twin_replay.py | 90.97%
+twin_forecast.py | 94.64%
+twin_multidisease.py | 94.92%
+twin_simulation.py | 89.04%
+strict_model_route.py | 100.00%
+
+Local PostgreSQL services unavailable. CI now measures statement coverage across ordinary, authenticated and isolated PostgreSQL suites. Coverage.py is pinned in a CI-only derivative of the demo image. The union script checks each report's source inventory, statement locations and exclusions before calculating combined coverage. Test execution and no-skip assertions are retained. The resulting report is an Actions artifact. Combined coverage is separate from local Windows coverage.

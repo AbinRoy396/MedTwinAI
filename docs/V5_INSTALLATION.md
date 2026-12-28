@@ -31,3 +31,7 @@ Workspace migration 019 adds the twin revision journal. Apply migrations through
 ## Encounter journal update
 
 Workspace mode applies migration 020 for research encounter ownership. Native Demo mode has dependency preflight and explicit occupied-port errors. Journal use requires authenticated persistent storage and the required patient grants. The clean native startup health check passed. Windows Docker Desktop remains unavailable on the evaluation host.
+
+## Local completion check
+
+The native Windows launcher rebuilt and started both loopback services successfully using the existing clean pinned environment. The CI-only Docker stage adds coverage tooling. The standard Workspace mode still uses the ordinary demo target. Local Docker and PostgreSQL executables are unavailable on the current host.

@@ -35,3 +35,9 @@ The live explanation route now uses complete supported feature contracts and ide
 ## Explanation coverage
 
 [The exact 28-row inventory](V5_EXPLANATION_COVERAGE.md) distinguishes historical synthetic probes from executable live reference substitution and offline attribution. The frozen model 16 study used 393 exposed images. Maximum reconstruction error was 2e-14. Changing the black reference to the training mean changed the strongest quadrant on 267 images; noise changed it on five. No clinical localization inference. [Aggregate evidence](../ai/evaluation/v5/pixel_explanation.json). Original performance and replacement decisions remain unchanged.
+
+## Further local research
+
+The pinned original 576-profile diabetes development split compared robust logistic regression against median imputation with missingness indicators and elastic-net regularization. Logistic FN 43, FP 111, Brier .15352. Elastic net FN 49, FP 98, Brier .15450. Four convergence warnings. Both original screens passed at point estimates but sensitivity and calibration deteriorated. Reject replacement. See [protocol](V5_DIABETES_MISSINGNESS.md) and aggregate diabetes_missingness.json.
+
+ECG gain from .5 to 2 changed error burden in both directions. Clean 193 FN and 94 FP. At .5 gain 269 FN and 80 FP, at 2 gain 67 FN and 251 FP. Zero masking lead I gave 188 FN and 110 FP. The RTX 4050 produced zero clean CPU/CUDA decision disagreements. See [gain protocol](V5_ECG_GAIN.md) and ecg_gain.json. These are exposed binary research folds.

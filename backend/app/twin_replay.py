@@ -177,15 +177,21 @@ class RevisionJournal:
             return expected+1
 
     def snapshot(self, cutoff, settings, *, through_revision=None):
+        revision, results = self.snapshot_many(cutoff, [settings], through_revision=through_revision)
+        return revision, results[0]
+
+    def snapshot_many(self, cutoff, settings, *, through_revision=None):
         from . import postgres_store
         if not isinstance(cutoff, datetime) or cutoff.utcoffset() is None:
             raise ValueError("invalid cutoff")
+        if not 1 <= len(settings) <= 6:
+            raise ValueError("invalid scenario count")
         with postgres_store.workspace_transaction(False, self.patient) as conn:
             self._actor(conn, False)
             rows = self._rows(conn, cutoff.astimezone(timezone.utc), through_revision)
             if through_revision is not None and len(rows) != through_revision:
                 raise ValueError("revision unavailable at cutoff")
-        result = replay(self.patient, self.encounter, cutoff, settings,
+        results = [replay(self.patient, self.encounter, cutoff, item,
                         authorize=lambda p, e: (p, e) == (self.patient, self.encounter),
-                        load=lambda *_: rows)
-        return len(rows), result
+                        load=lambda *_: rows) for item in settings]
+        return len(rows), results

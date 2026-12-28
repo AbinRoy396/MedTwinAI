@@ -192,7 +192,8 @@ function Comparison({run}:{run:Run}){
   </div>;
 }
 
-type JournalView={revision:number;method_version:string;output:Run["output"]};
+type JournalView={revision:number;method_version:string;output:Run["output"];
+  comparisons?: {multiplier:number;projection:Run["output"]["alternative"];difference:number|null;reason:string|null}[]};
 type Encounter={encounter_id:string;created_at:string;revision:number};
 type Revision={revision:number;accepted_at:string;source:string;reference:string;measured:string;recorded:string;indicator:string;value:number|null;unit:string};
 const journalId=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -240,7 +241,7 @@ function ResearchJournal({patientId}:{patientId:string}){
       if(!controller.signal.aborted)setPending(false);
     }
   }
-  async function send(action:"create"|"replay"|"write",data?:FormData,asOf?:Revision){
+  async function send(action:"create"|"replay"|"write",data?:FormData,asOf?:Revision,compare=false){
     if(request.current)return;
     const controller=new AbortController();
     request.current=controller;
@@ -254,7 +255,7 @@ function ResearchJournal({patientId}:{patientId:string}){
         if(cutoff)setExpected(undefined);
         if(asOf)setIndicator(asOf.indicator);
         endpoint+="/"+id+"/snapshot";
-        body=JSON.stringify({cutoff:cutoff||now,settings:{indicator:asOf?.indicator??indicator},...(asOf?{through_revision:asOf.revision}:{})});
+        body=JSON.stringify({cutoff:cutoff||now,settings:{indicator:asOf?.indicator??indicator},...(asOf?{through_revision:asOf.revision}:{}),...(compare?{multipliers:[.75,1.25]}:{})});
       }else{
         const change=action==="write"?{
           expected,indicator,unit,source:data?.get("source"),reference:data?.get("reference"),
@@ -317,6 +318,7 @@ function ResearchJournal({patientId}:{patientId:string}){
             {indicators.map(([key,label])=><option key={key} value={key}>{label}</option>)}
           </select></label>
         <button type="button" className={control} onClick={()=>void send("replay")}>Review latest readings</button>
+        <button type="button" className={control} onClick={()=>void send("replay",undefined,undefined,true)}>Compare trend assumptions</button>
         <button type="button" className={control} onClick={()=>void browse("changes")}>Revision history</button>
         {changes&&<section aria-label="Journal revisions" className="space-y-2">
           {!changes.length&&<p>No revisions in this encounter.</p>}
@@ -355,6 +357,8 @@ function ResearchJournal({patientId}:{patientId:string}){
         {output.evidence.personal_baseline.outside_prior_range&&" · Outside earlier observed range"}</p>}
       {output.reason?<p>Projection unavailable · {output.reason}</p>:<p>Projected trend with uncalibrated illustrative ranges</p>}
       {output.baseline.points.map(p=><p key={p.date}>{p.date} · {p.estimate} {output.unit} ({p.illustrative_lower} – {p.illustrative_upper})</p>)}
+      {view.comparisons?.map(item=><p key={item.multiplier}>Trend multiplier {item.multiplier} · {item.reason||(
+        item.difference==null?"Comparison unavailable":`Final change from baseline ${item.difference} ${output.unit}`)}</p>)}
       <p>{output.disclaimer}</p>
     </section>}
   </details>;

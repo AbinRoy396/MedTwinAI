@@ -102,6 +102,14 @@ def test_journal_api_scope_and_atomic_audit(tmp_path, monkeypatch):
         assert client.get(write, params=cutoff).json() == [before]
         assert client.get(url, params=cutoff).json()[0]["revision"] == 1
         assert current()["output"]["history"] == []
+        comparisons = client.post(snapshot, json={"settings": {"indicator": "egfr"},
+            "cutoff": before["accepted_at"], "through_revision": 1, "multipliers": [.75, 1.25]})
+        assert comparisons.status_code == 200
+        assert comparisons.json()["revision"] == 1
+        assert [r["multiplier"] for r in comparisons.json()["comparisons"]] == [.75, 1.25]
+        assert all(r["projection"]["points"] == [] for r in comparisons.json()["comparisons"])
+        assert client.post(snapshot, json={"settings": {"indicator": "egfr"},
+            "cutoff": before["accepted_at"], "multipliers": [.75, .75]}).status_code == 422
         with db.begin() as conn:
             conn.exec_driver_sql("UPDATE medtwin_twin_revisions SET payload='{}' WHERE revision=1")
         assert client.get(write).status_code == 409

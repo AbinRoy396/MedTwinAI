@@ -1,5 +1,6 @@
 """Authenticated research measurements in patient-owned research streams."""
 from datetime import datetime, timezone
+from typing import Annotated
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, HTTPException, Query, Request, Response
@@ -11,7 +12,7 @@ from . import postgres_store, workspace
 from .twin_forecast import egfr_series
 from .twin_multidisease import indicator_series
 from .twin_replay import Revision, RevisionJournal
-from .twin_simulation import Indicator, Result, Settings, VERSION
+from .twin_simulation import Indicator, Projection, Result, Settings, VERSION
 
 BASE = "/digital-twin/{patient_id}/experimental-encounters"
 ROLES = ("clinician_reviewer", "doctor")
@@ -51,12 +52,21 @@ class ReplayRequest(BaseModel):
     cutoff: AwareDatetime
     settings: Settings
     through_revision: StrictInt | None = Field(default=None, ge=1, le=2147483647)
+    multipliers: list[Annotated[StrictFloat, Field(ge=.5, le=1.5)]] = Field(default_factory=list, max_length=5)
+
+
+class ScenarioComparison(BaseModel):
+    multiplier: float
+    projection: Projection
+    difference: float | None
+    reason: str | None
 
 
 class Snapshot(BaseModel):
     revision: int
     method_version: str
     output: Result
+    comparisons: list[ScenarioComparison] = Field(default_factory=list)
 
 
 class EncounterSummary(BaseModel):
@@ -202,10 +212,17 @@ def mount_journal(app, actor):
         """Reconstruct observations accepted by the cutoff. The live chart is excluded."""
         try:
             at = _cutoff(payload.cutoff)
-            revision, result = scoped(request, patient_id, encounter_id, at).snapshot(
-                at, payload.settings, through_revision=payload.through_revision)
+            if len(set(payload.multipliers)) != len(payload.multipliers):
+                raise ValueError("duplicate scenarios")
+            settings = [payload.settings] + [payload.settings.model_copy(update={"slope_multiplier": m})
+                                             for m in payload.multipliers]
+            revision, results = scoped(request, patient_id, encounter_id, at).snapshot_many(
+                at, settings, through_revision=payload.through_revision)
         except (ValueError, OverflowError):
             raise HTTPException(422, "Cannot reconstruct this snapshot.") from None
-        return Snapshot(revision=revision, output=result, method_version=VERSION)
+        return Snapshot(revision=revision, output=results[0], method_version=VERSION,
+                        comparisons=[ScenarioComparison(multiplier=m, projection=result.alternative,
+                                                        difference=result.difference, reason=result.reason)
+                                     for m, result in zip(payload.multipliers, results[1:], strict=True)])
 
     app.include_router(router)

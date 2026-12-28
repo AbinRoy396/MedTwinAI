@@ -17,6 +17,7 @@ from threadpoolctl import threadpool_limits
 from scripts.v167_policy import assess, LIMIT
 from scripts.v32_stats import report
 from scripts.v32_tabular import transform
+from scripts.v5_split_contract import grouped_folds
 from ai.train_heart_benchmark import load_site, SITES, FEATURES, NUMERIC, CATEGORICAL
 
 OUT=Path("ai/evaluation/v5")
@@ -45,7 +46,7 @@ def select_cut(y,p,site,limits):
 def fit_selected(x,y,g,train,model_id,sites=None):
     u=x.iloc[train]
     site=np.zeros(len(u)) if sites is None else sites[train]
-    cv=list(StratifiedGroupKFold(4,shuffle=True,random_state=501).split(u,y[train],g[train]))
+    cv=grouped_folds(y[train],g[train],4,501)
     candidates=[]
     for model in (LogisticRegression(C=.25,max_iter=1000),
                   HistGradientBoostingClassifier(max_leaf_nodes=5,l2_regularization=5,
@@ -90,7 +91,7 @@ def study(key,frame,y,g,source):
     p=np.zeros(len(y))
     cut=np.zeros(len(y))
     folds=[]
-    for a,b in StratifiedGroupKFold(5,shuffle=True,random_state=500).split(x,y,g):
+    for a,b in grouped_folds(y,g,5,500):
         p[b],config=predict(x,y,g,a,b,IDS[key])
         cut[b]=config["cutoff"]
         folds.append(config)

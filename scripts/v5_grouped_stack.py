@@ -17,6 +17,7 @@ from threadpoolctl import threadpool_limits
 
 from scripts.phase22_tabular import load_task, split_task
 from scripts.v5_study import evaluate, transform, select_cut, IDS, LIMIT, OUT, OLD
+from scripts.v5_split_contract import grouped_folds
 
 
 def panel(task, folder):
@@ -40,11 +41,7 @@ def panel(task, folder):
 
 
 def folds(y, g, count, seed):
-    cv = list(StratifiedGroupKFold(count, shuffle=True, random_state=seed).split(y, y, g))
-    for train, test in cv:
-        if np.intersect1d(g[train], g[test]).size or any(set(y[i]) != {0, 1} for i in (train, test)):
-            raise ValueError("invalid grouped split")
-    return cv
+    return grouped_folds(y,g,count,seed)
 
 
 def logits(p):

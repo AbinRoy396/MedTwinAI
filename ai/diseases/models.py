@@ -142,6 +142,42 @@ class PublicTabularModel(BaseDiseaseModel):
             decision_threshold=self.threshold,
         )
 
+    def predict_batch(self, payloads: List[Dict[str, float]]) -> List[DiseasePredictionResult]:
+        """Bounded, in-memory research batch with one frame and model call per operation."""
+        if type(payloads) is not list or not 1 <= len(payloads) <= 64:
+            raise ValueError("Unsupported batch size.")
+        for payload in payloads:
+            if not isinstance(payload, dict) or any(
+                type(payload.get(name)) not in (int, float) or not np.isfinite(payload[name])
+                for name in self.feature_names
+            ):
+                raise ValueError("Missing or invalid benchmark inputs.")
+        checked_threshold(self.model.classes_, self.threshold)
+        scores = np.asarray(self.model.predict_proba(self._frame(payloads)))
+        if scores.shape != (len(payloads), 2):
+            raise ValueError("Invalid batch output.")
+        probabilities = [binary_score(scores[i:i+1]) for i in range(len(payloads))]
+        perturbations = [row for payload in payloads
+                         for row in ([payload] + [{**payload, name: self.reference[name]}
+                                                 for name in self.feature_names])]
+        logits = np.asarray(self.model.decision_function(self._frame(perturbations)))
+        width = len(self.feature_names)+1
+        if logits.shape != (len(payloads)*width,) or not np.isfinite(logits).all():
+            raise ValueError("Invalid batch explanations.")
+        results = []
+        for p, values in zip(probabilities, logits.reshape(len(payloads), width), strict=True):
+            positive = p >= self.threshold
+            contributions = [{"feature": name, "value": float(values[0]-value)}
+                             for name, value in zip(self.feature_names, values[1:], strict=True)]
+            results.append(DiseasePredictionResult(
+                prediction=self.positive_label if positive else self.negative_label,
+                confidence=round(100 * (p if positive else 1-p)),
+                explanation="Contributors show changes in model log-odds relative to training reference values.",
+                top_contributors=sorted(contributions, key=lambda x: abs(x["value"]), reverse=True)[:4],
+                recommendation="Review the benchmark result in the demo workflow.",
+                decision_threshold=self.threshold))
+        return results
+
 
 class HeartDiseaseModel(PublicTabularModel):
     def __init__(self):

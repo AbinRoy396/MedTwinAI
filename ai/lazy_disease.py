@@ -88,3 +88,12 @@ class LazyDiseaseModel:
                 raise
             except Exception:
                 raise ModelUnavailable("Explanation unavailable.") from None
+
+    def predict_batch(self, payloads):
+        with self._lock:
+            try:
+                return self._get().predict_batch(payloads)
+            except ModelUnavailable:
+                raise
+            except Exception:
+                raise ModelUnavailable("Batch prediction unavailable.") from None

@@ -125,6 +125,18 @@ function PredictionDemo({
   const [historyLoading, setHistoryLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [artifactStatus, setArtifactStatus] = useState<string>("unknown");
+  const unavailable = artifactStatus === "unavailable";
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void apiFetch(`${apiUrl}/conditions`, { signal: controller.signal }).then(async response => {
+      if (!response.ok) return;
+      const entries: {id:string;artifact_status?:string}[] = await response.json();
+      if (!controller.signal.aborted) setArtifactStatus(entries.find(item => item.id === condition)?.artifact_status ?? "unknown");
+    }).catch(() => {});
+    return () => controller.abort();
+  }, [condition]);
 
   useEffect(() => {
     if (!imageFile) {
@@ -183,6 +195,7 @@ function PredictionDemo({
   }
 
   async function runPrediction(values?: Record<string, number>) {
+    if (unavailable) return;
     setBusy(true);
     setError("");
     try {
@@ -194,6 +207,11 @@ function PredictionDemo({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...payload, patient_id: patientId }),
       });
+      if (response.status === 503) {
+        setArtifactStatus("unavailable");
+        setError("The verified model artifact is unavailable. Restart this view after restoring the artifact.");
+        return;
+      }
       if (!response.ok) throw new Error("Prediction failed");
       const result: Prediction = await response.json();
       setHistory((items) => [result, ...items]);
@@ -258,7 +276,7 @@ function PredictionDemo({
             : "Runs the catalog’s sample inputs and attaches the result to the selected demo patient."}
         </p>}
       </div>
-      {canReview && !editable && !imageDemo && <button type="button" className={buttonClass} disabled={busy || historyLoading} onClick={() => void runPrediction()}>
+      {canReview && !editable && !imageDemo && <button type="button" className={buttonClass} disabled={busy || historyLoading || unavailable} onClick={() => void runPrediction()}>
         Run sample prediction
       </button>}
       {canReview && imageDemo && (
@@ -281,7 +299,7 @@ function PredictionDemo({
             }} />
           </label>
           {preview && <img src={preview} alt="Selected benchmark chest X-ray preview" className="max-h-52 max-w-full rounded-lg object-contain" />}
-          <button className={buttonClass} disabled={busy || historyLoading || !imageFile}>Run pneumonia prediction</button>
+          <button className={buttonClass} disabled={busy || historyLoading || !imageFile || unavailable}>Run pneumonia prediction</button>
         </form>
       )}
       {canReview && editable && (
@@ -298,10 +316,11 @@ function PredictionDemo({
           </div>
           <div className="flex flex-wrap gap-2">
             <button type="button" className={selectClass} disabled={busy} onClick={() => void loadSample()}>Load sample inputs</button>
-            <button className={buttonClass} disabled={busy || historyLoading}>Run {name.toLowerCase()} prediction</button>
+            <button className={buttonClass} disabled={busy || historyLoading || unavailable}>Run {name.toLowerCase()} prediction</button>
           </div>
         </form>
       )}
+      {unavailable && <p role="status" className="text-sm text-amber-200">Model artifact unavailable. Restore the approved artifact and reopen this view.</p>}
       {historyLoading && <p role="status" className="text-sm text-slate-300">Loading prediction history…</p>}
       {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
       {prediction && (

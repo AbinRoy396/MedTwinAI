@@ -213,4 +213,14 @@ pt-1001,"A. Smith",68,female,,,"glucose:110",,,"2026-08-31T09:00:00Z"`);
   expect(savedTwin.drug_safety_checks).toEqual([
     expect.objectContaining({ assessment: expect.objectContaining({ medication_name: "amoxicillin" }) }),
   ]);
+  await page.route("**/conditions", async route => {
+    const response = await route.fetch();
+    const catalog = await response.json();
+    await route.fulfill({ response, json: catalog.map((item: {id:string}) =>
+      item.id === "heart-disease" ? {...item, artifact_status:"unavailable"} : item) });
+  });
+  await condition.selectOption("diabetes");
+  await condition.selectOption("heart-disease");
+  await expect(heartRisk.getByText(/Model artifact unavailable/)).toBeVisible();
+  await expect(heartRisk.getByRole("button", {name:"Run sample prediction"})).toBeDisabled();
 });

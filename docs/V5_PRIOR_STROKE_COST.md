@@ -1,0 +1,5 @@
+# Prior-stroke cost and calibration development study
+
+The existing prior-stroke procedure missed positive cases and produced many false positives. Compare fixed regularized logistic regression with class-weighted logistic regression followed by a sigmoid calibration fit on inner grouped out-of-fold probabilities. Restrict to the existing NHANES 2015–2016 training partition and four source features with the historical age transforms. Use the four pinned public XPT files only. Retrospective prior status cannot be used as incident stroke prediction.
+
+Five outer grouped folds seed 500, four inner folds seed 501. Fit imputation and robust scaling on each training fold. Fit sigmoid calibration and operating point using inner training predictions only. Report paired outer error and calibration changes under the existing operating-point criteria. Require no deterioration in sensitivity, specificity or Brier and all original screens before further consideration. No artifact promotion or independent scoring.

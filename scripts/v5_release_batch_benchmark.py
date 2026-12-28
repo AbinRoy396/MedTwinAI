@@ -1,6 +1,8 @@
 """Measure scalar vs bounded vector inference including artifact checks."""
 from dataclasses import asdict
+import argparse
 import json
+import sys
 from statistics import mean, median, quantiles
 from time import perf_counter, process_time
 
@@ -43,5 +45,42 @@ def run():
     return result
 
 
+def peak_rss():
+    if sys.platform != "win32":
+        import resource
+        rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+        return rss if sys.platform == "darwin" else rss*1024
+    import ctypes
+    from ctypes import wintypes
+    class Counters(ctypes.Structure):
+        _fields_ = [("size", wintypes.DWORD), ("faults", wintypes.DWORD)] + [
+            (name, ctypes.c_size_t) for name in (
+                "peak", "working", "peak_paged", "paged", "peak_nonpaged",
+                "nonpaged", "pagefile", "peak_pagefile")]
+    counters = Counters()
+    counters.size = ctypes.sizeof(counters)
+    get_process = ctypes.windll.kernel32.GetCurrentProcess
+    get_process.restype = wintypes.HANDLE
+    read_counters = ctypes.windll.psapi.GetProcessMemoryInfo
+    read_counters.argtypes = (wintypes.HANDLE, ctypes.POINTER(Counters), wintypes.DWORD)
+    if not read_counters(get_process(), ctypes.byref(counters), counters.size):
+        raise OSError("Process memory unavailable")
+    return counters.peak
+
+
+def memory_only():
+    adapter = LazyDiseaseModel.approved(HeartDiseaseModel, "heart-disease")
+    before = peak_rss()
+    adapter.predict(PAYLOAD)
+    loaded = peak_rss()
+    rows = [dict(PAYLOAD, age=40+i%40) for i in range(64)]
+    adapter.predict_batch(rows)
+    return dict(scope="process peak resident memory during one synthetic 64-case batch",
+                before_bytes=before, first_inference_bytes=loaded, after_batch_bytes=peak_rss())
+
+
 if __name__ == "__main__":
-    print(json.dumps(run(), indent=2, allow_nan=False))
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--memory-only", action="store_true")
+    print(json.dumps(memory_only() if parser.parse_args().memory_only else run(),
+                     indent=2, allow_nan=False))

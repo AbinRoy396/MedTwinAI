@@ -1,0 +1,6 @@
+{
+  "scope": "process peak resident memory during one synthetic 64-case batch",
+  "before_bytes": 68272128,
+  "first_inference_bytes": 276004864,
+  "after_batch_bytes": 276762624
+}

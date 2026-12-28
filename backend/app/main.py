@@ -53,7 +53,7 @@ from ai.diseases.models import (
     LiverDiseaseModel, PneumoniaModel, StrokeRiskModel, SepsisModel
 )
 from ai.model_registry import MODEL_REGISTRY, get_model_metadata
-from ai.lazy_disease import LazyDiseaseModel, ModelUnavailable
+from ai.lazy_disease import LazyDiseaseModel, ModelUnavailable, ModelBusy
 from .strict_model_route import StrictModelRoute
 
 try:
@@ -173,6 +173,9 @@ async def safe_validation_error(_: Request, exception: RequestValidationError):
 
 @app.exception_handler(ModelUnavailable)
 async def model_unavailable(_: Request, exception: ModelUnavailable):
+    if isinstance(exception, ModelBusy):
+        return JSONResponse({"detail": "Research model busy. Retry shortly."}, status_code=503,
+                            headers={"Retry-After": "1"})
     return JSONResponse({"detail": "Research model unavailable."}, status_code=503)
 
 
@@ -293,7 +296,7 @@ class Condition(BaseModel):
     model_status: str = "candidate"
     data_source: str = "unknown"
     warning: str | None = None
-    artifact_status: Literal["unavailable", "checksum_verified", "initialized"] | None = None
+    artifact_status: Literal["unavailable", "checksum_verified", "initialized", "busy"] | None = None
 
 
 class PredictionDetails(BaseModel):

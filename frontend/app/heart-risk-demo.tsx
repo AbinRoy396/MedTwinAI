@@ -208,6 +208,11 @@ function PredictionDemo({
         body: JSON.stringify({ ...payload, patient_id: patientId }),
       });
       if (response.status === 503) {
+        const info = await response.json().catch(() => ({}));
+        if (info.detail === "Research model busy. Retry shortly.") {
+          setError("The research model is busy. Retry shortly.");
+          return;
+        }
         setArtifactStatus("unavailable");
         setError("The verified model artifact is unavailable. Restart this view after restoring the artifact.");
         return;

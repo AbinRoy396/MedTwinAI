@@ -85,3 +85,25 @@ def test_approved_artifact_change_invalidates_loaded_adapter(tmp_path, monkeypat
     path.write_bytes(authorized)
     assert model.predict({}) == 7
     assert loads == [1, 1]
+
+
+def test_bounded_admission_recovers_after_rejected_request():
+    from threading import Event
+    from concurrent.futures import ThreadPoolExecutor
+    from ai.lazy_disease import ModelBusy
+    entered, release = Event(), Event()
+    def predict(_):
+        entered.set()
+        assert release.wait(5)
+        return 1
+    model = LazyDiseaseModel(lambda: SimpleNamespace(predict=predict), max_pending=1)
+    with ThreadPoolExecutor(1) as pool:
+        pending = pool.submit(model.predict, {})
+        try:
+            assert entered.wait(5)
+            with pytest.raises(ModelBusy):
+                model.predict({})
+        finally:
+            release.set()
+        assert pending.result() == 1
+    assert model.predict({}) == 1

@@ -18,7 +18,6 @@ from fastapi.openapi.utils import get_openapi
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
 
-from ai.model_artifacts import MODEL_ROOT
 from app.config import get_settings
 from app.medication_reference import router as medication_reference_router
 from app.safety_review import mount_safety
@@ -636,8 +635,8 @@ stroke_model = LazyDiseaseModel.approved(StrokeRiskModel, "stroke-risk")
 sepsis_model = LazyDiseaseModel.approved(SepsisModel, "sepsis")
 liver_model = LazyDiseaseModel.approved(LiverDiseaseModel, "liver-disease")
 
-ecg_model = ECGModel(model_path=MODEL_ROOT / "ecg_model_ptbxl.pt") if IMAGING_AVAILABLE else None
-cxr_model = ChestXrayModel(model_path=MODEL_ROOT / "cxr_model_chexpert.pt") if IMAGING_AVAILABLE else None
+ecg_model = None
+cxr_model = None
 # No independently linked outcomes for this artifact. Keep offline replay
 # separate from API startup, even when optional imaging libraries are installed.
 fusion_model = None
@@ -2353,25 +2352,8 @@ def predict_liver_disease(payload: LiverDiseaseInput):
 
 @app.post("/analyze/ecg", response_model=ImagingAnalysisResult, tags=["medical imaging"])
 def analyze_ecg(payload: ECGInput):
-    """Analyze 12-lead ECG signal for cardiac abnormalities."""
-    import numpy as np
-    model = _require_imaging_model(ecg_model, "ECG analysis")
-    ecg_array = np.array(payload.ecg_signal, dtype=np.float32)
-    if ecg_array.shape != (12, 1000):
-        raise HTTPException(status_code=400, detail="ECG signal must be 12 leads x 1000 samples")
-    result = model.predict(ecg_array)
-    top_preds = [TopPrediction(condition=p["condition"], probability=p["probability"]) for p in result.top_predictions]
-    contributors = [Contributor(feature=c["feature"], value=c["value"]) for c in result.contributors]
-    return ImagingAnalysisResult(
-        predictions=result.predictions,
-        top_predictions=top_preds,
-        risk_level=result.risk_level,
-        confidence=result.confidence,
-        explanation=result.explanation,
-        contributors=contributors,
-        recommendation=result.recommendation,
-        model_version=result.model_version,
-    )
+    """Legacy diagnostic route remains withheld in every environment."""
+    raise HTTPException(503, "Automated ECG diagnosis is withheld.")
 
 
 def _decode_chest_image(encoded: str):
@@ -2393,49 +2375,17 @@ def _decode_chest_image(encoded: str):
 
 @app.post("/analyze/chest-xray", response_model=ImagingAnalysisResult, tags=["medical imaging"])
 def analyze_chest_xray(payload: ChestXrayInput):
-    """Analyze chest X-ray image for pulmonary and cardiac findings."""
-    image = _decode_chest_image(payload.image_base64)
-    model = _require_imaging_model(cxr_model, "Chest X-ray analysis")
-    result = model.predict(image)
-    top_preds = [TopPrediction(condition=p["condition"], probability=p["probability"]) for p in result.top_predictions]
-    contributors = [Contributor(feature=c["feature"], value=c["value"]) for c in result.contributors]
-    return ImagingAnalysisResult(
-        predictions=result.predictions,
-        top_predictions=top_preds,
-        risk_level=result.risk_level,
-        confidence=result.confidence,
-        explanation=result.explanation,
-        contributors=contributors,
-        recommendation=result.recommendation,
-        model_version=result.model_version,
-    )
+    """Validate the image without returning unapproved diagnostic scores."""
+    _decode_chest_image(payload.image_base64)
+    raise HTTPException(503, "Release CXR classification is withheld.")
 
 
 @app.post("/predict/multimodal", response_model=ImagingAnalysisResult, tags=["medical imaging"])
 def predict_multimodal(payload: MultimodalInput):
-    """Multimodal risk prediction combining tabular, ECG, and Chest X-ray data."""
-    import numpy as np
-    ecg_array = np.array(payload.ecg_signal, dtype=np.float32) if payload.ecg_signal is not None else None
-    cxr_image = _decode_chest_image(payload.image_base64) if payload.image_base64 is not None else None
-    model = _require_imaging_model(fusion_model, "Multimodal prediction")
-
-    result = model.predict(
-        tabular_data=payload.tabular_data,
-        ecg_data=ecg_array,
-        cxr_image=cxr_image,
-    )
-    top_preds = [TopPrediction(condition=result.prediction, probability=result.confidence / 100.0)]
-    contributors = [Contributor(feature=c["feature"], value=c["importance"]) for c in result.top_contributors]
-    return ImagingAnalysisResult(
-        predictions={"multimodal_risk": result.confidence / 100.0},
-        top_predictions=top_preds,
-        risk_level=result.prediction,
-        confidence=result.confidence,
-        explanation=result.explanation,
-        contributors=contributors,
-        recommendation=result.recommendation,
-        model_version=result.model_version,
-    )
+    """Reject unapproved fusion after validating supplied image data."""
+    if payload.image_base64 is not None:
+        _decode_chest_image(payload.image_base64)
+    raise HTTPException(503, "Multimodal prediction is withheld.")
 
 
 @app.post("/summarize/report", response_model=dict, tags=["medical imaging"])
@@ -2542,6 +2492,7 @@ def list_imaging_conditions():
             "id": "ecg-analysis",
             "name": "12-Lead ECG Analysis",
             "endpoint": "/analyze/ecg",
+            "availability": "withheld",
             "description": "PTB-XL based multi-label ECG classification (NORM, MI, STTC, CD, HYP)",
             "input_format": "12 leads x 1000 samples (10s @ 100Hz)",
         },
@@ -2549,6 +2500,7 @@ def list_imaging_conditions():
             "id": "chest-xray-analysis",
             "name": "Chest X-ray Analysis",
             "endpoint": "/analyze/chest-xray",
+            "availability": "withheld",
             "description": "CheXpert based multi-label CXR classification (7 pathologies)",
             "input_format": "Base64 encoded PNG/JPEG image",
         },
@@ -2556,6 +2508,7 @@ def list_imaging_conditions():
             "id": "multimodal-fusion",
             "name": "Multimodal Risk Fusion",
             "endpoint": "/predict/multimodal",
+            "availability": "withheld",
             "description": "Combined tabular + ECG + CXR risk prediction",
             "input_format": "Tabular features + optional ECG + optional CXR",
         },
@@ -2820,59 +2773,10 @@ class DosageAdjustmentResult(BaseModel):
 
 @app.post("/predict/all-conditions", response_model=UnifiedPredictionResponse, tags=["unified"])
 def predict_all_conditions(payload: UnifiedPredictionInput):
-    """Predict all 5 ECG + 7 CXR + 1 Heart Disease conditions in one call."""
-    import numpy as np
-    ecg_array = np.array(payload.ecg_signal, dtype=np.float32) if payload.ecg_signal is not None else None
-    cxr_image = _decode_chest_image(payload.image_base64) if payload.image_base64 is not None else None
-    if ecg_model is None or cxr_model is None or fusion_model is None:
-        raise HTTPException(status_code=503, detail="Unified imaging prediction is unavailable in this environment.")
-
-    tabular_data = payload.tabular_data
-    
-    # Default tabular data if not provided
-    if tabular_data is None:
-        tabular_data = {
-            'age': 50, 'bmi': 25, 'systolic_bp': 120, 'diastolic_bp': 80,
-            'cholesterol': 200, 'glucose': 100, 'smoking': 0, 'diabetes': 0,
-            'hypertension': 0, 'family_history': 0, 'exercise': 1, 'diet': 1, 'stress': 1
-        }
-    
-    results = {"ecg": {}, "cxr": {}, "heart": 0.5}
-    
-    if ecg_array is not None:
-        results["ecg"] = ecg_model.predict(ecg_array).predictions
-    if cxr_image is not None:
-        results["cxr"] = cxr_model.predict(cxr_image).predictions
-
-    if ecg_array is not None or cxr_image is not None:
-        fusion_result = fusion_model.predict(
-            tabular_data=tabular_data,
-            ecg_data=ecg_array,
-            cxr_image=cxr_image,
-        )
-        results["heart"] = fusion_result.confidence / 100.0
-    else:
-        # Tabular only
-        heart_result = heart_model.predict(tabular_data)
-        results["heart"] = heart_result.confidence / 100.0
-    
-    # Determine overall risk
-    all_probs = list(results["ecg"].values()) + list(results["cxr"].values()) + [results["heart"]]
-    max_prob = max(all_probs) if all_probs else 0.5
-    if max_prob > 0.7:
-        overall_risk = "High Risk"
-    elif max_prob > 0.4:
-        overall_risk = "Moderate Risk"
-    else:
-        overall_risk = "Low Risk"
-    
-    return UnifiedPredictionResponse(
-        ecg_conditions=results["ecg"],
-        cxr_conditions=results["cxr"],
-        heart_disease_risk=results["heart"],
-        overall_risk_level=overall_risk,
-        confidence=max_prob,
-    )
+    """Legacy unified prediction is withheld. Individual benchmark routes remain separate."""
+    if payload.image_base64 is not None:
+        _decode_chest_image(payload.image_base64)
+    raise HTTPException(503, "Unified imaging prediction is withheld.")
 
 
 # Drug Safety API Endpoints

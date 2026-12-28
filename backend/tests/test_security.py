@@ -123,6 +123,27 @@ def test_unvalidated_fusion_is_unavailable():
     assert response.status_code == 503
 
 
+def test_optional_imaging_models_cannot_activate_legacy_diagnosis(monkeypatch):
+    from types import SimpleNamespace
+    def forbidden(*args, **kwargs):
+        pytest.fail("withheld model invoked")
+    for name in ("ecg_model", "cxr_model", "fusion_model"):
+        monkeypatch.setattr(main, name, SimpleNamespace(predict=forbidden))
+    client = make_client(main.app)
+    image = io.BytesIO()
+    Image.new("L", (28, 28)).save(image, format="PNG")
+    encoded = base64.b64encode(image.getvalue()).decode()
+    for route, payload in (
+        ("/analyze/ecg", {"ecg_signal": [[0.0]*1000 for _ in range(12)]}),
+        ("/analyze/chest-xray", {"image_base64": encoded}),
+        ("/predict/multimodal", {"tabular_data": {}, "image_base64": encoded}),
+        ("/predict/all-conditions", {"image_base64": encoded}),
+    ):
+        response = client.post(route, json=payload)
+        assert response.status_code == 503
+        assert "withheld" in response.json()["detail"]
+
+
 def test_local_review_history_retains_each_decision_and_ignores_caller_identity():
     client = make_client(main.app)
     example = next(item["example"] for item in client.get("/conditions").json() if item["id"] == "heart-disease")

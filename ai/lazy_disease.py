@@ -37,6 +37,8 @@ class LazyDiseaseModel:
 
     def availability(self):
         with self._lock:
+            if self._artifact_check is None:
+                return "unavailable"
             try:
                 self._check()
             except ModelUnavailable:

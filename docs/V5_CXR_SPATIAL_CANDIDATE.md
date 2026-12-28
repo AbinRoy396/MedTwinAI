@@ -1,0 +1,5 @@
+# Pediatric image spatial robustness candidate
+
+The frozen original research CNN changed 17 decisions after 14-pixel downsampling and 15 after left translation, trading missed positives for additional false alarms. Test fixed, modest training-only augmentation to reduce this sensitivity. Initialize from pinned original 25. Use only the existing public development training partition. Compare on the previously exposed 393-image filtered validation split without selecting an epoch or threshold against it.
+
+Two fixed epochs, AdamW learning rate .0001, weight decay .001, batch 64, seed 1110. For each training batch, choose clean or one of the four previously specified spatial perturbations uniformly. Binary cross entropy on the existing labels. Threshold .5. Preserve original artifact and write candidate and aggregate receipt separately. Use deterministic CUDA where supported. Require all original screens and no deterioration of clean sensitivity, specificity or Brier score, plus reduced decision flips for every spatial perturbation before further consideration. No independent scoring or runtime promotion.

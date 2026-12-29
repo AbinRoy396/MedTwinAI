@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 
 from ai.model_registry import get_model_metadata
+from ai.served_contracts import contract, validate_adapter
 
 
 @dataclass
@@ -37,21 +38,28 @@ class BaseDiseaseModel:
         self.imputer = None
         self.scaler = None
         self._load_model()
+        validate_adapter(self.condition_id, self)
+
+    @property
+    def condition_id(self):
+        return {"ckd": "chronic-kidney-disease", "stroke": "stroke-risk"}.get(
+            self.model_name, self.model_name.replace("_", "-"))
+
+    def _artifact(self):
+        row = contract(self.condition_id)
+        path = Path(__file__).resolve().parents[1] / "models" / get_model_metadata(self.condition_id)["artifact"]
+        return load_verified_joblib(path, deployment_digest=row["sha256"])
     
     def _load_model(self):
-        model_path = Path(__file__).resolve().parents[1] / 'models' / f'{self.model_name}_model.joblib'
-        if model_path.exists():
-            data = load_verified_joblib(model_path)
-            self.model = data['model']
-            self.imputer = data.get('imputer')
-            self.scaler = data.get('scaler')
-            if 'feature_names' in data:
-                self.feature_names = data['feature_names']
-            checked_threshold(self.model.classes_, .5)
-            if self.model.n_features_in_ != len(self.feature_names):
-                raise ValueError("Model feature width mismatch.")
-        else:
-            raise FileNotFoundError(f"Model not found: {model_path}")
+        data = self._artifact()
+        self.model = data['model']
+        self.imputer = data.get('imputer')
+        self.scaler = data.get('scaler')
+        if data.get('feature_names') != self.feature_names:
+            raise ValueError("Model feature order mismatch.")
+        if any(getattr(transform, 'n_features_in_', None) != len(self.feature_names)
+               for transform in (self.imputer, self.scaler) if transform is not None):
+            raise ValueError("Model preprocessing width mismatch.")
     
     def _features(self, payload: Dict[str, float]):
         return self._feature_rows([payload])
@@ -72,7 +80,8 @@ class BaseDiseaseModel:
             features = self.imputer.transform(features)
         if self.scaler:
             features = self.scaler.transform(features)
-
+        if features.shape != (len(payloads), len(self.feature_names)) or not np.isfinite(features).all():
+            raise ValueError("Invalid preprocessed feature matrix.")
         return features
 
     def predict(self, payload: Dict[str, float]) -> DiseasePredictionResult:
@@ -126,16 +135,20 @@ class BaseDiseaseModel:
 class PublicTabularModel(BaseDiseaseModel):
     def _load_model(self):
         condition = "chronic-kidney-disease" if self.model_name == "ckd" else self.model_name.replace("_", "-")
-        artifact_name = get_model_metadata(condition)["artifact"]
-        artifact = load_verified_joblib(Path(__file__).resolve().parents[1] / "models" / artifact_name)
+        artifact = self._artifact()
         self.model = artifact["model"]
         self.feature_names = artifact["feature_names"]
         self.reference = artifact["reference"]
         self.threshold = checked_threshold(self.model.classes_, artifact["threshold"])
         if list(self.model.feature_names_in_) != self.feature_names:
             raise ValueError(f"{condition} benchmark metadata does not match the fitted input columns.")
+        if set(self.reference) != set(self.feature_names) or not all(np.isfinite(v) for v in self.reference.values()):
+            raise ValueError("Invalid frozen model reference.")
 
     def _frame(self, rows: List[Dict[str, float]]) -> pd.DataFrame:
+        if any(not isinstance(row, dict) or any(type(row.get(name)) not in (int, float) or
+                not np.isfinite(row[name]) for name in self.feature_names) for row in rows):
+            raise ValueError("Missing or invalid benchmark inputs.")
         frame = pd.DataFrame(rows, columns=self.feature_names)
         if self.model_name == "diabetes":
             zero_as_missing = ["glucose", "blood_pressure", "skin_thickness", "insulin", "bmi"]
@@ -240,8 +253,7 @@ class PneumoniaModel(BaseDiseaseModel):
         super().__init__("pneumonia", ["pixels"])
 
     def _load_model(self):
-        name = get_model_metadata("pneumonia")["artifact"]
-        artifact = load_verified_joblib(Path(__file__).resolve().parents[1] / "models" / name)
+        artifact = self._artifact()
         self.model = artifact["model"]
         self.threshold = checked_threshold(self.model.classes_, artifact["threshold"])
         if self.model.n_features_in_ != 784:
@@ -249,6 +261,9 @@ class PneumoniaModel(BaseDiseaseModel):
 
     @staticmethod
     def _pixels(payload):
+        if not isinstance(payload, dict) or not isinstance(payload.get("pixels"), (list, tuple)) or any(
+                type(value) not in (int, float) for value in payload["pixels"]):
+            raise ValueError("Invalid image input.")
         values = np.asarray(payload["pixels"])
         if values.shape != (784,) or values.dtype.kind not in "iuf" or not np.all((values >= 0) & (values <= 255)):
             raise ValueError("Invalid image input.")

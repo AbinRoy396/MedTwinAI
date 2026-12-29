@@ -5,6 +5,7 @@ from hashlib import sha256
 
 from ai.model_artifacts import MODEL_ROOT, verified_artifact
 from ai.model_registry import get_model_metadata
+from ai.served_contracts import contract, validate_adapter
 
 
 class ModelUnavailable(RuntimeError):
@@ -44,9 +45,19 @@ class LazyDiseaseModel:
     @classmethod
     def approved(cls, factory, condition):
         def check():
+            row = contract(condition)
             path = MODEL_ROOT / get_model_metadata(condition)["artifact"]
-            return sha256(verified_artifact(path).getbuffer()).hexdigest()
-        return cls(factory, artifact_check=check)
+            digest = sha256(verified_artifact(path).getbuffer()).hexdigest()
+            if digest != row["sha256"]:
+                raise ModelUnavailable("Model unavailable.")
+            return digest
+
+        def initialize():
+            adapter = factory()
+            validate_adapter(condition, adapter)
+            return adapter
+
+        return cls(initialize, artifact_check=check)
 
     def _check(self):
         try:

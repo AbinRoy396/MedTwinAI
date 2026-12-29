@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 
 const password = process.env.MEDTWIN_E2E_PASSWORD;
@@ -41,8 +42,36 @@ for (const role of ["clinician-reviewer", "researcher"] as const) {
       }
       await page.getByRole("button", {name:"Compare trend assumptions"}).click();
       await expect(page.getByRole("region", {name:"Journal replay"})).toBeVisible();
+      await page.getByText("Research snapshot provenance",{exact:true}).click();
+      const receipt = page.waitForEvent("download");
+      await page.getByRole("button",{name:"Export research snapshot"}).click();
+      const snapshot = JSON.parse(await readFile(await (await receipt).path(),"utf8"));
+      expect(snapshot.provenance.revision_count).toBe(4);
+      expect(snapshot.provenance.journal_sha256).toMatch(/^[a-f0-9]{64}$/);
+      expect(snapshot.provenance.configuration_sha256).toMatch(/^[a-f0-9]{64}$/);
       await page.getByRole("button", {name:"Evidence inventory"}).click();
       await expect(page.getByRole("region", {name:"Research encounter evidence"})).toContainText("lab: 4 accepted");
+      async function changeLastReading(withdraw: boolean) {
+        await page.getByLabel("Measurement source").fill("Synthetic browser fixture");
+        await page.getByLabel("Reading reference").fill("reading-3");
+        await page.getByLabel("Measurement time (UTC)").fill("2025-01-22T00:00:00");
+        if (withdraw) {
+          await page.getByLabel("Withdraw this reference").check();
+          await page.getByRole("button", {name:"Confirm withdrawal"}).click();
+        } else {
+          await page.getByLabel(/Recorded value/).fill("79");
+          await page.getByRole("button", {name:"Add or correct reading"}).click();
+        }
+      }
+      await changeLastReading(false);
+      await expect(page.getByText("Current revision 5",{exact:true})).toBeVisible();
+      await changeLastReading(true);
+      await expect(page.getByText("Current revision 6",{exact:true})).toBeVisible();
+      await page.getByRole("button",{name:"Evidence inventory"}).click();
+      await expect(page.getByRole("region",{name:"Research encounter evidence"})).toContainText("lab: 3 accepted");
+      await page.getByRole("button",{name:"Revision history"}).click();
+      await page.getByRole("button",{name:"Replay through revision 4",exact:true}).click();
+      await expect(page.getByRole("region",{name:"Journal replay"})).toContainText("Research revision 4");
       const exported = page.waitForEvent("download");
       await page.getByRole("button", {name:"Export twin"}).click();
       expect((await exported).suggestedFilename()).toContain(".json");
@@ -56,7 +85,7 @@ for (const role of ["clinician-reviewer", "researcher"] as const) {
       await page.getByRole("button", {name:"Find saved encounters"}).click();
       await page.getByRole("button", {name:new RegExp(id)}).click();
       await page.getByRole("button", {name:"Review latest readings"}).click();
-      await expect(page.getByText("Current revision 4", {exact:true})).toBeVisible();
+      await expect(page.getByText("Current revision 6", {exact:true})).toBeVisible();
       await expect(page.getByRole("region", {name:"Journal replay"})).toBeVisible();
     } else {
       await expect(page.getByRole("heading", { name: "Longitudinal measurement research" })).toBeVisible();

@@ -224,18 +224,24 @@ class RevisionJournal:
         revision, results = self.snapshot_many(cutoff, [settings], through_revision=through_revision)
         return revision, results[0]
 
-    def snapshot_many(self, cutoff, settings, *, through_revision=None):
+    def snapshot_many(self, cutoff, settings, *, through_revision=None, include_provenance=False):
         from . import postgres_store
         if not isinstance(cutoff, datetime) or cutoff.utcoffset() is None:
             raise ValueError("invalid cutoff")
         if not 1 <= len(settings) <= 6:
             raise ValueError("invalid scenario count")
+        cutoff = cutoff.astimezone(timezone.utc)
         with postgres_store.workspace_transaction(False, self.patient) as conn:
             self._actor(conn, False)
-            rows = self._rows(conn, cutoff.astimezone(timezone.utc), through_revision)
+            entries = self._entries(conn, cutoff, through_revision)
+            rows = [row for row, _ in entries]
             if through_revision is not None and len(rows) != through_revision:
                 raise ValueError("revision unavailable at cutoff")
         results = [replay(self.patient, self.encounter, cutoff, item,
                         authorize=lambda p, e: (p, e) == (self.patient, self.encounter),
                         load=lambda *_: rows) for item in settings]
+        if include_provenance:
+            from .twin_provenance import journal_receipt
+            from .twin_simulation import VERSION
+            return len(rows), results, journal_receipt(self.patient, self.encounter, cutoff, entries, settings, VERSION)
         return len(rows), results

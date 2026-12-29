@@ -96,6 +96,12 @@ def test_runs():
             cutoff = conn.execute(text("SELECT clock_timestamp()")).scalar_one()
         revision, chart = journal().snapshot(cutoff, Settings(indicator="egfr"))
         assert revision == 1 and chart.history[0].value == 90
+        from sqlalchemy.exc import DBAPIError
+        with pytest.raises(DBAPIError, match="Research journal revisions are immutable"):
+            with postgres_store.engine.begin() as conn:
+                conn.execute(text("UPDATE medtwin_twin_revisions SET payload='{}' WHERE patient_id=:p"),
+                             {"p":pid})
+        assert journal().snapshot(cutoff, Settings(indicator="egfr")) == (revision, chart)
         path = f"/digital-twin/{pid}/experimental-"
         encounters = path+"encounters"
         create = {"request_id": str(uuid4())}

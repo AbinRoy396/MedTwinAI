@@ -62,10 +62,19 @@ class ScenarioComparison(BaseModel):
     reason: str | None
 
 
+class SnapshotProvenance(BaseModel):
+    schema_version: str
+    journal_sha256: str
+    configuration_sha256: str
+    revision_count: int
+    scope: str
+
+
 class Snapshot(BaseModel):
     revision: int
     method_version: str
     output: Result
+    provenance: SnapshotProvenance
     comparisons: list[ScenarioComparison] = Field(default_factory=list)
 
 
@@ -239,19 +248,21 @@ def mount_journal(app, actor):
         return {"revision": revision, "research_only": True}
 
     @router.post(BASE + "/{encounter_id}/snapshot")
-    def research_snapshot(patient_id: str, encounter_id: UUID, request: Request, payload: ReplayRequest) -> Snapshot:
+    def research_snapshot(patient_id: str, encounter_id: UUID, request: Request, response: Response,
+                          payload: ReplayRequest) -> Snapshot:
         """Reconstruct observations accepted by the cutoff. The live chart is excluded."""
+        response.headers["Cache-Control"] = "private, no-store"
         try:
             at = _cutoff(payload.cutoff)
             if len(set(payload.multipliers)) != len(payload.multipliers):
                 raise ValueError("duplicate scenarios")
             settings = [payload.settings] + [payload.settings.model_copy(update={"slope_multiplier": m})
                                              for m in payload.multipliers]
-            revision, results = scoped(request, patient_id, encounter_id, at).snapshot_many(
-                at, settings, through_revision=payload.through_revision)
+            revision, results, provenance = scoped(request, patient_id, encounter_id, at).snapshot_many(
+                at, settings, through_revision=payload.through_revision, include_provenance=True)
         except (ValueError, OverflowError):
             raise HTTPException(422, "Cannot reconstruct this snapshot.") from None
-        return Snapshot(revision=revision, output=results[0], method_version=VERSION,
+        return Snapshot(revision=revision, output=results[0], method_version=VERSION, provenance=provenance,
                         comparisons=[ScenarioComparison(multiplier=m, projection=result.alternative,
                                                         difference=result.difference, reason=result.reason)
                                      for m, result in zip(payload.multipliers, results[1:], strict=True)])

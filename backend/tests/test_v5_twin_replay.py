@@ -90,6 +90,10 @@ def test_journal_api_scope_and_atomic_audit(tmp_path, monkeypatch):
         assert result.json()[0]["revision"] == 1
         assert client.get(url, params={"offset":1}).json() == []
         before = client.get(write).json()[0]
+        original_request = {"settings":{"indicator":"egfr"}, "cutoff":before["accepted_at"], "through_revision":1}
+        original_snapshot = client.post(snapshot, json=original_request)
+        assert original_snapshot.status_code == 200
+        assert "no-store" in original_snapshot.headers["cache-control"]
         assert before["reference"] == "r" and before["value"] == 90
         assert not {"patient","encounter","username","request_id"} & before.keys()
         assert client.post(write, json=dict(duplicate, value=80)).status_code == 200
@@ -102,6 +106,10 @@ def test_journal_api_scope_and_atomic_audit(tmp_path, monkeypatch):
         assert client.get(write, params=cutoff).json() == [before]
         assert client.get(url, params=cutoff).json()[0]["revision"] == 1
         assert current()["output"]["history"] == []
+        assert client.post(snapshot, json=original_request).json() == original_snapshot.json()
+        old = original_snapshot.json()["provenance"]
+        assert old["revision_count"] == 1 and len(old["journal_sha256"]) == 64
+        assert current()["provenance"]["journal_sha256"] != old["journal_sha256"]
         evidence = client.get(prefix+"/evidence")
         assert evidence.status_code == 200 and "no-store" in evidence.headers["cache-control"]
         assert evidence.json()["withdrawn"] == 1 and evidence.json()["modalities"]["lab"]["count"] == 0
@@ -113,6 +121,8 @@ def test_journal_api_scope_and_atomic_audit(tmp_path, monkeypatch):
             "cutoff": before["accepted_at"], "through_revision": 1, "multipliers": [.75, 1.25]})
         assert comparisons.status_code == 200
         assert comparisons.json()["revision"] == 1
+        assert comparisons.json()["provenance"]["journal_sha256"] == old["journal_sha256"]
+        assert comparisons.json()["provenance"]["configuration_sha256"] != old["configuration_sha256"]
         assert [r["multiplier"] for r in comparisons.json()["comparisons"]] == [.75, 1.25]
         assert all(r["projection"]["points"] == [] for r in comparisons.json()["comparisons"])
         assert client.post(snapshot, json={"settings": {"indicator": "egfr"},

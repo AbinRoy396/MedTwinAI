@@ -193,6 +193,7 @@ function Comparison({run}:{run:Run}){
 }
 
 type JournalView={revision:number;method_version:string;output:Run["output"];
+  provenance?: {schema_version:string;journal_sha256:string;configuration_sha256:string;revision_count:number;scope:string};
   comparisons?: {multiplier:number;projection:Run["output"]["alternative"];difference:number|null;reason:string|null}[]};
 type JournalEvidence={revision:number;as_of:string;withdrawn:number;superseded:number;
   modalities:Record<string,{count:number;withheld:number;latest:string|null}>;fusion_available:false};
@@ -378,6 +379,17 @@ function ResearchJournal({patientId}:{patientId:string}){
       {view.comparisons?.map(item=><p key={item.multiplier}>Trend multiplier {item.multiplier} · {item.reason||(
         item.difference==null?"Comparison unavailable":`Final change from baseline ${item.difference} ${output.unit}`)}</p>)}
       <p>{output.disclaimer}</p>
+      {view.provenance&&<details>
+        <summary className="cursor-pointer">Research snapshot provenance</summary>
+        <p>Journal SHA-256 {view.provenance.journal_sha256}</p>
+        <p>Configuration SHA-256 {view.provenance.configuration_sha256}</p>
+        <button type="button" className={control} onClick={()=>{
+          const url=URL.createObjectURL(new Blob([JSON.stringify(view,null,2)],{type:"application/json"}));
+          const link=document.createElement("a");
+          link.href=url;link.download="research-journal-snapshot.json";link.click();
+          setTimeout(()=>URL.revokeObjectURL(url),1000);
+        }}>Export research snapshot</button>
+      </details>}
     </section>}
   </details>;
 }

@@ -99,6 +99,10 @@ FILES = {
 }
 
 RECOVERED = {
+    "4.28": "Executed paired full/reduced diabetes development feature configurations on identical grouped outer folds, using fold-local preprocessing and selection, alongside prior missingness and site-transfer studies.",
+    "4.54": "Executed the prespecified reduced-feature ablation with five-fold coefficient rank stability, paired AUROC intervals and held-out development permutation importance. No promotion.",
+    "4.64": "All seven supported adapters reject invalid probability distributions, reversed classes, malformed direct inputs and missing artifacts; legacy ECG, imaging and fusion remain withheld.",
+    "5.37": "Seven fixed runtime adapters now enforce the 28-original availability registry, release manifest, fitted features, class ordering, threshold and digest before load and during cached access.",
     "4.30": "Compared class-weighted sigmoid-calibrated prior-stroke model against grouped natural-prevalence logistic predictions with paired false-alarm and sensitivity results.",
     "4.46": "Selected local-level process variance and robust innovations on separate synthetic tuning profiles; calibrated and tested irregular-history intervals against persistence. Rejected missed coverage.",
     "4.73": "Verified lazy loading, fixed adapter cache invalidation, bounded batch and admission, wait timeout, busy recovery and CPU peak memory under synthetic workload.",
@@ -146,18 +150,18 @@ def build():
         tests = [test]
         followups = {
             "inventory": ("scripts/v5_evidence.py", "backend/tests/test_v5_release_contracts.py", "ai/evaluation/v5/model_registry.json", "d880820"),
-            "registry": ("ai/lazy_disease.py", "backend/tests/test_v5_complete_served_adapters.py", "ai/evaluation/v5/model_registry.json", "33881af"),
-            "safety": ("backend/app/strict_model_route.py", "backend/tests/test_v5_release_contracts.py", "docs/V5_COMPLETION_LOG.md", "cab9526"),
+            "registry": ("ai/served_contracts.py", "backend/tests/test_v5_served_contracts.py", "ai/evaluation/v5/original_artifact_recheck.json", "0d55f62"),
+            "safety": ("ai/lazy_disease.py", "backend/tests/test_v5_served_contracts.py", "docs/V5_COMPLETION_LOG.md", "0d55f62"),
             "api": ("backend/app/twin_journal_api.py", "backend/tests/test_v5_twin_replay.py", "docs/V5_COMPLETION_LOG.md", "8371b48"),
             "updates": ("backend/app/twin_journal_api.py", "backend/tests/test_v5_twin_replay.py", "docs/V5_COMPLETION_LOG.md", "b6c675d"),
             "state": ("backend/app/twin_journal_api.py", "backend/tests/test_v5_twin_replay.py", "docs/V5_COMPLETION_LOG.md", "8371b48"),
             "encoders": ("backend/app/twin_replay.py", "backend/tests/test_v5_twin_replay.py", "docs/V5_COMPLETION_LOG.md", "8371b48"),
             "filter": ("scripts/v5_state_space.py", "backend/tests/test_v5_state_space.py", "ai/evaluation/v5/state_space.json", "b9eb431"),
             "cost": ("scripts/v5_prior_stroke_cost.py", "backend/tests/test_v5_local_research_methods.py", "ai/evaluation/v5/prior_stroke_cost.json", "c0f7860"),
-            "features": ("scripts/v5_site_transfer.py", "scripts/test_v5_site_transfer.py", "ai/evaluation/v5/site_transfer.json", "8130f90"),
+            "features": ("scripts/v5_remaining_research.py", "backend/tests/test_v5_methods.py", "ai/evaluation/v5/feature_ablation_extension.json", "0d55f62"),
             "tabular": ("scripts/v5_grouped_stack.py", "scripts/test_v5_grouped_stack.py", "ai/evaluation/v5/grouped_stack.json", "ee5d878"),
             "ensemble": ("scripts/v5_grouped_stack.py", "scripts/test_v5_grouped_stack.py", "ai/evaluation/v5/grouped_stack.json", "ee5d878"),
-            "forecast": ("scripts/v5_forecast_cqr.py", "backend/tests/test_v5_forecast_cqr.py", "ai/evaluation/v5/forecast_cqr.json", "2ae99dd"),
+            "forecast": ("scripts/v5_remaining_research.py", "backend/tests/test_v5_forecast_cqr.py", "ai/evaluation/v5/remaining_research.json", "e1a6f8b"),
             "cache": ("ai/lazy_disease.py", "backend/tests/test_v5_lazy_models.py", "ai/evaluation/v5/queue_benchmark.json", "eca3074"),
             "throughput": ("scripts/v5_release_batch_benchmark.py", "backend/tests/test_v5_release_batch.py", "ai/evaluation/v5/release_batch_benchmark.json", "89f67c9"),
             "attribution": ("ai/diseases/models.py", "backend/tests/test_v5_complete_served_adapters.py", "ai/evaluation/v5/explanation_registry.json", "c871183"),
@@ -198,7 +202,7 @@ def build():
             state = STATES.get(category, "PARTIAL")
             if done and category != "F":
                 state = ("EXPERIMENT_COMPLETE" if ref in {
-                    "4.29", "4.30", "4.31", "4.32", "4.37", "4.39", "4.45", "4.46", "4.52", "4.55", "4.56", "4.59", "4.61",
+                    "4.28", "4.29", "4.30", "4.31", "4.32", "4.37", "4.39", "4.45", "4.46", "4.52", "4.54", "4.55", "4.56", "4.59", "4.61",
                     "4.71", "4.79", "4.83", "5.35"} else "ENGINEERING_COMPLETE")
             # The negative result closes the trial, not the original coverage target.
             if category == "H" and not done:

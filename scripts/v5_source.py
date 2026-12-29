@@ -52,7 +52,7 @@ def verify(data):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--archive",type=Path,default=Path("D:/MedTwinAI-v5/412.zip"))
+    parser.add_argument("--archive",type=Path,required=True)
     parser.add_argument("--receipt",type=Path,default=Path("ai/evaluation/v5/source412.json"))
     parser.add_argument("--offline",action="store_true")
     args=parser.parse_args()

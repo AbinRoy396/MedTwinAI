@@ -1409,5 +1409,39 @@
       "npm_audit_vulnerabilities": 0,
       "production_build": "passed"
     }
+  },
+  "closure_cycle": {
+    "baseline": "a2935a2",
+    "first_windows_run": {
+      "passed": 987,
+      "failed": 1,
+      "skipped": 121,
+      "seconds": 641.75,
+      "failure": "test_unexpected_estimator_contract[width-artifact_feature_contract_mismatch]",
+      "corrected_focused": {
+        "passed": 48,
+        "seconds": 91.63
+      }
+    },
+    "wsl_linux": {
+      "python": "3.12.16",
+      "postgresql": "16.16",
+      "ocr_binding": "tesserocr 2.8.0",
+      "document_and_ocr": {
+        "passed": 13,
+        "seconds": 95.53
+      },
+      "authenticated_and_replay": {
+        "passed": 46,
+        "seconds": 109.55
+      },
+      "skipped": 0
+    },
+    "historical_inventory_browser": {
+      "passed": 1,
+      "seconds": 45.9
+    },
+    "original_artifacts_verified": 28,
+    "build": "passed"
   }
 }

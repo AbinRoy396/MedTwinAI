@@ -16,7 +16,6 @@ from scripts.v5_study import OUT, fit_selected
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_ARTIFACT = Path("D:/MedTwinAI-v5/development/diabetes.joblib")
 
 
 def default_source():
@@ -68,7 +67,7 @@ def write_candidate(artifact, receipt, raw, encoded):
         raise
 
 
-def run(artifact=DEFAULT_ARTIFACT, receipt=OUT/"candidate.json",
+def run(artifact, receipt=OUT/"candidate.json",
         study=OUT/"diabetes.json", source_path=None):
     artifact, receipt = destination_check(artifact, receipt)
     result=json.loads(study.read_text(encoding="utf8"))
@@ -99,7 +98,7 @@ def run(artifact=DEFAULT_ARTIFACT, receipt=OUT/"candidate.json",
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--artifact",type=Path,default=DEFAULT_ARTIFACT)
+    parser.add_argument("--artifact",type=Path,required=True)
     parser.add_argument("--receipt",type=Path,default=OUT/"candidate.json")
     parser.add_argument("--study",type=Path,default=OUT/"diabetes.json")
     parser.add_argument("--source",type=Path,default=default_source())

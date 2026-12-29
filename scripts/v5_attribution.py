@@ -9,10 +9,9 @@ import numpy as np
 import torch
 from scripts.phase19_imaging import network
 from scripts.replay_pneumonia_benchmark import difference_hash
-from scripts.v5_stress import A, verify, ParallelCNN, DATA, ROOT
+from scripts.v5_stress import A, verify, ParallelCNN, CXR_HASH
 from scripts.v170_stats import summary
 
-CXR_HASH = "e1792d3f03751cb101e99f19a63b3c1941436c988665f47853417b05be250cd8"
 
 
 def integrated(model, x, steps=32):
@@ -135,8 +134,8 @@ def evaluate(parts, device, image):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--ecg-data",type=Path,default=DATA)
-    parser.add_argument("--ecg-models",type=Path,default=ROOT)
+    parser.add_argument("--ecg-data",type=Path,required=True)
+    parser.add_argument("--ecg-models",type=Path,required=True)
     parser.add_argument("--cxr-data",type=Path,required=True)
     parser.add_argument("--cxr-model",type=Path,required=True)
     parser.add_argument("--out",type=Path,required=True)

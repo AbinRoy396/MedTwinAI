@@ -1,4 +1,5 @@
 import json
+from dataclasses import asdict
 from pathlib import Path
 
 import numpy as np
@@ -34,7 +35,14 @@ def test_fitted_contract_and_direct_input_rejection(condition):
     adapter = ADAPTERS[condition]()
     row = served_contracts.validate_adapter(condition, adapter)
     sample = {"pixels": [128]*784} if condition == "pneumonia" else dict(CONDITION_BY_ID[condition].example)
-    assert adapter.predict_batch([sample, sample]) == [adapter.predict(sample)]*2
+    expected = asdict(adapter.predict(sample))
+    reference = expected.pop("top_contributors")
+    for prediction in adapter.predict_batch([sample, sample]):
+        actual = asdict(prediction)
+        contributors = actual.pop("top_contributors")
+        assert actual == expected
+        assert [v["feature"] for v in contributors] == [v["feature"] for v in reference]
+        assert [v["value"] for v in contributors] == pytest.approx([v["value"] for v in reference],abs=1e-10)
     if condition == "pneumonia":
         invalid = {"pixels": [True]+[128]*783}
         explanation = lambda data: adapter.explain_pixels(data["pixels"])

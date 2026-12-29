@@ -184,3 +184,7 @@ Phase | Objective | Historical | Class | Evidence observed | Remaining
 ## Remaining-priority recovery
 
 The machine-readable completion state records 45/150 completed phase records (including two owner exclusions), 86 partial and 19 blocked. The consolidated register contains 20/67 closed items, including one owner exclusion, and 47 open. Local engineering is 10/23 closed, development research 9/11, environment 0/3 and external dependencies 0/29. Phase 4.30 (cost-sensitive development), 4.46 (state-space study) and 4.73 (bounded concurrency) gained scoped completion evidence. Negative findings remain recorded. See the completion state for exact pending IDs and implementation links.
+
+## Local engineering closure cycle from a2935a2
+
+The original 18 pending grouped items (13 A, two development, three C) are recorded in ai/evaluation/v5/closure_checklist.json with their original acceptance text and remaining dependencies. Phases 4.28, 4.54, 4.64 and 5.37 have new scoped completion evidence. This yields 49/150 historical phase records completed including two owner exclusions, 82 partial and 19 blocked. Consolidated 22/67 complete, 45 open; 12 engineering, one development, three environment and 29 external/human. The forecast objective remains open after the negative worst-family study.

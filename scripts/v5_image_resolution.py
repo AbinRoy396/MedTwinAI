@@ -53,8 +53,8 @@ def run(archive,checkpoint):
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser()
-    parser.add_argument("--archive",type=Path,default=Path("D:/MedTwinAI-phase19/data/pneumoniamnist.npz"))
-    parser.add_argument("--checkpoint",type=Path,default=Path(json.loads(Path("ai/evaluation/v170/replay.json").read_text())["25"]["artifact"]))
+    parser.add_argument("--archive",type=Path,required=True)
+    parser.add_argument("--checkpoint",type=Path,required=True)
     parser.add_argument("--out",type=Path,required=True)
     args=parser.parse_args()
     if args.out.exists():

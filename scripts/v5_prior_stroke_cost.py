@@ -76,7 +76,7 @@ def run(root):
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser()
-    parser.add_argument("--source",type=Path,default=Path("D:/MedTwinAI-v15"))
+    parser.add_argument("--source",type=Path,required=True)
     parser.add_argument("--out",type=Path,required=True)
     args=parser.parse_args()
     if args.out.exists():

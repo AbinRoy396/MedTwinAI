@@ -6,15 +6,19 @@
     "BLOCKED": 19
   },
   "after": {
-    "ENGINEERING_COMPLETE": 26,
-    "PARTIAL": 31,
+    "ENGINEERING_COMPLETE": 28,
+    "PARTIAL": 27,
     "EXTERNAL_DATA_REQUIRED": 58,
-    "EXPERIMENT_COMPLETE": 17,
+    "EXPERIMENT_COMPLETE": 19,
     "HUMAN_REVIEW_REQUIRED": 6,
     "ENVIRONMENT_REQUIRED": 10,
     "OWNER_EXCLUDED": 2
   },
   "recovered": [
+    "4.28",
+    "4.54",
+    "4.64",
+    "5.37",
     "4.30",
     "4.46",
     "4.73",
@@ -37,18 +41,18 @@
   "scope_counts": {
     "all": {
       "total": 67,
-      "completed": 20,
-      "open": 47
+      "completed": 22,
+      "open": 45
     },
     "local_engineering": {
       "total": 23,
-      "completed": 10,
-      "open": 13
+      "completed": 11,
+      "open": 12
     },
     "development_research": {
       "total": 11,
-      "completed": 9,
-      "open": 2
+      "completed": 10,
+      "open": 1
     },
     "environment": {
       "total": 3,
@@ -458,13 +462,13 @@
       "status": "PARTIAL",
       "implementation": [
         "scripts/v5_evidence.py",
-        "ai/lazy_disease.py"
+        "ai/served_contracts.py"
       ],
       "tests": [
         "backend/tests/test_v4_research.py",
-        "backend/tests/test_v5_complete_served_adapters.py"
+        "backend/tests/test_v5_served_contracts.py"
       ],
-      "commit": "33881af",
+      "commit": "0d55f62",
       "records": [
         {
           "phase": "4.9",
@@ -474,7 +478,7 @@
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 9",
           "evidence": [
             "ai/evaluation/v33/decisions.json",
-            "ai/evaluation/v5/model_registry.json"
+            "ai/evaluation/v5/original_artifact_recheck.json"
           ],
           "verified": "28 hashes match and previous aggregate checks passed",
           "next_action": "Enforce approved digest and labels at runtime for every loader"
@@ -487,7 +491,7 @@
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 68",
           "evidence": [
             "ai/evaluation/v39/development.json",
-            "ai/evaluation/v5/model_registry.json"
+            "ai/evaluation/v5/original_artifact_recheck.json"
           ],
           "verified": "Line-normalized evidence check and clean offline synthetic run passed",
           "next_action": "Enforce approved digest and labels at runtime for every loader"
@@ -496,18 +500,20 @@
           "phase": "5.37",
           "objective": "Centralized model management",
           "previous": "PARTIAL",
-          "status": "PARTIAL",
+          "status": "ENGINEERING_COMPLETE",
           "acceptance": "enforce full registry at runtime",
           "evidence": [
             "ai/evaluation/v5/model_registry.json",
-            "ai/evaluation/v5/model_registry.json"
+            "ai/evaluation/v5/original_artifact_recheck.json",
+            "docs/V5_DEVELOPMENT_REPLAY.md",
+            "docs/V5_REMAINING_EXTERNAL_REQUIREMENTS.md"
           ],
-          "verified": "Hash and decision checks linked to CI",
-          "next_action": "Enforce approved digest and labels at runtime for every loader"
+          "verified": "Seven fixed runtime adapters now enforce the 28-original availability registry, release manifest, fitted features, class ordering, threshold and digest before load and during cached access.",
+          "next_action": null
         }
       ],
       "dependency": "Engineering verification",
-      "engineering_evidence": "ai/evaluation/v5/model_registry.json",
+      "engineering_evidence": "ai/evaluation/v5/original_artifact_recheck.json",
       "current_scope": "local engineering",
       "next_action": "Enforce approved digest and labels at runtime for every loader"
     },
@@ -1226,48 +1232,51 @@
       ],
       "priority": 2,
       "category": "B",
-      "status": "PARTIAL",
+      "status": "EXPERIMENT_COMPLETE",
       "implementation": [
         "scripts/v5_study.py",
-        "scripts/v5_site_transfer.py"
+        "scripts/v5_remaining_research.py"
       ],
       "tests": [
-        "backend/tests/test_v5_methods.py",
-        "scripts/test_v5_site_transfer.py"
+        "backend/tests/test_v5_methods.py"
       ],
-      "commit": "8130f90",
+      "commit": "0d55f62",
       "records": [
         {
           "phase": "4.28",
           "objective": "FEATURE ENGINEERING AND SELECTION",
           "previous": "PARTIAL",
-          "status": "PARTIAL",
+          "status": "EXPERIMENT_COMPLETE",
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 28",
           "evidence": [
             "ai/evaluation/v36/mortality.json",
-            "ai/evaluation/v5/site_transfer.json"
+            "ai/evaluation/v5/feature_ablation_extension.json",
+            "docs/V5_DEVELOPMENT_REPLAY.md",
+            "docs/V5_REMAINING_EXTERNAL_REQUIREMENTS.md"
           ],
-          "verified": "Grouped logistic comparison only. Delta AUROC .078, no follow-up",
-          "next_action": "Measure ablation and feature stability on identical grouped development splits"
+          "verified": "Executed paired full/reduced diabetes development feature configurations on identical grouped outer folds, using fold-local preprocessing and selection, alongside prior missingness and site-transfer studies.",
+          "next_action": null
         },
         {
           "phase": "4.54",
           "objective": "FEATURE ABLATION",
           "previous": "PARTIAL",
-          "status": "PARTIAL",
+          "status": "EXPERIMENT_COMPLETE",
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 54",
           "evidence": [
             "ai/evaluation/v38/reliability.json",
-            "ai/evaluation/v5/site_transfer.json"
+            "ai/evaluation/v5/feature_ablation_extension.json",
+            "docs/V5_DEVELOPMENT_REPLAY.md",
+            "docs/V5_REMAINING_EXTERNAL_REQUIREMENTS.md"
           ],
-          "verified": "Coverage .867. Six out-of-range profiles. 32 positives withheld",
-          "next_action": "Measure ablation and feature stability on identical grouped development splits"
+          "verified": "Executed the prespecified reduced-feature ablation with five-fold coefficient rank stability, paired AUROC intervals and held-out development permutation importance. No promotion.",
+          "next_action": null
         }
       ],
-      "dependency": "Development evaluation",
-      "engineering_evidence": "ai/evaluation/v5/site_transfer.json",
+      "dependency": null,
+      "engineering_evidence": "ai/evaluation/v5/feature_ablation_extension.json",
       "current_scope": "development research",
-      "next_action": "Measure ablation and feature stability on identical grouped development splits"
+      "next_action": null
     },
     {
       "id": "nested",
@@ -1895,13 +1904,13 @@
       "status": "PARTIAL",
       "implementation": [
         "scripts/v5_twin_learning.py",
-        "scripts/v5_forecast_cqr.py"
+        "scripts/v5_remaining_research.py"
       ],
       "tests": [
         "backend/tests/test_v5_development_review.py",
         "backend/tests/test_v5_forecast_cqr.py"
       ],
-      "commit": "2ae99dd",
+      "commit": "e1a6f8b",
       "records": [
         {
           "phase": "4.45",
@@ -1911,7 +1920,7 @@
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 45",
           "evidence": [
             "ai/evaluation/v37/forecast.json",
-            "ai/evaluation/v5/forecast_cqr.json",
+            "ai/evaluation/v5/remaining_research.json",
             "ai/evaluation/v5/forecast_stress.json"
           ],
           "verified": "Median increment loses at all four horizons. State checks passed",
@@ -1925,7 +1934,7 @@
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 52",
           "evidence": [
             "ai/evaluation/v37/forecast.json",
-            "ai/evaluation/v5/forecast_cqr.json",
+            "ai/evaluation/v5/remaining_research.json",
             "ai/evaluation/v5/forecast_stress.json"
           ],
           "verified": "Median increment loses at all four horizons. State checks passed",
@@ -1939,7 +1948,7 @@
           "acceptance": "beat persistence with calibrated coverage",
           "evidence": [
             "ai/evaluation/v5/experiment_results.json",
-            "ai/evaluation/v5/forecast_cqr.json",
+            "ai/evaluation/v5/remaining_research.json",
             "ai/evaluation/v5/forecast_stress.json",
             "ai/evaluation/v5/twin_recovery.json"
           ],
@@ -1948,7 +1957,7 @@
         }
       ],
       "dependency": "Negative development result",
-      "engineering_evidence": "ai/evaluation/v5/forecast_cqr.json",
+      "engineering_evidence": "ai/evaluation/v5/remaining_research.json",
       "current_scope": "development research",
       "next_action": "Evaluate shift and uncertainty jointly before runtime promotion"
     },
@@ -2548,29 +2557,31 @@
       ],
       "priority": 1,
       "category": "A",
-      "status": "PARTIAL",
+      "status": "ENGINEERING_COMPLETE",
       "implementation": [
         "backend/app/research_routes.py",
-        "backend/app/strict_model_route.py"
+        "ai/lazy_disease.py"
       ],
       "tests": [
-        "backend/tests/test_v5_release_contracts.py",
+        "backend/tests/test_v5_served_contracts.py",
         "backend/tests/test_v5_service.py"
       ],
-      "commit": "cab9526",
+      "commit": "0d55f62",
       "records": [
         {
           "phase": "4.64",
           "objective": "AI SAFETY AND FAIL-CLOSED INFERENCE",
           "previous": "PARTIAL",
-          "status": "PARTIAL",
+          "status": "ENGINEERING_COMPLETE",
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 64",
           "evidence": [
             "docs/V4_TEST_RESULTS.md",
-            "docs/V5_COMPLETION_LOG.md"
+            "docs/V5_COMPLETION_LOG.md",
+            "docs/V5_DEVELOPMENT_REPLAY.md",
+            "docs/V5_REMAINING_EXTERNAL_REQUIREMENTS.md"
           ],
-          "verified": "59 passed, 1 skipped. Optional 13 passed. Six browser passes",
-          "next_action": "Exercise malformed outputs and unsupported combinations across adapters"
+          "verified": "All seven supported adapters reject invalid probability distributions, reversed classes, malformed direct inputs and missing artifacts; legacy ECG, imaging and fusion remain withheld.",
+          "next_action": null
         },
         {
           "phase": "5.45",
@@ -2588,10 +2599,10 @@
           "next_action": null
         }
       ],
-      "dependency": "Engineering verification",
+      "dependency": null,
       "engineering_evidence": "docs/V5_COMPLETION_LOG.md",
       "current_scope": "local engineering",
-      "next_action": "Exercise malformed outputs and unsupported combinations across adapters"
+      "next_action": null
     },
     {
       "id": "tracking",

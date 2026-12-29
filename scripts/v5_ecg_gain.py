@@ -7,7 +7,7 @@ from time import perf_counter
 
 import numpy as np
 import torch
-from scripts.v32_ecg import DATA, ROOT, ParallelCNN
+from scripts.v32_ecg import ParallelCNN
 from scripts.v170_stats import summary
 
 FACTORS = (.5, .8, 1.2, 1.5, 2.)
@@ -76,8 +76,8 @@ def run(data_path, model_root):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--data", type=Path, default=DATA)
-    parser.add_argument("--models", type=Path, default=ROOT)
+    parser.add_argument("--data", type=Path, required=True)
+    parser.add_argument("--models", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     if args.out.exists():

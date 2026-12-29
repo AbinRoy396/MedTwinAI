@@ -1,4 +1,6 @@
 """Engineering forecasts and exposed temporal policy comparison. Never clinical."""
+import argparse
+from hashlib import file_digest
 from pathlib import Path
 import numpy as np
 from scripts.v31_temporal import alerts
@@ -50,8 +52,10 @@ def vote(scores):
     return np.median(np.lib.stride_tricks.sliding_window_view(np.pad(scores,(2,0)),3),axis=1)
 
 
-def temporal():
-    with np.load(Path("D:/MedTwinAI-v170/gru.npz")) as d:
+def temporal(source):
+    with source.open("rb") as stream:
+        digest=file_digest(stream,"sha256").hexdigest()
+    with np.load(source) as d:
         y,p,lens=d["val_truth"].ravel(),d["val_scores"].ravel(),d["val_lengths"]
     if sum(lens)!=len(y) or len(p)!=len(y) or min(lens)<1:
         raise ValueError("sequence")
@@ -67,11 +71,14 @@ def temporal():
         rows.append([a,b,t is not None,u is not None,t is not None and (u is None or u>t)])
         start+=n
     counts=np.array(rows).sum(0)
-    save("sepsis",dict(stays=len(lens),hours=len(y),false_alerts=counts[:2],detected=counts[2:4],
+    save("sepsis",dict(source_sha256=digest,stays=len(lens),hours=len(y),false_alerts=counts[:2],detected=counts[2:4],
             delayed_or_lost=counts[4],false_per_day=counts[:2]*24/len(y),
             hourly=report(y,np.concatenate(scores),np.repeat(np.arange(len(lens)),lens),.094)))
 
 
 if __name__=="__main__":
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--gru",type=Path,required=True)
+    args=parser.parse_args()
     forecast()
-    temporal()
+    temporal(args.gru)

@@ -102,10 +102,11 @@ class LazyDiseaseModel:
             return self._instance
 
     def __getattr__(self, name):
-        if name != "feature_names":
+        if name not in {"feature_names", "reference"}:
             raise AttributeError(name)
         with self._access():
-            return list(self._get().feature_names)
+            value = getattr(self._get(), name)
+            return list(value) if name == "feature_names" else dict(value)
 
     def predict(self, payload):
         with self._access():

@@ -29,7 +29,9 @@ export MEDTWIN_DOCUMENT_TEST_DATABASE_URL="$DATABASE_URL"
 export MEDTWIN_LOCAL_DEVELOPMENT=1 MEDTWIN_AUTH=0 MEDTWIN_STORAGE=postgres
 export MEDTWIN_STATE_FILE="$work/state.json" PYTHONPATH="$root/backend:$root"
 export MEDTWIN_DOCUMENT_LINUX_DEPLOYMENT_TEST=1 MEDTWIN_REAL_OCR_TEST=1
-"$python" -m pytest backend/tests/test_document_deployment.py backend/tests/test_phase19_ocr_live.py backend/tests/test_document_postgres.py -q -rs -p no:cacheprovider
+if [[ ${1:-} != --auth-only ]]; then
+    "$python" -m pytest backend/tests/test_document_deployment.py backend/tests/test_phase19_ocr_live.py backend/tests/test_document_postgres.py -q -rs -p no:cacheprovider
+fi
 export MEDTWIN_AUTH=1
 "$python" -m app.migrate
 "$python" -m pytest backend/tests/test_workspace.py backend/tests/test_v11_grants.py backend/tests/test_twin_simulation.py backend/tests/test_v5_twin_replay.py -q -rs -p no:cacheprovider

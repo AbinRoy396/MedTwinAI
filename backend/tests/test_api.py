@@ -13,6 +13,24 @@ def test_health_endpoint():
     assert response.json()["status"] == "ok"
 
 
+def test_saved_reference_explanation_uses_exact_record_and_image_digest():
+    example=next(item["example"] for item in client.get("/conditions").json() if item["id"]=="heart-disease")
+    saved=client.post("/predict/heart-disease",json=example).json()
+    path=f"/predictions/{saved['prediction_id']}/explanation"
+    result=client.post(path,json={})
+    assert result.status_code==200 and result.headers["cache-control"]=="private, no-store"
+    direct=client.post("/explain",json={"model_type":"tabular","instance_data":saved["inputs_used"],"method":"reference"})
+    assert result.json()==direct.json()
+    assert client.post(path,json={"instance_data":{"age":1}}).status_code==422
+    assert client.post(path,content='{"image":null,"image":null}',headers={"Content-Type":"application/json"}).status_code==422
+    pixels=[128]*784
+    saved=client.post("/predict/pneumonia",json={"pixels":pixels}).json()
+    path=f"/predictions/{saved['prediction_id']}/explanation"
+    assert client.post(path,json={}).status_code==422
+    assert client.post(path,json={"image":{"pixels":[127]+pixels[1:]}}).status_code==422
+    assert client.post(path,json={"image":{"pixels":pixels}}).json()["research_only"] is True
+
+
 def test_predict_heart_disease_endpoint_returns_explanation():
     # Use exact model features for heart disease (UCI Cleveland)
     payload = {

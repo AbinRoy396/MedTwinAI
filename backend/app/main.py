@@ -266,6 +266,11 @@ class ExplainabilityInput(BaseModel):
     background_data: List[List[float]] | None = Field(default=None, description="Background data for SHAP/LIME")
 
 
+class SavedExplanationInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    image: PneumoniaFeatures | None = None
+
+
 class Contributor(BaseModel):
     feature: str
     value: float
@@ -2485,6 +2490,37 @@ def explain_prediction(payload: ExplainabilityInput):
                      "requested_method": payload.method,
                      "background": "frozen training reference", "clinical_validation": "unestablished"},
     }
+
+
+@app.post("/predictions/{prediction_id}/explanation", tags=["explainable AI"])
+def explain_saved_prediction(prediction_id: str, payload: SavedExplanationInput, request: Request):
+    """Explain an authorized saved benchmark input. Images must match their saved digest."""
+    prediction = _hydrate_prediction(prediction_id)
+    if prediction is None:
+        raise HTTPException(404, "Prediction not found.")
+    condition = prediction.condition.id
+    if (prediction.model_status != "candidate_unvalidated" or condition not in {
+            "heart-disease", "diabetes", "chronic-kidney-disease", "liver-disease", "pneumonia"}
+            or prediction.model_version != get_model_metadata(condition)["version"]):
+        raise HTTPException(409, "Saved prediction explanation unavailable.")
+    if workspace.AUTH_ENABLED:
+        if prediction.patient_id is None:
+            raise HTTPException(403, "Patient-scoped prediction required.")
+        workspace.recheck_patient_access(request, prediction.patient_id)
+    if condition == "pneumonia":
+        if (payload.image is None or prediction.image_input is None or
+                sha256(bytes(payload.image.pixels)).hexdigest() != prediction.image_input.pixel_sha256):
+            raise HTTPException(422, "Image must match the saved prediction input.")
+        result = explain_prediction(ExplainabilityInput(model_type="pneumonia_benchmark",
+                                    instance_data=payload.image.model_dump(),method="reference"))
+    else:
+        if payload.image is not None or prediction.inputs_used is None:
+            raise HTTPException(422, "Saved tabular input is required.")
+        result = explain_prediction(ExplainabilityInput(model_type="tabular",
+                                    instance_data=prediction.inputs_used,method="reference"))
+    if workspace.AUTH_ENABLED:
+        workspace.recheck_patient_access(request, prediction.patient_id)
+    return JSONResponse(content=jsonable_encoder(result),headers={"Cache-Control":"private, no-store"})
 
 
 @app.get("/imaging/conditions", tags=["medical imaging"])

@@ -8,6 +8,7 @@ STRICT_PATHS = frozenset({
     "/predict/heart-disease", "/predict/diabetes", "/predict/chronic-kidney-disease",
     "/predict/liver-disease", "/predict/pneumonia", "/predict/stroke-risk",
     "/predict/sepsis", "/predict/disease-drug-safety", "/explain",
+    "/predictions/{prediction_id}/explanation",
 })
 
 

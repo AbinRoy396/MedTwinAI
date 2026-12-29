@@ -117,6 +117,7 @@ CLINICIAN_ROUTES = {
     ("POST", "/predict/liver-disease"),
     ("POST", "/predict/pneumonia"),
     ("POST", "/predictions/{prediction_id}/clinician-review"),
+    ("POST", "/predictions/{prediction_id}/explanation"),
 }
 
 

@@ -169,6 +169,17 @@ def test_synthetic_workspace_roles_consent_and_audit(monkeypatch):
     assert clinician.post("/predict/heart-disease", json={**example, "patient_id": other}).status_code == 403
     prediction = clinician.post("/predict/heart-disease", json={**example, "patient_id": assigned})
     assert prediction.status_code == 200, prediction.text
+    explain_path=f"/predictions/{prediction.json()['prediction_id']}/explanation"
+    response=clinician.post(explain_path,json={})
+    assert response.status_code==200 and response.headers["cache-control"]=="private, no-store"
+    assert unauthorized.post(explain_path,json={}).status_code==401
+    assert researcher.post(explain_path,json={}).status_code==403
+    other_prediction=admin.post("/predict/heart-disease",json={**example,"patient_id":other}).json()
+    assert clinician.post(f"/predictions/{other_prediction['prediction_id']}/explanation",json={}).status_code==403
+    assignment=f"/auth/patients/{assigned}/assignments"
+    assert admin.put(assignment,json={"username":usernames["clinician_reviewer"],"allowed":False}).status_code==200
+    assert clinician.post(explain_path,json={}).status_code==403
+    assert admin.put(assignment,json={"username":usernames["clinician_reviewer"],"allowed":True}).status_code==200
     review_path = f"/predictions/{prediction.json()['prediction_id']}/clinician-review"
     headers = {"Idempotency-Key": str(uuid4())}
     original_insert = workspace._insert_audit
@@ -218,6 +229,7 @@ def test_synthetic_workspace_roles_consent_and_audit(monkeypatch):
     assert (usernames["administrator"], "POST /ehr/import", assigned, 200) in events
     assert (usernames["clinician_reviewer"], "GET /digital-twin/{patient_id}", other, 403) in events
     assert (usernames["clinician_reviewer"], "POST /predictions/{prediction_id}/clinician-review", assigned, 200) in events
+    assert (usernames["clinician_reviewer"], "POST /predictions/{prediction_id}/explanation", assigned, 200) in events
     assert (usernames["clinician_reviewer"], "GET /digital-twin/{patient_id}/medication-summary/export", assigned, 200) in events
     assert [tuple(row[:3]) for row in revisions] == [
         (usernames["clinician_reviewer"], "accepted", None),

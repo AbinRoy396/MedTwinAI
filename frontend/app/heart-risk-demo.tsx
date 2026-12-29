@@ -257,10 +257,9 @@ function PredictionDemo({
     setError("");
     setExplanation(undefined);
     try {
-      const response = await apiFetch(`${apiUrl}/explain`, {
+      const response = await apiFetch(`${apiUrl}/predictions/${encodeURIComponent(item.prediction_id)}/explanation`, {
         method: "POST", headers: {"Content-Type":"application/json"},
-        body: JSON.stringify({model_type: imageDemo ? "pneumonia_benchmark" : "tabular",
-          instance_data: explainInput.data, method:"reference"}),
+        body: JSON.stringify(imageDemo ? {image:explainInput.data} : {}),
       });
       if (!response.ok) throw new Error("Explanation unavailable");
       const result: ReferenceExplanation = await response.json();

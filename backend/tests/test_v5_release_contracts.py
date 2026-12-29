@@ -1,9 +1,8 @@
 """Reject ambiguous values and fitted output metadata in release adapters."""
-from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from ai.diseases.models import PublicTabularModel, PneumoniaModel
+from ai.diseases.models import PneumoniaModel
 from ai.research_binary_contract import binary_score, checked_threshold
 
 
@@ -24,14 +23,16 @@ def test_invalid_fitted_contract(labels, threshold):
         checked_threshold(labels, threshold)
 
 
-def test_public_adapter_refuses_invalid_output_before_explanation():
-    m = object.__new__(PublicTabularModel)
-    m.model_name = "fixture"
-    m.feature_names = ["x"]
-    m.threshold = .5
-    m.model = SimpleNamespace(classes_=[0, 1], predict_proba=lambda _: [[.1, .1]])
+def test_public_adapter_refuses_invalid_output_before_explanation(monkeypatch):
+    from ai.diseases.models import HeartDiseaseModel
+    from app.main import CONDITION_BY_ID
+
+    m = HeartDiseaseModel()
+    estimator = m.model[-1]
+    monkeypatch.setattr(estimator, "predict_proba", lambda _: [[.1, .1]])
+    monkeypatch.setattr(estimator, "decision_function", lambda _: pytest.fail("Explanation ran after invalid scores"))
     with pytest.raises(ValueError, match="invalid_model_output"):
-        m.predict({"x": 1.})
+        m.predict(CONDITION_BY_ID["heart-disease"].example)
 
 
 @pytest.mark.parametrize("pixels", [[256]*784, [np.nan]*784, ["128"]*784, [128]*783])

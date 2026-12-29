@@ -25,6 +25,7 @@ for (const role of ["clinician-reviewer", "researcher"] as const) {
       await expect(demo.getByRole("status")).toHaveText("Demo review: Pending");
       await demo.getByRole("button", { name: "Save demo review" }).click();
       await expect(demo.getByRole("status")).toHaveText("Demo review: Accepted");
+      await page.getByRole("button",{name:"Review trends",exact:true}).click();
       await page.getByText("Research measurement journal", {exact:true}).click();
       await page.getByRole("button", {name:"Create research encounter"}).click();
       await expect(page.getByLabel("Research encounter ID")).toHaveValue(/^[a-f0-9-]{36}$/);
@@ -50,6 +51,7 @@ for (const role of ["clinician-reviewer", "researcher"] as const) {
       await page.getByLabel("Password").fill(password!);
       await page.getByRole("button", {name:"Sign in"}).click();
       await patient.click();
+      await page.getByRole("button",{name:"Review trends",exact:true}).click();
       await page.getByText("Research measurement journal", {exact:true}).click();
       await page.getByRole("button", {name:"Find saved encounters"}).click();
       await page.getByRole("button", {name:new RegExp(id)}).click();

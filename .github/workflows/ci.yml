@@ -128,7 +128,7 @@ jobs:
           printf '%s\n' "$password" | docker compose exec -T backend python -c 'from app.workspace import create_account; import sys; password=sys.stdin.readline().strip(); [(create_account("fixture-"+name, role, password)) for name,role in [("administrator","administrator"),("clinician-reviewer","clinician_reviewer"),("researcher","researcher")]]'
           printf '%s\n' "$password" | docker compose exec -T backend python -m scripts.seed_academic_demo --password-stdin
           cd frontend
-          MEDTWIN_E2E_PASSWORD="$password" npx playwright test authenticated.spec.ts
+          MEDTWIN_RESTART_COMPOSE=1 MEDTWIN_E2E_PASSWORD="$password" npx playwright test authenticated.spec.ts
       - uses: actions/upload-artifact@v4
         with:
           name: backend-coverage

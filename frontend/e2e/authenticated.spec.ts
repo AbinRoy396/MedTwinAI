@@ -1,4 +1,6 @@
 import { readFile } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
+import { resolve } from "node:path";
 import { expect, test } from "@playwright/test";
 
 const password = process.env.MEDTWIN_E2E_PASSWORD;
@@ -76,6 +78,11 @@ for (const role of ["clinician-reviewer", "researcher"] as const) {
       await page.getByRole("button", {name:"Export twin"}).click();
       expect((await exported).suggestedFilename()).toContain(".json");
       await page.getByRole("button", {name:/Sign out/}).click();
+      if (process.env.MEDTWIN_RESTART_COMPOSE==="1") {
+        execFileSync("docker",["compose","up","-d","--force-recreate","--wait","--no-deps","backend"],{
+          cwd: resolve(process.cwd(),".."), timeout:60_000, stdio:"pipe",
+        });
+      }
       await page.getByLabel("Username").fill(`fixture-${role}`);
       await page.getByLabel("Password").fill(password!);
       await page.getByRole("button", {name:"Sign in"}).click();
@@ -87,6 +94,11 @@ for (const role of ["clinician-reviewer", "researcher"] as const) {
       await page.getByRole("button", {name:"Review latest readings"}).click();
       await expect(page.getByText("Current revision 6", {exact:true})).toBeVisible();
       await expect(page.getByRole("region", {name:"Journal replay"})).toBeVisible();
+      await page.getByRole("button",{name:"Revision history"}).click();
+      await page.getByRole("button",{name:"Replay through revision 4",exact:true}).click();
+      await expect(page.getByRole("region",{name:"Journal replay"})).toContainText("Research revision 4");
+      await page.getByText("Research snapshot provenance",{exact:true}).click();
+      await expect(page.getByText(`Journal SHA-256 ${snapshot.provenance.journal_sha256}`,{exact:true})).toBeVisible();
     } else {
       await expect(page.getByRole("heading", { name: "Longitudinal measurement research" })).toBeVisible();
       await page.getByLabel("Consented research record").selectOption({ index: 1 });

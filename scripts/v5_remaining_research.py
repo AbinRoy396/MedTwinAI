@@ -3,6 +3,7 @@ import argparse
 from hashlib import sha256
 import json
 from pathlib import Path
+from time import perf_counter
 
 import numpy as np
 import pandas as pd
@@ -65,23 +66,35 @@ def ablation(source):
                 methods=results, paired=contrast(y,predictions["all"],predictions["ablation"],groups))
 
 
-def forecast():
-    train, tune, cal, test = (panel(1501,100,FAMILIES), panel(1502,100,FAMILIES),
-                              panel(1503,150,FAMILIES), panel(1504,300,FAMILIES+("late_jump",)))
+def forecast(*, horizon_specific=False):
+    seed = 1601 if horizon_specific else 1501
+    train, tune, cal, test = (panel(seed,100,FAMILIES), panel(seed+1,100,FAMILIES),
+                              panel(seed+2,150,FAMILIES), panel(seed+3,300,FAMILIES+("late_jump",)))
     targets = lambda rows: np.array([r[2] for r in rows])
     last = lambda rows: np.repeat(np.array([r[1][-1] for r in rows])[:,None], len(DAYS), axis=1)
+    started=perf_counter()
     floor=max(.01,float(np.median([noise(y) for _,y,_,_ in train])))
     _,q,robust=min((float(abs(filter_panel(tune,q,floor,robust)[0]-targets(tune)).mean()),q,robust)
                    for q in (.005,.05,.2) for robust in (False,True))
     pc,sc=filter_panel(cal,q,floor,robust)
+    training_seconds=perf_counter()-started
+    started=perf_counter()
     pt,st=filter_panel(test,q,floor,robust)
+    filter_seconds=perf_counter()-started
     yc,yt=targets(cal),targets(test)
     labels=np.array([r[3] for r in cal]); tags=np.array([r[3] for r in test])
-    score=np.max(abs(pc-yc)/sc,axis=1)
-    radius=max(float(interval(score[labels==g,None])[0]) for g in FAMILIES)
+    score=abs(pc-yc)/sc
+    if horizon_specific:
+        radius=np.max([interval(score[labels==g]) for g in FAMILIES],axis=0)
+    else:
+        simultaneous=np.max(score,axis=1)
+        radius=max(float(interval(simultaneous[labels==g,None])[0]) for g in FAMILIES)
+    started=perf_counter()
     base=last(test); base_width=np.broadcast_to(interval(last(cal)-yc),base.shape)
+    persistence_seconds=perf_counter()-started
+    candidate="worst_family_horizon" if horizon_specific else "worst_family_simultaneous"
     methods={}
-    for name,p,w in (("persistence",base,base_width),("worst_family_simultaneous",pt,radius*st)):
+    for name,p,w in (("persistence",base,base_width),(candidate,pt,radius*st)):
         methods[name]={}
         for tag in ("all",*FAMILIES,"late_jump"):
             mask=np.ones(len(test),bool) if tag=="all" else tags==tag
@@ -92,26 +105,36 @@ def forecast():
                 ci=binomtest(int((abs(y-pred)<=width).sum()),len(y)).proportion_ci(method="wilson")
                 r["coverage_ci95"]=[ci.low,ci.high]
                 methods[name][tag][str(h)]=r
-    a,b=methods["worst_family_simultaneous"],methods["persistence"]
+    a,b=methods[candidate],methods["persistence"]
     screens=dict(all_family_coverage=all(a[g][str(h)]["coverage"]>=.9 for g in (*FAMILIES,"late_jump") for h in DAYS),
                  lower_mae=all(a["all"][str(h)]["mae"]<b["all"][str(h)]["mae"] for h in DAYS),
                  lower_interval_score=all(a["all"][str(h)]["interval_score"]<b["all"][str(h)]["interval_score"] for h in DAYS),
                  width_no_worse=all(a["all"][str(h)]["width"]<=b["all"][str(h)]["width"] for h in DAYS))
-    return dict(synthetic=True,promoted=False,train=len(train),tune=len(tune),calibration=len(cal),evaluation=len(test),
+    result=dict(synthetic=True,promoted=False,train=len(train),tune=len(tune),calibration=len(cal),evaluation=len(test),
                 selected=dict(q=q,robust=robust,floor=floor,radius=radius),screens=screens,methods=methods)
+    if horizon_specific:
+        result.update(seeds=list(range(seed,seed+4)), timings_seconds={
+            "filter_training_tuning_calibration":training_seconds,"filter_evaluation":filter_seconds,
+            "persistence_calibration_and_evaluation":persistence_seconds})
+    return result
 
 
 if __name__ == "__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out",type=Path,required=True)
     parser.add_argument("--source",type=Path,default=default_source())
-    parser.add_argument("--ablation-only",action="store_true")
+    mode=parser.add_mutually_exclusive_group()
+    mode.add_argument("--ablation-only",action="store_true")
+    mode.add_argument("--horizon-forecast-only",action="store_true")
     args=parser.parse_args()
     if args.out.exists():
         raise FileExistsError(args.out)
     with threadpool_limits(1):
-        result=dict(ablation=ablation(args.source))
-        if not args.ablation_only:
-            result["forecast"]=forecast()
+        if args.horizon_forecast_only:
+            result=dict(forecast=forecast(horizon_specific=True))
+        else:
+            result=dict(ablation=ablation(args.source))
+            if not args.ablation_only:
+                result["forecast"]=forecast()
     with args.out.open("x",encoding="utf-8") as f:
         json.dump(result,f,indent=2,allow_nan=False,default=lambda value:value.tolist())

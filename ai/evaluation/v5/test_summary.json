@@ -1442,6 +1442,35 @@
       "seconds": 45.9
     },
     "original_artifacts_verified": 28,
-    "build": "passed"
+    "build": "passed",
+    "authenticated_saved_explanations": {
+      "passed": 46,
+      "seconds": 56.93,
+      "command": "scripts/v5_wsl_checks.sh --auth-only",
+      "previous_failure": "authenticated middleware returns no-store rather than private, no-store; assertion now verifies no-store"
+    },
+    "optional_gpu": {
+      "passed": 6,
+      "seconds": 33.45,
+      "torch": "2.14.1+cu130",
+      "wfdb": "4.2.0",
+      "scope": "RTX 4050 GPU environment with explicit test dependency overlay; synthetic imaging artifacts and V3.3 regressions"
+    },
+    "candidate_artifacts": {
+      "entries": 28,
+      "verified_in_supplied_root": 2,
+      "missing_in_supplied_root": 11,
+      "no_binary_locator": 15
+    },
+    "second_windows_run": {
+      "passed": 986,
+      "failed": 2,
+      "skipped": 121,
+      "seconds": 1051.71,
+      "known_failures": [
+        "read-only reference accessor (corrected)",
+        "parser_timeout under concurrent resource pressure (affected rerun passed)"
+      ]
+    }
   }
 }

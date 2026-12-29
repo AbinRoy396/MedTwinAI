@@ -20,7 +20,7 @@ inventory | 4.2 | A | Trace each binary to feature and class contracts
 capacity | 4.4, 4.6, 4.7, 4.10, 4.11, 5.17, 5.19 | D | Obtain custodian verification of patient exclusions and at least 139 compatible pneumonia positives before freeze
 radiographs | 4.5, 5.18 | D | Compare authorized CR and DX acquisitions against frozen quality rules
 candidates | 4.8 | A | Link every legacy candidate to its archived transform and threshold
-registry | 4.9, 4.68 | A | Enforce approved digest and labels at runtime for every loader
+registry | 4.68 | A | Enforce approved digest and labels at runtime for every loader
 contracts | 4.12, 5.4 | D | Recover authoritative missing preprocessing and label contracts from original trainers
 consistency | 4.13, 4.85, 4.90 | A | Cross-check all historical decisions against source definitions and resolve differences
 sources | 4.14, 4.15, 4.18, 5.8, 5.53 | D | Register a permitted source with equivalent features, codes, units and subject exclusions
@@ -50,7 +50,7 @@ shift | 4.60, 5.34 | D | Obtain a site-shift challenge set with separate referen
 subgroups | 4.62 | D | Obtain sufficient subgroup counts and verified outcomes for uncertainty bounds
 monitoring | 4.63, 5.36 | D | Verify drift alarm timing prospectively on representative windows
 tracking | 4.67, 5.40, 5.59 | A | Replace machine-specific private paths and verify relocatable replay
-linux | 4.69, 5.2, 5.46, 5.47 | C | Reproduce optional Linux OCR, isolated workers and artifact-driven checks in a disposable environment
+linux | 4.69, 5.46, 5.47 | C | Reproduce optional Linux OCR, isolated workers and artifact-driven checks in a disposable environment
 hardware | 4.70, 5.39 | C | Benchmark sustained mixed precision and memory pressure on a second GPU
 api | 4.74, 5.5, 5.38, 5.41 | A | Extend worker exhaustion and scope rejection checks to remaining workspace routes
 workspace | 4.77, 5.42, 5.49, 5.57 | C | Reproduce clean Windows Docker Desktop startup and migration with disposable volumes

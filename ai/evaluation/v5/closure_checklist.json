@@ -22,10 +22,12 @@
         "backend/tests/test_v4_research.py",
         "backend/tests/test_v5_release_contracts.py"
       ],
-      "work_performed": "28/28 pin and byte verification, portable roots",
+      "work_performed": "28/28 pin and byte verification, portable roots Separate index of 28 historical candidate evidence entries, none served. Two V5 binaries verified; 11 legacy binaries absent in supplied root and 15 records lack binary locators.",
       "evidence": [
         "ai/evaluation/v5/original_artifact_recheck.json",
-        "scripts/v5_artifact_audit.py"
+        "scripts/v5_artifact_audit.py",
+        "ai/evaluation/v5/candidate_registry.json",
+        "ai/evaluation/v5/candidate_artifact_recheck.json"
       ],
       "current_source": [
         "scripts/v5_evidence.py",
@@ -57,9 +59,11 @@
       "required_tests": [
         "backend/tests/test_v4_research.py"
       ],
-      "work_performed": "Artifact verification infrastructure available; new candidates remain separate",
+      "work_performed": "Artifact verification infrastructure available; new candidates remain separate Separate index of 28 historical candidate evidence entries, none served. Two V5 binaries verified; 11 legacy binaries absent in supplied root and 15 records lack binary locators.",
       "evidence": [
-        "ai/evaluation/v5/remaining_research.json"
+        "ai/evaluation/v5/remaining_research.json",
+        "ai/evaluation/v5/candidate_registry.json",
+        "ai/evaluation/v5/candidate_artifact_recheck.json"
       ],
       "current_source": [
         "scripts/v5_evidence.py"
@@ -79,7 +83,7 @@
           "previous": "PARTIAL",
           "objective": "VERSIONED MODEL REGISTRY",
           "original_acceptance": "Implement or extend a centralized registry containing:\n\n- Model ID.\n- Model version.\n- Endpoint.\n- Algorithm.\n- Artifact location.\n- Artifact checksum.\n- Training provenance.\n- Feature schema.\n- Preprocessing.\n- Threshold.\n- Calibration.\n- Performance evidence.\n- Scientific limitations.\n- Application availability.\n\nMaintain separate registry categories for:\n\n- Originals.\n- Corrected adapters.\n- Experimental candidates.\n- Rejected candidates.\n- Frozen candidates.\n- Independently evaluated candidates.\n- Accepted research replacements.",
-          "current": "PARTIAL"
+          "current": "ENGINEERING_COMPLETE"
         },
         {
           "id": "4.68",
@@ -105,10 +109,12 @@
         "backend/tests/test_v4_research.py",
         "backend/tests/test_v5_complete_served_adapters.py"
       ],
-      "work_performed": "Runtime integrity and fitted contract checks on initial and cached access; 48 readiness/contract/lazy tests passed after correcting compatibility error classification; further browser compatibility correction in progress.",
+      "work_performed": "Runtime integrity and fitted contract checks on initial and cached access; 48 readiness/contract/lazy tests passed after correcting compatibility error classification; further browser compatibility correction in progress. Separate index of 28 historical candidate evidence entries, none served. Two V5 binaries verified; 11 legacy binaries absent in supplied root and 15 records lack binary locators.",
       "evidence": [
         "ai/served_contracts.py",
-        "backend/tests/test_v5_served_contracts.py"
+        "backend/tests/test_v5_served_contracts.py",
+        "ai/evaluation/v5/candidate_registry.json",
+        "ai/evaluation/v5/candidate_artifact_recheck.json"
       ],
       "current_source": [
         "scripts/v5_evidence.py",
@@ -154,10 +160,12 @@
       "required_tests": [
         "backend/tests/test_v4_research.py"
       ],
-      "work_performed": "Cross-checked all 28 inventory pins against original expected hashes and existing evidence compilation",
+      "work_performed": "Cross-checked all 28 inventory pins against original expected hashes and existing evidence compilation Separate index of 28 historical candidate evidence entries, none served. Two V5 binaries verified; 11 legacy binaries absent in supplied root and 15 records lack binary locators.",
       "evidence": [
         "scripts/v5_evidence.py",
-        "ai/evaluation/v5/original_artifact_recheck.json"
+        "ai/evaluation/v5/original_artifact_recheck.json",
+        "ai/evaluation/v5/candidate_registry.json",
+        "ai/evaluation/v5/candidate_artifact_recheck.json"
       ],
       "current_source": [
         "scripts/v5_evidence.py"
@@ -533,7 +541,7 @@
           "previous": "ENVIRONMENT_REQUIRED",
           "objective": "Complete dependency recovery",
           "original_acceptance": "reproduce optional Linux stack",
-          "current": "ENVIRONMENT_REQUIRED"
+          "current": "ENGINEERING_COMPLETE"
         },
         {
           "id": "5.46",
@@ -557,7 +565,7 @@
       "required_tests": [
         "frontend/e2e/research.spec.ts"
       ],
-      "work_performed": "WSL Ubuntu 22.04, dedicated Python 3.12.16 under supported /usr runtime, PostgreSQL 16, Bubblewrap and tesserocr 2.8.0. 13 OCR/document/sandbox tests and 46 authenticated PostgreSQL/replay tests passed with no skips.",
+      "work_performed": "WSL Linux 13 document/OCR/sandbox tests and 46 authenticated/replay tests passed; optional GPU suite passed six tests on the existing RTX 4050 with a separate dependency overlay.",
       "evidence": [
         "scripts/v5_wsl_checks.sh"
       ],
@@ -568,7 +576,7 @@
         "frontend/e2e/research.spec.ts"
       ],
       "current_status": "PARTIAL",
-      "remaining_dependency": "Complete all optional ML and OS matrix combinations; Windows Docker separate."
+      "remaining_dependency": "Remaining optional runtime matrix combinations and Windows Docker Desktop verification."
     },
     {
       "item": "hardware",
@@ -596,7 +604,7 @@
       "required_tests": [
         "backend/tests/test_torch_artifacts.py"
       ],
-      "work_performed": "Single NVIDIA RTX 4050 visible; existing GPU evidence retained",
+      "work_performed": "Single NVIDIA RTX 4050 visible; existing GPU evidence retained Six optional ML tests passed after supplying wfdb 4.2.0 separately. CUDA available on the single GPU.",
       "evidence": [
         "ai/evaluation/v5/image_resolution.json"
       ],
@@ -651,10 +659,12 @@
         "backend/tests/test_v5_service.py",
         "backend/tests/test_v5_twin_replay.py"
       ],
-      "work_performed": "Fixed cached model contract revalidation and historical evidence refresh, prior admission bounds retained",
+      "work_performed": "Fixed cached model contract revalidation and historical evidence refresh, prior admission bounds retained Added saved-prediction explanation endpoint with authorization, stored tabular input and image digest comparison; patient isolation, revocation and audit verified in 46 passing WSL tests.",
       "evidence": [
         "ai/lazy_disease.py",
-        "frontend/app/twin-simulator.tsx"
+        "frontend/app/twin-simulator.tsx",
+        "backend/tests/test_api.py",
+        "backend/tests/test_workspace.py"
       ],
       "current_source": [
         "backend/app/research_routes.py",
@@ -707,7 +717,7 @@
       "required_tests": [
         "backend/tests/retention.sql"
       ],
-      "work_performed": "Disposable WSL PostgreSQL 16 migrated; 46 authenticated PostgreSQL and replay tests passed.",
+      "work_performed": "Disposable WSL PostgreSQL 16 migrated; 46 authenticated PostgreSQL and replay tests passed. New patient-scoped explanation and revocation regression passed in WSL authenticated suite.",
       "evidence": [
         "scripts/v5_wsl_checks.sh"
       ],
@@ -755,7 +765,7 @@
         "frontend/e2e/research.spec.ts",
         "frontend/e2e/twin.spec.ts"
       ],
-      "work_performed": "Added authenticated browser regression for predictions, explanations, journal writes, comparison, exports, logout and recovery",
+      "work_performed": "Added authenticated browser regression for predictions, explanations, journal writes, comparison, exports, logout and recovery Authenticated browser revealed unscoped explanation denial; patient-scoped replacement passed local API and real PostgreSQL authorization tests. Hosted browser rerun pending.",
       "evidence": [
         "frontend/e2e/authenticated.spec.ts",
         ".github/workflows/ci.yml"

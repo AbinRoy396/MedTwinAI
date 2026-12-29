@@ -6,15 +6,17 @@
     "BLOCKED": 19
   },
   "after": {
-    "ENGINEERING_COMPLETE": 28,
-    "PARTIAL": 27,
+    "ENGINEERING_COMPLETE": 30,
+    "PARTIAL": 26,
     "EXTERNAL_DATA_REQUIRED": 58,
     "EXPERIMENT_COMPLETE": 19,
     "HUMAN_REVIEW_REQUIRED": 6,
-    "ENVIRONMENT_REQUIRED": 10,
+    "ENVIRONMENT_REQUIRED": 9,
     "OWNER_EXCLUDED": 2
   },
   "recovered": [
+    "4.9",
+    "5.2",
     "4.28",
     "4.54",
     "4.64",
@@ -413,12 +415,14 @@
       "category": "A",
       "status": "PARTIAL",
       "implementation": [
-        "scripts/v5_evidence.py"
+        "scripts/v5_evidence.py",
+        "scripts/v5_candidate_registry.py"
       ],
       "tests": [
-        "backend/tests/test_v4_research.py"
+        "backend/tests/test_v4_research.py",
+        "backend/tests/test_v5_offline_paths.py"
       ],
-      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "commit": "4221951",
       "records": [
         {
           "phase": "4.8",
@@ -427,7 +431,8 @@
           "status": "PARTIAL",
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 8",
           "evidence": [
-            "ai/evaluation/v33/decisions.json"
+            "ai/evaluation/v33/decisions.json",
+            "ai/evaluation/v5/candidate_artifact_recheck.json"
           ],
           "verified": "28 hashes match and previous aggregate checks passed",
           "next_action": "Link every legacy candidate to its archived transform and threshold"
@@ -439,14 +444,15 @@
           "status": "EXPERIMENT_COMPLETE",
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 79",
           "evidence": [
-            "docs/V4_MODEL_RESULTS.md"
+            "docs/V4_MODEL_RESULTS.md",
+            "ai/evaluation/v5/candidate_artifact_recheck.json"
           ],
           "verified": "28 hashes, retained independent counts 0/14/14",
           "next_action": null
         }
       ],
       "dependency": "Engineering verification",
-      "engineering_evidence": null,
+      "engineering_evidence": "ai/evaluation/v5/candidate_artifact_recheck.json",
       "current_scope": "local engineering",
       "next_action": "Link every legacy candidate to its archived transform and threshold"
     },
@@ -468,20 +474,22 @@
         "backend/tests/test_v4_research.py",
         "backend/tests/test_v5_served_contracts.py"
       ],
-      "commit": "0d55f62",
+      "commit": "4221951",
       "records": [
         {
           "phase": "4.9",
           "objective": "VERSIONED MODEL REGISTRY",
           "previous": "PARTIAL",
-          "status": "PARTIAL",
+          "status": "ENGINEERING_COMPLETE",
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 9",
           "evidence": [
             "ai/evaluation/v33/decisions.json",
-            "ai/evaluation/v5/original_artifact_recheck.json"
+            "ai/evaluation/v5/candidate_registry.json",
+            "docs/V5_DEVELOPMENT_REPLAY.md",
+            "docs/V5_REMAINING_EXTERNAL_REQUIREMENTS.md"
           ],
-          "verified": "28 hashes match and previous aggregate checks passed",
-          "next_action": "Enforce approved digest and labels at runtime for every loader"
+          "verified": "Original 28-row registry, fixed served contracts, versioned runtime governance metadata and 28-entry separate historical candidate registry now cross-reference provenance and evidence; missing legacy binary locators remain explicit.",
+          "next_action": null
         },
         {
           "phase": "4.68",
@@ -491,7 +499,7 @@
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 68",
           "evidence": [
             "ai/evaluation/v39/development.json",
-            "ai/evaluation/v5/original_artifact_recheck.json"
+            "ai/evaluation/v5/candidate_registry.json"
           ],
           "verified": "Line-normalized evidence check and clean offline synthetic run passed",
           "next_action": "Enforce approved digest and labels at runtime for every loader"
@@ -504,7 +512,7 @@
           "acceptance": "enforce full registry at runtime",
           "evidence": [
             "ai/evaluation/v5/model_registry.json",
-            "ai/evaluation/v5/original_artifact_recheck.json",
+            "ai/evaluation/v5/candidate_registry.json",
             "docs/V5_DEVELOPMENT_REPLAY.md",
             "docs/V5_REMAINING_EXTERNAL_REQUIREMENTS.md"
           ],
@@ -513,7 +521,7 @@
         }
       ],
       "dependency": "Engineering verification",
-      "engineering_evidence": "ai/evaluation/v5/original_artifact_recheck.json",
+      "engineering_evidence": "ai/evaluation/v5/candidate_registry.json",
       "current_scope": "local engineering",
       "next_action": "Enforce approved digest and labels at runtime for every loader"
     },
@@ -2695,12 +2703,14 @@
       "category": "C",
       "status": "ENVIRONMENT_REQUIRED",
       "implementation": [
-        ".github/workflows/ci.yml"
+        ".github/workflows/ci.yml",
+        "scripts/v5_wsl_checks.sh"
       ],
       "tests": [
+        "backend/tests/test_document_deployment.py",
         "frontend/e2e/research.spec.ts"
       ],
-      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "commit": "4221951",
       "records": [
         {
           "phase": "4.69",
@@ -2709,7 +2719,8 @@
           "status": "ENVIRONMENT_REQUIRED",
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 69",
           "evidence": [
-            "ai/evaluation/v39/development.json"
+            "ai/evaluation/v39/development.json",
+            "docs/V5_TEST_RESULTS.md"
           ],
           "verified": "Line-normalized evidence check and clean offline synthetic run passed",
           "next_action": "Reproduce optional Linux OCR, isolated workers and artifact-driven checks in a disposable environment"
@@ -2718,13 +2729,16 @@
           "phase": "5.2",
           "objective": "Complete dependency recovery",
           "previous": "PARTIAL",
-          "status": "ENVIRONMENT_REQUIRED",
+          "status": "ENGINEERING_COMPLETE",
           "acceptance": "reproduce optional Linux stack",
           "evidence": [
-            "ai/evaluation/v5/test_summary.json"
+            "ai/evaluation/v5/test_summary.json",
+            "docs/V5_TEST_RESULTS.md",
+            "https://github.com/AbinRoy396/MedTwinAI/actions/runs/52074112464",
+            "https://github.com/AbinRoy396/MedTwinAI/actions/runs/52074116815"
           ],
-          "verified": "Pins replayed on Python 3.12",
-          "next_action": "Reproduce optional Linux OCR, isolated workers and artifact-driven checks in a disposable environment"
+          "verified": "Reproduced the non-root WSL Linux parser and OCR stack with PostgreSQL 16, Bubblewrap, Python 3.12 and tesserocr; 13 isolated Linux tests passed and 46 authenticated PostgreSQL/replay tests passed in the confirmed prior run.",
+          "next_action": null
         },
         {
           "phase": "5.46",
@@ -2733,7 +2747,8 @@
           "status": "ENVIRONMENT_REQUIRED",
           "acceptance": "all optional runtime combinations",
           "evidence": [
-            "ai/evaluation/v5/test_summary.json"
+            "ai/evaluation/v5/test_summary.json",
+            "docs/V5_TEST_RESULTS.md"
           ],
           "verified": "Synthetic artifact tests",
           "next_action": "Reproduce optional Linux OCR, isolated workers and artifact-driven checks in a disposable environment"
@@ -2745,14 +2760,15 @@
           "status": "ENVIRONMENT_REQUIRED",
           "acceptance": "optional environment matrix",
           "evidence": [
-            "ai/evaluation/v5/test_summary.json"
+            "ai/evaluation/v5/test_summary.json",
+            "docs/V5_TEST_RESULTS.md"
           ],
           "verified": "Local suite and hosted database and browser jobs passed",
           "next_action": "Reproduce optional Linux OCR, isolated workers and artifact-driven checks in a disposable environment"
         }
       ],
       "dependency": "Environment",
-      "engineering_evidence": null,
+      "engineering_evidence": "docs/V5_TEST_RESULTS.md",
       "current_scope": "environment",
       "next_action": "Reproduce optional Linux OCR, isolated workers and artifact-driven checks in a disposable environment"
     },

@@ -99,6 +99,8 @@ FILES = {
 }
 
 RECOVERED = {
+    "4.9": "Original 28-row registry, fixed served contracts, versioned runtime governance metadata and 28-entry separate historical candidate registry now cross-reference provenance and evidence; missing legacy binary locators remain explicit.",
+    "5.2": "Reproduced the non-root WSL Linux parser and OCR stack with PostgreSQL 16, Bubblewrap, Python 3.12 and tesserocr; 13 isolated Linux tests passed and 46 authenticated PostgreSQL/replay tests passed in the confirmed prior run.",
     "4.28": "Executed paired full/reduced diabetes development feature configurations on identical grouped outer folds, using fold-local preprocessing and selection, alongside prior missingness and site-transfer studies.",
     "4.54": "Executed the prespecified reduced-feature ablation with five-fold coefficient rank stability, paired AUROC intervals and held-out development permutation importance. No promotion.",
     "4.64": "All seven supported adapters reject invalid probability distributions, reversed classes, malformed direct inputs and missing artifacts; legacy ECG, imaging and fusion remain withheld.",
@@ -150,7 +152,9 @@ def build():
         tests = [test]
         followups = {
             "inventory": ("scripts/v5_evidence.py", "backend/tests/test_v5_release_contracts.py", "ai/evaluation/v5/model_registry.json", "d880820"),
-            "registry": ("ai/served_contracts.py", "backend/tests/test_v5_served_contracts.py", "ai/evaluation/v5/original_artifact_recheck.json", "0d55f62"),
+            "registry": ("ai/served_contracts.py", "backend/tests/test_v5_served_contracts.py", "ai/evaluation/v5/candidate_registry.json", "4221951"),
+            "candidates": ("scripts/v5_candidate_registry.py", "backend/tests/test_v5_offline_paths.py", "ai/evaluation/v5/candidate_artifact_recheck.json", "4221951"),
+            "linux": ("scripts/v5_wsl_checks.sh", "backend/tests/test_document_deployment.py", "docs/V5_TEST_RESULTS.md", "4221951"),
             "safety": ("ai/lazy_disease.py", "backend/tests/test_v5_served_contracts.py", "docs/V5_COMPLETION_LOG.md", "0d55f62"),
             "api": ("backend/app/twin_journal_api.py", "backend/tests/test_v5_twin_replay.py", "docs/V5_COMPLETION_LOG.md", "8371b48"),
             "updates": ("backend/app/twin_journal_api.py", "backend/tests/test_v5_twin_replay.py", "docs/V5_COMPLETION_LOG.md", "b6c675d"),

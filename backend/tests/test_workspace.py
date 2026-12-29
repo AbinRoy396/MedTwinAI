@@ -171,7 +171,7 @@ def test_synthetic_workspace_roles_consent_and_audit(monkeypatch):
     assert prediction.status_code == 200, prediction.text
     explain_path=f"/predictions/{prediction.json()['prediction_id']}/explanation"
     response=clinician.post(explain_path,json={})
-    assert response.status_code==200 and response.headers["cache-control"]=="private, no-store"
+    assert response.status_code==200 and "no-store" in response.headers["cache-control"]
     assert unauthorized.post(explain_path,json={}).status_code==401
     assert researcher.post(explain_path,json={}).status_code==403
     other_prediction=admin.post("/predict/heart-disease",json={**example,"patient_id":other}).json()

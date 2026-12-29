@@ -1,5 +1,6 @@
 import json
 from dataclasses import asdict
+from hashlib import sha256
 from pathlib import Path
 
 import numpy as np
@@ -7,6 +8,7 @@ import numpy as np
 import pytest
 
 from ai import served_contracts
+from ai import model_artifacts
 from ai.diseases.models import (CKDModel, DiabetesModel, HeartDiseaseModel, LiverDiseaseModel,
                                 PneumoniaModel, SepsisModel, StrokeRiskModel)
 from ai.lazy_disease import LazyDiseaseModel, ModelUnavailable
@@ -16,6 +18,22 @@ from app.main import CONDITION_BY_ID
 ADAPTERS = {"chronic-kidney-disease": CKDModel, "diabetes": DiabetesModel,
             "heart-disease": HeartDiseaseModel, "liver-disease": LiverDiseaseModel,
             "pneumonia": PneumoniaModel, "sepsis": SepsisModel, "stroke-risk": StrokeRiskModel}
+
+
+def test_artifact_bounded_read_rejects_growth_and_oversize(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    path = tmp_path / "synthetic.bin"
+    path.write_bytes(b"abcd")
+    digest = sha256(b"abcd").hexdigest()
+    assert model_artifacts.verified_artifact(path, deployment_digest=digest).read() == b"abcd"
+    with monkeypatch.context() as patch:
+        patch.setattr(model_artifacts, "MAX_ARTIFACT_BYTES", 3)
+        with pytest.raises(model_artifacts.ArtifactVerificationError):
+            model_artifacts.verified_artifact(path, deployment_digest=digest)
+    monkeypatch.setattr(model_artifacts, "fstat", lambda _: SimpleNamespace(st_size=3))
+    with pytest.raises(model_artifacts.ArtifactVerificationError):
+        model_artifacts.verified_artifact(path, deployment_digest=digest)
 
 
 def test_all_original_rows_and_fixed_availability():

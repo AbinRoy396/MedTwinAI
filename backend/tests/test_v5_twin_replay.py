@@ -19,6 +19,20 @@ def test_journal_api_requires_session():
             assert client.post(url+suffix, json={}).status_code == 401
 
 
+def test_receipt_rejects_inconsistent_lineage():
+    from app.twin_provenance import journal_receipt
+
+    row = data()[0]
+    settings = [Settings(indicator="egfr")]
+    for entries in (
+        [(row.model_copy(update={"patient":"another"}), NOW)],
+        [(row, NOW), (row, NOW)],
+        [(row.model_copy(update={"value":None}), NOW)],
+    ):
+        with pytest.raises(ValueError):
+            journal_receipt(row.patient, row.encounter, NOW, entries, settings, "test")
+
+
 def test_journal_api_scope_and_atomic_audit(tmp_path, monkeypatch):
     from pathlib import Path
     from uuid import UUID, uuid4

@@ -1,6 +1,7 @@
 """Thread-safe initialization of the fixed set of approved disease adapters."""
 from threading import RLock, BoundedSemaphore
 from contextlib import contextmanager
+from dataclasses import replace
 
 from ai.model_artifacts import MODEL_ROOT, verified_artifact
 from ai.model_registry import get_model_metadata
@@ -113,7 +114,10 @@ class LazyDiseaseModel:
     def predict(self, payload):
         with self._access():
             try:
-                return self._get().predict(payload)
+                result = self._get().predict(payload)
+                if hasattr(result, "artifact_sha256"):
+                    result = replace(result, artifact_sha256=self._version)
+                return result
             except ModelUnavailable:
                 raise
             except Exception:
@@ -141,7 +145,9 @@ class LazyDiseaseModel:
     def predict_batch(self, payloads):
         with self._access():
             try:
-                return self._get().predict_batch(payloads)
+                results = self._get().predict_batch(payloads)
+                return [replace(result, artifact_sha256=self._version)
+                        if hasattr(result, "artifact_sha256") else result for result in results]
             except ModelUnavailable:
                 raise
             except Exception:

@@ -22,6 +22,7 @@ def test_saved_reference_explanation_uses_exact_record_and_image_digest(monkeypa
     path=f"/predictions/{saved['prediction_id']}/explanation"
     result=client.post(path,json={})
     assert result.status_code==200 and result.headers["cache-control"]=="private, no-store"
+    assert result.json()["artifact_sha256"] == saved["artifact_sha256"]
     direct=client.post("/explain",json={"model_type":"tabular","instance_data":saved["inputs_used"],"method":"reference"})
     assert result.json()==direct.json()
     assert client.post(path,json={"instance_data":{"age":1}}).status_code==422
@@ -29,7 +30,8 @@ def test_saved_reference_explanation_uses_exact_record_and_image_digest(monkeypa
     pixels=[128]*784
     assert client.post(path,json={"image":{"pixels":pixels}}).status_code==422
     record=main._hydrate_prediction(saved["prediction_id"])
-    for update,status in (({"model_version":"obsolete"},409),({"inputs_used":None},422)):
+    for update,status in (({"model_version":"obsolete"},409),({"inputs_used":None},422),
+                          ({"artifact_sha256":"0"*64},409)):
         with monkeypatch.context() as patch:
             patch.setattr(main,"_hydrate_prediction",lambda _:record.model_copy(update=update))
             assert client.post(path,json={}).status_code==status

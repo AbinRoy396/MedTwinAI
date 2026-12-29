@@ -108,6 +108,8 @@ def test_malformed_probability_and_class_order_fail_closed(condition, monkeypatc
     for invalid in (np.array([[np.nan, 0.]]), np.array([[.5,.6]]), np.array([[1.]])):
         with monkeypatch.context() as patch:
             patch.setattr(adapter.model,"predict_proba",lambda *_: invalid)
+            if hasattr(adapter.model,"steps"):
+                patch.setattr(adapter.model.steps[-1][1],"predict_proba",lambda *_: invalid)
             for operation in (lambda: lazy.predict(sample), lambda: lazy.predict_batch([sample]), explain):
                 with pytest.raises(ModelUnavailable):
                     operation()

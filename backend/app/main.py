@@ -604,6 +604,7 @@ class PredictionResponse(BaseModel):
     condition: Condition
     model_status: str
     model_version: str | None = None
+    artifact_sha256: str | None = None
     decision_threshold: float | None = None
     inputs_used: dict[str, int | float] | None = None
     image_input: BenchmarkImageInputRecord | None = None
@@ -625,6 +626,7 @@ class SyntheticDemoResponse(BaseModel):
     condition: Condition
     model_status: str = "synthetic_demo"
     model_version: str | None = None
+    artifact_sha256: str | None = None
     task_scope: Literal["synthetic status demonstration only"] = "synthetic status demonstration only"
     warning: str
     prediction: PredictionDetails
@@ -2227,6 +2229,7 @@ def create_prediction_response(
         condition=CONDITION_BY_ID[condition_id],
         model_status=get_model_metadata(condition_id)["status"],
         model_version=get_model_metadata(condition_id)["version"],
+        artifact_sha256=getattr(result, "artifact_sha256", None),
         decision_threshold=result.decision_threshold,
         inputs_used=inputs_used,
         image_input=image_input,
@@ -2263,6 +2266,7 @@ def create_synthetic_demo_response(condition_id: str, result: Any, patient_id: s
         condition=condition,
         model_status=get_model_metadata(condition_id)["status"],
         model_version=get_model_metadata(condition_id).get("version"),
+        artifact_sha256=getattr(result, "artifact_sha256", None),
         warning=get_model_metadata(condition_id)["warning"],
         prediction=PredictionDetails(label="Demo Result", confidence_percent=confidence),
         trust=TrustSummary(
@@ -2518,6 +2522,8 @@ def explain_saved_prediction(prediction_id: str, payload: SavedExplanationInput,
             raise HTTPException(422, "Saved tabular input is required.")
         result = explain_prediction(ExplainabilityInput(model_type="tabular",
                                     instance_data=prediction.inputs_used,method="reference"))
+    if prediction.artifact_sha256 is not None and result.get("artifact_sha256") != prediction.artifact_sha256:
+        raise HTTPException(409, "Saved prediction artifact does not match the current model.")
     if workspace.AUTH_ENABLED:
         workspace.recheck_patient_access(request, prediction.patient_id)
     return JSONResponse(content=jsonable_encoder(result),headers={"Cache-Control":"private, no-store"})

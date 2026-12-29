@@ -19,6 +19,7 @@ class DiseasePredictionResult:
     top_contributors: List[Dict[str, float]]
     recommendation: str
     decision_threshold: float | None = None
+    artifact_sha256: str | None = None
 
 
 class BaseDiseaseModel:
@@ -175,21 +176,7 @@ class PublicTabularModel(BaseDiseaseModel):
                     feature_importance={item["feature"]: item["value"] for item in self.contributions(payload)})
 
     def predict(self, payload: Dict[str, float]) -> DiseasePredictionResult:
-        if any(payload.get(name) is None for name in self.feature_names):
-            raise ValueError("Required benchmark inputs are missing.")
-        if not np.isfinite([float(payload[name]) for name in self.feature_names]).all():
-            raise ValueError("Model inputs must be finite.")
-        checked_threshold(self.model.classes_, self.threshold)
-        probability = binary_score(self.model.predict_proba(self._frame([payload])))
-        positive = probability >= self.threshold
-        return DiseasePredictionResult(
-            prediction=self.positive_label if positive else self.negative_label,
-            confidence=round(100 * (probability if positive else 1 - probability)),
-            explanation="Contributors show changes in model log-odds relative to training reference values.",
-            top_contributors=self.contributions(payload)[:4],
-            recommendation="Review the benchmark result in the demo workflow.",
-            decision_threshold=self.threshold,
-        )
+        return self.predict_batch([payload])[0]
 
     def predict_batch(self, payloads: List[Dict[str, float]]) -> List[DiseasePredictionResult]:
         """Bounded, in-memory research batch with one frame and model call per operation."""
@@ -202,15 +189,19 @@ class PublicTabularModel(BaseDiseaseModel):
             ):
                 raise ValueError("Missing or invalid benchmark inputs.")
         checked_threshold(self.model.classes_, self.threshold)
-        scores = np.asarray(self.model.predict_proba(self._frame(payloads)))
-        if scores.shape != (len(payloads), 2):
-            raise ValueError("Invalid batch output.")
-        probabilities = [binary_score(scores[i:i+1]) for i in range(len(payloads))]
         perturbations = [row for payload in payloads
                          for row in ([payload] + [{**payload, name: self.reference[name]}
                                                  for name in self.feature_names])]
-        logits = np.asarray(self.model.decision_function(self._frame(perturbations)))
         width = len(self.feature_names)+1
+        # Transform both original and perturbed rows together. The fitted
+        # pipeline is pinned and its preprocessing acts independently per row.
+        transformed = self.model[:-1].transform(self._frame(perturbations))
+        estimator = self.model[-1]
+        scores = np.asarray(estimator.predict_proba(transformed[::width]))
+        if scores.shape != (len(payloads), 2):
+            raise ValueError("Invalid batch output.")
+        probabilities = [binary_score(scores[i:i+1]) for i in range(len(payloads))]
+        logits = np.asarray(estimator.decision_function(transformed))
         if logits.shape != (len(payloads)*width,) or not np.isfinite(logits).all():
             raise ValueError("Invalid batch explanations.")
         results = []

@@ -48,6 +48,7 @@ def registry():
     for old,r,pin in zip(read("../v31/audit"),result,pins,strict=True):
         require(old["sha256"]==r["sha256"],"identity")
         require(pin["model_id"]==r["name"],"artifact identity")
+        require(pin["expected"]==r["sha256"],"original pinned digest")
         location=PureWindowsPath(pin["artifact"])
         if location.is_absolute():
             r["artifact"]=location.name
@@ -122,7 +123,7 @@ def compile_results():
                 five_batches={k:read(k) for k in ("forecast_adaptive","site_transfer","grouped_stack")},
                 engineering_followup={k:read(k) for k in ("forecast_cqr","pixel_explanation","lazy_benchmark")},
                 local_engineering={k:read(k) for k in ("diabetes_missingness","forecast_shift_mix","release_batch_benchmark","release_batch_memory","ecg_gain")},
-                completion_recovery={k:read(k) for k in ("state_space","prior_stroke_cost","image_resolution","cxr_spatial_candidate","queue_benchmark")},
+                completion_recovery={k:read(k) for k in ("state_space","prior_stroke_cost","image_resolution","cxr_spatial_candidate","queue_benchmark","remaining_research")},
                 alert_policy={k:v for k,v in read("sepsis").items() if k!="hourly"},
                 stress={k:read("stress")[k]["flips"] for k in ("cxr_gamma2","ecg_channel_swap")})
 

@@ -20,9 +20,42 @@ for (const role of ["clinician-reviewer", "researcher"] as const) {
       await demo.getByRole("button", { name: "Run sample prediction" }).click();
       await expect(demo.getByText("Unvalidated public benchmark")).toBeVisible();
       await expect(demo.getByRole("heading", { name: "Top contributing features" })).toBeVisible();
+      await demo.getByRole("button", {name:"Explain current prediction"}).click();
+      await expect(demo.getByRole("region", {name:"Research reference explanation"})).toContainText("Artifact SHA-256");
       await expect(demo.getByRole("status")).toHaveText("Demo review: Pending");
       await demo.getByRole("button", { name: "Save demo review" }).click();
       await expect(demo.getByRole("status")).toHaveText("Demo review: Accepted");
+      await page.getByText("Research measurement journal", {exact:true}).click();
+      await page.getByRole("button", {name:"Create research encounter"}).click();
+      await expect(page.getByLabel("Research encounter ID")).toHaveValue(/^[a-f0-9-]{36}$/);
+      const id = await page.getByLabel("Research encounter ID").inputValue();
+      expect(id).toMatch(/^[a-f0-9-]{36}$/);
+      for (let n=0;n<4;n++) {
+        await page.getByLabel("Measurement source").fill("Synthetic browser fixture");
+        await page.getByLabel("Reading reference").fill(`reading-${n}`);
+        await page.getByLabel("Measurement time (UTC)").fill(`2025-01-${String(1+n*7).padStart(2,"0")}T00:00:00`);
+        await page.getByLabel(/Recorded value/).fill(String(80-n));
+        await page.getByRole("button", {name:"Add or correct reading"}).click();
+        await expect(page.getByText(`Current revision ${n+1}`, {exact:true})).toBeVisible();
+      }
+      await page.getByRole("button", {name:"Compare trend assumptions"}).click();
+      await expect(page.getByRole("region", {name:"Journal replay"})).toBeVisible();
+      await page.getByRole("button", {name:"Evidence inventory"}).click();
+      await expect(page.getByRole("region", {name:"Research encounter evidence"})).toContainText("lab: 4 accepted");
+      const exported = page.waitForEvent("download");
+      await page.getByRole("button", {name:"Export twin"}).click();
+      expect((await exported).suggestedFilename()).toContain(".json");
+      await page.getByRole("button", {name:/Sign out/}).click();
+      await page.getByLabel("Username").fill(`fixture-${role}`);
+      await page.getByLabel("Password").fill(password!);
+      await page.getByRole("button", {name:"Sign in"}).click();
+      await patient.click();
+      await page.getByText("Research measurement journal", {exact:true}).click();
+      await page.getByRole("button", {name:"Find saved encounters"}).click();
+      await page.getByRole("button", {name:new RegExp(id)}).click();
+      await page.getByRole("button", {name:"Review latest readings"}).click();
+      await expect(page.getByText("Current revision 4", {exact:true})).toBeVisible();
+      await expect(page.getByRole("region", {name:"Journal replay"})).toBeVisible();
     } else {
       await expect(page.getByRole("heading", { name: "Longitudinal measurement research" })).toBeVisible();
       await page.getByLabel("Consented research record").selectOption({ index: 1 });

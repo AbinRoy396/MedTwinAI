@@ -117,6 +117,17 @@ jobs:
           docker compose exec -T backend sh -c 'cat > /tmp/combined/.coverage.pg1' < "$RUNNER_TEMP/medtwin-coverage/.coverage.pg-1"
           docker compose exec -T backend python -m scripts.v5_coverage_union --out /tmp/combined-coverage.json /tmp/combined/.coverage.unit /tmp/combined/.coverage.auth /tmp/combined/.coverage.pg0 /tmp/combined/.coverage.pg1
           docker compose exec -T backend cat /tmp/combined-coverage.json > "$RUNNER_TEMP/combined-coverage.json"
+      - name: Exercise authenticated browser workspace on restored synthetic database
+        run: |
+          password=$(openssl rand -hex 24)
+          echo "::add-mask::$password"
+          export MEDTWIN_AUTH=1 MEDTWIN_AUTH_COOKIE_SECURE=0
+          export DATABASE_URL=postgresql+psycopg://medtwinai:change-me-for-local-development@db:5432/medtwin_restore
+          docker compose up -d --wait --no-deps --force-recreate backend
+          printf '%s\n' "$password" | docker compose exec -T backend python -c 'from app.workspace import create_account; import sys; password=sys.stdin.readline().strip(); [(create_account("fixture-"+name, role, password)) for name,role in [("administrator","administrator"),("clinician-reviewer","clinician_reviewer"),("researcher","researcher")]]'
+          printf '%s\n' "$password" | docker compose exec -T backend python -m scripts.seed_academic_demo --password-stdin
+          cd frontend
+          MEDTWIN_E2E_PASSWORD="$password" npx playwright test authenticated.spec.ts
       - uses: actions/upload-artifact@v4
         with:
           name: backend-coverage

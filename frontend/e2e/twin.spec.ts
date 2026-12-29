@@ -7,6 +7,7 @@ test("research journal preserves retry identity, distinguishes historical replay
   expect(["localhost","127.0.0.1"]).toContain(new URL(web).hostname);
   const encounter="26d26da0-14cf-45cd-87ce-7dd61b00158a";
   const writes:Record<string,unknown>[]=[];
+  const evidenceQueries:string[]=[];
   await page.route("**/*",async route=>{
     const req=route.request(),path=new URL(req.url()).pathname;
     if(!["fetch","xhr"].includes(req.resourceType()))return route.continue();
@@ -26,9 +27,12 @@ test("research journal preserves retry identity, distinguishes historical replay
       return answer({revision:1,output:{history:[{measured_at:"2025-01-01",value:80}],unit:"mL/min/1.73 m²",
         reason:"Insufficient observations",evidence:{cutoff},baseline:{points:[]},disclaimer:"Research only"}});
     }
-    if(path.endsWith(encounter+"/evidence"))return answer({revision:1,as_of:"2025-01-02T00:00:00Z",
+    if(path.endsWith(encounter+"/evidence")){
+      evidenceQueries.push(new URL(req.url()).search);
+      return answer({revision:1,as_of:"2025-01-02T00:00:00Z",
       modalities:{lab:{count:1,withheld:0,latest:"2025-01-01"},image:{count:0,withheld:0,latest:null}},
       withdrawn:0,superseded:0,fusion_available:false});
+    }
     return answer({},403);
   });
   await page.goto(web);
@@ -52,6 +56,13 @@ test("research journal preserves retry identity, distinguishes historical replay
   await page.getByRole("button",{name:"Replay at cutoff"}).click();
   await expect(page.getByRole("region",{name:"Journal replay"})).toContainText("2025-01-02T00:00");
   await expect(page.getByLabel("Reading reference")).toHaveCount(0);
+  for(let i=0;i<2;i++){
+    await page.getByRole("button",{name:"Evidence inventory"}).click();
+    await expect(page.getByRole("region",{name:"Research encounter evidence"})).toBeVisible();
+  }
+  expect(evidenceQueries).toHaveLength(2);
+  expect(evidenceQueries[0]).toContain("through_revision=1");
+  expect(evidenceQueries[1]).toEqual(evidenceQueries[0]);
   await page.getByRole("button",{name:"Review latest readings"}).click();
   await identify();
   await page.getByLabel("Withdraw this reference").check();

@@ -226,7 +226,8 @@ function ResearchJournal({patientId}:{patientId:string}){
     if(request.current)return;
     const controller=new AbortController();
     request.current=controller;
-    setPending(true);setError("");setStreams(undefined);setChanges(undefined);setView(undefined);setEvidence(undefined);
+    setPending(true);setError("");setStreams(undefined);setChanges(undefined);setEvidence(undefined);
+    if(target!=="evidence")setView(undefined);
     try{
       const cutoff=view?.output.evidence?.cutoff;
       const query=cutoff?"?"+new URLSearchParams({cutoff,...(view.revision>0?{through_revision:String(view.revision)}:{})}):"";

@@ -13,7 +13,10 @@ def test_health_endpoint():
     assert response.json()["status"] == "ok"
 
 
-def test_saved_reference_explanation_uses_exact_record_and_image_digest():
+def test_saved_reference_explanation_uses_exact_record_and_image_digest(monkeypatch):
+    from app import main
+
+    assert client.post("/predictions/no-such-prediction/explanation",json={}).status_code==404
     example=next(item["example"] for item in client.get("/conditions").json() if item["id"]=="heart-disease")
     saved=client.post("/predict/heart-disease",json=example).json()
     path=f"/predictions/{saved['prediction_id']}/explanation"
@@ -24,6 +27,12 @@ def test_saved_reference_explanation_uses_exact_record_and_image_digest():
     assert client.post(path,json={"instance_data":{"age":1}}).status_code==422
     assert client.post(path,content='{"image":null,"image":null}',headers={"Content-Type":"application/json"}).status_code==422
     pixels=[128]*784
+    assert client.post(path,json={"image":{"pixels":pixels}}).status_code==422
+    record=main._hydrate_prediction(saved["prediction_id"])
+    for update,status in (({"model_version":"obsolete"},409),({"inputs_used":None},422)):
+        with monkeypatch.context() as patch:
+            patch.setattr(main,"_hydrate_prediction",lambda _:record.model_copy(update=update))
+            assert client.post(path,json={}).status_code==status
     saved=client.post("/predict/pneumonia",json={"pixels":pixels}).json()
     path=f"/predictions/{saved['prediction_id']}/explanation"
     assert client.post(path,json={}).status_code==422

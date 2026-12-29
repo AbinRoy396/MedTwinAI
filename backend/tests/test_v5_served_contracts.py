@@ -80,6 +80,23 @@ def test_inventory_tampering_invalidates_loaded_model(tmp_path, monkeypatch):
     assert model.availability() == "unavailable" or model.availability() == "checksum_verified"
 
 
+def test_manifest_change_invalidates_content_cached_registry(tmp_path, monkeypatch):
+    original = served_contracts.MANIFEST.read_bytes()
+    manifest = tmp_path / "manifest.json"
+    manifest.write_bytes(original)
+    monkeypatch.setattr(served_contracts, "MANIFEST", manifest)
+    model = LazyDiseaseModel.approved(HeartDiseaseModel, "heart-disease")
+    sample = CONDITION_BY_ID["heart-disease"].example
+    assert model.predict(sample)
+    changed = json.loads(original)
+    changed["heart_disease_benchmark.joblib"] = "0"*64
+    manifest.write_text(json.dumps(changed))
+    with pytest.raises(ModelUnavailable):
+        model.predict(sample)
+    manifest.write_bytes(original)
+    assert model.predict(sample)
+
+
 @pytest.mark.parametrize("condition", ADAPTERS)
 def test_malformed_probability_and_class_order_fail_closed(condition, monkeypatch):
     adapter = ADAPTERS[condition]()

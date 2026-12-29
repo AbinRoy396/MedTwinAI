@@ -1471,6 +1471,50 @@
         "read-only reference accessor (corrected)",
         "parser_timeout under concurrent resource pressure (affected rerun passed)"
       ]
+    },
+    "windows_verified": {
+      "passed": 989,
+      "skipped": 121,
+      "warnings": 91,
+      "seconds": 227.97,
+      "coverage": {
+        "covered_lines": 7413,
+        "num_statements": 10321,
+        "percent_covered": 71.82443561670381,
+        "percent_covered_display": "72",
+        "missing_lines": 2908,
+        "excluded_lines": 65
+      },
+      "command": "coverage run --source=backend/app -m pytest backend/tests -q -rs --tb=short"
+    },
+    "authenticated_final_local": {
+      "passed": 46,
+      "seconds": 24.65
+    },
+    "isolated_native_browser": {
+      "passed": 1,
+      "seconds": 22.1
+    },
+    "focused_runtime": {
+      "passed": 27,
+      "note": "26 contract and batch tests plus one manifest mutation regression"
+    },
+    "hosted_checkpoint": {
+      "sha": "21cfcb4",
+      "push": 52485880396,
+      "pr": 52485889330,
+      "backend": 990,
+      "postgresql_isolation": 88,
+      "authenticated_backend": 123,
+      "browser": 9,
+      "authenticated_browser": 2,
+      "combined_coverage": 90.66950876853018
+    },
+    "candidate_contracts": {
+      "binary_digests_verified": 9,
+      "v164_synthetic_replay": 7,
+      "absent_from_supplied_roots": 4,
+      "no_locator": 15
     }
   }
 }

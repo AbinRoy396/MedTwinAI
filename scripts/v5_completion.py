@@ -101,6 +101,10 @@ FILES = {
 RECOVERED = {
     "4.9": "Original 28-row registry, fixed served contracts, versioned runtime governance metadata and 28-entry separate historical candidate registry now cross-reference provenance and evidence; missing legacy binary locators remain explicit.",
     "5.2": "Reproduced the non-root WSL Linux parser and OCR stack with PostgreSQL 16, Bubblewrap, Python 3.12 and tesserocr; 13 isolated Linux tests passed and 46 authenticated PostgreSQL/replay tests passed in the confirmed prior run.",
+    "5.56": "Audited frontend inference entry points: the five visible benchmark conditions use checksum-aware disabled controls and patient-linked explanations; ECG diagnosis, fusion and unsupported medication predictions remain withheld. Existing hosted ordinary browser regressions passed including unavailable model controls.",
+    "4.87": "Executed Windows backend, WSL OCR/PostgreSQL/authentication, optional ML, artifact integrity, TypeScript/build, dependency, native browser, hosted container, migration, backup/restore and both authenticated browser scenarios. Remaining unavailable environments and skips are tracked separately.",
+    "5.55": "Authenticated browser clinician and researcher scenarios passed on restored PostgreSQL; synthetic journal creation, writes, saved-input explanation, comparison, export, sign-out and saved encounter recovery exercised. WSL access and revocation tests passed.",
+    "5.58": "The ordinary nine browser workflows and both authenticated browser workflows passed in both hosted triggers; the clean local native demo and repeated guided demo also passed.",
     "4.28": "Executed paired full/reduced diabetes development feature configurations on identical grouped outer folds, using fold-local preprocessing and selection, alongside prior missingness and site-transfer studies.",
     "4.54": "Executed the prespecified reduced-feature ablation with five-fold coefficient rank stability, paired AUROC intervals and held-out development permutation importance. No promotion.",
     "4.64": "All seven supported adapters reject invalid probability distributions, reversed classes, malformed direct inputs and missing artifacts; legacy ECG, imaging and fusion remain withheld.",
@@ -172,8 +176,8 @@ def build():
             "robustness": ("scripts/v5_ecg_gain.py", "backend/tests/test_v5_local_research_methods.py", "ai/evaluation/v5/ecg_gain.json", "d124331"),
             "training": ("scripts/v5_diabetes_missingness.py", "backend/tests/test_v5_local_research_methods.py", "ai/evaluation/v5/diabetes_missingness.json", "f54ae9a"),
             "tracking": ("scripts/v5_candidate.py", "backend/tests/test_v5_offline_paths.py", "docs/V5_COMPLETION_LOG.md", "3d54da7"),
-            "software": ("frontend/app/twin-simulator.tsx", "frontend/e2e/twin.spec.ts", "docs/V5_COMPLETION_LOG.md", "a7c0370"),
-            "ui": ("frontend/app/twin-simulator.tsx", "frontend/e2e/twin.spec.ts", "docs/V5_COMPLETION_LOG.md", "a7c0370"),
+            "software": ("frontend/app/twin-simulator.tsx", "frontend/e2e/authenticated.spec.ts", "docs/V5_TEST_RESULTS.md", "21cfcb4"),
+            "ui": ("frontend/app/heart-risk-demo.tsx", "frontend/e2e/demo.spec.ts", "docs/V5_TEST_RESULTS.md", "21cfcb4"),
         }
         if key in followups:
             implementation2, test2, evidence2, _ = followups[key]

@@ -1,0 +1,293 @@
+{
+  "environment": {
+    "numpy": "2.2.3",
+    "sklearn": "1.7.2",
+    "joblib": "1.6.0"
+  },
+  "synthetic_only": true,
+  "clinical": false,
+  "candidates": [
+    {
+      "name": "v164_ckd.joblib",
+      "sha256": "98f874aaf075f765e7167ac5c7569c0b6216836fc5f839514ea15780f74c99bc",
+      "status": "verified synthetic estimator contract",
+      "features": [
+        "age",
+        "bp",
+        "sg",
+        "al",
+        "su",
+        "rbc",
+        "pc",
+        "pcc",
+        "ba",
+        "bgr",
+        "bu",
+        "sc",
+        "sod",
+        "pot",
+        "hemo",
+        "pcv",
+        "wc",
+        "rc",
+        "htn",
+        "dm",
+        "cad",
+        "appet",
+        "pe",
+        "ane"
+      ],
+      "threshold": 0.5,
+      "version": "v164_ckd",
+      "classes": [
+        0,
+        1
+      ],
+      "steps": [
+        [
+          "simpleimputer",
+          "SimpleImputer"
+        ],
+        [
+          "standardscaler",
+          "StandardScaler"
+        ],
+        [
+          "logisticregression",
+          "LogisticRegression"
+        ]
+      ],
+      "algorithm": "Pipeline"
+    },
+    {
+      "name": "v164_diabetes.joblib",
+      "sha256": "bd148f2905c9d3778ee042c13746508e54a14d7f2fbe7684b6e825664a819e66",
+      "status": "verified synthetic estimator contract",
+      "features": [
+        "pregnancies",
+        "glucose",
+        "blood_pressure",
+        "skin_thickness",
+        "insulin",
+        "bmi",
+        "diabetes_pedigree",
+        "age"
+      ],
+      "threshold": 0.5,
+      "version": "v164_diabetes",
+      "classes": [
+        0,
+        1
+      ],
+      "steps": [
+        [
+          "simpleimputer",
+          "SimpleImputer"
+        ],
+        [
+          "standardscaler",
+          "StandardScaler"
+        ],
+        [
+          "logisticregression",
+          "LogisticRegression"
+        ]
+      ],
+      "algorithm": "Pipeline"
+    },
+    {
+      "name": "v164_diabetes_balanced.joblib",
+      "sha256": "2dbb594a919b2a73e261fe25e6b9c7b00a60022dda44e8c582bcc01d184fe192",
+      "status": "verified synthetic estimator contract",
+      "features": [
+        "pregnancies",
+        "glucose",
+        "blood_pressure",
+        "skin_thickness",
+        "insulin",
+        "bmi",
+        "diabetes_pedigree",
+        "age"
+      ],
+      "threshold": 0.5,
+      "version": "v164_diabetes_balanced",
+      "classes": [
+        0,
+        1
+      ],
+      "steps": [
+        [
+          "simpleimputer",
+          "SimpleImputer"
+        ],
+        [
+          "standardscaler",
+          "StandardScaler"
+        ],
+        [
+          "logisticregression",
+          "LogisticRegression"
+        ]
+      ],
+      "algorithm": "Pipeline"
+    },
+    {
+      "name": "v164_liver.joblib",
+      "sha256": "dbe260331e9d9005d6f2e6532b48c62523770fd9c151c9bb15b432372fd59675",
+      "status": "verified synthetic estimator contract",
+      "features": [
+        "age",
+        "gender",
+        "total_bilirubin",
+        "direct_bilirubin",
+        "alkaline_phosphotase",
+        "sgpt",
+        "sgot",
+        "total_proteins",
+        "albumin",
+        "ag_ratio"
+      ],
+      "threshold": 0.5,
+      "version": "v164_liver",
+      "classes": [
+        0,
+        1
+      ],
+      "steps": [
+        [
+          "simpleimputer",
+          "SimpleImputer"
+        ],
+        [
+          "standardscaler",
+          "StandardScaler"
+        ],
+        [
+          "logisticregression",
+          "LogisticRegression"
+        ]
+      ],
+      "algorithm": "Pipeline"
+    },
+    {
+      "name": "v164_liver_balanced.joblib",
+      "sha256": "7143bcb7795dfa083688999f29c91ba727916337fe8fcb98658b5da08ba9134d",
+      "status": "verified synthetic estimator contract",
+      "features": [
+        "age",
+        "gender",
+        "total_bilirubin",
+        "direct_bilirubin",
+        "alkaline_phosphotase",
+        "sgpt",
+        "sgot",
+        "total_proteins",
+        "albumin",
+        "ag_ratio"
+      ],
+      "threshold": 0.5,
+      "version": "v164_liver_balanced",
+      "classes": [
+        0,
+        1
+      ],
+      "steps": [
+        [
+          "simpleimputer",
+          "SimpleImputer"
+        ],
+        [
+          "standardscaler",
+          "StandardScaler"
+        ],
+        [
+          "logisticregression",
+          "LogisticRegression"
+        ]
+      ],
+      "algorithm": "Pipeline"
+    },
+    {
+      "name": "v164_heart.joblib",
+      "sha256": "3da76e91e64bac83059253b93588c41afb3269ac633c1493c9ac3a085360a9ee",
+      "status": "verified synthetic estimator contract",
+      "features": [
+        "age",
+        "sex",
+        "cp",
+        "trestbps",
+        "chol",
+        "fbs",
+        "restecg",
+        "thalach",
+        "exang",
+        "oldpeak",
+        "slope",
+        "ca",
+        "thal"
+      ],
+      "threshold": 0.5,
+      "version": "v164_heart",
+      "classes": [
+        0,
+        1
+      ],
+      "steps": [
+        [
+          "simpleimputer",
+          "SimpleImputer"
+        ],
+        [
+          "standardscaler",
+          "StandardScaler"
+        ],
+        [
+          "logisticregression",
+          "LogisticRegression"
+        ]
+      ],
+      "algorithm": "Pipeline"
+    },
+    {
+      "name": "v164_hgb.joblib",
+      "sha256": "66f15fecd605f9f529cba64543f5f4547ededdf63da90c18d3161b82db8d6f22",
+      "status": "verified synthetic estimator contract",
+      "features": [
+        "age",
+        "sex",
+        "cp",
+        "trestbps",
+        "chol",
+        "fbs",
+        "restecg",
+        "thalach",
+        "exang",
+        "oldpeak",
+        "slope",
+        "ca",
+        "thal"
+      ],
+      "threshold": 0.5,
+      "version": "v164_hgb",
+      "classes": [
+        0,
+        1
+      ],
+      "steps": [
+        [
+          "simpleimputer",
+          "SimpleImputer"
+        ],
+        [
+          "standardscaler",
+          "StandardScaler"
+        ],
+        [
+          "histgradientboostingclassifier",
+          "HistGradientBoostingClassifier"
+        ]
+      ],
+      "algorithm": "Pipeline"
+    }
+  ]
+}

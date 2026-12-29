@@ -1,0 +1,143 @@
+{
+  "queue": {
+    "scope": "in-process synthetic CPU input; eight admissions; five-second lock wait",
+    "workloads": {
+      "1": {
+        "requests": 64,
+        "accepted": 64,
+        "busy": 0,
+        "accepted_per_second": 9.834171286683864,
+        "mean_ms": 101.59325312531564,
+        "p50_ms": 101.19005000160541,
+        "p95_ms": 110.6770000042161,
+        "p99_ms": 112.51464999113523,
+        "max_rejected_ms": 0.0
+      },
+      "4": {
+        "requests": 64,
+        "accepted": 64,
+        "busy": 0,
+        "accepted_per_second": 9.783361821773038,
+        "mean_ms": 398.35476874964115,
+        "p50_ms": 108.22894999728305,
+        "p95_ms": 1523.939299993799,
+        "p99_ms": 1626.2817449980503,
+        "max_rejected_ms": 0.0
+      },
+      "8": {
+        "requests": 64,
+        "accepted": 64,
+        "busy": 0,
+        "accepted_per_second": 9.394545746925992,
+        "mean_ms": 802.0495046876022,
+        "p50_ms": 821.8995999995968,
+        "p95_ms": 2397.221699997317,
+        "p99_ms": 3406.319194997195,
+        "max_rejected_ms": 0.0
+      },
+      "16": {
+        "requests": 64,
+        "accepted": 8,
+        "busy": 56,
+        "accepted_per_second": 8.896854539326402,
+        "mean_ms": 507.83187500110216,
+        "p50_ms": 515.326400000049,
+        "p95_ms": 942.7504249943013,
+        "p99_ms": 980.0563249918923,
+        "max_rejected_ms": 0.04150000313529745
+      }
+    }
+  },
+  "batch": {
+    "scope": "in-process CPU synthetic records",
+    "cold_ms": 266.0997999992105,
+    "workloads": {
+      "1": {
+        "scalar": {
+          "n": 20,
+          "mean_ms": 102.97373500070535,
+          "median_ms": 100.63330000411952,
+          "p95_ms": 124.24277999489277,
+          "p99_ms": 126.98319598996022,
+          "mean_cpu_ms": 102.34375,
+          "cases_per_second": 9.711214223638194
+        },
+        "batch": {
+          "n": 20,
+          "mean_ms": 98.70279499918979,
+          "median_ms": 97.40389999569743,
+          "p95_ms": 113.06811999929778,
+          "p99_ms": 118.57314399640018,
+          "mean_cpu_ms": 96.875,
+          "cases_per_second": 10.131425356376267
+        }
+      },
+      "8": {
+        "scalar": {
+          "n": 160,
+          "mean_ms": 837.3104199996305,
+          "median_ms": 828.2531999975618,
+          "p95_ms": 904.3675399967469,
+          "p99_ms": 904.6978279936593,
+          "mean_cpu_ms": 820.3125,
+          "cases_per_second": 9.55440158024491
+        },
+        "batch": {
+          "n": 160,
+          "mean_ms": 112.03738500043983,
+          "median_ms": 111.32979999820236,
+          "p95_ms": 125.80703500025265,
+          "p99_ms": 126.16764700193016,
+          "mean_cpu_ms": 109.375,
+          "cases_per_second": 71.40473690963596
+        }
+      },
+      "32": {
+        "scalar": {
+          "n": 640,
+          "mean_ms": 3572.0308600000862,
+          "median_ms": 3507.772449996992,
+          "p95_ms": 3899.0464050046285,
+          "p99_ms": 3906.4215210071416,
+          "mean_cpu_ms": 3484.375,
+          "cases_per_second": 8.958489233208704
+        },
+        "batch": {
+          "n": 640,
+          "mean_ms": 117.5570349994814,
+          "median_ms": 113.54800000117393,
+          "p95_ms": 139.80769000227156,
+          "p99_ms": 146.54465800449543,
+          "mean_cpu_ms": 116.40625,
+          "cases_per_second": 272.20829446864803
+        }
+      },
+      "64": {
+        "scalar": {
+          "n": 1280,
+          "mean_ms": 50305.634995001674,
+          "median_ms": 3684.6529000031296,
+          "p95_ms": 880950.7814499995,
+          "p99_ms": 1652007.8898099957,
+          "mean_cpu_ms": 3428.90625,
+          "cases_per_second": 1.2722232808781557
+        },
+        "batch": {
+          "n": 1280,
+          "mean_ms": 71.15571000067575,
+          "median_ms": 69.84470000315923,
+          "p95_ms": 85.56237999982841,
+          "p99_ms": 94.84975599880272,
+          "mean_cpu_ms": 53.90625,
+          "cases_per_second": 899.4358990921769
+        }
+      }
+    }
+  },
+  "memory": {
+    "scope": "process peak resident memory during one synthetic 64-case batch",
+    "before_bytes": 281382912,
+    "first_inference_bytes": 281423872,
+    "after_batch_bytes": 281423872
+  }
+}

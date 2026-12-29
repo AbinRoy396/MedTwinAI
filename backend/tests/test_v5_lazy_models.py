@@ -70,7 +70,7 @@ def test_approved_artifact_change_invalidates_loaded_adapter(tmp_path, monkeypat
     monkeypatch.setattr(lazy_disease, "MODEL_ROOT", tmp_path)
     monkeypatch.setattr(lazy_disease, "get_model_metadata", lambda _: {"artifact": path.name})
     monkeypatch.setattr(lazy_disease, "contract", lambda _: {"sha256": sha256(authorized).hexdigest()})
-    monkeypatch.setattr(lazy_disease, "validate_adapter", lambda *_: None)
+    monkeypatch.setattr(lazy_disease, "validate_adapter", lambda *_, **__: None)
     loads = []
     def factory():
         loads.append(1)

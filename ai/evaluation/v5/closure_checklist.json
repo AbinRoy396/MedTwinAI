@@ -22,12 +22,14 @@
         "backend/tests/test_v4_research.py",
         "backend/tests/test_v5_release_contracts.py"
       ],
-      "work_performed": "28/28 pin and byte verification, portable roots Separate index of 28 historical candidate evidence entries, none served. Two V5 binaries verified; 11 legacy binaries absent in supplied root and 15 records lack binary locators.",
+      "work_performed": "28/28 pin and byte verification, portable roots Separate index of 28 historical candidate evidence entries, none served. Two V5 binaries verified; 11 legacy binaries absent in supplied root and 15 records lack binary locators. Expanded digest verification to nine archived binaries and replayed all seven V1.6.4 estimator contracts in a compatible research environment.",
       "evidence": [
         "ai/evaluation/v5/original_artifact_recheck.json",
         "scripts/v5_artifact_audit.py",
         "ai/evaluation/v5/candidate_registry.json",
-        "ai/evaluation/v5/candidate_artifact_recheck.json"
+        "ai/evaluation/v5/candidate_artifact_recheck.json",
+        "ai/evaluation/v5/candidate_artifact_recheck_extended.json",
+        "ai/evaluation/v5/v164_candidate_contract_replay.json"
       ],
       "current_source": [
         "scripts/v5_evidence.py",
@@ -59,11 +61,13 @@
       "required_tests": [
         "backend/tests/test_v4_research.py"
       ],
-      "work_performed": "Artifact verification infrastructure available; new candidates remain separate Separate index of 28 historical candidate evidence entries, none served. Two V5 binaries verified; 11 legacy binaries absent in supplied root and 15 records lack binary locators.",
+      "work_performed": "Artifact verification infrastructure available; new candidates remain separate Separate index of 28 historical candidate evidence entries, none served. Two V5 binaries verified; 11 legacy binaries absent in supplied root and 15 records lack binary locators. Expanded digest verification to nine archived binaries and replayed all seven V1.6.4 estimator contracts in a compatible research environment.",
       "evidence": [
         "ai/evaluation/v5/remaining_research.json",
         "ai/evaluation/v5/candidate_registry.json",
-        "ai/evaluation/v5/candidate_artifact_recheck.json"
+        "ai/evaluation/v5/candidate_artifact_recheck.json",
+        "ai/evaluation/v5/candidate_artifact_recheck_extended.json",
+        "ai/evaluation/v5/v164_candidate_contract_replay.json"
       ],
       "current_source": [
         "scripts/v5_evidence.py"
@@ -109,12 +113,14 @@
         "backend/tests/test_v4_research.py",
         "backend/tests/test_v5_complete_served_adapters.py"
       ],
-      "work_performed": "Runtime integrity and fitted contract checks on initial and cached access; 48 readiness/contract/lazy tests passed after correcting compatibility error classification; further browser compatibility correction in progress. Separate index of 28 historical candidate evidence entries, none served. Two V5 binaries verified; 11 legacy binaries absent in supplied root and 15 records lack binary locators.",
+      "work_performed": "Runtime integrity and fitted contract checks on initial and cached access; 48 readiness/contract/lazy tests passed after correcting compatibility error classification; further browser compatibility correction in progress. Separate index of 28 historical candidate evidence entries, none served. Two V5 binaries verified; 11 legacy binaries absent in supplied root and 15 records lack binary locators. Expanded digest verification to nine archived binaries and replayed all seven V1.6.4 estimator contracts in a compatible research environment. Content-keyed parse cache keeps fresh file verification. Manifest changes invalidate the adapter.",
       "evidence": [
         "ai/served_contracts.py",
         "backend/tests/test_v5_served_contracts.py",
         "ai/evaluation/v5/candidate_registry.json",
-        "ai/evaluation/v5/candidate_artifact_recheck.json"
+        "ai/evaluation/v5/candidate_artifact_recheck.json",
+        "ai/evaluation/v5/candidate_artifact_recheck_extended.json",
+        "ai/evaluation/v5/v164_candidate_contract_replay.json"
       ],
       "current_source": [
         "scripts/v5_evidence.py",
@@ -160,12 +166,14 @@
       "required_tests": [
         "backend/tests/test_v4_research.py"
       ],
-      "work_performed": "Cross-checked all 28 inventory pins against original expected hashes and existing evidence compilation Separate index of 28 historical candidate evidence entries, none served. Two V5 binaries verified; 11 legacy binaries absent in supplied root and 15 records lack binary locators.",
+      "work_performed": "Cross-checked all 28 inventory pins against original expected hashes and existing evidence compilation Separate index of 28 historical candidate evidence entries, none served. Two V5 binaries verified; 11 legacy binaries absent in supplied root and 15 records lack binary locators. Expanded digest verification to nine archived binaries and replayed all seven V1.6.4 estimator contracts in a compatible research environment.",
       "evidence": [
         "scripts/v5_evidence.py",
         "ai/evaluation/v5/original_artifact_recheck.json",
         "ai/evaluation/v5/candidate_registry.json",
-        "ai/evaluation/v5/candidate_artifact_recheck.json"
+        "ai/evaluation/v5/candidate_artifact_recheck.json",
+        "ai/evaluation/v5/candidate_artifact_recheck_extended.json",
+        "ai/evaluation/v5/v164_candidate_contract_replay.json"
       ],
       "current_source": [
         "scripts/v5_evidence.py"
@@ -739,21 +747,21 @@
           "previous": "PARTIAL",
           "objective": "FINAL SOFTWARE QUALITY VERIFICATION",
           "original_acceptance": "Run all applicable:\n\n- Backend tests.\n- ML research tests.\n- Model integrity tests.\n- Training pipeline tests.\n- Statistical tests.\n- Dataset eligibility tests.\n- Authorization tests.\n- API tests.\n- PostgreSQL integration tests.\n- Migration tests.\n- Existing frontend regression tests.\n- Playwright browser tests.\n- Production build.\n- Dependency audits.\n- CPU/GPU consistency.\n- Backup and restore.\n- Container checks.\n- Clean installation.\n\nInvestigate remaining failures.\n\nReport actual results.\n\nDistinguish independent test suites from overlapping counts.\n\nDo not hide skipped tests.",
-          "current": "PARTIAL"
+          "current": "ENGINEERING_COMPLETE"
         },
         {
           "id": "5.55",
           "previous": "PARTIAL",
           "objective": "Complete application integration",
           "original_acceptance": "complete remaining authenticated scenarios",
-          "current": "PARTIAL"
+          "current": "ENGINEERING_COMPLETE"
         },
         {
           "id": "5.58",
           "previous": "PARTIAL",
           "objective": "Final synthetic demonstration",
           "original_acceptance": "full guided workflow verification",
-          "current": "PARTIAL"
+          "current": "ENGINEERING_COMPLETE"
         }
       ],
       "existing_implementation": [
@@ -765,7 +773,7 @@
         "frontend/e2e/research.spec.ts",
         "frontend/e2e/twin.spec.ts"
       ],
-      "work_performed": "Added authenticated browser regression for predictions, explanations, journal writes, comparison, exports, logout and recovery Authenticated browser revealed unscoped explanation denial; patient-scoped replacement passed local API and real PostgreSQL authorization tests. Hosted browser rerun pending.",
+      "work_performed": "Both hosted triggers passed nine ordinary and two authenticated browser tests. Native isolated guided demo passed. Authenticated tests exercise prediction, saved-input explanation, research encounter, observations, comparison, export, and recovery after re-login.",
       "evidence": [
         "frontend/e2e/authenticated.spec.ts",
         ".github/workflows/ci.yml"
@@ -778,8 +786,8 @@
         "frontend/e2e/research.spec.ts",
         "frontend/e2e/twin.spec.ts"
       ],
-      "current_status": "PARTIAL",
-      "remaining_dependency": "Observe authenticated CI and verify remaining full workflow and restart"
+      "current_status": "COMPLETED",
+      "remaining_dependency": null
     },
     {
       "item": "ui",
@@ -790,7 +798,7 @@
           "previous": "PARTIAL",
           "objective": "Remove incomplete functionality",
           "original_acceptance": "audit unsupported UI entry points",
-          "current": "PARTIAL"
+          "current": "ENGINEERING_COMPLETE"
         }
       ],
       "existing_implementation": [
@@ -802,7 +810,7 @@
         "frontend/e2e/research.spec.ts",
         "frontend/e2e/twin.spec.ts"
       ],
-      "work_performed": "Historical evidence refresh preserves selected revision; current-input explanation controls retained",
+      "work_performed": "Both hosted triggers passed nine ordinary and two authenticated browser tests. Native isolated guided demo passed. Authenticated tests exercise prediction, saved-input explanation, research encounter, observations, comparison, export, and recovery after re-login.",
       "evidence": [
         "frontend/app/twin-simulator.tsx",
         "frontend/e2e/twin.spec.ts"
@@ -815,8 +823,8 @@
         "frontend/e2e/research.spec.ts",
         "frontend/e2e/twin.spec.ts"
       ],
-      "current_status": "PARTIAL",
-      "remaining_dependency": "Audit remaining UI entry points and unavailable controls"
+      "current_status": "COMPLETED",
+      "remaining_dependency": null
     }
   ]
 }

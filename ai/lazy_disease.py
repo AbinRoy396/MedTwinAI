@@ -1,7 +1,6 @@
 """Thread-safe initialization of the fixed set of approved disease adapters."""
 from threading import RLock, BoundedSemaphore
 from contextlib import contextmanager
-from hashlib import sha256
 
 from ai.model_artifacts import MODEL_ROOT, verified_artifact
 from ai.model_registry import get_model_metadata
@@ -45,15 +44,18 @@ class LazyDiseaseModel:
 
     @classmethod
     def approved(cls, factory, condition):
+        checked_row = None
+
         def check():
+            nonlocal checked_row
             row = contract(condition)
             path = MODEL_ROOT / get_model_metadata(condition)["artifact"]
-            digest = sha256(verified_artifact(path).getbuffer()).hexdigest()
-            if digest != row["sha256"]:
-                raise ModelUnavailable("Model unavailable.")
-            return digest
+            with verified_artifact(path, deployment_digest=row["sha256"]):
+                pass
+            checked_row = row
+            return row["sha256"]
 
-        return cls(factory, artifact_check=check, validator=lambda adapter: validate_adapter(condition, adapter))
+        return cls(factory, artifact_check=check, validator=lambda adapter: validate_adapter(condition, adapter, row=checked_row))
 
     def _check(self):
         try:
@@ -91,10 +93,10 @@ class LazyDiseaseModel:
             if self._instance is None:
                 try:
                     instance = self._factory()
-                    if self._validator is not None:
-                        self._validator(instance)
                     if self._artifact_check and self._artifact_check() != version:
                         raise ModelUnavailable("Artifact changed during initialization.")
+                    if self._validator is not None:
+                        self._validator(instance)
                 except Exception:
                     raise ModelUnavailable("Model unavailable.") from None
                 self._instance = instance

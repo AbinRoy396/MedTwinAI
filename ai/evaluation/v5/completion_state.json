@@ -6,8 +6,8 @@
     "BLOCKED": 19
   },
   "after": {
-    "ENGINEERING_COMPLETE": 30,
-    "PARTIAL": 26,
+    "ENGINEERING_COMPLETE": 34,
+    "PARTIAL": 22,
     "EXTERNAL_DATA_REQUIRED": 58,
     "EXPERIMENT_COMPLETE": 19,
     "HUMAN_REVIEW_REQUIRED": 6,
@@ -17,6 +17,10 @@
   "recovered": [
     "4.9",
     "5.2",
+    "5.56",
+    "4.87",
+    "5.55",
+    "5.58",
     "4.28",
     "4.54",
     "4.64",
@@ -43,13 +47,13 @@
   "scope_counts": {
     "all": {
       "total": 67,
-      "completed": 22,
-      "open": 45
+      "completed": 24,
+      "open": 43
     },
     "local_engineering": {
       "total": 23,
-      "completed": 11,
-      "open": 12
+      "completed": 13,
+      "open": 10
     },
     "development_research": {
       "total": 11,
@@ -3406,61 +3410,67 @@
       ],
       "priority": 1,
       "category": "A",
-      "status": "PARTIAL",
+      "status": "ENGINEERING_COMPLETE",
       "implementation": [
         ".github/workflows/ci.yml",
         "frontend/app/twin-simulator.tsx"
       ],
       "tests": [
-        "frontend/e2e/research.spec.ts",
-        "frontend/e2e/twin.spec.ts"
+        "frontend/e2e/authenticated.spec.ts",
+        "frontend/e2e/research.spec.ts"
       ],
-      "commit": "a7c0370",
+      "commit": "21cfcb4",
       "records": [
         {
           "phase": "4.87",
           "objective": "FINAL SOFTWARE QUALITY VERIFICATION",
           "previous": "PARTIAL",
-          "status": "PARTIAL",
+          "status": "ENGINEERING_COMPLETE",
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 87",
           "evidence": [
             "docs/V4_TEST_RESULTS.md",
-            "docs/V5_COMPLETION_LOG.md"
+            "docs/V5_TEST_RESULTS.md",
+            "https://github.com/AbinRoy396/MedTwinAI/actions/runs/52074112464",
+            "https://github.com/AbinRoy396/MedTwinAI/actions/runs/52074116815"
           ],
-          "verified": "59 passed, 1 skipped. Optional 13 passed. Six browser passes",
-          "next_action": "Exercise remaining authenticated scenarios and full guided synthetic demo"
+          "verified": "Executed Windows backend, WSL OCR/PostgreSQL/authentication, optional ML, artifact integrity, TypeScript/build, dependency, native browser, hosted container, migration, backup/restore and both authenticated browser scenarios. Remaining unavailable environments and skips are tracked separately.",
+          "next_action": null
         },
         {
           "phase": "5.55",
           "objective": "Complete application integration",
           "previous": "PARTIAL",
-          "status": "PARTIAL",
+          "status": "ENGINEERING_COMPLETE",
           "acceptance": "complete remaining authenticated scenarios",
           "evidence": [
             "docs/V5_INSTALLATION.md",
-            "docs/V5_COMPLETION_LOG.md"
+            "docs/V5_TEST_RESULTS.md",
+            "https://github.com/AbinRoy396/MedTwinAI/actions/runs/52074112464",
+            "https://github.com/AbinRoy396/MedTwinAI/actions/runs/52074116815"
           ],
-          "verified": "Demo and hosted authenticated subset passed",
-          "next_action": "Exercise remaining authenticated scenarios and full guided synthetic demo"
+          "verified": "Authenticated browser clinician and researcher scenarios passed on restored PostgreSQL; synthetic journal creation, writes, saved-input explanation, comparison, export, sign-out and saved encounter recovery exercised. WSL access and revocation tests passed.",
+          "next_action": null
         },
         {
           "phase": "5.58",
           "objective": "Final synthetic demonstration",
           "previous": "PARTIAL",
-          "status": "PARTIAL",
+          "status": "ENGINEERING_COMPLETE",
           "acceptance": "full guided workflow verification",
           "evidence": [
             "docs/V5_INSTALLATION.md",
-            "docs/V5_COMPLETION_LOG.md"
+            "docs/V5_TEST_RESULTS.md",
+            "https://github.com/AbinRoy396/MedTwinAI/actions/runs/52074112464",
+            "https://github.com/AbinRoy396/MedTwinAI/actions/runs/52074116815"
           ],
-          "verified": "Two demo health checks",
-          "next_action": "Exercise remaining authenticated scenarios and full guided synthetic demo"
+          "verified": "The ordinary nine browser workflows and both authenticated browser workflows passed in both hosted triggers; the clean local native demo and repeated guided demo also passed.",
+          "next_action": null
         }
       ],
-      "dependency": "Engineering verification",
-      "engineering_evidence": "docs/V5_COMPLETION_LOG.md",
+      "dependency": null,
+      "engineering_evidence": "docs/V5_TEST_RESULTS.md",
       "current_scope": "local engineering",
-      "next_action": "Exercise remaining authenticated scenarios and full guided synthetic demo"
+      "next_action": null
     },
     {
       "id": "academic",
@@ -3584,35 +3594,37 @@
       ],
       "priority": 1,
       "category": "A",
-      "status": "PARTIAL",
+      "status": "ENGINEERING_COMPLETE",
       "implementation": [
         ".github/workflows/ci.yml",
-        "frontend/app/twin-simulator.tsx"
+        "frontend/app/heart-risk-demo.tsx"
       ],
       "tests": [
-        "frontend/e2e/research.spec.ts",
-        "frontend/e2e/twin.spec.ts"
+        "frontend/e2e/demo.spec.ts",
+        "frontend/e2e/research.spec.ts"
       ],
-      "commit": "a7c0370",
+      "commit": "21cfcb4",
       "records": [
         {
           "phase": "5.56",
           "objective": "Remove incomplete functionality",
           "previous": "PARTIAL",
-          "status": "PARTIAL",
+          "status": "ENGINEERING_COMPLETE",
           "acceptance": "audit unsupported UI entry points",
           "evidence": [
             "docs/V5_SECURITY_AND_RELIABILITY.md",
-            "docs/V5_COMPLETION_LOG.md"
+            "docs/V5_TEST_RESULTS.md",
+            "https://github.com/AbinRoy396/MedTwinAI/actions/runs/52074112464",
+            "https://github.com/AbinRoy396/MedTwinAI/actions/runs/52074116815"
           ],
-          "verified": "Disabled paths preserved",
-          "next_action": "Inspect all entry points for unavailable capabilities and enforce disabled states"
+          "verified": "Audited frontend inference entry points: the five visible benchmark conditions use checksum-aware disabled controls and patient-linked explanations; ECG diagnosis, fusion and unsupported medication predictions remain withheld. Existing hosted ordinary browser regressions passed including unavailable model controls.",
+          "next_action": null
         }
       ],
-      "dependency": "Engineering verification",
-      "engineering_evidence": "docs/V5_COMPLETION_LOG.md",
+      "dependency": null,
+      "engineering_evidence": "docs/V5_TEST_RESULTS.md",
       "current_scope": "local engineering",
-      "next_action": "Inspect all entry points for unavailable capabilities and enforce disabled states"
+      "next_action": null
     }
   ]
 }

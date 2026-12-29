@@ -1,0 +1,57 @@
+{
+  "queue": {
+    "scope": "in-process synthetic CPU input; eight admissions; five-second lock wait",
+    "workloads": {
+      "1": {
+        "requests": 64,
+        "accepted": 64,
+        "busy": 0,
+        "accepted_per_second": 13.218180127975607,
+        "mean_ms": 75.59477812492332,
+        "p50_ms": 72.5096999995003,
+        "p95_ms": 99.68597500119358,
+        "p99_ms": 123.12292499082105,
+        "max_rejected_ms": 0.0
+      },
+      "4": {
+        "requests": 64,
+        "accepted": 64,
+        "busy": 0,
+        "accepted_per_second": 11.705711677634461,
+        "mean_ms": 332.5608296875089,
+        "p50_ms": 305.26744999951916,
+        "p95_ms": 803.0993249994935,
+        "p99_ms": 1064.2005100013193,
+        "max_rejected_ms": 0.0
+      },
+      "8": {
+        "requests": 64,
+        "accepted": 64,
+        "busy": 0,
+        "accepted_per_second": 10.780115706006391,
+        "mean_ms": 703.4601421875095,
+        "p50_ms": 682.3177499973099,
+        "p95_ms": 2471.0789249966183,
+        "p99_ms": 3391.9695899985527,
+        "max_rejected_ms": 0.0
+      },
+      "16": {
+        "requests": 64,
+        "accepted": 8,
+        "busy": 56,
+        "accepted_per_second": 12.733099277659976,
+        "mean_ms": 354.2000500010545,
+        "p50_ms": 375.41815000076895,
+        "p95_ms": 657.237239997994,
+        "p99_ms": 682.8918479967251,
+        "max_rejected_ms": 0.02220000169472769
+      }
+    }
+  },
+  "memory": {
+    "scope": "process peak resident memory during one synthetic 64-case batch",
+    "before_bytes": 278872064,
+    "first_inference_bytes": 278872064,
+    "after_batch_bytes": 278872064
+  }
+}

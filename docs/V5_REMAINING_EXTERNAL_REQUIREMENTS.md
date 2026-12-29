@@ -57,7 +57,5 @@ workspace | 4.77, 5.42, 5.49, 5.57 | C | Reproduce clean Windows Docker Desktop 
 external | 4.80, 5.51, 5.54 | D | Freeze each endpoint and obtain previously unseen cohorts with subject exclusion proof
 statistics | 4.81, 4.82, 5.16 | D | Obtain paired predictions by independent subject and compute patient-level intervals
 review | 4.86, 5.60 | E | Obtain independent engineering and scientific sign-off with documented findings
-software | 4.87, 5.55, 5.58 | A | Exercise remaining authenticated scenarios and full guided synthetic demo
 rules | 5.31 | E | Obtain independent pharmacist review of each rule and withholding reason
 security | 5.44 | E | Obtain independent application security and access-control review
-ui | 5.56 | A | Inspect all entry points for unavailable capabilities and enforce disabled states

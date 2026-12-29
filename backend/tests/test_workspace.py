@@ -176,6 +176,9 @@ def test_synthetic_workspace_roles_consent_and_audit(monkeypatch):
     assert researcher.post(explain_path,json={}).status_code==403
     other_prediction=admin.post("/predict/heart-disease",json={**example,"patient_id":other}).json()
     assert clinician.post(f"/predictions/{other_prediction['prediction_id']}/explanation",json={}).status_code==403
+    unlinked=admin.post("/predict/heart-disease",json=example)
+    assert unlinked.status_code==200
+    assert admin.post(f"/predictions/{unlinked.json()['prediction_id']}/explanation",json={}).status_code==403
     assignment=f"/auth/patients/{assigned}/assignments"
     assert admin.put(assignment,json={"username":usernames["clinician_reviewer"],"allowed":False}).status_code==200
     assert clinician.post(explain_path,json={}).status_code==403

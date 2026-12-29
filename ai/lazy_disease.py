@@ -17,11 +17,12 @@ class ModelBusy(ModelUnavailable):
 
 
 class LazyDiseaseModel:
-    def __init__(self, factory, *, artifact_check=None, max_pending=8, wait_seconds=5.):
+    def __init__(self, factory, *, artifact_check=None, validator=None, max_pending=8, wait_seconds=5.):
         if not 1 <= max_pending <= 64 or not 0 < wait_seconds <= 30:
             raise ValueError("Invalid model concurrency limits.")
         self._factory = factory
         self._artifact_check = artifact_check
+        self._validator = validator
         self._instance = None
         self._version = None
         self._lock = RLock()
@@ -52,12 +53,7 @@ class LazyDiseaseModel:
                 raise ModelUnavailable("Model unavailable.")
             return digest
 
-        def initialize():
-            adapter = factory()
-            validate_adapter(condition, adapter)
-            return adapter
-
-        return cls(initialize, artifact_check=check)
+        return cls(factory, artifact_check=check, validator=lambda adapter: validate_adapter(condition, adapter))
 
     def _check(self):
         try:
@@ -67,6 +63,12 @@ class LazyDiseaseModel:
             raise ModelUnavailable("Model unavailable.") from None
         if version != self._version:
             self._instance = None
+        if self._instance is not None and self._validator is not None:
+            try:
+                self._validator(self._instance)
+            except Exception:
+                self._instance = self._version = None
+                raise ModelUnavailable("Model unavailable.") from None
         return version
 
     def availability(self):
@@ -89,6 +91,8 @@ class LazyDiseaseModel:
             if self._instance is None:
                 try:
                     instance = self._factory()
+                    if self._validator is not None:
+                        self._validator(instance)
                     if self._artifact_check and self._artifact_check() != version:
                         raise ModelUnavailable("Artifact changed during initialization.")
                 except Exception:
@@ -98,10 +102,10 @@ class LazyDiseaseModel:
             return self._instance
 
     def __getattr__(self, name):
-        if name.startswith("_"):
+        if name != "feature_names":
             raise AttributeError(name)
         with self._access():
-            return getattr(self._get(), name)
+            return list(self._get().feature_names)
 
     def predict(self, payload):
         with self._access():

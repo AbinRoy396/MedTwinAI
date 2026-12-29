@@ -64,6 +64,12 @@ def test_inventory_tampering_invalidates_loaded_model(tmp_path, monkeypatch):
     assert model.availability() == "unavailable"
     path.write_text(Path(__file__).resolve().parents[2].joinpath("ai/evaluation/v5/model_registry.json").read_text())
     assert model.predict(sample)
+    rows = served_contracts.inventory()
+    rows[4]["threshold"] = .9
+    path.write_text(json.dumps(rows))
+    with pytest.raises(ModelUnavailable):
+        model.predict(sample)
+    assert model.availability() == "unavailable" or model.availability() == "checksum_verified"
 
 
 @pytest.mark.parametrize("condition", ADAPTERS)

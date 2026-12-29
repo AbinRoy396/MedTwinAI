@@ -12,6 +12,10 @@ SERVED = {"chronic-kidney-disease": 2, "diabetes": 5, "heart-disease": 8,
           "liver-disease": 11, "pneumonia": 16, "sepsis": 17, "stroke-risk": 18}
 
 
+class FittedContractError(ValueError):
+    """A known incompatibility in the fitted estimator metadata."""
+
+
 def inventory():
     rows = json.loads(INVENTORY.read_text(encoding="utf-8"))
     if [row["id"] for row in rows] != list(range(1, 29)):
@@ -44,12 +48,16 @@ def contract(condition):
 
 def validate_adapter(condition, adapter):
     row = contract(condition)
-    threshold = .5 if row["threshold"] is None else row["threshold"]
-    if checked_threshold(adapter.model.classes_, getattr(adapter, "threshold", .5)) != threshold:
-        raise ValueError("Runtime threshold mismatch.")
     if condition == "pneumonia":
         if adapter.feature_names != ["pixels"] or adapter.model.n_features_in_ != 784:
-            raise ValueError("Runtime image shape mismatch.")
+            raise FittedContractError("artifact_feature_contract_mismatch")
     elif list(adapter.feature_names) != row["features"] or adapter.model.n_features_in_ != len(row["features"]):
-        raise ValueError("Runtime fitted feature contract mismatch.")
+        raise FittedContractError("artifact_feature_contract_mismatch")
+    threshold = .5 if row["threshold"] is None else row["threshold"]
+    try:
+        actual = checked_threshold(adapter.model.classes_, getattr(adapter, "threshold", .5))
+    except (AttributeError, ValueError, TypeError):
+        raise FittedContractError("artifact_feature_contract_mismatch") from None
+    if actual != threshold:
+        raise FittedContractError("artifact_threshold_mismatch")
     return row

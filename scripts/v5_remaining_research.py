@@ -37,6 +37,7 @@ def ablation(source):
     for name, features in (("all", cols), ("ablation", [c for c in cols if c not in {"insulin", "skin_thickness"}])):
         p, cut = np.zeros(len(y)), np.zeros(len(y))
         ranks = []
+        permutation = {feature: [] for feature in features}
         for a, b in folds:
             pipe = make_pipeline(SimpleImputer(strategy="median"), RobustScaler(), LogisticRegression(C=.25,max_iter=1000))
             inner = grouped_folds(y[a], groups[a], 4, 1502)
@@ -46,8 +47,18 @@ def ablation(source):
             p[b] = pipe.predict_proba(x.iloc[b][features])[:, 1]
             cut[b] = cutoff
             ranks.append(abs(pipe[-1].coef_[0]))
+            baseline_error = np.mean((y[b]-p[b])**2)
+            rng = np.random.default_rng(1503+len(ranks))
+            for feature in features:
+                changes=[]
+                for _ in range(10):
+                    shifted=x.iloc[b][features].copy()
+                    shifted[feature]=rng.permutation(shifted[feature].to_numpy())
+                    changes.append(float(np.mean((y[b]-pipe.predict_proba(shifted)[:,1])**2)-baseline_error))
+                permutation[feature].append(float(np.mean(changes)))
         results[name] = dict(**evaluate(4,y,p,groups,cut), features=features,
-                             rank_stability=float(np.mean([spearmanr(a,b).statistic for i,a in enumerate(ranks) for b in ranks[i+1:]])))
+                             rank_stability=float(np.mean([spearmanr(a,b).statistic for i,a in enumerate(ranks) for b in ranks[i+1:]])),
+                             permutation_brier_increase=permutation)
         predictions[name] = p
     return dict(source=digest, n=len(y), groups=len(set(groups)), independent=False, promoted=False,
                 fold_digest=sha256(b"".join(np.asarray(b,dtype="<i8").tobytes() for _,b in folds)).hexdigest(),
@@ -94,10 +105,13 @@ if __name__ == "__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out",type=Path,required=True)
     parser.add_argument("--source",type=Path,default=default_source())
+    parser.add_argument("--ablation-only",action="store_true")
     args=parser.parse_args()
     if args.out.exists():
         raise FileExistsError(args.out)
     with threadpool_limits(1):
-        result=dict(ablation=ablation(args.source),forecast=forecast())
+        result=dict(ablation=ablation(args.source))
+        if not args.ablation_only:
+            result["forecast"]=forecast()
     with args.out.open("x",encoding="utf-8") as f:
         json.dump(result,f,indent=2,allow_nan=False,default=lambda value:value.tolist())

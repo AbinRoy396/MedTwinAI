@@ -9,11 +9,11 @@ from ai.lazy_disease import LazyDiseaseModel, ModelBusy
 from scripts.v5_lazy_benchmark import PAYLOAD
 
 
-def run():
-    adapter=LazyDiseaseModel.approved(HeartDiseaseModel,"heart-disease")
+def run(factory=HeartDiseaseModel, worker_counts=(1,4,8,16)):
+    adapter=LazyDiseaseModel.approved(factory,"heart-disease")
     expected=adapter.predict(PAYLOAD)
     result={}
-    for workers in (1,4,8,16):
+    for workers in worker_counts:
         def call(_):
             start=perf_counter()
             try:

@@ -99,6 +99,8 @@ FILES = {
 }
 
 RECOVERED = {
+    "5.40": "Thirteen archived candidate digests and eleven fitted tabular contracts replayed identically from explicitly supplied relocated files.",
+    "5.59": "V5 research CLIs take explicit artifact locations; no drive-specific path remains in those modules. Verified portable candidate replay with temporary copies.",
     "4.9": "Original 28-row registry, fixed served contracts, versioned runtime governance metadata and 28-entry separate historical candidate registry now cross-reference provenance and evidence; missing legacy binary locators remain explicit.",
     "5.2": "Reproduced the non-root WSL Linux parser and OCR stack with PostgreSQL 16, Bubblewrap, Python 3.12 and tesserocr; 13 isolated Linux tests passed and 46 authenticated PostgreSQL/replay tests passed in the confirmed prior run.",
     "5.56": "Audited frontend inference entry points: the five visible benchmark conditions use checksum-aware disabled controls and patient-linked explanations; ECG diagnosis, fusion and unsupported medication predictions remain withheld. Existing hosted ordinary browser regressions passed including unavailable model controls.",
@@ -163,13 +165,13 @@ def build():
             "api": ("backend/app/twin_journal_api.py", "backend/tests/test_v5_twin_replay.py", "docs/V5_COMPLETION_LOG.md", "8371b48"),
             "updates": ("backend/app/twin_journal_api.py", "backend/tests/test_v5_twin_replay.py", "docs/V5_COMPLETION_LOG.md", "b6c675d"),
             "state": ("backend/app/twin_journal_api.py", "backend/tests/test_v5_twin_replay.py", "docs/V5_COMPLETION_LOG.md", "8371b48"),
-            "encoders": ("backend/app/twin_replay.py", "backend/tests/test_v5_twin_replay.py", "docs/V5_COMPLETION_LOG.md", "8371b48"),
+            "encoders": ("ai/digital_twin/encoders.py", "backend/tests/test_v5_encoders.py", "docs/V5_DIGITAL_TWIN.md", "ab71c85"),
             "filter": ("scripts/v5_state_space.py", "backend/tests/test_v5_state_space.py", "ai/evaluation/v5/state_space.json", "b9eb431"),
             "cost": ("scripts/v5_prior_stroke_cost.py", "backend/tests/test_v5_local_research_methods.py", "ai/evaluation/v5/prior_stroke_cost.json", "c0f7860"),
             "features": ("scripts/v5_remaining_research.py", "backend/tests/test_v5_methods.py", "ai/evaluation/v5/feature_ablation_extension.json", "0d55f62"),
             "tabular": ("scripts/v5_grouped_stack.py", "scripts/test_v5_grouped_stack.py", "ai/evaluation/v5/grouped_stack.json", "ee5d878"),
             "ensemble": ("scripts/v5_grouped_stack.py", "scripts/test_v5_grouped_stack.py", "ai/evaluation/v5/grouped_stack.json", "ee5d878"),
-            "forecast": ("scripts/v5_remaining_research.py", "backend/tests/test_v5_forecast_cqr.py", "ai/evaluation/v5/remaining_research.json", "e1a6f8b"),
+            "forecast": ("scripts/v5_remaining_research.py", "backend/tests/test_v5_forecast_cqr.py", "ai/evaluation/v5/horizon_calibration.json", "fad9b9a"),
             "cache": ("ai/lazy_disease.py", "backend/tests/test_v5_lazy_models.py", "ai/evaluation/v5/queue_benchmark.json", "eca3074"),
             "throughput": ("scripts/v5_release_batch_benchmark.py", "backend/tests/test_v5_release_batch.py", "ai/evaluation/v5/release_batch_benchmark.json", "89f67c9"),
             "attribution": ("ai/diseases/models.py", "backend/tests/test_v5_complete_served_adapters.py", "ai/evaluation/v5/explanation_registry.json", "c871183"),

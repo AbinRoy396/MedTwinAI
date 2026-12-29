@@ -6,8 +6,8 @@
     "BLOCKED": 19
   },
   "after": {
-    "ENGINEERING_COMPLETE": 34,
-    "PARTIAL": 22,
+    "ENGINEERING_COMPLETE": 36,
+    "PARTIAL": 20,
     "EXTERNAL_DATA_REQUIRED": 58,
     "EXPERIMENT_COMPLETE": 19,
     "HUMAN_REVIEW_REQUIRED": 6,
@@ -15,6 +15,8 @@
     "OWNER_EXCLUDED": 2
   },
   "recovered": [
+    "5.40",
+    "5.59",
     "4.9",
     "5.2",
     "5.56",
@@ -1922,7 +1924,7 @@
         "backend/tests/test_v5_development_review.py",
         "backend/tests/test_v5_forecast_cqr.py"
       ],
-      "commit": "e1a6f8b",
+      "commit": "fad9b9a",
       "records": [
         {
           "phase": "4.45",
@@ -1932,7 +1934,7 @@
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 45",
           "evidence": [
             "ai/evaluation/v37/forecast.json",
-            "ai/evaluation/v5/remaining_research.json",
+            "ai/evaluation/v5/horizon_calibration.json",
             "ai/evaluation/v5/forecast_stress.json"
           ],
           "verified": "Median increment loses at all four horizons. State checks passed",
@@ -1946,7 +1948,7 @@
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 52",
           "evidence": [
             "ai/evaluation/v37/forecast.json",
-            "ai/evaluation/v5/remaining_research.json",
+            "ai/evaluation/v5/horizon_calibration.json",
             "ai/evaluation/v5/forecast_stress.json"
           ],
           "verified": "Median increment loses at all four horizons. State checks passed",
@@ -1960,7 +1962,7 @@
           "acceptance": "beat persistence with calibrated coverage",
           "evidence": [
             "ai/evaluation/v5/experiment_results.json",
-            "ai/evaluation/v5/remaining_research.json",
+            "ai/evaluation/v5/horizon_calibration.json",
             "ai/evaluation/v5/forecast_stress.json",
             "ai/evaluation/v5/twin_recovery.json"
           ],
@@ -1969,7 +1971,7 @@
         }
       ],
       "dependency": "Negative development result",
-      "engineering_evidence": "ai/evaluation/v5/remaining_research.json",
+      "engineering_evidence": "ai/evaluation/v5/horizon_calibration.json",
       "current_scope": "development research",
       "next_action": "Evaluate shift and uncertainty jointly before runtime promotion"
     },
@@ -2109,16 +2111,17 @@
       "status": "PARTIAL",
       "implementation": [
         "backend/app/twin_simulation.py",
-        "backend/app/twin_replay.py",
+        "ai/digital_twin/encoders.py",
         "backend/app/twin_multidisease.py",
         "backend/app/research_longitudinal.py"
       ],
       "tests": [
         "backend/tests/test_twin_simulation.py",
         "backend/tests/test_v41_engineering.py",
+        "backend/tests/test_v5_encoders.py",
         "backend/tests/test_v5_twin_replay.py"
       ],
-      "commit": "8371b48",
+      "commit": "ab71c85",
       "records": [
         {
           "phase": "4.49",
@@ -2128,14 +2131,14 @@
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 49",
           "evidence": [
             "ai/evaluation/v37/forecast.json",
-            "docs/V5_COMPLETION_LOG.md"
+            "docs/V5_DIGITAL_TWIN.md"
           ],
           "verified": "Median increment loses at all four horizons. State checks passed",
           "next_action": "Verify timestamped modality encoders and missing masks"
         }
       ],
       "dependency": "Engineering verification",
-      "engineering_evidence": "docs/V5_COMPLETION_LOG.md",
+      "engineering_evidence": "docs/V5_DIGITAL_TWIN.md",
       "current_scope": "local engineering",
       "next_action": "Verify timestamped modality encoders and missing masks"
     },
@@ -2667,27 +2670,31 @@
           "phase": "5.40",
           "objective": "Experiment tracking",
           "previous": "PARTIAL",
-          "status": "PARTIAL",
+          "status": "ENGINEERING_COMPLETE",
           "acceptance": "portable private replay paths",
           "evidence": [
             "ai/evaluation/v5/experiment_results.json",
-            "docs/V5_COMPLETION_LOG.md"
+            "docs/V5_COMPLETION_LOG.md",
+            "docs/V5_DEVELOPMENT_REPLAY.md",
+            "docs/V5_REMAINING_EXTERNAL_REQUIREMENTS.md"
           ],
-          "verified": "Locked protocol and write-once summaries",
-          "next_action": "Replace machine-specific private paths and verify relocatable replay"
+          "verified": "Thirteen archived candidate digests and eleven fitted tabular contracts replayed identically from explicitly supplied relocated files.",
+          "next_action": null
         },
         {
           "phase": "5.59",
           "objective": "Code quality and maintenance",
           "previous": "PARTIAL",
-          "status": "PARTIAL",
+          "status": "ENGINEERING_COMPLETE",
           "acceptance": "remove machine-specific research paths",
           "evidence": [
             "ai/evaluation/v5/test_summary.json",
-            "docs/V5_COMPLETION_LOG.md"
+            "docs/V5_COMPLETION_LOG.md",
+            "docs/V5_DEVELOPMENT_REPLAY.md",
+            "docs/V5_REMAINING_EXTERNAL_REQUIREMENTS.md"
           ],
-          "verified": "Reproducible aggregate checks",
-          "next_action": "Replace machine-specific private paths and verify relocatable replay"
+          "verified": "V5 research CLIs take explicit artifact locations; no drive-specific path remains in those modules. Verified portable candidate replay with temporary copies.",
+          "next_action": null
         }
       ],
       "dependency": "Engineering verification",

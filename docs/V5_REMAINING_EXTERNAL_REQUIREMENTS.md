@@ -49,7 +49,7 @@ intervals | 5.29 | D | Measure empirical coverage on external linked histories
 shift | 4.60, 5.34 | D | Obtain a site-shift challenge set with separate reference and monitoring periods
 subgroups | 4.62 | D | Obtain sufficient subgroup counts and verified outcomes for uncertainty bounds
 monitoring | 4.63, 5.36 | D | Verify drift alarm timing prospectively on representative windows
-tracking | 4.67, 5.40, 5.59 | A | Replace machine-specific private paths and verify relocatable replay
+tracking | 4.67 | A | Replace machine-specific private paths and verify relocatable replay
 linux | 4.69, 5.46, 5.47 | C | Reproduce optional Linux OCR, isolated workers and artifact-driven checks in a disposable environment
 hardware | 4.70, 5.39 | C | Benchmark sustained mixed precision and memory pressure on a second GPU
 api | 4.74, 5.5, 5.38, 5.41 | A | Extend worker exhaustion and scope rejection checks to remaining workspace routes

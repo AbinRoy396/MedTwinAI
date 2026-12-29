@@ -22,14 +22,15 @@
         "backend/tests/test_v4_research.py",
         "backend/tests/test_v5_release_contracts.py"
       ],
-      "work_performed": "28/28 pin and byte verification, portable roots Separate index of 28 historical candidate evidence entries, none served. Two V5 binaries verified; 11 legacy binaries absent in supplied root and 15 records lack binary locators. Expanded digest verification to nine archived binaries and replayed all seven V1.6.4 estimator contracts in a compatible research environment.",
+      "work_performed": "28/28 pin and byte verification, portable roots Separate index of 28 historical candidate evidence entries, none served. Two V5 binaries verified; 11 legacy binaries absent in supplied root and 15 records lack binary locators. Expanded digest verification to nine archived binaries and replayed all seven V1.6.4 estimator contracts in a compatible research environment. 13 archived candidate digests and 28 verified originals.",
       "evidence": [
         "ai/evaluation/v5/original_artifact_recheck.json",
         "scripts/v5_artifact_audit.py",
         "ai/evaluation/v5/candidate_registry.json",
         "ai/evaluation/v5/candidate_artifact_recheck.json",
         "ai/evaluation/v5/candidate_artifact_recheck_extended.json",
-        "ai/evaluation/v5/v164_candidate_contract_replay.json"
+        "ai/evaluation/v5/v164_candidate_contract_replay.json",
+        "ai/evaluation/v5/strict_candidate_digest_audit.json"
       ],
       "current_source": [
         "scripts/v5_evidence.py",
@@ -40,7 +41,7 @@
         "backend/tests/test_v5_release_contracts.py"
       ],
       "current_status": "PARTIAL",
-      "remaining_dependency": "Legacy experimental candidate comparability and missing checkpoints"
+      "remaining_dependency": "Complete historical protocol comparability audit."
     },
     {
       "item": "candidates",
@@ -61,13 +62,14 @@
       "required_tests": [
         "backend/tests/test_v4_research.py"
       ],
-      "work_performed": "Artifact verification infrastructure available; new candidates remain separate Separate index of 28 historical candidate evidence entries, none served. Two V5 binaries verified; 11 legacy binaries absent in supplied root and 15 records lack binary locators. Expanded digest verification to nine archived binaries and replayed all seven V1.6.4 estimator contracts in a compatible research environment.",
+      "work_performed": "Artifact verification infrastructure available; new candidates remain separate Separate index of 28 historical candidate evidence entries, none served. Two V5 binaries verified; 11 legacy binaries absent in supplied root and 15 records lack binary locators. Expanded digest verification to nine archived binaries and replayed all seven V1.6.4 estimator contracts in a compatible research environment. 11 legacy fitted tabular contracts reproduced on relocated synthetic fixtures.",
       "evidence": [
         "ai/evaluation/v5/remaining_research.json",
         "ai/evaluation/v5/candidate_registry.json",
         "ai/evaluation/v5/candidate_artifact_recheck.json",
         "ai/evaluation/v5/candidate_artifact_recheck_extended.json",
-        "ai/evaluation/v5/v164_candidate_contract_replay.json"
+        "ai/evaluation/v5/v164_candidate_contract_replay.json",
+        "ai/evaluation/v5/strict_candidate_replay.json"
       ],
       "current_source": [
         "scripts/v5_evidence.py"
@@ -76,7 +78,7 @@
         "backend/tests/test_v4_research.py"
       ],
       "current_status": "PARTIAL",
-      "remaining_dependency": "Recover legacy transforms and threshold evidence; missing archived artifacts require custodians"
+      "remaining_dependency": "Recover digests and executable artifacts for remaining study-only records where they exist."
     },
     {
       "item": "registry",
@@ -113,14 +115,15 @@
         "backend/tests/test_v4_research.py",
         "backend/tests/test_v5_complete_served_adapters.py"
       ],
-      "work_performed": "Runtime integrity and fitted contract checks on initial and cached access; 48 readiness/contract/lazy tests passed after correcting compatibility error classification; further browser compatibility correction in progress. Separate index of 28 historical candidate evidence entries, none served. Two V5 binaries verified; 11 legacy binaries absent in supplied root and 15 records lack binary locators. Expanded digest verification to nine archived binaries and replayed all seven V1.6.4 estimator contracts in a compatible research environment. Content-keyed parse cache keeps fresh file verification. Manifest changes invalidate the adapter.",
+      "work_performed": "Runtime integrity and fitted contract checks on initial and cached access; 48 readiness/contract/lazy tests passed after correcting compatibility error classification; further browser compatibility correction in progress. Separate index of 28 historical candidate evidence entries, none served. Two V5 binaries verified; 11 legacy binaries absent in supplied root and 15 records lack binary locators. Expanded digest verification to nine archived binaries and replayed all seven V1.6.4 estimator contracts in a compatible research environment. Content-keyed parse cache keeps fresh file verification. Manifest changes invalidate the adapter. Saved records carry verified runtime digest and explanation rejects mismatches.",
       "evidence": [
         "ai/served_contracts.py",
         "backend/tests/test_v5_served_contracts.py",
         "ai/evaluation/v5/candidate_registry.json",
         "ai/evaluation/v5/candidate_artifact_recheck.json",
         "ai/evaluation/v5/candidate_artifact_recheck_extended.json",
-        "ai/evaluation/v5/v164_candidate_contract_replay.json"
+        "ai/evaluation/v5/v164_candidate_contract_replay.json",
+        "ai/evaluation/v5/strict_candidate_digest_audit.json"
       ],
       "current_source": [
         "scripts/v5_evidence.py",
@@ -131,7 +134,7 @@
         "backend/tests/test_v5_served_contracts.py"
       ],
       "current_status": "PARTIAL",
-      "remaining_dependency": "Complete historical candidate registry lineage and reproducible rollback/serialization"
+      "remaining_dependency": "Exercise full candidate serialization and rollback across environments."
     },
     {
       "item": "consistency",
@@ -347,11 +350,12 @@
         "backend/tests/test_v41_engineering.py",
         "backend/tests/test_v5_twin_replay.py"
       ],
-      "work_performed": "Historical evidence lookup retains selection across repeated requests; one focused Playwright regression passed; 46 WSL authenticated/replay tests passed.",
+      "work_performed": "Historical evidence lookup retains selection across repeated requests; one focused Playwright regression passed; 46 WSL authenticated/replay tests passed. Immutable PostgreSQL revision updates and reproducible journal/configuration fingerprints.",
       "evidence": [
         "frontend/app/twin-simulator.tsx",
         "frontend/e2e/twin.spec.ts",
-        "frontend/e2e/authenticated.spec.ts"
+        "frontend/e2e/authenticated.spec.ts",
+        "backend/app/twin_provenance.py"
       ],
       "current_source": [
         "backend/app/twin_simulation.py",
@@ -365,7 +369,7 @@
         "backend/tests/test_v5_twin_replay.py"
       ],
       "current_status": "PARTIAL",
-      "remaining_dependency": "Verify all event provenance and restart in authorized linked encounters"
+      "remaining_dependency": "Link non-journal event modalities with verified patient/encounter evidence."
     },
     {
       "item": "forecast",
@@ -388,9 +392,10 @@
         "backend/tests/test_v5_development_review.py",
         "backend/tests/test_v5_forecast_cqr.py"
       ],
-      "work_performed": "Fresh worst-family simultaneous conformal study, Wilson coverage intervals; width and family coverage gates failed",
+      "work_performed": "Fresh worst-family simultaneous conformal study, Wilson coverage intervals; width and family coverage gates failed New horizon-specific calibration improved MAE and failed the width, coverage and interval-score gates.",
       "evidence": [
-        "ai/evaluation/v5/remaining_research.json"
+        "ai/evaluation/v5/remaining_research.json",
+        "ai/evaluation/v5/horizon_calibration.json"
       ],
       "current_source": [
         "scripts/v5_twin_learning.py",
@@ -401,7 +406,7 @@
         "backend/tests/test_v5_forecast_cqr.py"
       ],
       "current_status": "PARTIAL",
-      "remaining_dependency": "Genuine new hypothesis required for calibrated improvement; no promotion"
+      "remaining_dependency": "A new prospectively specified scenario model must pass all retained gates."
     },
     {
       "item": "encoders",
@@ -427,10 +432,11 @@
         "backend/tests/test_v41_engineering.py",
         "backend/tests/test_v5_twin_replay.py"
       ],
-      "work_performed": "Existing timestamped encounter evidence and historical selection improved",
+      "work_performed": "Existing timestamped encounter evidence and historical selection improved Versioned offline aligned tabular/longitudinal/ECG/image representations and masks with synthetic tests.",
       "evidence": [
         "frontend/app/twin-simulator.tsx",
-        "backend/app/twin_replay.py"
+        "backend/app/twin_replay.py",
+        "ai/digital_twin/encoders.py"
       ],
       "current_source": [
         "backend/app/twin_simulation.py",
@@ -444,7 +450,7 @@
         "backend/tests/test_v5_twin_replay.py"
       ],
       "current_status": "PARTIAL",
-      "remaining_dependency": "Implement compatible remaining modality representations; independent patient linkage unavailable"
+      "remaining_dependency": "Finish medication/history representation and supported acquisition integration."
     },
     {
       "item": "safety",
@@ -498,14 +504,14 @@
           "previous": "PARTIAL",
           "objective": "Experiment tracking",
           "original_acceptance": "portable private replay paths",
-          "current": "PARTIAL"
+          "current": "ENGINEERING_COMPLETE"
         },
         {
           "id": "5.59",
           "previous": "PARTIAL",
           "objective": "Code quality and maintenance",
           "original_acceptance": "remove machine-specific research paths",
-          "current": "PARTIAL"
+          "current": "ENGINEERING_COMPLETE"
         }
       ],
       "existing_implementation": [
@@ -517,10 +523,11 @@
         "backend/tests/test_v4_research.py",
         "backend/tests/test_v5_offline_paths.py"
       ],
-      "work_performed": "Portable original artifact audit (28/28); explicit private artifact/data locations for V5 candidate, source, image, ECG, temporal and stress CLI entry points.",
+      "work_performed": "Portable original artifact audit (28/28); explicit private artifact/data locations for V5 candidate, source, image, ECG, temporal and stress CLI entry points. Relocated 13 archived candidates and repeated 11 fitted-contract checks; phases 5.40 and 5.59 complete.",
       "evidence": [
         "scripts/v5_artifact_audit.py",
-        "ai/evaluation/v5/original_artifact_recheck.json"
+        "ai/evaluation/v5/original_artifact_recheck.json",
+        "ai/evaluation/v5/strict_candidate_replay.json"
       ],
       "current_source": [
         "scripts/v5_evidence.py",
@@ -531,7 +538,7 @@
         "backend/tests/test_v5_offline_paths.py"
       ],
       "current_status": "PARTIAL",
-      "remaining_dependency": "Verify all relocated legacy replay paths and complete historical experiment lineage."
+      "remaining_dependency": "Remaining historical experiment tracking at 4.67."
     },
     {
       "item": "linux",
@@ -667,12 +674,13 @@
         "backend/tests/test_v5_service.py",
         "backend/tests/test_v5_twin_replay.py"
       ],
-      "work_performed": "Fixed cached model contract revalidation and historical evidence refresh, prior admission bounds retained Added saved-prediction explanation endpoint with authorization, stored tabular input and image digest comparison; patient isolation, revocation and audit verified in 46 passing WSL tests.",
+      "work_performed": "Fixed cached model contract revalidation and historical evidence refresh, prior admission bounds retained Added saved-prediction explanation endpoint with authorization, stored tabular input and image digest comparison; patient isolation, revocation and audit verified in 46 passing WSL tests. Saved explanation identity, bounded file read and immutable journal regressions.",
       "evidence": [
         "ai/lazy_disease.py",
         "frontend/app/twin-simulator.tsx",
         "backend/tests/test_api.py",
-        "backend/tests/test_workspace.py"
+        "backend/tests/test_workspace.py",
+        "backend/tests/test_v5_served_contracts.py"
       ],
       "current_source": [
         "backend/app/research_routes.py",
@@ -683,7 +691,7 @@
         "backend/tests/test_v5_twin_replay.py"
       ],
       "current_status": "PARTIAL",
-      "remaining_dependency": "Complete remaining worker timeouts, exception and scope-injection coverage"
+      "remaining_dependency": "Prolonged worker failure and all workspace route checks remain."
     },
     {
       "item": "workspace",

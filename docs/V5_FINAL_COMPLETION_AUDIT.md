@@ -138,3 +138,5 @@ Original model inventory and scientific decisions remain unchanged: 0 independen
 | Owner exclusion | 1 | 1 |
 
 Local backend ran 972 passed and 121 skipped (7393/10293 statements, 71.83%). The local engineering and digital twin objectives remain partial. No model promotion or clinical authorization. See the updated machine-readable register for remaining executable work.
+
+Strict closure added committed journal and configuration fingerprints, PostgreSQL update immutability, offline modality representations, stored artifact identity and faster verified inference. Journal evidence and archived candidate replays have synthetic technical scope. The two portable-path phase records are closed. Ten grouped engineering items, one forecast acceptance item, three environment items and 29 external or human-review items remain open.

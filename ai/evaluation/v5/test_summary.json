@@ -1516,5 +1516,25 @@
       "absent_from_supplied_roots": 4,
       "no_locator": 15
     }
+  },
+  "strict_closure": {
+    "baseline": "9b45a35",
+    "focused": {
+      "passed": 79,
+      "seconds": 36.69
+    },
+    "wsl_auth": {
+      "passed": 47,
+      "seconds": 30.24,
+      "skipped": 0
+    },
+    "original_digests_verified": 28,
+    "archived_digests_verified": 13,
+    "archived_tabular_contracts_verified": 11,
+    "benchmarks": [
+      "matched_runtime.json",
+      "matched_runtime_repeated.json"
+    ],
+    "forecast": "horizon_calibration.json"
   }
 }

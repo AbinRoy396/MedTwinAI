@@ -1,0 +1,111 @@
+{
+  "scope": "synthetic direct adapter calls; no database or HTTP serialization",
+  "parity_profiles": 60,
+  "profile_mean_ms": {
+    "registry_and_artifact": 59.35243749991059,
+    "prior_pipeline": 26.67990000009013,
+    "combined_pipeline": 12.714845833215804
+  },
+  "runs": {
+    "previous": {
+      "scope": "in-process synthetic CPU input; eight admissions; five-second lock wait",
+      "workloads": {
+        "1": {
+          "requests": 64,
+          "accepted": 64,
+          "busy": 0,
+          "accepted_per_second": 12.608312794587318,
+          "mean_ms": 79.2475062497715,
+          "p50_ms": 69.49290000193287,
+          "p95_ms": 133.3415499993862,
+          "p99_ms": 205.3239750002831,
+          "max_rejected_ms": 0.0
+        },
+        "4": {
+          "requests": 64,
+          "accepted": 64,
+          "busy": 0,
+          "accepted_per_second": 13.836978898035227,
+          "mean_ms": 282.31992812493445,
+          "p50_ms": 278.0315000018163,
+          "p95_ms": 448.4318000031635,
+          "p99_ms": 1047.8681899949152,
+          "max_rejected_ms": 0.0
+        },
+        "8": {
+          "requests": 64,
+          "accepted": 64,
+          "busy": 0,
+          "accepted_per_second": 13.023346220207696,
+          "mean_ms": 579.0095937501292,
+          "p50_ms": 587.409050000133,
+          "p95_ms": 755.6039249957394,
+          "p99_ms": 1392.7586149984563,
+          "max_rejected_ms": 0.0
+        },
+        "16": {
+          "requests": 64,
+          "accepted": 9,
+          "busy": 55,
+          "accepted_per_second": 15.059714277059966,
+          "mean_ms": 308.872144446165,
+          "p50_ms": 315.61109999893233,
+          "p95_ms": 541.6489999988698,
+          "p99_ms": 557.1751599971321,
+          "max_rejected_ms": 0.014099998224992305
+        }
+      },
+      "peak_process_rss_bytes": 278769664
+    },
+    "combined": {
+      "scope": "in-process synthetic CPU input; eight admissions; five-second lock wait",
+      "workloads": {
+        "1": {
+          "requests": 64,
+          "accepted": 64,
+          "busy": 0,
+          "accepted_per_second": 15.036472255641595,
+          "mean_ms": 66.42650781134307,
+          "p50_ms": 62.40579999575857,
+          "p95_ms": 96.2168499991094,
+          "p99_ms": 121.87577999829955,
+          "max_rejected_ms": 0.0
+        },
+        "4": {
+          "requests": 64,
+          "accepted": 64,
+          "busy": 0,
+          "accepted_per_second": 10.849054276926804,
+          "mean_ms": 362.8968171873339,
+          "p50_ms": 324.19445000050473,
+          "p95_ms": 752.1361999934015,
+          "p99_ms": 1262.2453950047202,
+          "max_rejected_ms": 0.0
+        },
+        "8": {
+          "requests": 64,
+          "accepted": 64,
+          "busy": 0,
+          "accepted_per_second": 15.792945794507197,
+          "mean_ms": 477.6885250005307,
+          "p50_ms": 453.97735000005923,
+          "p95_ms": 1303.2809250034916,
+          "p99_ms": 1660.1542699969286,
+          "max_rejected_ms": 0.0
+        },
+        "16": {
+          "requests": 64,
+          "accepted": 8,
+          "busy": 56,
+          "accepted_per_second": 12.828734312267148,
+          "mean_ms": 337.2067375012193,
+          "p50_ms": 321.8043000015314,
+          "p95_ms": 639.3192150004325,
+          "p99_ms": 663.2640030005132,
+          "max_rejected_ms": 0.37229999725241214
+        }
+      },
+      "peak_process_rss_bytes": 278888448
+    }
+  }
+}

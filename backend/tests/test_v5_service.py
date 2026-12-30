@@ -1,5 +1,7 @@
 """Synthetic routing tests. Never invoke a native worker or read operator artifacts."""
 from types import SimpleNamespace
+from concurrent.futures import ThreadPoolExecutor
+from threading import Event
 import subprocess
 import pytest
 from fastapi import FastAPI
@@ -52,6 +54,32 @@ def test_timeout_and_recovery(service, monkeypatch):
     monkeypatch.setattr(routes,"monotonic",lambda:12.)
     r=model.infer(key,b"{}")
     assert r.research_only and r.positive_class and r.clinical_validation=="unestablished"
+
+
+def test_prolonged_worker_exhaustion_rejects_second_request_and_recovers(service, monkeypatch):
+    model, key = service
+    second = routes.ResearchModels(enabled=True)
+    entered, release = Event(), Event()
+
+    def stalled_worker(*args, **kwargs):
+        entered.set()
+        assert release.wait(5)
+        raise subprocess.TimeoutExpired("synthetic-stalled-worker", 25)
+
+    monkeypatch.setattr(routes.subprocess, "run", stalled_worker)
+    with ThreadPoolExecutor(max_workers=1) as workers:
+        pending = workers.submit(model.infer, key, b"{}")
+        assert entered.wait(5)
+        with pytest.raises(DocumentServiceError, match="research_busy"):
+            second.infer(key, b"{}")
+        release.set()
+        with pytest.raises(DocumentServiceError, match="research_timeout"):
+            pending.result(timeout=5)
+    assert not routes._EXECUTION.locked()
+    monkeypatch.setattr(routes.subprocess, "run", lambda *a, **kw: SimpleNamespace(
+        stdout=b'{"score":0.5,"threshold":0.5,"positive_class":true}'))
+    second.next_request = 0
+    assert second.infer(key, b"{}").positive_class
 
 
 def test_metadata_cache_does_not_share_mutable_fields_or_availability(service, monkeypatch):

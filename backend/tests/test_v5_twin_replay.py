@@ -20,6 +20,26 @@ def test_journal_api_requires_session():
             assert client.post(url+suffix, json={}).status_code == 401
 
 
+def test_experimental_workspace_routes_have_explicit_clinician_permissions():
+    from app.main import app
+    from app import patient_access, workspace
+
+    protected = {
+        (method, route.path)
+        for route in app.routes
+        if route.path.startswith("/digital-twin/{patient_id}/experimental-")
+        for method in route.methods
+        if method not in {"HEAD", "OPTIONS"}
+    }
+    assert protected <= workspace.CLINICIAN_ROUTES
+    representation = (
+        "GET", "/digital-twin/{patient_id}/experimental-encounters/"
+        "{encounter_id}/representation"
+    )
+    assert representation in protected
+    assert patient_access.grant_scope_for_request(*representation) == "records:read"
+
+
 def test_receipt_rejects_inconsistent_lineage():
     from app.twin_provenance import journal_receipt
 

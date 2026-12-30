@@ -63,6 +63,17 @@ def test_synthetic_workspace_roles_consent_and_audit(monkeypatch):
 
     assert [patient["patient_id"] for patient in clinician.get("/patients").json()] == [assigned]
     assert clinician.get(f"/digital-twin/{assigned}").status_code == 200
+    encounter = clinician.post(f"/digital-twin/{assigned}/experimental-encounters", json={
+        "request_id": str(uuid4()),
+    })
+    assert encounter.status_code == 200, encounter.text
+    representation = (
+        f"/digital-twin/{assigned}/experimental-encounters/"
+        f"{encounter.json()['encounter_id']}/representation"
+    )
+    assert clinician.get(representation).status_code == 200
+    assert researcher.get(representation).status_code == 403
+    assert clinician.get(representation.replace(f"/{assigned}/", f"/{other}/")).status_code == 403
     history = f"/patients/{assigned}/medical-history"
     assert unauthorized.get(history).status_code == 401
     assert clinician.get(f"/patients/{other}/medical-history").status_code == 403

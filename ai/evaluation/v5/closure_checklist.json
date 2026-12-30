@@ -703,7 +703,7 @@
         "backend/tests/test_v5_service.py",
         "backend/tests/test_v5_twin_replay.py"
       ],
-      "work_performed": "Fixed cached model contract revalidation and historical evidence refresh, prior admission bounds retained Added saved-prediction explanation endpoint with authorization, stored tabular input and image digest comparison; patient isolation, revocation and audit verified in 46 passing WSL tests. Saved explanation identity, bounded file read and immutable journal regressions.",
+      "work_performed": "Fixed cached model contract revalidation and historical evidence refresh, prior admission bounds retained. Added saved-prediction explanation with patient isolation, revocation and audit. The experimental journal representation GET is now explicitly permitted for assigned clinicians and read-scoped doctors. A mounted-route inventory checks every experimental route against the allowlist. Synthetic stalled-worker contention, timeout release and recovery passed. Full Windows synthetic backend: 1006 passed, 122 skipped; authenticated PostgreSQL route replay awaits hosted verification.",
       "evidence": [
         "ai/lazy_disease.py",
         "frontend/app/twin-simulator.tsx",
@@ -713,15 +713,16 @@
       ],
       "current_source": [
         "backend/app/research_routes.py",
-        "backend/app/twin_journal_api.py"
+        "backend/app/twin_journal_api.py",
+        "backend/app/workspace.py"
       ],
       "current_tests": [
         "backend/tests/test_v5_service.py",
         "backend/tests/test_v5_twin_replay.py"
       ],
       "current_status": "PARTIAL",
-      "remaining_dependency": "Prolonged worker failure and all workspace route checks remain.",
-      "next_executable_action": "For 4.74, 5.5, 5.38 and 5.41, exercise remaining workspace routes with controlled failure, worker timeout, revocation and redaction fixtures."
+      "remaining_dependency": "The mounted-route check covers experimental routes only; full workspace route review, extended fault injection and hosted authenticated PostgreSQL replay remain.",
+      "next_executable_action": "For 4.74, 5.5 and 5.41, audit remaining workspace route families with controlled failure, revocation and redaction fixtures; review hosted PostgreSQL route replay."
     },
     {
       "item": "workspace",

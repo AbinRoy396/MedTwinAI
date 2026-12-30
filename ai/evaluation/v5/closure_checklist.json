@@ -67,14 +67,15 @@
       "required_tests": [
         "backend/tests/test_v4_research.py"
       ],
-      "work_performed": "Artifact verification infrastructure available; new candidates remain separate Separate index of 28 historical candidate evidence entries, none served. Two V5 binaries verified; 11 legacy binaries absent in supplied root and 15 records lack binary locators. Expanded digest verification to nine archived binaries and replayed all seven V1.6.4 estimator contracts in a compatible research environment. 11 legacy fitted tabular contracts reproduced on relocated synthetic fixtures.",
+      "work_performed": "The historical protocol matrix reconciles 28 candidate entries, 13 previously verified candidate binaries and 11 synthetic fitted-contract replays. Fifteen entries still lack an archived binary locator, including the V2.1 index and V3.1 study-only records. The tracked repository contains receipts, not the missing fitted checkpoints. No checkpoint or training configuration was fabricated; ECG and temporal records remain unverified where binary provenance is absent.",
       "evidence": [
         "ai/evaluation/v5/remaining_research.json",
         "ai/evaluation/v5/candidate_registry.json",
         "ai/evaluation/v5/candidate_artifact_recheck.json",
         "ai/evaluation/v5/candidate_artifact_recheck_extended.json",
         "ai/evaluation/v5/v164_candidate_contract_replay.json",
-        "ai/evaluation/v5/strict_candidate_replay.json"
+        "ai/evaluation/v5/strict_candidate_replay.json",
+        "ai/evaluation/v5/protocol_matrix.json"
       ],
       "current_source": [
         "scripts/v5_evidence.py"
@@ -83,8 +84,8 @@
         "backend/tests/test_v4_research.py"
       ],
       "current_status": "PARTIAL",
-      "remaining_dependency": "Recover digests and executable artifacts for remaining study-only records where they exist.",
-      "next_executable_action": "For 4.8, locate original manifests for study-only ECG and temporal candidates with unknown binary locators, then verify compatible thresholds and transforms."
+      "remaining_dependency": "The archived fitted files and original locators for 15 indexed study/index entries are not present in the supplied nonrestricted repository evidence. An authorized custodian must provide exact archive locations and matching manifests before further replay.",
+      "next_executable_action": "For 4.8, obtain the authorized original archive and binary locator manifest for V2.1/V3.1 ECG and temporal entries, then verify digests, fitted preprocessing, class ordering and thresholds offline."
     },
     {
       "item": "registry",
@@ -102,7 +103,7 @@
           "previous": "PARTIAL",
           "objective": "MODEL ARTIFACT MANAGEMENT",
           "original_acceptance": "Implement and test:\n\n- Integrity checks.\n- Registry compatibility.\n- Safe loading.\n- Version isolation.\n- Candidate rollback.\n- Missing artifact handling.\n- Reproducible serialization.\n\nPrevent automatic model substitution.",
-          "current": "PARTIAL"
+          "current": "ENGINEERING_COMPLETE"
         },
         {
           "id": "5.37",
@@ -116,12 +117,12 @@
         "scripts/v5_evidence.py",
         "ai/lazy_disease.py"
       ],
-      "missing_implementation": "Enforce approved digest and labels at runtime for every loader",
+      "missing_implementation": "No further 4.68 engineering gap; candidate clinical promotion remains separately unauthorized.",
       "required_tests": [
         "backend/tests/test_v4_research.py",
         "backend/tests/test_v5_complete_served_adapters.py"
       ],
-      "work_performed": "Runtime integrity and fitted contract checks on initial and cached access; 48 readiness/contract/lazy tests passed after correcting compatibility error classification; further browser compatibility correction in progress. Separate index of 28 historical candidate evidence entries, none served. Two V5 binaries verified; 11 legacy binaries absent in supplied root and 15 records lack binary locators. Expanded digest verification to nine archived binaries and replayed all seven V1.6.4 estimator contracts in a compatible research environment. Content-keyed parse cache keeps fresh file verification. Manifest changes invalidate the adapter. Saved records carry verified runtime digest and explanation rejects mismatches.",
+      "work_performed": "All seven served adapters retain original-artifact digest, feature, class and threshold checks on initial and cached access; manifest changes invalidate adapters and saved explanations reject mismatches. A separate private research stage now verifies candidate model lineage and exact feature schema, preserves content-addressed binary versions, appends chained events and performs explicit digest-checked offline selection and rollback. Missing or corrupted candidates fail closed without automatic fallback or runtime substitution. Synthetic serialization and stage tests passed alongside existing runtime tests: 36 focused passes.",
       "evidence": [
         "ai/served_contracts.py",
         "backend/tests/test_v5_served_contracts.py",
@@ -129,19 +130,22 @@
         "ai/evaluation/v5/candidate_artifact_recheck.json",
         "ai/evaluation/v5/candidate_artifact_recheck_extended.json",
         "ai/evaluation/v5/v164_candidate_contract_replay.json",
-        "ai/evaluation/v5/strict_candidate_digest_audit.json"
+        "ai/evaluation/v5/strict_candidate_digest_audit.json",
+        "docs/V5_CANDIDATE_STAGE.md"
       ],
       "current_source": [
         "scripts/v5_evidence.py",
-        "ai/served_contracts.py"
+        "ai/served_contracts.py",
+        "scripts/v5_candidate_stage.py"
       ],
       "current_tests": [
         "backend/tests/test_v4_research.py",
-        "backend/tests/test_v5_served_contracts.py"
+        "backend/tests/test_v5_served_contracts.py",
+        "backend/tests/test_v5_candidate_stage.py"
       ],
-      "current_status": "PARTIAL",
-      "remaining_dependency": "Exercise full candidate serialization and rollback across environments.",
-      "next_executable_action": "For 4.68, use a disposable artifact root to exercise candidate serialization and rollback with explicit digests across pinned runtimes."
+      "current_status": "ENGINEERING_COMPLETE",
+      "remaining_dependency": null,
+      "next_executable_action": null
     },
     {
       "item": "consistency",

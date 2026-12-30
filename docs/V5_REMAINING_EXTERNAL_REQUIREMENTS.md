@@ -19,7 +19,6 @@ Task | Open phases | Class | Requirement and next action
 capacity | 4.4, 4.6, 4.7, 4.10, 4.11, 5.17, 5.19 | D | Obtain custodian verification of patient exclusions and at least 139 compatible pneumonia positives before freeze
 radiographs | 4.5, 5.18 | D | Compare authorized CR and DX acquisitions against frozen quality rules
 candidates | 4.8 | A | Link every legacy candidate to its archived transform and threshold
-registry | 4.68 | A | Enforce approved digest and labels at runtime for every loader
 contracts | 4.12, 5.4 | D | Recover authoritative missing preprocessing and label contracts from original trainers
 consistency | 4.13, 4.85, 4.90 | A | Cross-check all historical decisions against source definitions and resolve differences
 sources | 4.14, 4.15, 4.18, 5.8, 5.53 | D | Register a permitted source with equivalent features, codes, units and subject exclusions

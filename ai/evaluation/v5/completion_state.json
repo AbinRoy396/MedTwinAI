@@ -6,15 +6,16 @@
     "BLOCKED": 19
   },
   "after": {
-    "ENGINEERING_COMPLETE": 39,
+    "ENGINEERING_COMPLETE": 40,
     "EXTERNAL_DATA_REQUIRED": 58,
-    "PARTIAL": 17,
+    "PARTIAL": 16,
     "EXPERIMENT_COMPLETE": 19,
     "HUMAN_REVIEW_REQUIRED": 6,
     "ENVIRONMENT_REQUIRED": 9,
     "OWNER_EXCLUDED": 2
   },
   "recovered": [
+    "4.68",
     "4.2",
     "4.67",
     "4.49",
@@ -52,13 +53,13 @@
   "scope_counts": {
     "all": {
       "total": 67,
-      "completed": 27,
-      "open": 40
+      "completed": 28,
+      "open": 39
     },
     "local_engineering": {
       "total": 23,
-      "completed": 16,
-      "open": 7
+      "completed": 17,
+      "open": 6
     },
     "development_research": {
       "total": 11,
@@ -476,16 +477,16 @@
       ],
       "priority": 1,
       "category": "A",
-      "status": "PARTIAL",
+      "status": "ENGINEERING_COMPLETE",
       "implementation": [
         "scripts/v5_evidence.py",
-        "ai/served_contracts.py"
+        "scripts/v5_candidate_stage.py"
       ],
       "tests": [
         "backend/tests/test_v4_research.py",
-        "backend/tests/test_v5_served_contracts.py"
+        "backend/tests/test_v5_candidate_stage.py"
       ],
-      "commit": "4221951",
+      "commit": "854585b",
       "records": [
         {
           "phase": "4.9",
@@ -495,7 +496,7 @@
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 9",
           "evidence": [
             "ai/evaluation/v33/decisions.json",
-            "ai/evaluation/v5/candidate_registry.json",
+            "docs/V5_CANDIDATE_STAGE.md",
             "docs/V5_DEVELOPMENT_REPLAY.md",
             "docs/V5_REMAINING_EXTERNAL_REQUIREMENTS.md"
           ],
@@ -506,14 +507,16 @@
           "phase": "4.68",
           "objective": "MODEL ARTIFACT MANAGEMENT",
           "previous": "PARTIAL",
-          "status": "PARTIAL",
+          "status": "ENGINEERING_COMPLETE",
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 68",
           "evidence": [
             "ai/evaluation/v39/development.json",
-            "ai/evaluation/v5/candidate_registry.json"
+            "docs/V5_CANDIDATE_STAGE.md",
+            "docs/V5_DEVELOPMENT_REPLAY.md",
+            "docs/V5_REMAINING_EXTERNAL_REQUIREMENTS.md"
           ],
-          "verified": "Line-normalized evidence check and clean offline synthetic run passed",
-          "next_action": "Enforce approved digest and labels at runtime for every loader"
+          "verified": "Seven runtime adapters retain pinned original integrity, schema and class checks with no candidate substitution. A separate private research stage now preserves content-addressed candidate versions and chained registration, explicit offline selection, digest-verified reads, missing/corrupt artifact failures and explicit rollback. Synthetic serialization, schema and tamper tests passed; no clinical candidate was selected.",
+          "next_action": null
         },
         {
           "phase": "5.37",
@@ -523,7 +526,7 @@
           "acceptance": "enforce full registry at runtime",
           "evidence": [
             "ai/evaluation/v5/model_registry.json",
-            "ai/evaluation/v5/candidate_registry.json",
+            "docs/V5_CANDIDATE_STAGE.md",
             "docs/V5_DEVELOPMENT_REPLAY.md",
             "docs/V5_REMAINING_EXTERNAL_REQUIREMENTS.md"
           ],
@@ -531,10 +534,10 @@
           "next_action": null
         }
       ],
-      "dependency": "Engineering verification",
-      "engineering_evidence": "ai/evaluation/v5/candidate_registry.json",
+      "dependency": null,
+      "engineering_evidence": "docs/V5_CANDIDATE_STAGE.md",
       "current_scope": "local engineering",
-      "next_action": "Enforce approved digest and labels at runtime for every loader"
+      "next_action": null
     },
     {
       "id": "contracts",

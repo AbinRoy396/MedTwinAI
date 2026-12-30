@@ -6,15 +6,19 @@
     "BLOCKED": 19
   },
   "after": {
-    "ENGINEERING_COMPLETE": 40,
+    "ENGINEERING_COMPLETE": 44,
     "EXTERNAL_DATA_REQUIRED": 58,
-    "PARTIAL": 16,
+    "PARTIAL": 12,
     "EXPERIMENT_COMPLETE": 19,
     "HUMAN_REVIEW_REQUIRED": 6,
     "ENVIRONMENT_REQUIRED": 9,
     "OWNER_EXCLUDED": 2
   },
   "recovered": [
+    "4.74",
+    "5.5",
+    "5.38",
+    "5.41",
     "4.68",
     "4.2",
     "4.67",
@@ -53,13 +57,13 @@
   "scope_counts": {
     "all": {
       "total": 67,
-      "completed": 28,
-      "open": 39
+      "completed": 29,
+      "open": 38
     },
     "local_engineering": {
       "total": 23,
-      "completed": 17,
-      "open": 6
+      "completed": 18,
+      "open": 5
     },
     "development_research": {
       "total": 11,
@@ -2963,74 +2967,84 @@
       ],
       "priority": 1,
       "category": "A",
-      "status": "PARTIAL",
+      "status": "ENGINEERING_COMPLETE",
       "implementation": [
         "backend/app/research_routes.py",
-        "backend/app/twin_journal_api.py"
+        "backend/app/patient_access.py"
       ],
       "tests": [
+        "backend/tests/test_v11_grants.py",
+        "backend/tests/test_v5_authorization_matrix.py",
         "backend/tests/test_v5_service.py",
-        "backend/tests/test_v5_twin_replay.py"
+        "backend/tests/test_workspace.py"
       ],
-      "commit": "8371b48",
+      "commit": "b7d1a1b",
       "records": [
         {
           "phase": "4.74",
           "objective": "BACKEND API RELIABILITY AND SECURITY",
           "previous": "PARTIAL",
-          "status": "PARTIAL",
+          "status": "ENGINEERING_COMPLETE",
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 74",
           "evidence": [
             "docs/V4_TEST_RESULTS.md",
-            "docs/V5_COMPLETION_LOG.md"
+            "docs/V5_API_AUTH_AUDIT.md",
+            "docs/V5_DEVELOPMENT_REPLAY.md",
+            "docs/V5_REMAINING_EXTERNAL_REQUIREMENTS.md"
           ],
-          "verified": "59 passed, 1 skipped. Optional 13 passed. Six browser passes",
-          "next_action": "Extend worker exhaustion and scope rejection checks to remaining workspace routes"
+          "verified": "Completed an engineering review of authenticated route boundaries, patient ownership, input and file handling, worker errors, admission, audit rollback, retention and research restrictions. Fixed the read-only digital-twin export grant from amendment to read scope. Synthetic role matrix and disposable authenticated PostgreSQL replay passed; no regulatory compliance claim.",
+          "next_action": null
         },
         {
           "phase": "5.5",
           "objective": "Backend defect elimination",
           "previous": "PARTIAL",
-          "status": "PARTIAL",
+          "status": "ENGINEERING_COMPLETE",
           "acceptance": "broader fault injection",
           "evidence": [
             "ai/evaluation/v5/test_summary.json",
-            "docs/V5_COMPLETION_LOG.md"
+            "docs/V5_API_AUTH_AUDIT.md",
+            "docs/V5_DEVELOPMENT_REPLAY.md",
+            "docs/V5_REMAINING_EXTERNAL_REQUIREMENTS.md"
           ],
-          "verified": "Nested worker reply fails closed",
-          "next_action": "Extend worker exhaustion and scope rejection checks to remaining workspace routes"
+          "verified": "Injected audit-write failure, mid-read assignment and grant revocation, malformed worker output and stalled worker timeout. Mutations rolled back or reads failed closed; focused and authenticated regression passed.",
+          "next_action": null
         },
         {
           "phase": "5.38",
           "objective": "Inference orchestration",
           "previous": "PARTIAL",
-          "status": "PARTIAL",
+          "status": "ENGINEERING_COMPLETE",
           "acceptance": "prolonged worker failure tests",
           "evidence": [
             "ai/evaluation/v5/test_summary.json",
-            "docs/V5_COMPLETION_LOG.md"
+            "docs/V5_API_AUTH_AUDIT.md",
+            "docs/V5_DEVELOPMENT_REPLAY.md",
+            "docs/V5_REMAINING_EXTERNAL_REQUIREMENTS.md"
           ],
-          "verified": "Malformed response handling tested",
-          "next_action": "Extend worker exhaustion and scope rejection checks to remaining workspace routes"
+          "verified": "A synthetic stalled research worker exhausted the single execution slot, a second request returned busy, timeout released the slot and a later request succeeded. No clinical inference enabled.",
+          "next_action": null
         },
         {
           "phase": "5.41",
           "objective": "API completion",
           "previous": "PARTIAL",
-          "status": "PARTIAL",
+          "status": "ENGINEERING_COMPLETE",
           "acceptance": "verify all workspace routes",
           "evidence": [
             "ai/evaluation/v5/test_summary.json",
-            "docs/V5_COMPLETION_LOG.md"
+            "docs/V5_API_AUTH_AUDIT.md",
+            "docs/V5_DEVELOPMENT_REPLAY.md",
+            "docs/V5_REMAINING_EXTERNAL_REQUIREMENTS.md"
           ],
-          "verified": "Scoped research API tested",
-          "next_action": "Extend worker exhaustion and scope rejection checks to remaining workspace routes"
+          "verified": "Enumerated mounted API routes through ASGI for signed-out denial and checked every patient-scoped clinician and optional document policy against role and grant scopes. High-risk saved research routes and authenticated PostgreSQL revocation paths passed. Malformed POST can return 422 before authorization; no data is returned.",
+          "next_action": null
         }
       ],
-      "dependency": "Engineering verification",
-      "engineering_evidence": "docs/V5_COMPLETION_LOG.md",
+      "dependency": null,
+      "engineering_evidence": "docs/V5_API_AUTH_AUDIT.md",
       "current_scope": "local engineering",
-      "next_action": "Extend worker exhaustion and scope rejection checks to remaining workspace routes"
+      "next_action": null
     },
     {
       "id": "automation",

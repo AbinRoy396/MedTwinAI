@@ -670,40 +670,40 @@
           "previous": "PARTIAL",
           "objective": "BACKEND API RELIABILITY AND SECURITY",
           "original_acceptance": "Review:\n\n- Authentication.\n- Authorization.\n- Data ownership.\n- Input validation.\n- File handling.\n- Error messages.\n- Rate limiting where appropriate.\n- Secret handling.\n- Data retention.\n- Sensitive logging.\n- Research output restrictions.\n\nUse established secure libraries.\n\nImplement defensive regression tests.\n\nDo not claim regulatory compliance without qualified review.",
-          "current": "PARTIAL"
+          "current": "ENGINEERING_COMPLETE"
         },
         {
           "id": "5.5",
           "previous": "PARTIAL",
           "objective": "Backend defect elimination",
           "original_acceptance": "broader fault injection",
-          "current": "PARTIAL"
+          "current": "ENGINEERING_COMPLETE"
         },
         {
           "id": "5.38",
           "previous": "PARTIAL",
           "objective": "Inference orchestration",
           "original_acceptance": "prolonged worker failure tests",
-          "current": "PARTIAL"
+          "current": "ENGINEERING_COMPLETE"
         },
         {
           "id": "5.41",
           "previous": "PARTIAL",
           "objective": "API completion",
           "original_acceptance": "verify all workspace routes",
-          "current": "PARTIAL"
+          "current": "ENGINEERING_COMPLETE"
         }
       ],
       "existing_implementation": [
         "backend/app/research_routes.py",
         "backend/app/twin_journal_api.py"
       ],
-      "missing_implementation": "Extend worker exhaustion and scope rejection checks to remaining workspace routes",
+      "missing_implementation": null,
       "required_tests": [
         "backend/tests/test_v5_service.py",
         "backend/tests/test_v5_twin_replay.py"
       ],
-      "work_performed": "Fixed cached model contract revalidation and historical evidence refresh, prior admission bounds retained. Added saved-prediction explanation with patient isolation, revocation and audit. The experimental journal representation GET is explicitly permitted for assigned clinicians and read-scoped doctors. Mounted experimental routes have explicit permissions; patient routes reject missing sessions and researchers. Synthetic stalled-worker contention, timeout release and recovery passed. A seven-route synthetic matrix covers all five roles, assignment, grants and logout. Read-only digital-twin export was corrected from amendment to read scope. Disposable WSL PostgreSQL passed 49 authenticated tests after adding historical encounter, export, cross-patient, revocation and expiry checks. Earlier hosted faab57d passed 1009 backend, 123 authenticated and both browser suites.",
+      "work_performed": "Completed mounted API signed-out and patient-route policy sweep, patient-scoped clinician allowlist and optional document policy matrix, seven high-risk five-role cases, worker timeout recovery and transactional fault injection. Corrected digital-twin export to records:read. Disposable WSL PostgreSQL passed 49 authenticated tests; Windows focused suite passed 120 with one environment skip. Malformed POST may return 422 before auth but no saved content. See docs/V5_API_AUTH_AUDIT.md.",
       "evidence": [
         "ai/lazy_disease.py",
         "frontend/app/twin-simulator.tsx",
@@ -714,15 +714,19 @@
       "current_source": [
         "backend/app/research_routes.py",
         "backend/app/twin_journal_api.py",
-        "backend/app/workspace.py"
+        "backend/app/workspace.py",
+        "backend/app/patient_access.py"
       ],
       "current_tests": [
         "backend/tests/test_v5_service.py",
-        "backend/tests/test_v5_twin_replay.py"
+        "backend/tests/test_v5_twin_replay.py",
+        "backend/tests/test_v5_authorization_matrix.py",
+        "backend/tests/test_workspace.py",
+        "backend/tests/test_v11_grants.py"
       ],
-      "current_status": "PARTIAL",
-      "remaining_dependency": "Representative clinician/doctor scope and revocation checks now pass, but complete role-by-route coverage and extended controlled-failure checks across remaining API families are not yet demonstrated.",
-      "next_executable_action": "For 4.74, 5.5 and 5.41, audit remaining workspace route families with controlled failure, revocation and redaction fixtures; review hosted PostgreSQL route replay."
+      "current_status": "COMPLETED",
+      "remaining_dependency": null,
+      "next_executable_action": null
     },
     {
       "item": "workspace",

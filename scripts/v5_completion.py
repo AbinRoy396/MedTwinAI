@@ -99,6 +99,10 @@ FILES = {
 }
 
 RECOVERED = {
+    "4.74": "Completed an engineering review of authenticated route boundaries, patient ownership, input and file handling, worker errors, admission, audit rollback, retention and research restrictions. Fixed the read-only digital-twin export grant from amendment to read scope. Synthetic role matrix and disposable authenticated PostgreSQL replay passed; no regulatory compliance claim.",
+    "5.5": "Injected audit-write failure, mid-read assignment and grant revocation, malformed worker output and stalled worker timeout. Mutations rolled back or reads failed closed; focused and authenticated regression passed.",
+    "5.38": "A synthetic stalled research worker exhausted the single execution slot, a second request returned busy, timeout released the slot and a later request succeeded. No clinical inference enabled.",
+    "5.41": "Enumerated mounted API routes through ASGI for signed-out denial and checked every patient-scoped clinician and optional document policy against role and grant scopes. High-risk saved research routes and authenticated PostgreSQL revocation paths passed. Malformed POST can return 422 before authorization; no data is returned.",
     "4.68": "Seven runtime adapters retain pinned original integrity, schema and class checks with no candidate substitution. A separate private research stage now preserves content-addressed candidate versions and chained registration, explicit offline selection, digest-verified reads, missing/corrupt artifact failures and explicit rollback. Synthetic serialization, schema and tamper tests passed; no clinical candidate was selected.",
     "4.2": "Reconciled 28 pinned originals, 28 indexed candidate entries, 13 prior verified candidate digests and 11 prior synthetic contract replays. Audited 16 V3.2/V3.3 research receipts and matched only two V1.6.4 development pairs for tradeoff comparison. Corrected V1.6.4 and V1.7 training provenance; did not rank incompatible studies or invent missing binaries.",
     "4.67": "The offline diabetes refit now writes an exclusive private experiment manifest with source and study digests, original and candidate hashes, exact source-code hashes, source commit, dependency and hardware versions, seeds, preprocessing, development metrics, duration and explicit withheld decisions. A synthetic refit and relocated replay passed; historical missing lineage was not fabricated.",
@@ -167,7 +171,7 @@ def build():
             "candidates": ("scripts/v5_candidate_registry.py", "backend/tests/test_v5_offline_paths.py", "ai/evaluation/v5/candidate_artifact_recheck.json", "4221951"),
             "linux": ("scripts/v5_wsl_checks.sh", "backend/tests/test_document_deployment.py", "docs/V5_TEST_RESULTS.md", "4221951"),
             "safety": ("ai/lazy_disease.py", "backend/tests/test_v5_served_contracts.py", "docs/V5_COMPLETION_LOG.md", "0d55f62"),
-            "api": ("backend/app/twin_journal_api.py", "backend/tests/test_v5_twin_replay.py", "docs/V5_COMPLETION_LOG.md", "8371b48"),
+            "api": ("backend/app/patient_access.py", "backend/tests/test_v5_authorization_matrix.py", "docs/V5_API_AUTH_AUDIT.md", "b7d1a1b"),
             "updates": ("backend/app/twin_journal_api.py", "backend/tests/test_v5_twin_replay.py", "docs/V5_COMPLETION_LOG.md", "b6c675d"),
             "state": ("backend/app/twin_journal_api.py", "backend/tests/test_v5_twin_replay.py", "docs/V5_COMPLETION_LOG.md", "8371b48"),
             "encoders": ("ai/digital_twin/encoders.py", "backend/tests/test_v5_encoders.py", "docs/V5_DIGITAL_TWIN.md", "2a0dc40"),
@@ -197,6 +201,8 @@ def build():
             tests += ["backend/tests/test_v41_engineering.py", "backend/tests/test_v5_twin_replay.py"]
         if key == "restore":
             tests += ["scripts/v3_postgres_ci.sh", "backend/tests/test_workspace.py"]
+        if key == "api":
+            tests += ["backend/tests/test_workspace.py", "backend/tests/test_v11_grants.py"]
         records = []
         for ref in refs:
             r = source[ref]

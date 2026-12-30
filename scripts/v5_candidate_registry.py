@@ -15,12 +15,14 @@ def read(path):
 
 def build():
     rows=[]
-    def add(name,parents,receipt,*,artifact_sha256=None,artifact=None,threshold=None,training=None,source=None,decision="hold",scope="development"):
+    def add(name,parents,receipt,*,artifact_sha256=None,artifact=None,threshold=None,training=None,
+            algorithm=None,source=None,decision="hold",scope="development"):
         if not parents or any(not 1<=parent<=28 for parent in parents):
             raise ValueError("Invalid candidate lineage")
         rows.append(dict(name=name,parents=parents,receipt="ai/evaluation/"+receipt,
                          artifact=PureWindowsPath(artifact).name if artifact else None,
                          artifact_sha256=artifact_sha256,threshold=threshold,training=training,
+                         algorithm=algorithm,
                          source_sha256=source if isinstance(source,str) and re.fullmatch(r"[0-9a-f]{64}",source) else None,
                          decision=decision,scope=scope,
                          clinical=False,served=False,comparability="Only within the source protocol"))
@@ -31,13 +33,20 @@ def build():
             name=PureWindowsPath(v["artifact"]).name
             add(name,historical[name],"v164/recovery.json",
                 artifact=v["artifact"],artifact_sha256=v["sha256"],threshold=v["development"]["threshold"],
-                training="scripts/v163_candidates.py",source=v.get("source_sha256"))
+                training="scripts/v164.py",
+                algorithm=("HistGradientBoostingClassifier" if task=="hgb" else
+                           "LogisticRegression(class_weight=balanced)" if "balanced" in name else
+                           "LogisticRegression(C=0.1)"),
+                source=v.get("source_sha256",record.get("source_sha256")))
     for task,v in read("v17/experiments.json")["development"].items():
         add(PureWindowsPath(v["artifact"]).name,v["parent"],"v17/experiments.json",artifact=v["artifact"],
-            artifact_sha256=v["sha256"],threshold=v["metrics"].get("threshold"),training=v["final"],source=v["dataset"])
+            artifact_sha256=v["sha256"],threshold=v["metrics"].get("threshold"),
+            training="scripts/v17_recovery.py",algorithm=v["final"],source=v["dataset"])
     for name,v in read("v21/candidates.json").items():
         add("v21:"+name,[v["parent"]],"v21/candidates.json",artifact_sha256=v["weights"],
-            threshold=v["threshold"],training=v["estimator"],source=v["source"],decision="historical acceptance" if v["acceptance"] else "rejected")
+            threshold=v["threshold"],training="scripts/v170_nested.py" if name in
+            ("ckd","diabetes","liver","heart") else None,algorithm=v["estimator"],
+            source=v["source"],decision="historical acceptance" if v["acceptance"] else "rejected")
     v=read("v168/candidate_decision.json")
     add("v168:"+v["task"],[v["parent"]],"v168/candidate_decision.json",decision=v["status"],scope=v["scope"])
     parents={"ckd":1,"diabetes":4,"heart":9,"liver":10,"ecg":26,"image":25,"sepsis":27,"stroke":28}

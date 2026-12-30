@@ -1535,6 +1535,48 @@
       "matched_runtime.json",
       "matched_runtime_repeated.json"
     ],
-    "forecast": "horizon_calibration.json"
+    "forecast": "horizon_calibration.json",
+    "windows": {
+      "head": "542884f",
+      "passed": 993,
+      "skipped": 121,
+      "warnings": 94,
+      "seconds": 192.27,
+      "coverage": {
+        "covered_lines": 7459,
+        "num_statements": 10364,
+        "percent_covered": 71.9702817445002,
+        "percent_covered_display": "72",
+        "missing_lines": 2905,
+        "excluded_lines": 65
+      }
+    },
+    "hosted": {
+      "head": "542884f",
+      "push": 52504496696,
+      "pr": 52504503640,
+      "backend": 994,
+      "backend_skipped": 120,
+      "postgres_isolated": 88,
+      "postgres_writers": 1,
+      "authenticated": 123,
+      "authenticated_skipped": 3,
+      "browser": 9,
+      "authenticated_browser": 2,
+      "covered": 9405,
+      "statements": 10364,
+      "coverage_percent": 90.74681590119646
+    },
+    "optional_ml": {
+      "passed": 7,
+      "seconds": 14.77,
+      "scope": "RTX 4050 environment with CUDA available; synthetic model and CPU encoder fixtures"
+    },
+    "partition_audit": {
+      "head": "c5bc860",
+      "passed": 6,
+      "seconds": 3.53,
+      "scope": "partition audit, grouped split and exposure registry synthetic tests"
+    }
   }
 }

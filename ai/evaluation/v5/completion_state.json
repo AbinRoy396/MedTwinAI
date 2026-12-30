@@ -734,12 +734,14 @@
       "category": "A",
       "status": "PARTIAL",
       "implementation": [
-        "scripts/v5_source.py"
+        "scripts/v5_source.py",
+        "scripts/v5_partition_audit.py"
       ],
       "tests": [
-        "backend/tests/test_v170_dataset_exposure.py"
+        "backend/tests/test_v170_dataset_exposure.py",
+        "backend/tests/test_v5_partition_audit.py"
       ],
-      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "commit": "c5bc860",
       "records": [
         {
           "phase": "4.16",
@@ -748,7 +750,8 @@
           "status": "PARTIAL",
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 16",
           "evidence": [
-            "ai/evaluation/v35/horizon.json"
+            "ai/evaluation/v35/horizon.json",
+            "docs/V5_TEST_RESULTS.md"
           ],
           "verified": "UCI 519 mortality eligibility only. 43 early censored",
           "next_action": "Extend identity and exposure validation to all acquisition adapters"
@@ -760,14 +763,15 @@
           "status": "PARTIAL",
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 17",
           "evidence": [
-            "ai/evaluation/v35/horizon.json"
+            "ai/evaluation/v35/horizon.json",
+            "docs/V5_TEST_RESULTS.md"
           ],
           "verified": "UCI 519 mortality eligibility only. 43 early censored",
           "next_action": "Extend identity and exposure validation to all acquisition adapters"
         }
       ],
       "dependency": "Engineering verification",
-      "engineering_evidence": null,
+      "engineering_evidence": "docs/V5_TEST_RESULTS.md",
       "current_scope": "local engineering",
       "next_action": "Extend identity and exposure validation to all acquisition adapters"
     },

@@ -41,7 +41,8 @@
         "backend/tests/test_v5_release_contracts.py"
       ],
       "current_status": "PARTIAL",
-      "remaining_dependency": "Complete historical protocol comparability audit."
+      "remaining_dependency": "Complete historical protocol comparability audit.",
+      "next_executable_action": "For 4.2, compare the remaining legacy development protocols using their source, split, endpoint and operating-point definitions. Keep incompatible studies unranked."
     },
     {
       "item": "candidates",
@@ -78,7 +79,8 @@
         "backend/tests/test_v4_research.py"
       ],
       "current_status": "PARTIAL",
-      "remaining_dependency": "Recover digests and executable artifacts for remaining study-only records where they exist."
+      "remaining_dependency": "Recover digests and executable artifacts for remaining study-only records where they exist.",
+      "next_executable_action": "For 4.8, locate original manifests for study-only ECG and temporal candidates with unknown binary locators, then verify compatible thresholds and transforms."
     },
     {
       "item": "registry",
@@ -134,7 +136,8 @@
         "backend/tests/test_v5_served_contracts.py"
       ],
       "current_status": "PARTIAL",
-      "remaining_dependency": "Exercise full candidate serialization and rollback across environments."
+      "remaining_dependency": "Exercise full candidate serialization and rollback across environments.",
+      "next_executable_action": "For 4.68, use a disposable artifact root to exercise candidate serialization and rollback with explicit digests across pinned runtimes."
     },
     {
       "item": "consistency",
@@ -185,7 +188,8 @@
         "backend/tests/test_v4_research.py"
       ],
       "current_status": "PARTIAL",
-      "remaining_dependency": "Audit remaining historic candidate decisions against original protocols"
+      "remaining_dependency": "Audit remaining historic candidate decisions against original protocols",
+      "next_executable_action": "For 4.13, 4.85 and 4.90, validate the remaining historic decision joins against the original protocols and document discrepancies."
     },
     {
       "item": "leakage",
@@ -213,19 +217,23 @@
       "required_tests": [
         "backend/tests/test_v170_dataset_exposure.py"
       ],
-      "work_performed": "Grouped development feature ablation uses existing disjoint split contract and full-profile grouping before reduction",
+      "work_performed": "Grouped development feature ablation uses existing disjoint split contract and full-profile grouping before reduction Partition audit now rejects supplied cross-partition subject, encounter, content and chronology overlap, unavailable inputs and invalid feature values.",
       "evidence": [
         "scripts/v5_remaining_research.py",
-        "ai/evaluation/v5/remaining_research.json"
+        "ai/evaluation/v5/remaining_research.json",
+        "scripts/v5_partition_audit.py"
       ],
       "current_source": [
-        "scripts/v5_source.py"
+        "scripts/v5_source.py",
+        "scripts/v5_partition_audit.py"
       ],
       "current_tests": [
-        "backend/tests/test_v170_dataset_exposure.py"
+        "backend/tests/test_v170_dataset_exposure.py",
+        "backend/tests/test_v5_partition_audit.py"
       ],
       "current_status": "PARTIAL",
-      "remaining_dependency": "Generalize exposure audit across remaining adapters and missing historical identifiers"
+      "remaining_dependency": "Generalize exposure audit across remaining adapters and missing historical identifiers",
+      "next_executable_action": "For 4.16 and 4.17, connect the partition audit to existing task-specific acquisition adapters. Verify authorized near-duplicates for image and ECG separately. The current receipt only verifies exact supplied identity and content."
     },
     {
       "item": "training",
@@ -275,7 +283,8 @@
         "backend/tests/test_v5_methods.py"
       ],
       "current_status": "PARTIAL",
-      "remaining_dependency": "Complete generalized endpoint training contracts for remaining tasks with compatible development evidence"
+      "remaining_dependency": "Complete generalized endpoint training contracts for remaining tasks with compatible development evidence",
+      "next_executable_action": "For 4.27, 4.65 and 5.9, extend fold-local feature transformations and selection to the remaining compatible development endpoints."
     },
     {
       "item": "features",
@@ -350,7 +359,7 @@
         "backend/tests/test_v41_engineering.py",
         "backend/tests/test_v5_twin_replay.py"
       ],
-      "work_performed": "Historical evidence lookup retains selection across repeated requests; one focused Playwright regression passed; 46 WSL authenticated/replay tests passed. Immutable PostgreSQL revision updates and reproducible journal/configuration fingerprints.",
+      "work_performed": "Historical evidence lookup retains selection across repeated requests; one focused Playwright regression passed; 46 WSL authenticated/replay tests passed. Immutable PostgreSQL revision updates and reproducible journal/configuration fingerprints. Both hosted triggers passed the authenticated browser scenario around an API recreation. The selected historical journal fingerprint reproduced.",
       "evidence": [
         "frontend/app/twin-simulator.tsx",
         "frontend/e2e/twin.spec.ts",
@@ -369,7 +378,8 @@
         "backend/tests/test_v5_twin_replay.py"
       ],
       "current_status": "PARTIAL",
-      "remaining_dependency": "Link non-journal event modalities with verified patient/encounter evidence."
+      "remaining_dependency": "Link non-journal event modalities with verified patient/encounter evidence.",
+      "next_executable_action": "For 4.40 and 5.23, extend the validated event provenance contract beyond journal observations when approved encounter linkage is available."
     },
     {
       "item": "forecast",
@@ -406,7 +416,8 @@
         "backend/tests/test_v5_forecast_cqr.py"
       ],
       "current_status": "PARTIAL",
-      "remaining_dependency": "A new prospectively specified scenario model must pass all retained gates."
+      "remaining_dependency": "A new prospectively specified scenario model must pass all retained gates.",
+      "next_executable_action": "For 5.26, evaluate a prespecified model that has identifiable pre-cutoff regime evidence. The current delayed jump occurs entirely after cutoff and has no detectable precursor."
     },
     {
       "item": "encoders",
@@ -450,7 +461,8 @@
         "backend/tests/test_v5_twin_replay.py"
       ],
       "current_status": "PARTIAL",
-      "remaining_dependency": "Finish medication/history representation and supported acquisition integration."
+      "remaining_dependency": "Finish medication/history representation and supported acquisition integration.",
+      "next_executable_action": "For 4.49, implement medication and history representations and verify production acquisition contracts with synthetic records."
     },
     {
       "item": "safety",
@@ -538,7 +550,8 @@
         "backend/tests/test_v5_offline_paths.py"
       ],
       "current_status": "PARTIAL",
-      "remaining_dependency": "Remaining historical experiment tracking at 4.67."
+      "remaining_dependency": "Remaining historical experiment tracking at 4.67.",
+      "next_executable_action": "For 4.67, link historical training configurations and experiment receipts to exact source-code and dataset identifiers."
     },
     {
       "item": "linux",
@@ -691,7 +704,8 @@
         "backend/tests/test_v5_twin_replay.py"
       ],
       "current_status": "PARTIAL",
-      "remaining_dependency": "Prolonged worker failure and all workspace route checks remain."
+      "remaining_dependency": "Prolonged worker failure and all workspace route checks remain.",
+      "next_executable_action": "For 4.74, 5.5, 5.38 and 5.41, exercise remaining workspace routes with controlled failure, worker timeout, revocation and redaction fixtures."
     },
     {
       "item": "workspace",

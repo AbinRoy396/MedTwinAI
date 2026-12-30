@@ -172,9 +172,11 @@ def test_synthetic_workspace_roles_consent_and_audit(monkeypatch):
                 DELETE FROM medtwin_assignments WHERE username = :username AND patient_id = :patient
             """), {"username": usernames["clinician_reviewer"], "patient": assigned})
         assert pending.result(timeout=5).status_code == 403
+    assert clinician.get(representation).status_code == 403
     assert admin.put(f"/auth/patients/{assigned}/assignments", json={
         "username": usernames["clinician_reviewer"], "allowed": True,
     }).status_code == 200
+    assert clinician.get(representation).status_code == 200
 
     example = next(item["example"] for item in clinician.get("/conditions").json() if item["id"] == "heart-disease")
     assert clinician.post("/predict/heart-disease", json={**example, "patient_id": other}).status_code == 403
@@ -226,6 +228,7 @@ def test_synthetic_workspace_roles_consent_and_audit(monkeypatch):
     assert len([v for v in admin.get(f"/digital-twin/{assigned}/export").json()["vital_signs"] if v["value"] == 72]) == 1
     assert clinician.post("/auth/logout").status_code == 200
     assert clinician.get(f"/patients/{assigned}").status_code == 401
+    assert clinician.get(representation).status_code == 401
     with engine.begin() as connection:
         connection.execute(text("UPDATE medtwin_sessions SET expires_at = now() WHERE username = :user"),
                            {"user": usernames["researcher"]})

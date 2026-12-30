@@ -31,7 +31,6 @@ stroke | 4.23, 5.14 | D | Obtain incident stroke dates after index with pre-inde
 sepsis | 4.24, 4.35, 5.15 | D | Obtain external stays with onset, timestamps and patient-days for alert and delay analysis
 medication | 4.25, 5.30 | D | Obtain dose, timing, interaction adjudication and observed response follow-up
 ecg | 4.26, 5.21 | D | Recover training exclusions and five independent label definitions with lead contracts
-training | 4.27, 4.65, 5.9 | A | Generalize fold-local transformations and selection across remaining endpoints
 signal | 4.33, 5.20 | D | Test known recording devices and lead order on independent subjects
 transfer | 4.34 | D | Verify compatible pretrained image weights and a disjoint acquisition site
 survival | 4.36 | D | Obtain censoring and event times before fitting time-to-event models

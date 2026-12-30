@@ -253,47 +253,49 @@
           "previous": "PARTIAL",
           "objective": "REPRODUCIBLE TRAINING FRAMEWORK",
           "original_acceptance": "Implement shared ML experiment infrastructure.\n\nSupport:\n\n- Configuration-driven training.\n- Reproducible seeds.\n- Dataset versioning.\n- Artifact registration.\n- Training logs.\n- Evaluation metrics.\n- Checkpoint recovery.\n- Experiment comparison.\n\nDo not overwrite historical training sources.",
-          "current": "PARTIAL"
+          "current": "ENGINEERING_COMPLETE"
         },
         {
           "id": "4.65",
           "previous": "PARTIAL",
           "objective": "CENTRALIZED TRAINING PIPELINES",
           "original_acceptance": "Develop consistent reusable training interfaces.\n\nSupport:\n\n- Configuration management.\n- Training runs.\n- Evaluation runs.\n- Candidate registration.\n- Reproducible seeds.\n- Checkpoint management.\n- Safe failure recovery.",
-          "current": "PARTIAL"
+          "current": "ENGINEERING_COMPLETE"
         },
         {
           "id": "5.9",
           "previous": "PARTIAL",
           "objective": "Unified training framework",
           "original_acceptance": "extend beyond four endpoints",
-          "current": "PARTIAL"
+          "current": "ENGINEERING_COMPLETE"
         }
       ],
       "existing_implementation": [
         "scripts/v5_study.py",
         "scripts/v5_diabetes_missingness.py"
       ],
-      "missing_implementation": "Generalize fold-local transformations and selection across remaining endpoints",
+      "missing_implementation": null,
       "required_tests": [
         "backend/tests/test_v5_local_research_methods.py",
         "backend/tests/test_v5_methods.py"
       ],
-      "work_performed": "Executed paired grouped logistic feature ablation and existing nested procedures; no promotion",
+      "work_performed": "Implemented a provenance-gated generic binary tabular development pipeline with explicit registered feature and class contracts, dataset version, grouped fold-local preprocessing and algorithm selection, separate calibration threshold, frozen evaluation manifest, source commit/code/environment hashes, experiment ID, technical metrics, private candidate stage registration and relocated recovery. Synthetic model IDs 19 and 28 demonstrate extension beyond four endpoints. No real candidate or independent cohort was evaluated; no promotion.",
       "evidence": [
         "scripts/v5_remaining_research.py"
       ],
       "current_source": [
         "scripts/v5_study.py",
-        "scripts/v5_diabetes_missingness.py"
+        "scripts/v5_diabetes_missingness.py",
+        "scripts/v5_training_contract.py"
       ],
       "current_tests": [
         "backend/tests/test_v5_local_research_methods.py",
-        "backend/tests/test_v5_methods.py"
+        "backend/tests/test_v5_methods.py",
+        "backend/tests/test_v5_training_contract.py"
       ],
-      "current_status": "PARTIAL",
-      "remaining_dependency": "Complete generalized endpoint training contracts for remaining tasks with compatible development evidence",
-      "next_executable_action": "For 4.27, 4.65 and 5.9, extend fold-local feature transformations and selection to the remaining compatible development endpoints."
+      "current_status": "COMPLETED",
+      "remaining_dependency": null,
+      "next_executable_action": null
     },
     {
       "item": "features",

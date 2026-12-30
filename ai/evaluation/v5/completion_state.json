@@ -6,15 +6,18 @@
     "BLOCKED": 19
   },
   "after": {
-    "ENGINEERING_COMPLETE": 44,
+    "ENGINEERING_COMPLETE": 47,
     "EXTERNAL_DATA_REQUIRED": 58,
-    "PARTIAL": 12,
+    "PARTIAL": 9,
     "EXPERIMENT_COMPLETE": 19,
     "HUMAN_REVIEW_REQUIRED": 6,
     "ENVIRONMENT_REQUIRED": 9,
     "OWNER_EXCLUDED": 2
   },
   "recovered": [
+    "4.27",
+    "4.65",
+    "5.9",
     "4.74",
     "5.5",
     "5.38",
@@ -57,13 +60,13 @@
   "scope_counts": {
     "all": {
       "total": 67,
-      "completed": 29,
-      "open": 38
+      "completed": 30,
+      "open": 37
     },
     "local_engineering": {
       "total": 23,
-      "completed": 18,
-      "open": 5
+      "completed": 19,
+      "open": 4
     },
     "development_research": {
       "total": 11,
@@ -1198,7 +1201,7 @@
       ],
       "priority": 1,
       "category": "A",
-      "status": "PARTIAL",
+      "status": "ENGINEERING_COMPLETE",
       "implementation": [
         "scripts/v5_study.py",
         "scripts/v5_diabetes_missingness.py"
@@ -1213,46 +1216,52 @@
           "phase": "4.27",
           "objective": "REPRODUCIBLE TRAINING FRAMEWORK",
           "previous": "PARTIAL",
-          "status": "PARTIAL",
+          "status": "ENGINEERING_COMPLETE",
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 27",
           "evidence": [
             "ai/evaluation/v36/mortality.json",
-            "ai/evaluation/v5/diabetes_missingness.json"
+            "ai/evaluation/v5/diabetes_missingness.json",
+            "docs/V5_DEVELOPMENT_REPLAY.md",
+            "docs/V5_REMAINING_EXTERNAL_REQUIREMENTS.md"
           ],
-          "verified": "Grouped logistic comparison only. Delta AUROC .078, no follow-up",
-          "next_action": "Generalize fold-local transformations and selection across remaining endpoints"
+          "verified": "Added a versioned generic binary tabular development contract beyond four endpoints. Supplied source and partition digests, identity aliases, grouped fold-local preprocessing, train-only algorithm selection, separate calibration threshold, frozen evaluation manifest, source commit, dependency versions, private candidate stage and descriptive comparisons passed synthetic checks. No independent or clinical result claimed.",
+          "next_action": null
         },
         {
           "phase": "4.65",
           "objective": "CENTRALIZED TRAINING PIPELINES",
           "previous": "PARTIAL",
-          "status": "PARTIAL",
+          "status": "ENGINEERING_COMPLETE",
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 65",
           "evidence": [
             "ai/evaluation/v39/development.json",
-            "ai/evaluation/v5/diabetes_missingness.json"
+            "ai/evaluation/v5/diabetes_missingness.json",
+            "docs/V5_DEVELOPMENT_REPLAY.md",
+            "docs/V5_REMAINING_EXTERNAL_REQUIREMENTS.md"
           ],
-          "verified": "Line-normalized evidence check and clean offline synthetic run passed",
-          "next_action": "Generalize fold-local transformations and selection across remaining endpoints"
+          "verified": "The reusable Plan/Record pipeline validates original schema, class order, seeds, hyperparameters and overlap before fitting; self-produced serialization, hash-locked evaluation, private stage registration and relocated recovery passed. Missing or tampered partitions fail closed.",
+          "next_action": null
         },
         {
           "phase": "5.9",
           "objective": "Unified training framework",
           "previous": "PARTIAL",
-          "status": "PARTIAL",
+          "status": "ENGINEERING_COMPLETE",
           "acceptance": "extend beyond four endpoints",
           "evidence": [
             "ai/evaluation/v5/experiment_results.json",
-            "ai/evaluation/v5/diabetes_missingness.json"
+            "ai/evaluation/v5/diabetes_missingness.json",
+            "docs/V5_DEVELOPMENT_REPLAY.md",
+            "docs/V5_REMAINING_EXTERNAL_REQUIREMENTS.md"
           ],
-          "verified": "Fold-local learner and threshold selection",
-          "next_action": "Generalize fold-local transformations and selection across remaining endpoints"
+          "verified": "Synthetic compatible pipelines for original model IDs 19 and 28 executed beyond the earlier four endpoint studies. The interface accepts other registered binary tabular schemas only with explicit feature types, bounds and provenance; no real model retraining or promotion occurred.",
+          "next_action": null
         }
       ],
-      "dependency": "Engineering verification",
+      "dependency": null,
       "engineering_evidence": "ai/evaluation/v5/diabetes_missingness.json",
       "current_scope": "local engineering",
-      "next_action": "Generalize fold-local transformations and selection across remaining endpoints"
+      "next_action": null
     },
     {
       "id": "features",

@@ -99,6 +99,9 @@ FILES = {
 }
 
 RECOVERED = {
+    "4.27": "Added a versioned generic binary tabular development contract beyond four endpoints. Supplied source and partition digests, identity aliases, grouped fold-local preprocessing, train-only algorithm selection, separate calibration threshold, frozen evaluation manifest, source commit, dependency versions, private candidate stage and descriptive comparisons passed synthetic checks. No independent or clinical result claimed.",
+    "4.65": "The reusable Plan/Record pipeline validates original schema, class order, seeds, hyperparameters and overlap before fitting; self-produced serialization, hash-locked evaluation, private stage registration and relocated recovery passed. Missing or tampered partitions fail closed.",
+    "5.9": "Synthetic compatible pipelines for original model IDs 19 and 28 executed beyond the earlier four endpoint studies. The interface accepts other registered binary tabular schemas only with explicit feature types, bounds and provenance; no real model retraining or promotion occurred.",
     "4.74": "Completed an engineering review of authenticated route boundaries, patient ownership, input and file handling, worker errors, admission, audit rollback, retention and research restrictions. Fixed the read-only digital-twin export grant from amendment to read scope. Synthetic role matrix and disposable authenticated PostgreSQL replay passed; no regulatory compliance claim.",
     "5.5": "Injected audit-write failure, mid-read assignment and grant revocation, malformed worker output and stalled worker timeout. Mutations rolled back or reads failed closed; focused and authenticated regression passed.",
     "5.38": "A synthetic stalled research worker exhausted the single execution slot, a second request returned busy, timeout released the slot and a later request succeeded. No clinical inference enabled.",
@@ -172,6 +175,7 @@ def build():
             "linux": ("scripts/v5_wsl_checks.sh", "backend/tests/test_document_deployment.py", "docs/V5_TEST_RESULTS.md", "4221951"),
             "safety": ("ai/lazy_disease.py", "backend/tests/test_v5_served_contracts.py", "docs/V5_COMPLETION_LOG.md", "0d55f62"),
             "api": ("backend/app/patient_access.py", "backend/tests/test_v5_authorization_matrix.py", "docs/V5_API_AUTH_AUDIT.md", "b7d1a1b"),
+            "training": ("scripts/v5_training_contract.py", "backend/tests/test_v5_training_contract.py", "docs/V5_TRAINING_CONTRACT.md", "7b3ef77"),
             "updates": ("backend/app/twin_journal_api.py", "backend/tests/test_v5_twin_replay.py", "docs/V5_COMPLETION_LOG.md", "b6c675d"),
             "state": ("backend/app/twin_journal_api.py", "backend/tests/test_v5_twin_replay.py", "docs/V5_COMPLETION_LOG.md", "8371b48"),
             "encoders": ("ai/digital_twin/encoders.py", "backend/tests/test_v5_encoders.py", "docs/V5_DIGITAL_TWIN.md", "2a0dc40"),

@@ -103,6 +103,20 @@ class EncounterEvidence(BaseModel):
     scope: str
 
 
+class EncounterRepresentation(BaseModel):
+    revision: int
+    scope: str
+    encoder_version: str
+    features: dict[str, list[float]]
+    present: dict[str, bool]
+    feature_present: dict[str, list[bool]]
+    age_seconds: dict[str, float | None]
+    quality: dict[str, float | None]
+    provenance: dict[str, dict[str, str] | None]
+    fusion_available: Literal[False]
+    diagnostic_approval: Literal[False]
+
+
 class HistoricalReading(BaseModel):
     revision: int
     accepted_at: AwareDatetime
@@ -231,6 +245,18 @@ def mount_journal(app, actor):
                 at, through_revision=through_revision)
         except (ValueError, OverflowError):
             raise HTTPException(409, "Journal evidence unavailable.") from None
+
+    @router.get(BASE + "/{encounter_id}/representation", response_model=EncounterRepresentation)
+    def research_representation(patient_id: str, encounter_id: UUID, request: Request, response: Response,
+                                cutoff: AwareDatetime | None = None,
+                                through_revision: int | None = Query(None, ge=1, le=2147483647)):
+        response.headers["Cache-Control"] = "private, no-store"
+        at = _cutoff(cutoff)
+        try:
+            return scoped(request, patient_id, encounter_id, at).representation_snapshot(
+                at, through_revision=through_revision)
+        except (ValueError, OverflowError):
+            raise HTTPException(409, "Research representation unavailable.") from None
 
     @router.post(BASE + "/{encounter_id}/revisions")
     def record_observation(patient_id: str, encounter_id: UUID, request: Request, payload: Observation):

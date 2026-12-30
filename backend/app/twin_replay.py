@@ -165,6 +165,63 @@ class RevisionJournal:
         return {**output, "revision": len(entries), "withdrawn": sum(row.value is None for row, _ in current.values()),
                 "superseded": len(entries)-len(current), "scope": "research encounter observations only"}
 
+    def representation_snapshot(self, cutoff, *, through_revision=None):
+        """Encode only valid journal observations from an authorized research encounter."""
+        from . import postgres_store
+        from .twin_forecast import egfr_series
+        from .twin_multidisease import INDICATORS, indicator_series
+        from ai.digital_twin.encoders import LinkedInput, encode_encounter
+
+        if not isinstance(cutoff, datetime) or cutoff.utcoffset() is None:
+            raise ValueError("invalid cutoff")
+        at = cutoff.astimezone(timezone.utc)
+        with postgres_store.workspace_transaction(False, self.patient) as conn:
+            self._actor(conn, False)
+            entries = self._entries(conn, at, through_revision)
+            if through_revision is not None and len(entries) != through_revision:
+                raise ValueError("revision unavailable at cutoff")
+        current = {(row.source, row.reference): (row, accepted) for row, accepted in entries}
+        fields = ("egfr", *INDICATORS)
+        by_field = {field: [] for field in fields}
+        for row, accepted in current.values():
+            if row.value is None or row.indicator.value not in by_field:
+                continue
+            point = VitalSign(row.indicator, row.value, row.unit, row.measured,
+                              source=row.source, recorded_at=row.recorded)
+            valid = (egfr_series([point]) if row.indicator.value == "egfr"
+                     else indicator_series([point], row.indicator.value))
+            if valid:
+                by_field[row.indicator.value].append((row, accepted))
+        selected = {}
+        for field, readings in by_field.items():
+            if readings:
+                latest = max(row.measured.astimezone(timezone.utc).date() for row, _ in readings)
+                same_day = [(row, accepted) for row, accepted in readings
+                            if row.measured.astimezone(timezone.utc).date() == latest]
+                if len(same_day) == 1:
+                    selected[field] = same_day[0]
+        inputs = {}
+        if selected:
+            rows = list(selected.values())
+            inputs["tabular"] = LinkedInput(
+                self.patient, self.encounter, "research_journal", f"revision:{len(entries)}",
+                max(row.measured for row, _ in rows), max(accepted for _, accepted in rows),
+                {field: selected[field][0].value if field in selected else None for field in fields})
+        egfr = by_field["egfr"]
+        if len(egfr) >= 2 and len({row.measured.astimezone(timezone.utc).date()
+                                   for row, _ in egfr}) == len(egfr):
+            ordered = sorted(egfr, key=lambda pair: pair[0].measured)
+            first, last = ordered[0][0], ordered[-1][0]
+            inputs["longitudinal"] = LinkedInput(
+                self.patient, self.encounter, "research_journal", f"revision:{len(entries)}",
+                last.measured, max(accepted for _, accepted in ordered),
+                [float(len(ordered)), (last.measured-first.measured).total_seconds()/86400,
+                 float(last.value)])
+        output = encode_encounter(self.patient, self.encounter, at, inputs,
+                                  tabular_fields=fields, authorize=lambda p, e: (p, e) ==
+                                  (self.patient, self.encounter))
+        return {**output, "revision": len(entries), "scope": "research journal representation only"}
+
     def append(self, row: Revision, *, expected: int, request_id=None, audit=None) -> int:
         from sqlalchemy import text
         from . import postgres_store

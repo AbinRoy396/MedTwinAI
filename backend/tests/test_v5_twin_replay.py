@@ -15,6 +15,7 @@ def test_journal_api_requires_session():
     with TestClient(app, base_url="https://testserver") as client:
         assert client.get(url).status_code == 401
         assert client.get(url+"/fake/revisions").status_code == 401
+        assert client.get(url+"/fake/representation").status_code == 401
         for suffix in ("", "/fake/revisions", "/fake/snapshot"):
             assert client.post(url+suffix, json={}).status_code == 401
 
@@ -97,6 +98,16 @@ def test_journal_api_scope_and_atomic_audit(tmp_path, monkeypatch):
                          request_id=str(uuid4()))
         assert client.post(write, json=duplicate).status_code == 409
         assert current()["output"]["history"][0]["value"] == 90
+        encoded = client.get(prefix+"/representation")
+        assert encoded.status_code == 200
+        assert "no-store" in encoded.headers["cache-control"]
+        assert encoded.json()["features"]["tabular"][0] == 90
+        assert encoded.json()["feature_present"]["tabular"][0] is True
+        assert encoded.json()["present"]["medication"] is False
+        assert encoded.json()["present"]["history"] is False
+        assert encoded.json()["fusion_available"] is False
+        assert encoded.json()["diagnostic_approval"] is False
+        assert client.get((prefix+"/representation").replace("/p/", "/q/")).status_code == 404
         db.dispose()
         result = client.get(url)
         assert "no-store" in result.headers["cache-control"]
@@ -118,6 +129,10 @@ def test_journal_api_scope_and_atomic_audit(tmp_path, monkeypatch):
         assert [r["revision"] for r in client.get(write, params={"before":3}).json()] == [2,1]
         cutoff={"cutoff":before["accepted_at"]}
         assert client.get(write, params=cutoff).json() == [before]
+        old_encoded = client.get(prefix+"/representation", params=cutoff).json()
+        assert old_encoded["features"]["tabular"][0] == 90
+        assert old_encoded["revision"] == 1
+        assert client.get(prefix+"/representation").json()["present"]["tabular"] is False
         assert client.get(url, params=cutoff).json()[0]["revision"] == 1
         assert current()["output"]["history"] == []
         assert client.post(snapshot, json=original_request).json() == original_snapshot.json()
@@ -167,15 +182,27 @@ def test_durable_revisions(tmp_path, monkeypatch):
     stamp = datetime.now(timezone.utc)
     db.dispose()
     assert journal().snapshot(stamp, opts)[0] == 4
+    encoded = journal().representation_snapshot(stamp)
+    assert encoded["revision"] == 4
+    assert encoded["present"]["longitudinal"] is True
+    assert encoded["features"]["longitudinal"] == [4., 90., 13.]
+    assert encoded["features"]["tabular"][0] == 13.
+    assert encoded["present"]["medication"] is False
     with pytest.raises(ValueError, match="duplicate"):
         journal().append(rows[-1], expected=4)
     with pytest.raises(ValueError, match="stale"):
         journal().append(rows[-1], expected=3)
     with pytest.raises(PermissionError):
         RevisionJournal("p", "e", authorize=lambda *_: False).snapshot(stamp, opts)
+    with pytest.raises(PermissionError):
+        RevisionJournal("p", "e", authorize=lambda *_: False).representation_snapshot(stamp)
     change = rows[-1].model_copy(update={"value": None, "recorded": NOW+timedelta(days=2)})
     assert journal().append(change, expected=4) == 5
     assert len(journal().snapshot(datetime.now(timezone.utc), opts)[1].history) == 3
+    after_withdrawal = journal().representation_snapshot(datetime.now(timezone.utc))
+    assert after_withdrawal["features"]["longitudinal"] == [3., 60., 12.]
+    assert after_withdrawal["features"]["tabular"][0] == 12.
+    assert journal().representation_snapshot(stamp, through_revision=4)["features"]["tabular"][0] == 13.
     assert len(journal().snapshot(stamp, opts, through_revision=4)[1].history) == 4
     revision, comparisons = journal().snapshot_many(
         stamp, [opts.model_copy(update={"slope_multiplier": m}) for m in (.75, 1., 1.25)],
@@ -184,6 +211,12 @@ def test_durable_revisions(tmp_path, monkeypatch):
     assert comparisons[0].difference < comparisons[1].difference < comparisons[2].difference
     with pytest.raises(ValueError, match="scenario count"):
         journal().snapshot_many(stamp, [])
+    collision = rows[-2].model_copy(update={"reference": "same-day",
+                                            "recorded": NOW+timedelta(days=3), "value": 99.})
+    assert journal().append(collision, expected=5) == 6
+    ambiguous = journal().representation_snapshot(datetime.now(timezone.utc))
+    assert ambiguous["present"]["tabular"] is False
+    assert ambiguous["present"]["longitudinal"] is False
 
 
 def data(key="egfr"):

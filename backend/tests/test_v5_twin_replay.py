@@ -40,6 +40,32 @@ def test_experimental_workspace_routes_have_explicit_clinician_permissions():
     assert patient_access.grant_scope_for_request(*representation) == "records:read"
 
 
+def test_all_mounted_patient_routes_require_a_session(monkeypatch):
+    import asyncio
+    from fastapi import HTTPException, Request
+    from app.main import app
+    from app import workspace
+
+    monkeypatch.setattr(workspace, "AUTH_ENABLED", True)
+    checked = set()
+    for route in app.routes:
+        if "{patient_id}" not in route.path:
+            continue
+        for method in route.methods - {"HEAD", "OPTIONS"}:
+            scope = {
+                "type": "http", "method": method, "scheme": "https",
+                "path": route.path.replace("{patient_id}", "synthetic-p"),
+                "server": ("testserver", 443), "client": ("127.0.0.1", 1000),
+                "headers": [], "route": route,
+                "path_params": {"patient_id": "synthetic-p"},
+            }
+            with pytest.raises(HTTPException) as rejected:
+                asyncio.run(workspace.authorize(Request(scope)))
+            assert rejected.value.status_code == 401, (method, route.path)
+            checked.add((method, route.path))
+    assert len(checked) >= 50  # A removed route family must trigger review.
+
+
 def test_receipt_rejects_inconsistent_lineage():
     from app.twin_provenance import journal_receipt
 

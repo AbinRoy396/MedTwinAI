@@ -1,0 +1,32 @@
+[
+  {
+    "hazard": "False reassurance",
+    "control": "Withhold diagnosis and report misses",
+    "owner": "Safety lead",
+    "state": "open"
+  },
+  {
+    "hazard": "Contaminated validation",
+    "control": "Lock splits and require site confirmation",
+    "owner": "Statistician",
+    "state": "open"
+  },
+  {
+    "hazard": "Missing exposure labels",
+    "control": "Require adjudicated encounters",
+    "owner": "Clinical investigator",
+    "state": "open"
+  },
+  {
+    "hazard": "Research advisories",
+    "control": "Isolate and rescan before use",
+    "owner": "Security lead",
+    "state": "open"
+  },
+  {
+    "hazard": "Patient linkage",
+    "control": "Minimize, authorize and audit access",
+    "owner": "Privacy officer",
+    "state": "open"
+  }
+]

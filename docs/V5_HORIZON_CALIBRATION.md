@@ -1,0 +1,5 @@
+# Horizon-specific calibration on synthetic profiles
+
+The previous simultaneous residual bound used the largest normalized error across all horizons. A single extreme horizon could increase the interval at every horizon. Even this bound missed the delayed-jump family at 60 days. The jump occurs after the final observation, so the history alone gives no evidence of its sign or timing.
+
+Compare persistence with a robust local-level filter using separate worst-family residual bounds at each horizon. Estimate the measurement-noise floor on training profiles and select filter parameters by tuning MAE. Calibrate only on known families. Evaluate once on fresh profiles across those families and a previously unseen delayed-jump family. Use seeds 1601–1604 and the previous panel sizes. The candidate must improve overall MAE and interval score at every horizon, match or reduce mean width, and reach at least 90% coverage in every family and horizon. Both methods must return predictions for every profile.

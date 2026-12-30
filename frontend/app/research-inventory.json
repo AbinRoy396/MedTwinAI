@@ -1,0 +1,254 @@
+[
+  {
+    "id": "1",
+    "name": "CKD MODEL",
+    "status": [
+      "PASS",
+      "FAIL",
+      "FAIL"
+    ]
+  },
+  {
+    "id": "2",
+    "name": "CKD PUBLIC",
+    "status": [
+      "PASS",
+      "PASS",
+      "BLOCKED"
+    ]
+  },
+  {
+    "id": "3",
+    "name": "CXR MODEL CHEXPERT",
+    "status": [
+      "PASS",
+      "FAIL",
+      "FAIL"
+    ]
+  },
+  {
+    "id": "4",
+    "name": "DIABETES MODEL",
+    "status": [
+      "PASS",
+      "FAIL",
+      "FAIL"
+    ]
+  },
+  {
+    "id": "5",
+    "name": "DIABETES PUBLIC",
+    "status": [
+      "PASS",
+      "PASS",
+      "BLOCKED"
+    ]
+  },
+  {
+    "id": "6",
+    "name": "ECG MODEL PTBXL",
+    "status": [
+      "PASS",
+      "BLOCKED",
+      "BLOCKED"
+    ]
+  },
+  {
+    "id": "7",
+    "name": "FUSION MODEL GBDT",
+    "status": [
+      "PASS",
+      "BLOCKED",
+      "BLOCKED"
+    ]
+  },
+  {
+    "id": "8",
+    "name": "HEART DISEASE BENCHMARK",
+    "status": [
+      "PASS",
+      "PASS",
+      "BLOCKED"
+    ]
+  },
+  {
+    "id": "9",
+    "name": "HEART DISEASE MODEL",
+    "status": [
+      "PASS",
+      "FAIL",
+      "FAIL"
+    ]
+  },
+  {
+    "id": "10",
+    "name": "LIVER DISEASE MODEL",
+    "status": [
+      "PASS",
+      "FAIL",
+      "FAIL"
+    ]
+  },
+  {
+    "id": "11",
+    "name": "LIVER DISEASE PUBLIC",
+    "status": [
+      "PASS",
+      "FAIL",
+      "FAIL"
+    ]
+  },
+  {
+    "id": "12",
+    "name": "MEDICATION ADR MODEL",
+    "status": [
+      "BLOCKED",
+      "BLOCKED",
+      "BLOCKED"
+    ]
+  },
+  {
+    "id": "13",
+    "name": "MEDICATION DDI MODEL",
+    "status": [
+      "BLOCKED",
+      "BLOCKED",
+      "BLOCKED"
+    ]
+  },
+  {
+    "id": "14",
+    "name": "MEDICATION OUTCOME MODEL",
+    "status": [
+      "BLOCKED",
+      "BLOCKED",
+      "BLOCKED"
+    ]
+  },
+  {
+    "id": "15",
+    "name": "PNEUMONIA MODEL",
+    "status": [
+      "PASS",
+      "BLOCKED",
+      "BLOCKED"
+    ]
+  },
+  {
+    "id": "16",
+    "name": "PNEUMONIA PUBLIC",
+    "status": [
+      "PASS",
+      "PASS",
+      "BLOCKED"
+    ]
+  },
+  {
+    "id": "17",
+    "name": "SEPSIS MODEL",
+    "status": [
+      "PASS",
+      "BLOCKED",
+      "BLOCKED"
+    ]
+  },
+  {
+    "id": "18",
+    "name": "STROKE MODEL",
+    "status": [
+      "PASS",
+      "BLOCKED",
+      "BLOCKED"
+    ]
+  },
+  {
+    "id": "19",
+    "name": "TABULAR MODEL HGB",
+    "status": [
+      "PASS",
+      "FAIL",
+      "FAIL"
+    ]
+  },
+  {
+    "id": "20",
+    "name": "SEPSIS",
+    "status": [
+      "PASS",
+      "FAIL",
+      "FAIL"
+    ]
+  },
+  {
+    "id": "21",
+    "name": "STROKE",
+    "status": [
+      "PASS",
+      "FAIL",
+      "FAIL"
+    ]
+  },
+  {
+    "id": "22",
+    "name": "PHASE22 CKD EXTRATREES",
+    "status": [
+      "PASS",
+      "PASS",
+      "BLOCKED"
+    ]
+  },
+  {
+    "id": "23",
+    "name": "PHASE22 DIABETES 529 EXTRATREES",
+    "status": [
+      "PASS",
+      "FAIL",
+      "FAIL"
+    ]
+  },
+  {
+    "id": "24",
+    "name": "PHASE22 ILPD EXTRATREES",
+    "status": [
+      "PASS",
+      "PASS",
+      "BLOCKED"
+    ]
+  },
+  {
+    "id": "25",
+    "name": "PHASE22 PNEUMONIAMNIST CXR",
+    "status": [
+      "PASS",
+      "FAIL",
+      "FAIL"
+    ]
+  },
+  {
+    "id": "26",
+    "name": "PHASE22 PTBXL ECG",
+    "status": [
+      "PASS",
+      "FAIL",
+      "FAIL"
+    ]
+  },
+  {
+    "id": "27",
+    "name": "SEPSIS RESEARCH V1",
+    "status": [
+      "PASS",
+      "FAIL",
+      "FAIL"
+    ]
+  },
+  {
+    "id": "28",
+    "name": "STROKE STATUS RESEARCH V1",
+    "status": [
+      "PASS",
+      "FAIL",
+      "FAIL"
+    ]
+  }
+]

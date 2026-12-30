@@ -1,0 +1,323 @@
+{
+  "requirements": {
+    "packages": 13,
+    "skipped": [],
+    "entries": 208,
+    "advisories": {
+      "torch": [
+        "PYSEC-2024-259",
+        "PYSEC-2025-189",
+        "PYSEC-2025-190",
+        "PYSEC-2025-191",
+        "PYSEC-2025-192",
+        "PYSEC-2025-193",
+        "PYSEC-2025-194",
+        "PYSEC-2025-195",
+        "PYSEC-2025-198",
+        "PYSEC-2025-203",
+        "PYSEC-2025-204",
+        "PYSEC-2025-205",
+        "PYSEC-2025-206",
+        "PYSEC-2025-207",
+        "PYSEC-2025-208",
+        "PYSEC-2025-209",
+        "PYSEC-2025-41",
+        "PYSEC-2026-139",
+        "PYSEC-2026-1856",
+        "PYSEC-2026-1970",
+        "PYSEC-2026-2286"
+      ],
+      "pillow": [
+        "CVE-2026-112390",
+        "CVE-2026-112391",
+        "CVE-2026-112393",
+        "CVE-2026-112395",
+        "CVE-2026-112399",
+        "CVE-2026-112400",
+        "CVE-2026-112401",
+        "CVE-2026-112404",
+        "CVE-2026-112406",
+        "CVE-2026-112891",
+        "CVE-2026-112892",
+        "CVE-2026-112893",
+        "CVE-2026-112894",
+        "CVE-2026-112895",
+        "CVE-2026-112897",
+        "CVE-2026-112899",
+        "CVE-2026-112900",
+        "CVE-2026-128066",
+        "CVE-2026-128067",
+        "CVE-2026-96638",
+        "CVE-2026-96640",
+        "CVE-2026-96778",
+        "PYSEC-2026-165",
+        "PYSEC-2026-2249",
+        "PYSEC-2026-2250",
+        "PYSEC-2026-2252",
+        "PYSEC-2026-2253",
+        "PYSEC-2026-2254",
+        "PYSEC-2026-2255",
+        "PYSEC-2026-2256",
+        "PYSEC-2026-2257",
+        "PYSEC-2026-2874",
+        "PYSEC-2026-3451",
+        "PYSEC-2026-3453",
+        "PYSEC-2026-3454",
+        "PYSEC-2026-3493",
+        "PYSEC-2026-3494",
+        "PYSEC-2026-3495",
+        "PYSEC-2026-3496",
+        "PYSEC-2026-4326",
+        "PYSEC-2026-4327",
+        "PYSEC-2026-4329",
+        "PYSEC-2026-4330",
+        "PYSEC-2026-4331",
+        "PYSEC-2026-4332",
+        "PYSEC-2026-4334",
+        "PYSEC-2026-4335",
+        "PYSEC-2026-4337",
+        "PYSEC-2026-4338",
+        "PYSEC-2026-4340",
+        "PYSEC-2026-4341",
+        "PYSEC-2026-4343",
+        "PYSEC-2026-4363"
+      ],
+      "transformers": [
+        "PYSEC-2024-227",
+        "PYSEC-2024-228",
+        "PYSEC-2024-229",
+        "PYSEC-2025-211",
+        "PYSEC-2025-212",
+        "PYSEC-2025-213",
+        "PYSEC-2025-214",
+        "PYSEC-2025-215",
+        "PYSEC-2025-216",
+        "PYSEC-2025-217",
+        "PYSEC-2025-218",
+        "PYSEC-2025-40",
+        "PYSEC-2026-1977",
+        "PYSEC-2026-1980",
+        "PYSEC-2026-1981",
+        "PYSEC-2026-1982",
+        "PYSEC-2026-1983",
+        "PYSEC-2026-1984",
+        "PYSEC-2026-1985",
+        "PYSEC-2026-1986",
+        "PYSEC-2026-1987",
+        "PYSEC-2026-1988",
+        "PYSEC-2026-2288",
+        "PYSEC-2026-2289",
+        "PYSEC-2026-2290",
+        "PYSEC-2026-3929"
+      ],
+      "accelerate": [
+        "PYSEC-2026-3804"
+      ],
+      "sentencepiece": [
+        "PYSEC-2026-1909"
+      ],
+      "protobuf": [
+        "PYSEC-2026-1805",
+        "PYSEC-2026-1806"
+      ],
+      "mlflow": [
+        "CVE-2026-53995",
+        "GHSA-gqvg-gmmx-x4hm",
+        "PYSEC-2024-224",
+        "PYSEC-2025-17",
+        "PYSEC-2025-52",
+        "PYSEC-2026-1637",
+        "PYSEC-2026-1638",
+        "PYSEC-2026-1639",
+        "PYSEC-2026-1640",
+        "PYSEC-2026-1642",
+        "PYSEC-2026-1656",
+        "PYSEC-2026-1660",
+        "PYSEC-2026-195",
+        "PYSEC-2026-2219",
+        "PYSEC-2026-2220",
+        "PYSEC-2026-2221",
+        "PYSEC-2026-2222",
+        "PYSEC-2026-2654",
+        "PYSEC-2026-2655",
+        "PYSEC-2026-2656",
+        "PYSEC-2026-2657",
+        "PYSEC-2026-2658",
+        "PYSEC-2026-2659",
+        "PYSEC-2026-2660",
+        "PYSEC-2026-2661",
+        "PYSEC-2026-3686",
+        "PYSEC-2026-3687",
+        "PYSEC-2026-419",
+        "PYSEC-2026-421",
+        "PYSEC-2026-423",
+        "PYSEC-2026-424",
+        "PYSEC-2026-425",
+        "PYSEC-2026-93",
+        "PYSEC-2026-94"
+      ]
+    }
+  },
+  "lock": {
+    "packages": 59,
+    "skipped": [],
+    "entries": 0,
+    "advisories": {}
+  },
+  "comparison": {
+    "1": {
+      "loaded": true,
+      "legacy_status_equal": true,
+      "max_score_change": 0.0,
+      "changed_decisions": 0
+    },
+    "2": {
+      "loaded": true,
+      "legacy_status_equal": true,
+      "max_score_change": 0.0,
+      "changed_decisions": 0
+    },
+    "3": {
+      "loaded": true,
+      "legacy_status_equal": true,
+      "max_score_change": 0.0,
+      "changed_decisions": 0
+    },
+    "4": {
+      "loaded": true,
+      "legacy_status_equal": true,
+      "max_score_change": 0.0,
+      "changed_decisions": 0
+    },
+    "5": {
+      "loaded": true,
+      "legacy_status_equal": true,
+      "max_score_change": 0.0,
+      "changed_decisions": 0
+    },
+    "6": {
+      "loaded": true,
+      "legacy_status_equal": true,
+      "max_score_change": 1.1920928955078125e-07,
+      "changed_decisions": 0
+    },
+    "7": {
+      "loaded": true,
+      "legacy_status_equal": true
+    },
+    "8": {
+      "loaded": true,
+      "legacy_status_equal": true,
+      "max_score_change": 0.0,
+      "changed_decisions": 0
+    },
+    "9": {
+      "loaded": true,
+      "legacy_status_equal": true,
+      "max_score_change": 0.0,
+      "changed_decisions": 0
+    },
+    "10": {
+      "loaded": true,
+      "legacy_status_equal": true,
+      "max_score_change": 0.0,
+      "changed_decisions": 0
+    },
+    "11": {
+      "loaded": true,
+      "legacy_status_equal": true,
+      "max_score_change": 0.0,
+      "changed_decisions": 0
+    },
+    "12": {
+      "loaded": true,
+      "legacy_status_equal": true
+    },
+    "13": {
+      "loaded": true,
+      "legacy_status_equal": true
+    },
+    "14": {
+      "loaded": true,
+      "legacy_status_equal": true
+    },
+    "15": {
+      "loaded": true,
+      "legacy_status_equal": true
+    },
+    "16": {
+      "loaded": true,
+      "legacy_status_equal": true,
+      "max_score_change": 0.0,
+      "changed_decisions": 0
+    },
+    "17": {
+      "loaded": true,
+      "legacy_status_equal": true
+    },
+    "18": {
+      "loaded": true,
+      "legacy_status_equal": true
+    },
+    "19": {
+      "loaded": true,
+      "legacy_status_equal": true,
+      "max_score_change": 0.0,
+      "changed_decisions": 0
+    },
+    "20": {
+      "loaded": true,
+      "legacy_status_equal": true,
+      "max_score_change": 0.0,
+      "changed_decisions": 0
+    },
+    "21": {
+      "loaded": true,
+      "legacy_status_equal": true,
+      "max_score_change": 0.0,
+      "changed_decisions": 0
+    },
+    "22": {
+      "loaded": true,
+      "legacy_status_equal": true,
+      "max_score_change": 1.1102230246251565e-16,
+      "changed_decisions": 0
+    },
+    "23": {
+      "loaded": true,
+      "legacy_status_equal": true,
+      "max_score_change": 1.1102230246251565e-16,
+      "changed_decisions": 0
+    },
+    "24": {
+      "loaded": true,
+      "legacy_status_equal": true,
+      "max_score_change": 2.220446049250313e-16,
+      "changed_decisions": 0
+    },
+    "25": {
+      "loaded": true,
+      "legacy_status_equal": true,
+      "max_score_change": 1.1920928955078125e-07,
+      "changed_decisions": 0
+    },
+    "26": {
+      "loaded": true,
+      "legacy_status_equal": true,
+      "max_score_change": 0.0,
+      "changed_decisions": 0
+    },
+    "27": {
+      "loaded": true,
+      "legacy_status_equal": true,
+      "max_score_change": 0.0,
+      "changed_decisions": 0
+    },
+    "28": {
+      "loaded": true,
+      "legacy_status_equal": true,
+      "max_score_change": 0.0,
+      "changed_decisions": 0
+    }
+  }
+}

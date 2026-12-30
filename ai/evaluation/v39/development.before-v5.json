@@ -1,0 +1,43 @@
+{
+  "hashes": {
+    "ai/evaluation/v24/transfer_lock.json": "ffa30989cee560c572634b82a5461e2b2ff127e600a81bb34803182806f4335a",
+    "ai/evaluation/v33/decisions.json": "5c16a648f67e39384514aba7aa4c0685b27806986cc409e57f1a5492ea379f76",
+    "ai/evaluation/v35/horizon.json": "303a690836ff286aa2934af5f1ca577c385dcad0eecb041ab044d1c44db952d5",
+    "ai/evaluation/v36/mortality.json": "62fd0f4ea668a1d46df2f6ff0a50209b7b887be2a588af65ac8807590eef8a91",
+    "ai/evaluation/v37/forecast.json": "fad4fc38b20a5bca692ded062684e028a61a727bb5116e45bef0650f7da15efb",
+    "ai/evaluation/v38/reliability.json": "6290e9f0e330e9655406f8405ad0d211cff93e3d71ac0a5ed3447b3019fa5179",
+    "ai/evaluation/v38/stability.json": "2032f775aac1d041a3eacba852431e5c1f8caed3cdf57e8a335d7fc359bd6c46",
+    "backend/app/research_state.py": "b7a2543dba5507fa27714b4878e59589d5211100d614ee8db94b6fcee875c8f8",
+    "scripts/evaluate_twin.py": "d956208b90a9a4e9b4ca9bb253c5681fa1bb5ae91387366a0a9f7dcf7bc285a7",
+    "scripts/phase19_imaging.py": "2014d2df20a93138cebd89eb708129fb56838f377c65905744c3602577ef0bc7",
+    "scripts/v167_policy.py": "fd98b35f706b74182af5597e65273d4cd01ad2c472aecd8e124b80ffe16a99fb",
+    "scripts/v170_stats.py": "85c7796f510612730f160af57c00063b3c091afaf93af746ba4fb86beabf13b8",
+    "scripts/v24_vindr.py": "9c53bdb83988bb7b5c761c49bbe5bdfc439d7eed30c433e800dfe873bff493f4",
+    "scripts/v25_transfer.py": "f424ea1cb4032dac6a4f90af1192c293b67b1b2e0adf37ee2acc1a92e50de0f8",
+    "scripts/v31_gradient.py": "10fee160210d2f5c5e4807eda5f823ff4890ab4c4d317c0f6c69ed2fd2fcab21",
+    "scripts/v32_stats.py": "5d7628e90d92fa29b337fd80af76ef87b9aa06b18d4c81b27d4272f032a116fb",
+    "scripts/v34_batch.py": "a72b79dc377bcd252232306b005c5543ed221bececa64a96f3468063ba63931a",
+    "scripts/v34_fixture.py": "a311d252799562078ecc8c8194b18f1bb5e9d5ca5024f472059d93c3761d4d5c",
+    "scripts/v34_offline.py": "e2000ada695bda5d090ec0e4015de53ac528ada7bf26b82d7127e56e12200bd1",
+    "scripts/v35_horizon.py": "c0b580e15412365d7a45efce19b6b32373191edb35fcd5240749187b5d1f53a4",
+    "scripts/v36_compare.py": "6355e2ed1789cb811f5b3d4acbe2eda286d382fb249c5743e854a12ab8e0dad1",
+    "scripts/v37_forecast.py": "679f21f1a1018d638ab693fe1041ade6a5b3ed24b6778500150458d8c654cd2b",
+    "scripts/v38_stability.py": "ddfd1980edc2ac2e1461845532059e44f3abec003ad6a63bde260932e2383aae"
+  },
+  "authorized": false,
+  "python": "3.12.10",
+  "tabular": {
+    "numpy": "2.2.3",
+    "scipy": "1.18.1",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.7.2"
+  },
+  "seeds": [
+    360,
+    361,
+    362,
+    370,
+    380
+  ],
+  "normalization": "LF for text only"
+}

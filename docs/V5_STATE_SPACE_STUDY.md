@@ -1,0 +1,5 @@
+# Irregular sampling state-space forecast
+
+Previous direct quantile and tree procedures improved point error but missed coverage under unseen changes. Investigate whether a simple time-aware local-level filter can reduce measurement noise while keeping uncertainty useful. Use synthetic profiles with observation gaps and missingness. This experiment is independent only in its synthetic seed partitions.
+
+Fit a robust variance floor on seed 1101 training histories. Select process variance from .005, .05 and .2 per day by mean tuning MAE on seed 1102. Select either ordinary innovations or fixed three-standard-deviation clipping on the same tuning panel. Calibrate horizon-specific absolute standardized errors on seed 1103. Evaluate seed 1104 on stable, rising, falling, seasonal, sparse, noisy, outlier and step trajectories, plus an unseen late jump after day 45. Use persistence with its own calibration as comparison. Require lower overall MAE and interval score, no greater width at every horizon, and at least 90% coverage for every group and horizon. No runtime promotion from synthetic evidence.

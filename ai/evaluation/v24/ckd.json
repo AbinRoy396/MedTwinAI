@@ -1,0 +1,312 @@
+{
+  "control": {
+    "accuracy": 0.9868995633187773,
+    "sensitivity": 0.993103448275862,
+    "specificity": 0.9761904761904762,
+    "balanced_accuracy": 0.984646962233169,
+    "precision": 0.9863013698630136,
+    "f1": 0.9896907216494846,
+    "macro_f1": 0.9858633248965986,
+    "auroc": 0.9997536945812808,
+    "auprc": 0.9998602050326189,
+    "brier": 0.007283462214906366,
+    "ece_10_bins": 0.013619045849080157,
+    "threshold": 0.5,
+    "unit": "cluster",
+    "units": 229,
+    "n": 229,
+    "prevalence": 0.6331877729257642,
+    "confusion_tn_fp_fn_tp": [
+      82,
+      2,
+      1,
+      144
+    ],
+    "fp": 2,
+    "fn": 1,
+    "ci95": {
+      "accuracy": {
+        "valid": 1000,
+        "interval": [
+          0.9694323144104804,
+          1.0
+        ]
+      },
+      "sensitivity": {
+        "valid": 1000,
+        "interval": [
+          0.9772595137420719,
+          1.0
+        ]
+      },
+      "specificity": {
+        "valid": 1000,
+        "interval": [
+          0.9368387741505663,
+          1.0
+        ]
+      },
+      "balanced_accuracy": {
+        "valid": 1000,
+        "interval": [
+          0.9649266523659842,
+          1.0
+        ]
+      },
+      "precision": {
+        "valid": 1000,
+        "interval": [
+          0.965034965034965,
+          1.0
+        ]
+      },
+      "f1": {
+        "valid": 1000,
+        "interval": [
+          0.9767441860465116,
+          1.0
+        ]
+      },
+      "macro_f1": {
+        "valid": 1000,
+        "interval": [
+          0.9680276043640426,
+          1.0
+        ]
+      },
+      "auroc": {
+        "valid": 1000,
+        "interval": [
+          0.99896765286209,
+          1.0
+        ]
+      },
+      "auprc": {
+        "valid": 1000,
+        "interval": [
+          0.999360105003193,
+          1.0
+        ]
+      },
+      "brier": {
+        "valid": 1000,
+        "interval": [
+          0.0019109404995490164,
+          0.013888727407518342
+        ]
+      },
+      "ece_10_bins": {
+        "valid": 1000,
+        "interval": [
+          0.0088247711519374,
+          0.02639071194116278
+        ]
+      }
+    },
+    "draws": 1000,
+    "calibration": [
+      {
+        "bin": 0,
+        "n": 79,
+        "predicted": 0.005605497144543321,
+        "observed": 0.0
+      },
+      {
+        "bin": 1,
+        "n": 2,
+        "predicted": 0.1417024518083623,
+        "observed": 0.0
+      },
+      {
+        "bin": 4,
+        "n": 2,
+        "predicted": 0.45513069246268245,
+        "observed": 0.5
+      },
+      {
+        "bin": 6,
+        "n": 3,
+        "predicted": 0.6568075850596313,
+        "observed": 0.3333333333333333
+      },
+      {
+        "bin": 8,
+        "n": 5,
+        "predicted": 0.854609514683205,
+        "observed": 1.0
+      },
+      {
+        "bin": 9,
+        "n": 138,
+        "predicted": 0.9956129817060421,
+        "observed": 1.0
+      }
+    ],
+    "paired": {
+      "gains": 0,
+      "losses": 0,
+      "p": 1.0
+    }
+  },
+  "median": {
+    "accuracy": 0.9956331877729258,
+    "sensitivity": 1.0,
+    "specificity": 0.9880952380952381,
+    "balanced_accuracy": 0.9940476190476191,
+    "precision": 0.9931506849315068,
+    "f1": 0.9965635738831615,
+    "macro_f1": 0.9952877749655329,
+    "auroc": 1.0,
+    "auprc": 1.0,
+    "brier": 0.005164914464068944,
+    "ece_10_bins": 0.020851480844443705,
+    "threshold": 0.5,
+    "unit": "cluster",
+    "units": 229,
+    "n": 229,
+    "prevalence": 0.6331877729257642,
+    "confusion_tn_fp_fn_tp": [
+      83,
+      1,
+      0,
+      145
+    ],
+    "fp": 1,
+    "fn": 0,
+    "ci95": {
+      "accuracy": {
+        "valid": 1000,
+        "interval": [
+          0.9868995633187773,
+          1.0
+        ]
+      },
+      "sensitivity": {
+        "valid": 1000,
+        "interval": [
+          1.0,
+          1.0
+        ]
+      },
+      "specificity": {
+        "valid": 1000,
+        "interval": [
+          0.961038961038961,
+          1.0
+        ]
+      },
+      "balanced_accuracy": {
+        "valid": 1000,
+        "interval": [
+          0.9805194805194806,
+          1.0
+        ]
+      },
+      "precision": {
+        "valid": 1000,
+        "interval": [
+          0.9787196048632218,
+          1.0
+        ]
+      },
+      "f1": {
+        "valid": 1000,
+        "interval": [
+          0.9892453709095144,
+          1.0
+        ]
+      },
+      "macro_f1": {
+        "valid": 1000,
+        "interval": [
+          0.985180231680221,
+          1.0
+        ]
+      },
+      "auroc": {
+        "valid": 1000,
+        "interval": [
+          1.0,
+          1.0
+        ]
+      },
+      "auprc": {
+        "valid": 1000,
+        "interval": [
+          1.0,
+          1.0
+        ]
+      },
+      "brier": {
+        "valid": 1000,
+        "interval": [
+          0.0017467978906176137,
+          0.009151315383758815
+        ]
+      },
+      "ece_10_bins": {
+        "valid": 1000,
+        "interval": [
+          0.012795528328675362,
+          0.029765887105497164
+        ]
+      }
+    },
+    "draws": 1000,
+    "calibration": [
+      {
+        "bin": 0,
+        "n": 78,
+        "predicted": 0.011946572447438644,
+        "observed": 0.0
+      },
+      {
+        "bin": 1,
+        "n": 4,
+        "predicted": 0.16016018244242253,
+        "observed": 0.0
+      },
+      {
+        "bin": 4,
+        "n": 1,
+        "predicted": 0.48648372928285866,
+        "observed": 0.0
+      },
+      {
+        "bin": 5,
+        "n": 1,
+        "predicted": 0.5915995746726567,
+        "observed": 0.0
+      },
+      {
+        "bin": 6,
+        "n": 2,
+        "predicted": 0.670592015914983,
+        "observed": 1.0
+      },
+      {
+        "bin": 7,
+        "n": 3,
+        "predicted": 0.7479781892539484,
+        "observed": 1.0
+      },
+      {
+        "bin": 8,
+        "n": 2,
+        "predicted": 0.8838406965136986,
+        "observed": 1.0
+      },
+      {
+        "bin": 9,
+        "n": 138,
+        "predicted": 0.9965417940480332,
+        "observed": 1.0
+      }
+    ],
+    "paired": {
+      "gains": 2,
+      "losses": 0,
+      "p": 0.5
+    }
+  }
+}

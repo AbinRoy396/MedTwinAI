@@ -1,0 +1,7 @@
+# Verification record
+
+The local final suite executed 633 backend tests successfully with 119 skips. Three new aggregate regression checks passed, covering the 28-row inventory, denominators, confidence intervals, exclusions, candidate identity, stroke operating points, ECG stress evidence and serial repeatability. TypeScript and production build passed. Four ECG Playwright checks passed using the component server and MEDTWIN_WEB_URL=http://127.0.0.1:3378. The initial browser attempt targeted an inactive port 3000. The Windows PowerShell script launcher was restricted, so the successful runs used npx.cmd and npm.cmd.
+
+Safety commit 493c588 passed [push](https://github.com/AbinRoy396/MedTwinAI/actions/runs/49720247117) and [pull request](https://github.com/AbinRoy396/MedTwinAI/actions/runs/49720253530) workflows. The PR logs recorded 631 backend passes and 118 skips, seven browser passes and three skips, and 107 authenticated PostgreSQL passes and three skips. Migration, backup and restore passed. Authenticated checks exercise cross-patient denial, identity, review auditing, invalid review rejection and direct SQL changes.
+
+The subsequent workflow adds migration replay with schema assertions and the three aggregate tests. See [PR #8](https://github.com/AbinRoy396/MedTwinAI/pull/8) for the final commit runs. Local skips and CI skips are not passes. No disposable PostgreSQL service was available locally. These checks establish software behavior only.

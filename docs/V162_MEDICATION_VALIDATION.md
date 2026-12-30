@@ -1,0 +1,3 @@
+# v1.6.2 Medication Model Validation
+
+ADR, DDI and outcome release models are BLOCKED for predictive validation. Their source generator is synthetic and there is no patient-level labeled holdout. The 13-case synthetic software conformance suite checks rules/behavior, not prediction accuracy. No claims are made about serious interaction sensitivity or contraindication false negatives. Unblock with a governed independently adjudicated reference cohort matching the exact target, versioned labels, patient grouping, coverage/abstention accounting and a locked evaluation set. If unavailable, replace/retrain as separate versioned models.

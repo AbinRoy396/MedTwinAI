@@ -240,7 +240,7 @@ def get_feature_descriptions(disease_id: str) -> Dict[str, str]:
 
 # Pydantic models that EXACTLY match model features (no extra, no missing)
 class HeartDiseaseFeatures(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", strict=True, allow_inf_nan=False)
     age: int = Field(ge=0, le=120)
     sex: int = Field(ge=0, le=1)
     cp: int = Field(ge=0, le=3)
@@ -257,7 +257,7 @@ class HeartDiseaseFeatures(BaseModel):
 
 
 class DiabetesFeatures(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", strict=True, allow_inf_nan=False)
     pregnancies: int = Field(ge=0, le=20)
     glucose: int = Field(ge=20, le=500)
     blood_pressure: int = Field(ge=30, le=200)
@@ -269,7 +269,7 @@ class DiabetesFeatures(BaseModel):
 
 
 class CKDFeatures(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", strict=True, allow_inf_nan=False)
     age: int = Field(ge=0, le=120)
     bp: int = Field(ge=50, le=200)
     sg: float = Field(ge=1.0, le=1.05)
@@ -297,7 +297,7 @@ class CKDFeatures(BaseModel):
 
 
 class LiverDiseaseFeatures(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", strict=True, allow_inf_nan=False)
     age: int = Field(ge=0, le=120)
     gender: int = Field(ge=0, le=1)
     total_bilirubin: float = Field(ge=0.1, le=50)
@@ -311,14 +311,14 @@ class LiverDiseaseFeatures(BaseModel):
 
 
 class PneumoniaFeatures(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", strict=True, allow_inf_nan=False)
     pixels: list[Annotated[int, Field(ge=0, le=255)]] = Field(
         min_length=784, max_length=784, description="28 × 28 grayscale benchmark image, flattened row by row."
     )
 
 
 class StrokeFeatures(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", strict=True, allow_inf_nan=False)
     age: int = Field(ge=0, le=120)
     bmi: float = Field(ge=10, le=80)
     systolic_bp: int = Field(ge=80, le=250)
@@ -332,7 +332,7 @@ class StrokeFeatures(BaseModel):
 
 
 class SepsisFeatures(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", strict=True, allow_inf_nan=False)
     age: int = Field(ge=0, le=120)
     temperature: float = Field(ge=30, le=45)
     heart_rate: int = Field(ge=20, le=300)

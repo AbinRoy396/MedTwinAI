@@ -1,0 +1,629 @@
+{
+  "model_id": "release:cxr_model_chexpert.pt",
+  "artifact": "ai/models/cxr_model_chexpert.pt",
+  "artifact_sha256": "55e4e4bb6c8a63e30301f2a6fe175e97ce37cca0d813f8cf2a231f6c0ebcf1ef",
+  "checkpoint_metadata": {
+    "target_classes": [
+      "Atelectasis",
+      "Cardiomegaly",
+      "Consolidation",
+      "Edema",
+      "Pleural Effusion",
+      "Pneumonia",
+      "Pneumothorax"
+    ],
+    "version": "1.0-chexpert-dev-stub",
+    "threshold": 0.5,
+    "img_size": 224,
+    "note": "Development stub - replace with trained weights from GPU training on real CheXpert data"
+  },
+  "dataset": "CheXpert official validation subset with radiologist majority labels; Stanford AIMI / Stanford ML Group",
+  "dataset_reference": "https://stanfordmlgroup.github.io/competitions/chexpert/",
+  "dataset_manifest_sha256": "f56893bde2141ef2958a8a676179268738a41c69bbb189135c645e7ae882d20b",
+  "dataset_bytes_in_manifest": 508390900,
+  "label_csv_sha256": "7739f6850dc581938aebe13ccc1931e6d980cf7e981cbcd255068b3aac3ef442",
+  "images": 234,
+  "patients": 200,
+  "train_csv_patient_overlap": 0,
+  "test_samples": 234,
+  "positive_cases": {
+    "Atelectasis": 80,
+    "Cardiomegaly": 68,
+    "Consolidation": 33,
+    "Edema": 45,
+    "Pleural Effusion": 67,
+    "Pneumonia": 8,
+    "Pneumothorax": 8
+  },
+  "threshold": 0.5,
+  "class_metrics": {
+    "Atelectasis": {
+      "n_images": 234,
+      "n_patients": 200,
+      "positive_cases": 80,
+      "accuracy": 0.3418803418803419,
+      "sensitivity": 1.0,
+      "specificity": 0.0,
+      "precision": 0.3418803418803419,
+      "f1": 0.5095541401273885,
+      "roc_auc": 0.4017857142857143,
+      "pr_auc": 0.2784192030429834,
+      "brier": 0.355731927301946,
+      "confusion_matrix": [
+        [
+          0,
+          154
+        ],
+        [
+          0,
+          80
+        ]
+      ],
+      "false_positives": 154,
+      "false_negatives": 0,
+      "majority_baseline_accuracy": 0.6581196581196581,
+      "ci95_patient_bootstrap": {
+        "accuracy": [
+          0.2782487922705314,
+          0.40697063805759454
+        ],
+        "sensitivity": [
+          1.0,
+          1.0
+        ],
+        "specificity": [
+          0.0,
+          0.0
+        ],
+        "precision": [
+          0.2782487922705314,
+          0.40697063805759454
+        ],
+        "f1": [
+          0.4353593611357586,
+          0.5785061728395061
+        ],
+        "roc_auc": [
+          0.32307921630280506,
+          0.4822880702170817
+        ],
+        "pr_auc": [
+          0.22027545438416082,
+          0.35532310689942187
+        ],
+        "brier": [
+          0.32843609743012253,
+          0.38144406832447303
+        ]
+      },
+      "bootstrap_valid_replicates": {
+        "accuracy": 1000,
+        "sensitivity": 1000,
+        "specificity": 1000,
+        "precision": 1000,
+        "f1": 1000,
+        "roc_auc": 1000,
+        "pr_auc": 1000,
+        "brier": 1000
+      }
+    },
+    "Cardiomegaly": {
+      "n_images": 234,
+      "n_patients": 200,
+      "positive_cases": 68,
+      "accuracy": 0.7094017094017094,
+      "sensitivity": 0.0,
+      "specificity": 1.0,
+      "precision": 0.0,
+      "f1": 0.0,
+      "roc_auc": 0.593905031892275,
+      "pr_auc": 0.37282457297202154,
+      "brier": 0.23908626518213238,
+      "confusion_matrix": [
+        [
+          166,
+          0
+        ],
+        [
+          68,
+          0
+        ]
+      ],
+      "false_positives": 0,
+      "false_negatives": 68,
+      "majority_baseline_accuracy": 0.7094017094017093,
+      "ci95_patient_bootstrap": {
+        "accuracy": [
+          0.6447053775743707,
+          0.7689235570771519
+        ],
+        "sensitivity": [
+          0.0,
+          0.0
+        ],
+        "specificity": [
+          1.0,
+          1.0
+        ],
+        "precision": [
+          0.0,
+          0.0
+        ],
+        "f1": [
+          0.0,
+          0.0
+        ],
+        "roc_auc": [
+          0.5015464426877471,
+          0.6735902838672363
+        ],
+        "pr_auc": [
+          0.277110740382449,
+          0.4957840547160577
+        ],
+        "brier": [
+          0.23584328783658284,
+          0.24263879136232488
+        ]
+      },
+      "bootstrap_valid_replicates": {
+        "accuracy": 1000,
+        "sensitivity": 1000,
+        "specificity": 1000,
+        "precision": 1000,
+        "f1": 1000,
+        "roc_auc": 1000,
+        "pr_auc": 1000,
+        "brier": 1000
+      }
+    },
+    "Consolidation": {
+      "n_images": 234,
+      "n_patients": 200,
+      "positive_cases": 33,
+      "accuracy": 0.8589743589743589,
+      "sensitivity": 0.0,
+      "specificity": 1.0,
+      "precision": 0.0,
+      "f1": 0.0,
+      "roc_auc": 0.6081712648876828,
+      "pr_auc": 0.22782368550395876,
+      "brier": 0.22082783627873154,
+      "confusion_matrix": [
+        [
+          201,
+          0
+        ],
+        [
+          33,
+          0
+        ]
+      ],
+      "false_positives": 0,
+      "false_negatives": 33,
+      "majority_baseline_accuracy": 0.858974358974359,
+      "ci95_patient_bootstrap": {
+        "accuracy": [
+          0.8095031055900621,
+          0.90284025040575
+        ],
+        "sensitivity": [
+          0.0,
+          0.0
+        ],
+        "specificity": [
+          1.0,
+          1.0
+        ],
+        "precision": [
+          0.0,
+          0.0
+        ],
+        "f1": [
+          0.0,
+          0.0
+        ],
+        "roc_auc": [
+          0.49628663669179657,
+          0.7148952440391652
+        ],
+        "pr_auc": [
+          0.13067230981363,
+          0.37456705311114097
+        ],
+        "brier": [
+          0.2171044526309371,
+          0.22494579823099844
+        ]
+      },
+      "bootstrap_valid_replicates": {
+        "accuracy": 1000,
+        "sensitivity": 1000,
+        "specificity": 1000,
+        "precision": 1000,
+        "f1": 1000,
+        "roc_auc": 1000,
+        "pr_auc": 1000,
+        "brier": 1000
+      }
+    },
+    "Edema": {
+      "n_images": 234,
+      "n_patients": 200,
+      "positive_cases": 45,
+      "accuracy": 0.8076923076923077,
+      "sensitivity": 0.0,
+      "specificity": 1.0,
+      "precision": 0.0,
+      "f1": 0.0,
+      "roc_auc": 0.618694885361552,
+      "pr_auc": 0.25890017156790607,
+      "brier": 0.22467297209053488,
+      "confusion_matrix": [
+        [
+          189,
+          0
+        ],
+        [
+          45,
+          0
+        ]
+      ],
+      "false_positives": 0,
+      "false_negatives": 45,
+      "majority_baseline_accuracy": 0.8076923076923077,
+      "ci95_patient_bootstrap": {
+        "accuracy": [
+          0.7510284810126583,
+          0.8577729885057471
+        ],
+        "sensitivity": [
+          0.0,
+          0.0
+        ],
+        "specificity": [
+          1.0,
+          1.0
+        ],
+        "precision": [
+          0.0,
+          0.0
+        ],
+        "f1": [
+          0.0,
+          0.0
+        ],
+        "roc_auc": [
+          0.5210373350732201,
+          0.7036119316790831
+        ],
+        "pr_auc": [
+          0.17808661359841493,
+          0.3896072500192781
+        ],
+        "brier": [
+          0.22035518607032828,
+          0.2295813234735139
+        ]
+      },
+      "bootstrap_valid_replicates": {
+        "accuracy": 1000,
+        "sensitivity": 1000,
+        "specificity": 1000,
+        "precision": 1000,
+        "f1": 1000,
+        "roc_auc": 1000,
+        "pr_auc": 1000,
+        "brier": 1000
+      }
+    },
+    "Pleural Effusion": {
+      "n_images": 234,
+      "n_patients": 200,
+      "positive_cases": 67,
+      "accuracy": 0.2863247863247863,
+      "sensitivity": 1.0,
+      "specificity": 0.0,
+      "precision": 0.2863247863247863,
+      "f1": 0.44518272425249167,
+      "roc_auc": 0.3458754133523997,
+      "pr_auc": 0.21964175495296717,
+      "brier": 0.2621171925498671,
+      "confusion_matrix": [
+        [
+          0,
+          167
+        ],
+        [
+          0,
+          67
+        ]
+      ],
+      "false_positives": 167,
+      "false_negatives": 0,
+      "majority_baseline_accuracy": 0.7136752136752137,
+      "ci95_patient_bootstrap": {
+        "accuracy": [
+          0.22745797177502483,
+          0.3480405848720592
+        ],
+        "sensitivity": [
+          1.0,
+          1.0
+        ],
+        "specificity": [
+          0.0,
+          0.0
+        ],
+        "precision": [
+          0.22745797177502483,
+          0.3480405848720592
+        ],
+        "f1": [
+          0.3706163054027823,
+          0.5163651264922373
+        ],
+        "roc_auc": [
+          0.2692386896117567,
+          0.43081779586834734
+        ],
+        "pr_auc": [
+          0.17270216304464067,
+          0.30508912141286987
+        ],
+        "brier": [
+          0.2589366668179053,
+          0.2650972547962272
+        ]
+      },
+      "bootstrap_valid_replicates": {
+        "accuracy": 1000,
+        "sensitivity": 1000,
+        "specificity": 1000,
+        "precision": 1000,
+        "f1": 1000,
+        "roc_auc": 1000,
+        "pr_auc": 1000,
+        "brier": 1000
+      }
+    },
+    "Pneumonia": {
+      "n_images": 234,
+      "n_patients": 200,
+      "positive_cases": 8,
+      "accuracy": 0.03418803418803419,
+      "sensitivity": 1.0,
+      "specificity": 0.0,
+      "precision": 0.03418803418803419,
+      "f1": 0.06611570247933884,
+      "roc_auc": 0.4922566371681416,
+      "pr_auc": 0.039065282024675865,
+      "brier": 0.3703719063976009,
+      "confusion_matrix": [
+        [
+          0,
+          226
+        ],
+        [
+          0,
+          8
+        ]
+      ],
+      "false_positives": 226,
+      "false_negatives": 0,
+      "majority_baseline_accuracy": 0.9658119658119658,
+      "ci95_patient_bootstrap": {
+        "accuracy": [
+          0.012819148936170213,
+          0.05752212389380531
+        ],
+        "sensitivity": [
+          1.0,
+          1.0
+        ],
+        "specificity": [
+          0.0,
+          0.0
+        ],
+        "precision": [
+          0.012819148936170213,
+          0.05752212389380531
+        ],
+        "f1": [
+          0.025313796404637805,
+          0.1087866108786611
+        ],
+        "roc_auc": [
+          0.3177229186898561,
+          0.6776690967470259
+        ],
+        "pr_auc": [
+          0.018434923719118798,
+          0.09521610941603426
+        ],
+        "brier": [
+          0.36478938928203053,
+          0.375344388955679
+        ]
+      },
+      "bootstrap_valid_replicates": {
+        "accuracy": 1000,
+        "sensitivity": 1000,
+        "specificity": 1000,
+        "precision": 1000,
+        "f1": 1000,
+        "roc_auc": 1000,
+        "pr_auc": 1000,
+        "brier": 1000
+      }
+    },
+    "Pneumothorax": {
+      "n_images": 234,
+      "n_patients": 200,
+      "positive_cases": 8,
+      "accuracy": 0.9658119658119658,
+      "sensitivity": 0.0,
+      "specificity": 1.0,
+      "precision": 0.0,
+      "f1": 0.0,
+      "roc_auc": 0.27101769911504425,
+      "pr_auc": 0.024841984301078524,
+      "brier": 0.21507259449895513,
+      "confusion_matrix": [
+        [
+          226,
+          0
+        ],
+        [
+          8,
+          0
+        ]
+      ],
+      "false_positives": 0,
+      "false_negatives": 8,
+      "majority_baseline_accuracy": 0.9658119658119658,
+      "ci95_patient_bootstrap": {
+        "accuracy": [
+          0.9294541548856168,
+          0.9917029523760736
+        ],
+        "sensitivity": [
+          0.0,
+          0.0
+        ],
+        "specificity": [
+          1.0,
+          1.0
+        ],
+        "precision": [
+          0.0,
+          0.0
+        ],
+        "f1": [
+          0.0,
+          0.0
+        ],
+        "roc_auc": [
+          0.16273382403897108,
+          0.40812661005629236
+        ],
+        "pr_auc": [
+          0.008309293671908725,
+          0.052797076306774327
+        ],
+        "brier": [
+          0.21282422485476454,
+          0.21805461744867077
+        ]
+      },
+      "bootstrap_valid_replicates": {
+        "accuracy": 1000,
+        "sensitivity": 1000,
+        "specificity": 1000,
+        "precision": 1000,
+        "f1": 1000,
+        "roc_auc": 996,
+        "pr_auc": 996,
+        "brier": 1000
+      }
+    }
+  },
+  "metrics_summary": {
+    "accuracy": 0.572039072039072,
+    "sensitivity": 0.42857142857142855,
+    "specificity": 0.5714285714285714,
+    "precision": 0.09462759462759462,
+    "f1": 0.14583608097988843,
+    "roc_auc": 0.47595809229468705,
+    "pr_auc": 0.20307380776651307,
+    "brier": 0.269697242042824
+  },
+  "accuracy": 0.572039072039072,
+  "sensitivity": 0.42857142857142855,
+  "specificity": 0.5714285714285714,
+  "precision": 0.09462759462759462,
+  "f1": 0.14583608097988843,
+  "roc_auc": 0.47595809229468705,
+  "pr_auc": 0.20307380776651307,
+  "brier": 0.269697242042824,
+  "confusion_matrix": {
+    "Atelectasis": [
+      [
+        0,
+        154
+      ],
+      [
+        0,
+        80
+      ]
+    ],
+    "Cardiomegaly": [
+      [
+        166,
+        0
+      ],
+      [
+        68,
+        0
+      ]
+    ],
+    "Consolidation": [
+      [
+        201,
+        0
+      ],
+      [
+        33,
+        0
+      ]
+    ],
+    "Edema": [
+      [
+        189,
+        0
+      ],
+      [
+        45,
+        0
+      ]
+    ],
+    "Pleural Effusion": [
+      [
+        0,
+        167
+      ],
+      [
+        0,
+        67
+      ]
+    ],
+    "Pneumonia": [
+      [
+        0,
+        226
+      ],
+      [
+        0,
+        8
+      ]
+    ],
+    "Pneumothorax": [
+      [
+        226,
+        0
+      ],
+      [
+        8,
+        0
+      ]
+    ]
+  },
+  "macro_roc_auc": 0.47595809229468705,
+  "macro_majority_baseline_accuracy": 0.8113553113553114,
+  "evidence_route": "NEW INDEPENDENT EVALUATION",
+  "predictive_evaluation": "EVALUATED",
+  "performance_status": "FAIL",
+  "validation": "FAIL",
+  "limitations": "Only the locally staged official validation subset (234 images/200 patients) was used. The exact checkpoint metadata identifies it as a development stub; the official training/validation patient ID overlap check against local train.csv was zero. This benchmark does not establish clinical validity or generalization.",
+  "reproduction_command": "python -m scripts.v162_external_cxr_eval"
+}

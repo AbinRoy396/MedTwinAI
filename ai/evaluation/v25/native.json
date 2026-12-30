@@ -1,0 +1,42 @@
+{
+  "parent": 27,
+  "sha256": "4ebb39caf86295ac4f7f3d95d1476ac0569b6d4d683a24330b3b751d6db432e3",
+  "threshold": 0.094,
+  "exposed": true,
+  "torch": "2.14.1+cu130",
+  "cuda": "13.0",
+  "hardware": "NVIDIA GeForce RTX 4050 Laptop GPU",
+  "runs": {
+    "cpufloat64": {
+      "median_batch_ms": 20.083900017198175,
+      "peak_cuda_bytes": null,
+      "flips_vs_cpu64": 0,
+      "max_abs_delta": 0.0,
+      "flips_vs_archive": 3
+    },
+    "cpufloat32": {
+      "median_batch_ms": 12.253849999979138,
+      "peak_cuda_bytes": null,
+      "flips_vs_cpu64": 0,
+      "max_abs_delta": 7.003234825386784e-08,
+      "flips_vs_archive": 3
+    },
+    "cudafloat32": {
+      "median_batch_ms": 5.785550019936636,
+      "peak_cuda_bytes": 15870976,
+      "flips_vs_cpu64": 0,
+      "max_abs_delta": 6.67953019006795e-08,
+      "flips_vs_archive": 3
+    },
+    "cudafloat64": {
+      "median_batch_ms": 7.7745000016875565,
+      "peak_cuda_bytes": 23352320,
+      "flips_vs_cpu64": 0,
+      "max_abs_delta": 1.1102230246251565e-16,
+      "flips_vs_archive": 3
+    }
+  },
+  "changes": 0,
+  "max_margin_changed": 0.0,
+  "positive_hours_changed": 0
+}

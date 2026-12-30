@@ -1,0 +1,510 @@
+{
+  "1": {
+    "model": "release:ckd_model.joblib",
+    "sha256": "191f54e1b754282035c3286d3453ebf9f4139ac6a3790f5584941a6f676e3a64",
+    "historical": "FAIL",
+    "status": "FAIL",
+    "reason": "auroc, no PR lift, specificity",
+    "failures": {
+      "https://archive.ics.uci.edu/static/public/336/data.csv": [
+        "specificity",
+        "auroc",
+        "no PR lift"
+      ]
+    },
+    "subject_split_replay": false,
+    "panels": {
+      "https://archive.ics.uci.edu/static/public/336/data.csv": {
+        "n": 400,
+        "accuracy": 0.62
+      }
+    }
+  },
+  "2": {
+    "model": "release:ckd_public.joblib",
+    "sha256": "52a10f1174ae71be55fcc886a99b23976a14fc7f19de62a9c49aad57cda47b1d",
+    "historical": "PASS",
+    "status": "BLOCKED",
+    "reason": "Verify patient IDs and deduplicate",
+    "failures": {
+      "https://archive.ics.uci.edu/static/public/336/data.csv": []
+    },
+    "subject_split_replay": false,
+    "panels": {
+      "https://archive.ics.uci.edu/static/public/336/data.csv": {
+        "n": 100,
+        "accuracy": 0.99
+      }
+    }
+  },
+  "3": {
+    "model": "release:cxr_model_chexpert.pt",
+    "sha256": "55e4e4bb6c8a63e30301f2a6fe175e97ce37cca0d813f8cf2a231f6c0ebcf1ef",
+    "historical": "FAIL",
+    "status": "FAIL",
+    "reason": "auroc, no PR lift, sensitivity, specificity",
+    "failures": {
+      "CheXpert v1.0": [
+        "Atelectasis/specificity",
+        "Atelectasis/auroc",
+        "Atelectasis/no PR lift",
+        "Cardiomegaly/sensitivity",
+        "Cardiomegaly/auroc",
+        "Consolidation/sensitivity",
+        "Consolidation/auroc",
+        "Edema/sensitivity",
+        "Edema/auroc",
+        "Pleural Effusion/specificity",
+        "Pleural Effusion/auroc",
+        "Pleural Effusion/no PR lift",
+        "Pneumonia/specificity",
+        "Pneumonia/auroc",
+        "Pneumothorax/sensitivity",
+        "Pneumothorax/auroc",
+        "Pneumothorax/no PR lift"
+      ]
+    },
+    "subject_split_replay": true,
+    "panels": {
+      "CheXpert v1.0": {
+        "n": 234,
+        "accuracy": 0.572039072039072
+      }
+    }
+  },
+  "4": {
+    "model": "release:diabetes_model.joblib",
+    "sha256": "1559a7497248cac58785938cc6aeee7985158187c64c04b3daf501c6cc64a9ac",
+    "historical": "FAIL",
+    "status": "FAIL",
+    "reason": "auroc, no PR lift, specificity",
+    "failures": {
+      "https://openml.org/data/v1/download/37/diabetes.arff": [
+        "specificity",
+        "auroc",
+        "no PR lift"
+      ]
+    },
+    "subject_split_replay": false,
+    "panels": {
+      "https://openml.org/data/v1/download/37/diabetes.arff": {
+        "n": 768,
+        "accuracy": 0.3489583333333333
+      }
+    }
+  },
+  "5": {
+    "model": "release:diabetes_public.joblib",
+    "sha256": "b72caa8b0d95457018660d960ea22732eb941d090e6897ac194c9e85eb6d48c4",
+    "historical": "PASS",
+    "status": "BLOCKED",
+    "reason": "Verify patient IDs and deduplicate",
+    "failures": {
+      "https://openml.org/data/v1/download/37/diabetes.arff": []
+    },
+    "subject_split_replay": false,
+    "panels": {
+      "https://openml.org/data/v1/download/37/diabetes.arff": {
+        "n": 192,
+        "accuracy": 0.71875
+      }
+    }
+  },
+  "6": {
+    "model": "release:ecg_model_ptbxl.pt",
+    "sha256": "3ecaca395849c4467f098fcec2c8d85785175068f4d05197474b94f8b7a9517e",
+    "historical": "BLOCKED",
+    "status": "BLOCKED",
+    "reason": "PTB-XL training IDs and exact preprocessing run absent. The five-class fold 10 probe may overlap training. Recover a verified exclusion manifest or use an external cohort with the same SCP labels.",
+    "failures": {},
+    "subject_split_replay": false,
+    "panels": {}
+  },
+  "7": {
+    "model": "release:fusion_model_gbdt.joblib",
+    "sha256": "ceec7cc29317c1eb7a39780f9b8428c7aafafe1426f6a0ad85af553c8616143d",
+    "historical": "BLOCKED",
+    "status": "BLOCKED",
+    "reason": "train_multimodal truncates unrelated sources by position. No verified same-person, same-time ECG, CXR and tabular keys. Rebuild with linked modalities and locked subjects.",
+    "failures": {},
+    "subject_split_replay": false,
+    "panels": {}
+  },
+  "8": {
+    "model": "release:heart_disease_benchmark.joblib",
+    "sha256": "afe78eea95333794b9b278a63020839b1ab09478838fffe0b190cb645aaa5006",
+    "historical": "PASS",
+    "status": "BLOCKED",
+    "reason": "Verify patient IDs and deduplicate",
+    "failures": {
+      "https://archive.ics.uci.edu/ml/machine-learning-databases/heart-disease/processed.hungarian.data": []
+    },
+    "subject_split_replay": false,
+    "panels": {
+      "https://archive.ics.uci.edu/ml/machine-learning-databases/heart-disease/processed.hungarian.data": {
+        "n": 293,
+        "accuracy": 0.8020477815699659
+      }
+    }
+  },
+  "9": {
+    "model": "release:heart_disease_model.joblib",
+    "sha256": "0662f93dc3a4eba1e2fceab5269ecad6ac1abadb90d6a10d94f9cf3bffd1af8a",
+    "historical": "FAIL",
+    "status": "FAIL",
+    "reason": "auroc, sensitivity, specificity",
+    "failures": {
+      "UCI45 switzerland": [
+        "sensitivity",
+        "specificity",
+        "auroc"
+      ],
+      "UCI45 va": [
+        "sensitivity",
+        "auroc"
+      ]
+    },
+    "subject_split_replay": false,
+    "panels": {
+      "UCI45 switzerland": {
+        "n": 123,
+        "accuracy": 0.6341463414634146
+      },
+      "UCI45 va": {
+        "n": 198,
+        "accuracy": 0.6565656565656566
+      }
+    }
+  },
+  "10": {
+    "model": "release:liver_disease_model.joblib",
+    "sha256": "03e8315d7bcf9e2813286ea67128f291fad9dafb3389260de451fc5b70d71972",
+    "historical": "FAIL",
+    "status": "FAIL",
+    "reason": "auroc, sensitivity",
+    "failures": {
+      "https://archive.ics.uci.edu/static/public/225/data.csv": [
+        "sensitivity",
+        "auroc"
+      ]
+    },
+    "subject_split_replay": false,
+    "panels": {
+      "https://archive.ics.uci.edu/static/public/225/data.csv": {
+        "n": 583,
+        "accuracy": 0.2864493996569468
+      }
+    }
+  },
+  "11": {
+    "model": "release:liver_disease_public.joblib",
+    "sha256": "57dcad52713688f7fcd8eb811a4a14aeb43a70a5fad1a87b6854aa9346d7f801",
+    "historical": "PASS",
+    "status": "FAIL",
+    "reason": "sensitivity",
+    "failures": {
+      "https://archive.ics.uci.edu/static/public/225/data.csv": [
+        "sensitivity"
+      ]
+    },
+    "subject_split_replay": false,
+    "panels": {
+      "https://archive.ics.uci.edu/static/public/225/data.csv": {
+        "n": 143,
+        "accuracy": 0.6713286713286714
+      }
+    }
+  },
+  "12": {
+    "model": "release:medication_adr_model.joblib",
+    "sha256": "c389a7418e6d87ebc9d100684db0471837c28db9eac9c88c05830fae44b00576",
+    "historical": "BLOCKED",
+    "status": "BLOCKED",
+    "reason": "Synthetic ADR severity. Spontaneous reports lack adjudicated severity and matched non-events with this history. Obtain graded exposure outcomes.",
+    "failures": {},
+    "subject_split_replay": false,
+    "panels": {}
+  },
+  "13": {
+    "model": "release:medication_ddi_model.joblib",
+    "sha256": "ec2b685f4a1288cf24d1cf0b2f4478b5e7fde438c0f0e53b87c187df66806331",
+    "historical": "BLOCKED",
+    "status": "BLOCKED",
+    "reason": "Synthetic four-level DDI graph risk. Rule labels are circular. Obtain adjudicated co-exposures, severity and contraindications for serious miss counts.",
+    "failures": {},
+    "subject_split_replay": false,
+    "panels": {}
+  },
+  "14": {
+    "model": "release:medication_outcome_model.joblib",
+    "sha256": "c0d9123b63ec40a40535a546bdc0ae5a4f512e9d1b916ec40e1cac470f4eb615",
+    "historical": "BLOCKED",
+    "status": "BLOCKED",
+    "reason": "Synthetic response categories without follow-up definition. Obtain linked treatment changes and timed adjudicated outcomes.",
+    "failures": {},
+    "subject_split_replay": false,
+    "panels": {}
+  },
+  "15": {
+    "model": "release:pneumonia_model.joblib",
+    "sha256": "a6548f06043b4b2d3be36d6e868657f690d8ee537f2195ab7a0ad562d17e9fa7",
+    "historical": "BLOCKED",
+    "status": "BLOCKED",
+    "reason": "Synthetic symptoms and labs. PneumoniaMNIST and CheXpert lack the ten tabular inputs. Obtain paired presentation data and adjudication.",
+    "failures": {},
+    "subject_split_replay": false,
+    "panels": {}
+  },
+  "16": {
+    "model": "release:pneumonia_public.joblib",
+    "sha256": "4236c5fc612e0e292e68a16a2daa66b7806a8dfec43cd1c42b08c043b6de3249",
+    "historical": "PASS",
+    "status": "BLOCKED",
+    "reason": "Verify patient IDs and deduplicate",
+    "failures": {
+      "PneumoniaMNIST 28": []
+    },
+    "subject_split_replay": false,
+    "panels": {
+      "PneumoniaMNIST 28": {
+        "n": 624,
+        "accuracy": 0.8733974358974359
+      }
+    }
+  },
+  "17": {
+    "model": "release:sepsis_model.joblib",
+    "sha256": "fdf4648051ee0f44dc318ca422bbc96a659d6f5f423489e7d56ac6b2782cec2a",
+    "historical": "BLOCKED",
+    "status": "BLOCKED",
+    "reason": "Synthetic static label without onset, window or horizon. PhysioNet lacks required history fields. Define a timed endpoint and retrain on grouped stays.",
+    "failures": {},
+    "subject_split_replay": false,
+    "panels": {}
+  },
+  "18": {
+    "model": "release:stroke_model.joblib",
+    "sha256": "23f1bd1ec4a8073c1adc89968a5523c74b43058cbe8947a48e49e814d4c7cd3a",
+    "historical": "BLOCKED",
+    "status": "BLOCKED",
+    "reason": "Synthetic score without dated incident or historical status endpoint. NHANES prior stroke lacks matching predictors and timing. Define outcome and retrain.",
+    "failures": {},
+    "subject_split_replay": false,
+    "panels": {}
+  },
+  "19": {
+    "model": "release:tabular_model_hgb.joblib",
+    "sha256": "9440d41ae089514b249126e72dd501c73d97604aa2962b97bfa23d7ec1888b53",
+    "historical": "FAIL",
+    "status": "FAIL",
+    "reason": "auroc, sensitivity, specificity",
+    "failures": {
+      "UCI45 switzerland": [
+        "sensitivity",
+        "specificity",
+        "auroc"
+      ],
+      "UCI45 va": [
+        "sensitivity",
+        "auroc"
+      ]
+    },
+    "subject_split_replay": false,
+    "panels": {
+      "UCI45 switzerland": {
+        "n": 123,
+        "accuracy": 0.5853658536585366
+      },
+      "UCI45 va": {
+        "n": 198,
+        "accuracy": 0.5707070707070707
+      }
+    }
+  },
+  "20": {
+    "model": "research-v15:sepsis",
+    "sha256": "269edbfdd5b34e9bcdd7ce8426192c8af31d3f5bf8eaec10f7b840b92604101d",
+    "historical": "PASS",
+    "status": "FAIL",
+    "reason": "auroc, sensitivity, specificity",
+    "failures": {
+      "PhysioNet 2019 B": [
+        "sensitivity",
+        "specificity",
+        "auroc"
+      ]
+    },
+    "subject_split_replay": true,
+    "panels": {
+      "PhysioNet 2019 B": {
+        "n": 1313,
+        "accuracy": 0.8164508758568164
+      }
+    }
+  },
+  "21": {
+    "model": "research-v15:stroke",
+    "sha256": "4d3cefc823ac72f48c0d480cb8ee97ada5edcc58bfbd8995b530e2dba0e60c68",
+    "historical": "PASS",
+    "status": "FAIL",
+    "reason": "specificity",
+    "failures": {
+      "NHANES 2015-16": [
+        "specificity"
+      ],
+      "NHANES 2009-10": [
+        "specificity"
+      ]
+    },
+    "subject_split_replay": true,
+    "panels": {
+      "NHANES 2015-16": {
+        "n": 1109,
+        "accuracy": 0.6239855725879171
+      },
+      "NHANES 2009-10": {
+        "n": 6053,
+        "accuracy": 0.6406740459276392
+      }
+    }
+  },
+  "22": {
+    "model": "research:phase22-ckd-extratrees",
+    "sha256": "a05e4a646262e61a8c10aa28ca03d9ac6b86f44ceb2966fe5a1614351b67d7f5",
+    "historical": "PASS",
+    "status": "BLOCKED",
+    "reason": "Verify patient IDs and deduplicate",
+    "failures": {
+      "UCI Chronic Kidney Disease": []
+    },
+    "subject_split_replay": false,
+    "panels": {
+      "UCI Chronic Kidney Disease": {
+        "n": 100,
+        "accuracy": 0.97
+      }
+    }
+  },
+  "23": {
+    "model": "research:phase22-diabetes-529-extratrees",
+    "sha256": "53cf4f1582f9e21161267f0aa0d661d51bd324497af04135427f10939c26d87b",
+    "historical": "PASS",
+    "status": "FAIL",
+    "reason": "specificity",
+    "failures": {
+      "UCI Early Stage Diabetes Risk Prediction": [
+        "specificity"
+      ]
+    },
+    "subject_split_replay": false,
+    "panels": {
+      "UCI Early Stage Diabetes Risk Prediction": {
+        "n": 105,
+        "accuracy": 0.8285714285714286
+      }
+    }
+  },
+  "24": {
+    "model": "research:phase22-ilpd-extratrees",
+    "sha256": "a98361b63a409eb85efa7c9be42ec5db66d99c2c2cf67360f054d8b362b7fcbe",
+    "historical": "PASS",
+    "status": "BLOCKED",
+    "reason": "Verify patient IDs and deduplicate",
+    "failures": {
+      "UCI Indian Liver Patient Dataset": []
+    },
+    "subject_split_replay": false,
+    "panels": {
+      "UCI Indian Liver Patient Dataset": {
+        "n": 143,
+        "accuracy": 0.7622377622377622
+      }
+    }
+  },
+  "25": {
+    "model": "research:phase22-pneumoniamnist-cxr",
+    "sha256": "6621f59fcb3c8719ad990bf1d3652e26cb203a78e6897a65f76da658ed82690d",
+    "historical": "PASS",
+    "status": "FAIL",
+    "reason": "specificity",
+    "failures": {
+      "PneumoniaMNIST 28": [
+        "specificity"
+      ]
+    },
+    "subject_split_replay": false,
+    "panels": {
+      "PneumoniaMNIST 28": {
+        "n": 449,
+        "accuracy": 0.8351893095768375
+      }
+    }
+  },
+  "26": {
+    "model": "research:phase22-ptbxl-ecg",
+    "sha256": "fc6badf8e5720e83c84fe9f4c440e90f87b8e70ede4be4274e375a1a416bb9ef",
+    "historical": "PASS",
+    "status": "FAIL",
+    "reason": "auroc, sensitivity",
+    "failures": {
+      "PTB-XL 1.0.3": [
+        "sensitivity",
+        "auroc"
+      ]
+    },
+    "subject_split_replay": true,
+    "panels": {
+      "PTB-XL 1.0.3": {
+        "n": 48,
+        "accuracy": 0.7083333333333334
+      }
+    }
+  },
+  "27": {
+    "model": "research:sepsis_research_v1",
+    "sha256": "f2864d6444255b7196709e445881b2f2a3893e39e4bdb65b0030c20bfacf151f",
+    "historical": "PASS",
+    "status": "FAIL",
+    "reason": "auroc, sensitivity, specificity",
+    "failures": {
+      "PhysioNet 2019 hours <=48": [
+        "sensitivity",
+        "specificity",
+        "auroc"
+      ]
+    },
+    "subject_split_replay": true,
+    "panels": {
+      "PhysioNet 2019 hours <=48": {
+        "n": 12615,
+        "accuracy": 0.8482758620689655
+      }
+    }
+  },
+  "28": {
+    "model": "research:stroke_status_research_v1",
+    "sha256": "16c02cb8eabf376e45b0a5e941818dc2cb8ce57273c742ebe30b1125668234cd",
+    "historical": "PASS",
+    "status": "FAIL",
+    "reason": "sensitivity",
+    "failures": {
+      "NHANES 2017-18": [
+        "sensitivity"
+      ],
+      "NHANES 2009-10": [
+        "sensitivity"
+      ]
+    },
+    "subject_split_replay": true,
+    "panels": {
+      "NHANES 2017-18": {
+        "n": 785,
+        "accuracy": 0.8484076433121019
+      },
+      "NHANES 2009-10": {
+        "n": 6053,
+        "accuracy": 0.8501569469684453
+      }
+    }
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "scope": "in-process synthetic CPU, tracemalloc Python allocations",
+  "eager": {
+    "initial_ms": 7735.03800004255,
+    "first_prediction_ms": 30.47349996631965,
+    "initial_peak_python_bytes": 183343115,
+    "first_peak_python_bytes": 183343115,
+    "concurrent": [
+      {
+        "workers": 1,
+        "n": 120,
+        "mean_ms": 12.808131665709274,
+        "median_ms": 10.726950014941394,
+        "p95_ms": 28.70776999334339,
+        "p99_ms": 35.6206669844687,
+        "requests_per_second": 77.7794334711547
+      },
+      {
+        "workers": 4,
+        "n": 120,
+        "mean_ms": 65.41652084076001,
+        "median_ms": 62.95875002979301,
+        "p95_ms": 133.7129100371385,
+        "p99_ms": 173.80061498319265,
+        "requests_per_second": 60.291991098414115
+      },
+      {
+        "workers": 8,
+        "n": 120,
+        "mean_ms": 112.31401166830135,
+        "median_ms": 104.71200000029057,
+        "p95_ms": 190.7544200104894,
+        "p99_ms": 253.55382500274573,
+        "requests_per_second": 68.45996792029342
+      }
+    ]
+  },
+  "lazy": {
+    "initial_ms": 0.04529999569058418,
+    "first_prediction_ms": 87.23830000963062,
+    "initial_peak_python_bytes": 2968,
+    "first_peak_python_bytes": 134234604,
+    "concurrent": [
+      {
+        "workers": 1,
+        "n": 120,
+        "mean_ms": 11.7256975058505,
+        "median_ms": 11.22620003297925,
+        "p95_ms": 17.54164003941696,
+        "p99_ms": 26.522733019082807,
+        "requests_per_second": 84.91226510886521
+      },
+      {
+        "workers": 4,
+        "n": 120,
+        "mean_ms": 44.5413575017786,
+        "median_ms": 35.699050000403076,
+        "p95_ms": 145.29522498778533,
+        "p99_ms": 268.7256609875476,
+        "requests_per_second": 85.62684235810659
+      },
+      {
+        "workers": 8,
+        "n": 120,
+        "mean_ms": 76.95948083710391,
+        "median_ms": 32.06455000326969,
+        "p95_ms": 298.8292399822967,
+        "p99_ms": 499.0948870033026,
+        "requests_per_second": 97.16382046676888
+      }
+    ]
+  }
+}

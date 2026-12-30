@@ -1,0 +1,877 @@
+{
+  "baseline": "a2935a2",
+  "items": [
+    {
+      "item": "inventory",
+      "category": "A",
+      "original_ids": [
+        {
+          "id": "4.2",
+          "previous": "PARTIAL",
+          "objective": "HISTORICAL MODEL CONSOLIDATION",
+          "original_acceptance": "Review all original models and experimental candidates\nfrom V1.7 through V3.3.\n\nIdentify:\n\n- Reproducible candidates.\n- Missing candidate artifacts.\n- Invalid historical candidates.\n- Comparable experiments.\n- Incompatible evaluation protocols.\n- Strongest supported development configurations.\n\nDo not rank candidates using incomparable evaluation results.",
+          "current": "ENGINEERING_COMPLETE"
+        }
+      ],
+      "existing_implementation": [
+        "scripts/v5_evidence.py",
+        "scripts/v5_evidence.py"
+      ],
+      "missing_implementation": "No further 4.2 inventory gap; recovery of missing candidate binaries remains 4.8.",
+      "required_tests": [
+        "backend/tests/test_v4_research.py",
+        "backend/tests/test_v5_release_contracts.py"
+      ],
+      "work_performed": "Reconciled 28 verified original pins, 28 indexed historical candidate entries, 13 previously verified candidate binary digests and 11 previously replayed synthetic contracts. Audited 16 V3.2/V3.3 research receipts without inventing new candidates. Corrected erroneous V1.6.4 training-script provenance and separated V1.7 estimator names from source scripts. Two matched V1.6.4 development pairs showed sensitivity/specificity tradeoffs and no unique winner. Incompatible development protocols remain unranked. The focused protocol and historical research suite passed 22 tests.",
+      "evidence": [
+        "ai/evaluation/v5/original_artifact_recheck.json",
+        "scripts/v5_artifact_audit.py",
+        "ai/evaluation/v5/candidate_registry.json",
+        "ai/evaluation/v5/candidate_artifact_recheck.json",
+        "ai/evaluation/v5/candidate_artifact_recheck_extended.json",
+        "ai/evaluation/v5/v164_candidate_contract_replay.json",
+        "ai/evaluation/v5/strict_candidate_digest_audit.json",
+        "ai/evaluation/v5/protocol_matrix.json",
+        "docs/V5_HISTORICAL_PROTOCOL_AUDIT.md"
+      ],
+      "current_source": [
+        "scripts/v5_evidence.py",
+        "scripts/v5_candidate_registry.py",
+        "scripts/v5_protocol_audit.py"
+      ],
+      "current_tests": [
+        "backend/tests/test_v4_research.py",
+        "backend/tests/test_v5_release_contracts.py",
+        "backend/tests/test_v5_protocol_audit.py"
+      ],
+      "current_status": "ENGINEERING_COMPLETE",
+      "remaining_dependency": null,
+      "next_executable_action": null
+    },
+    {
+      "item": "candidates",
+      "category": "A",
+      "original_ids": [
+        {
+          "id": "4.8",
+          "previous": "PARTIAL",
+          "objective": "HISTORICAL CANDIDATE RECOVERY",
+          "original_acceptance": "Investigate the strongest supported historical candidates\nfor:\n\n- Diabetes.\n- CKD.\n- Heart disease.\n- ECG.\n- Pneumonia.\n- Liver disease.\n- Stroke.\n- Sepsis.\n\nRecover actual checkpoint artifacts where available.\n\nVerify preprocessing and training configuration.\n\nDo not fabricate missing checkpoints.",
+          "current": "PARTIAL"
+        }
+      ],
+      "existing_implementation": [
+        "scripts/v5_evidence.py"
+      ],
+      "missing_implementation": "Link every legacy candidate to its archived transform and threshold",
+      "required_tests": [
+        "backend/tests/test_v4_research.py"
+      ],
+      "work_performed": "The historical protocol matrix reconciles 28 candidate entries, 13 previously verified candidate binaries and 11 synthetic fitted-contract replays. Fifteen entries still lack an archived binary locator, including the V2.1 index and V3.1 study-only records. The tracked repository contains receipts, not the missing fitted checkpoints. No checkpoint or training configuration was fabricated; ECG and temporal records remain unverified where binary provenance is absent.",
+      "evidence": [
+        "ai/evaluation/v5/remaining_research.json",
+        "ai/evaluation/v5/candidate_registry.json",
+        "ai/evaluation/v5/candidate_artifact_recheck.json",
+        "ai/evaluation/v5/candidate_artifact_recheck_extended.json",
+        "ai/evaluation/v5/v164_candidate_contract_replay.json",
+        "ai/evaluation/v5/strict_candidate_replay.json",
+        "ai/evaluation/v5/protocol_matrix.json"
+      ],
+      "current_source": [
+        "scripts/v5_evidence.py"
+      ],
+      "current_tests": [
+        "backend/tests/test_v4_research.py"
+      ],
+      "current_status": "PARTIAL",
+      "remaining_dependency": "The archived fitted files and original locators for 15 indexed study/index entries are not present in the supplied nonrestricted repository evidence. An authorized custodian must provide exact archive locations and matching manifests before further replay.",
+      "next_executable_action": "For 4.8, obtain the authorized original archive and binary locator manifest for V2.1/V3.1 ECG and temporal entries, then verify digests, fitted preprocessing, class ordering and thresholds offline."
+    },
+    {
+      "item": "registry",
+      "category": "A",
+      "original_ids": [
+        {
+          "id": "4.9",
+          "previous": "PARTIAL",
+          "objective": "VERSIONED MODEL REGISTRY",
+          "original_acceptance": "Implement or extend a centralized registry containing:\n\n- Model ID.\n- Model version.\n- Endpoint.\n- Algorithm.\n- Artifact location.\n- Artifact checksum.\n- Training provenance.\n- Feature schema.\n- Preprocessing.\n- Threshold.\n- Calibration.\n- Performance evidence.\n- Scientific limitations.\n- Application availability.\n\nMaintain separate registry categories for:\n\n- Originals.\n- Corrected adapters.\n- Experimental candidates.\n- Rejected candidates.\n- Frozen candidates.\n- Independently evaluated candidates.\n- Accepted research replacements.",
+          "current": "ENGINEERING_COMPLETE"
+        },
+        {
+          "id": "4.68",
+          "previous": "PARTIAL",
+          "objective": "MODEL ARTIFACT MANAGEMENT",
+          "original_acceptance": "Implement and test:\n\n- Integrity checks.\n- Registry compatibility.\n- Safe loading.\n- Version isolation.\n- Candidate rollback.\n- Missing artifact handling.\n- Reproducible serialization.\n\nPrevent automatic model substitution.",
+          "current": "ENGINEERING_COMPLETE"
+        },
+        {
+          "id": "5.37",
+          "previous": "PARTIAL",
+          "objective": "Centralized model management",
+          "original_acceptance": "enforce full registry at runtime",
+          "current": "ENGINEERING_COMPLETE"
+        }
+      ],
+      "existing_implementation": [
+        "scripts/v5_evidence.py",
+        "ai/lazy_disease.py"
+      ],
+      "missing_implementation": "No further 4.68 engineering gap; candidate clinical promotion remains separately unauthorized.",
+      "required_tests": [
+        "backend/tests/test_v4_research.py",
+        "backend/tests/test_v5_complete_served_adapters.py"
+      ],
+      "work_performed": "All seven served adapters retain original-artifact digest, feature, class and threshold checks on initial and cached access; manifest changes invalidate adapters and saved explanations reject mismatches. A separate private research stage now verifies candidate model lineage and exact feature schema, preserves content-addressed binary versions, appends chained events and performs explicit digest-checked offline selection and rollback. Missing or corrupted candidates fail closed without automatic fallback or runtime substitution. Synthetic serialization and stage tests passed alongside existing runtime tests: 36 focused passes.",
+      "evidence": [
+        "ai/served_contracts.py",
+        "backend/tests/test_v5_served_contracts.py",
+        "ai/evaluation/v5/candidate_registry.json",
+        "ai/evaluation/v5/candidate_artifact_recheck.json",
+        "ai/evaluation/v5/candidate_artifact_recheck_extended.json",
+        "ai/evaluation/v5/v164_candidate_contract_replay.json",
+        "ai/evaluation/v5/strict_candidate_digest_audit.json",
+        "docs/V5_CANDIDATE_STAGE.md"
+      ],
+      "current_source": [
+        "scripts/v5_evidence.py",
+        "ai/served_contracts.py",
+        "scripts/v5_candidate_stage.py"
+      ],
+      "current_tests": [
+        "backend/tests/test_v4_research.py",
+        "backend/tests/test_v5_served_contracts.py",
+        "backend/tests/test_v5_candidate_stage.py"
+      ],
+      "current_status": "ENGINEERING_COMPLETE",
+      "remaining_dependency": null,
+      "next_executable_action": null
+    },
+    {
+      "item": "consistency",
+      "category": "A",
+      "original_ids": [
+        {
+          "id": "4.13",
+          "previous": "PARTIAL",
+          "objective": "V3.4 SCIENTIFIC AUDIT",
+          "original_acceptance": "Review all V3.4 outcomes.\n\nGenerate concise V3.4 evidence in:\n\ndocs/V34_FINAL_REPORT.md\ndocs/V34_VINDR_OFFLINE_GUIDE.md\nai/evaluation/v34/\n\nCommit verified improvements.\n\nContinue automatically to V3.5.",
+          "current": "ENGINEERING_COMPLETE"
+        },
+        {
+          "id": "4.85",
+          "previous": "PARTIAL",
+          "objective": "SCIENTIFIC EVIDENCE CONSISTENCY",
+          "original_acceptance": "Cross-check every reported numerical result.\n\nVerify consistency between:\n\n- Code.\n- Metrics.\n- Tables.\n- Figures.\n- Model cards.\n- Research reports.\n- Manuscript.\n- Presentation.\n- README.\n\nCorrect unsupported statements.\n\nMaintain historical versions of earlier evidence.\n\nGenerate machine-readable evidence consistency checks.",
+          "current": "PARTIAL"
+        },
+        {
+          "id": "4.90",
+          "previous": "PARTIAL",
+          "objective": "FINAL V4.0 RESEARCH EDITION AUDIT",
+          "original_acceptance": "Conduct a complete final internal review from the perspectives\nof:\n\n- Machine learning engineer.\n- Deep learning researcher.\n- Data scientist.\n- Backend engineer.\n- Medical AI researcher.\n- Biostatistician.\n- MLOps engineer.\n- B.Tech examiner.\n- IEEE conference reviewer.\n\nIdentify remaining defects.\n\nFix feasible issues.\n\nRepeat affected verification.\n\nPrepare the final V4.0 research edition.\n\nFreeze planned feature development after verification.\n\nClassify the project separately for:\n\n- Engineering completion.\n- Academic demonstration.\n- AI/ML portfolio.\n- Research reproducibility.\n- IEEE manuscript readiness.\n- Independent validation.\n- Clinical validation.\n- Deployment authorization.\n\nDo not declare external scientific dependencies complete\nwithout genuine evidence.\n\nDo not create a GitHub release or merge the branch.",
+          "current": "PARTIAL"
+        }
+      ],
+      "existing_implementation": [
+        "scripts/v5_evidence.py"
+      ],
+      "missing_implementation": "Unstructured historical prose, figures, manuscript and presentation numerical claims are not fully joined to machine-readable sources",
+      "required_tests": [
+        "backend/tests/test_v4_research.py"
+      ],
+      "work_performed": "Verified the preserved V3.4 final report, offline guide and checkpoint without accessing VinDr data. The historical protocol matrix joins 28 originals, 28 candidate entries and matched development comparisons. A new read-only consistency gate cross-checks registry identities, historical digest receipts, experiment aggregates, candidate lineage and promotion restrictions, 67-group completion counts, the 18-item curated checklist and all seven served metadata contracts. Nine mutation tests passed. Earlier archived binary rechecks remain historical evidence, not a new physical audit.",
+      "evidence": [
+        "scripts/v5_evidence.py",
+        "ai/evaluation/v5/original_artifact_recheck.json",
+        "ai/evaluation/v5/candidate_registry.json",
+        "ai/evaluation/v5/candidate_artifact_recheck.json",
+        "ai/evaluation/v5/candidate_artifact_recheck_extended.json",
+        "ai/evaluation/v5/v164_candidate_contract_replay.json"
+      ],
+      "current_source": [
+        "scripts/v5_evidence.py",
+        "scripts/v5_consistency.py"
+      ],
+      "current_tests": [
+        "backend/tests/test_v4_research.py",
+        "backend/tests/test_v5_consistency.py"
+      ],
+      "current_status": "PARTIAL",
+      "remaining_dependency": "Original 4.85 and 4.90 require exhaustive manual review of historical prose, figures, manuscript and presentation. The current owner instruction excludes academic work, so those parts cannot be marked complete here.",
+      "next_executable_action": "With owner-authorized academic scope, cross-check every remaining numerical statement and figure against source receipts and correct unsupported claims. Keep the current partial classification meanwhile."
+    },
+    {
+      "item": "leakage",
+      "category": "A",
+      "original_ids": [
+        {
+          "id": "4.16",
+          "previous": "PARTIAL",
+          "objective": "AUTOMATED DATA QUALITY AUDITING",
+          "original_acceptance": "Implement reusable checks for:\n\n- Missing values.\n- Invalid observations.\n- Duplicate labels.\n- Target proxies.\n- Outliers.\n- Impossible measurements.\n- Class imbalance.\n- Distribution shifts.\n- Data inconsistencies.\n- Feature leakage.\n- Measurement availability.\n\nPreserve original raw data.\n\nRecord every exclusion and transformation.",
+          "current": "PARTIAL"
+        },
+        {
+          "id": "4.17",
+          "previous": "PARTIAL",
+          "objective": "PATIENT AND DATA LEAKAGE PREVENTION",
+          "original_acceptance": "Implement:\n\n- Patient-level grouping.\n- Temporal separation.\n- Encounter separation.\n- Exact duplicate detection.\n- Authorized near-duplicate screening.\n- Image similarity screening.\n- ECG waveform overlap checks.\n- Training-evaluation overlap protection.\n- Preprocessing leakage prevention.\n\nDo not treat absence of exact duplicates as an automatic\nproof of patient independence.",
+          "current": "PARTIAL"
+        }
+      ],
+      "existing_implementation": [
+        "scripts/v5_source.py"
+      ],
+      "missing_implementation": "Extend identity and exposure validation to all acquisition adapters",
+      "required_tests": [
+        "backend/tests/test_v170_dataset_exposure.py"
+      ],
+      "work_performed": "Grouped development feature ablation uses existing disjoint split contract and full-profile grouping before reduction. Partition audit rejects supplied cross-partition subject, encounter, acquisition, content and chronology overlap, unavailable inputs and invalid feature values. Explicit subject, encounter and acquisition alias maps, conflicting encounter assignments and duplicate label checks now enforce fail-closed separation. Synthetic image and gain-scaled waveform sketches flag suspected near duplicates separately from confirmed identity matches; two focused tests passed. Missing historical identifiers and adapter-specific source evidence remain unresolved.",
+      "evidence": [
+        "scripts/v5_remaining_research.py",
+        "ai/evaluation/v5/remaining_research.json",
+        "scripts/v5_partition_audit.py",
+        "docs/V5_ACQUISITION_AUDIT.md"
+      ],
+      "current_source": [
+        "scripts/v5_source.py",
+        "scripts/v5_partition_audit.py"
+      ],
+      "current_tests": [
+        "backend/tests/test_v170_dataset_exposure.py",
+        "backend/tests/test_v5_partition_audit.py"
+      ],
+      "current_status": "PARTIAL",
+      "remaining_dependency": "Authorized adapter-specific patient, encounter and acquisition IDs; source images or waveforms; target-proxy definitions; and complete exclusion and transformation ledgers are not supplied uniformly across historical cohorts.",
+      "next_executable_action": "For 4.16 and 4.17, require each eligible acquisition adapter to supply verified aliases, raw-input signatures, task-specific leakage definitions and transformation ledgers before independent acceptance. Keep historical cohorts without these facts blocked."
+    },
+    {
+      "item": "training",
+      "category": "A",
+      "original_ids": [
+        {
+          "id": "4.27",
+          "previous": "PARTIAL",
+          "objective": "REPRODUCIBLE TRAINING FRAMEWORK",
+          "original_acceptance": "Implement shared ML experiment infrastructure.\n\nSupport:\n\n- Configuration-driven training.\n- Reproducible seeds.\n- Dataset versioning.\n- Artifact registration.\n- Training logs.\n- Evaluation metrics.\n- Checkpoint recovery.\n- Experiment comparison.\n\nDo not overwrite historical training sources.",
+          "current": "ENGINEERING_COMPLETE"
+        },
+        {
+          "id": "4.65",
+          "previous": "PARTIAL",
+          "objective": "CENTRALIZED TRAINING PIPELINES",
+          "original_acceptance": "Develop consistent reusable training interfaces.\n\nSupport:\n\n- Configuration management.\n- Training runs.\n- Evaluation runs.\n- Candidate registration.\n- Reproducible seeds.\n- Checkpoint management.\n- Safe failure recovery.",
+          "current": "ENGINEERING_COMPLETE"
+        },
+        {
+          "id": "5.9",
+          "previous": "PARTIAL",
+          "objective": "Unified training framework",
+          "original_acceptance": "extend beyond four endpoints",
+          "current": "ENGINEERING_COMPLETE"
+        }
+      ],
+      "existing_implementation": [
+        "scripts/v5_study.py",
+        "scripts/v5_diabetes_missingness.py"
+      ],
+      "missing_implementation": null,
+      "required_tests": [
+        "backend/tests/test_v5_local_research_methods.py",
+        "backend/tests/test_v5_methods.py"
+      ],
+      "work_performed": "Implemented a provenance-gated generic binary tabular development pipeline with explicit registered feature and class contracts, dataset version, grouped fold-local preprocessing and algorithm selection, separate calibration threshold, frozen evaluation manifest, source commit/code/environment hashes, experiment ID, technical metrics, private candidate stage registration and relocated recovery. Synthetic model IDs 19 and 28 demonstrate extension beyond four endpoints. No real candidate or independent cohort was evaluated; no promotion.",
+      "evidence": [
+        "scripts/v5_remaining_research.py"
+      ],
+      "current_source": [
+        "scripts/v5_study.py",
+        "scripts/v5_diabetes_missingness.py",
+        "scripts/v5_training_contract.py"
+      ],
+      "current_tests": [
+        "backend/tests/test_v5_local_research_methods.py",
+        "backend/tests/test_v5_methods.py",
+        "backend/tests/test_v5_training_contract.py"
+      ],
+      "current_status": "COMPLETED",
+      "remaining_dependency": null,
+      "next_executable_action": null
+    },
+    {
+      "item": "features",
+      "category": "B",
+      "original_ids": [
+        {
+          "id": "4.28",
+          "previous": "PARTIAL",
+          "objective": "FEATURE ENGINEERING AND SELECTION",
+          "original_acceptance": "Investigate justified:\n\n- Feature interactions.\n- Derived ratios.\n- Nonlinear transformations.\n- Measurement recency.\n- Temporal features.\n- Missingness indicators.\n- Stability selection.\n- Regularization.\n- Permutation importance.\n- Mutual information.\n\nFit learned feature engineering inside training folds.\n\nCompare reduced and full-feature configurations.",
+          "current": "EXPERIMENT_COMPLETE"
+        },
+        {
+          "id": "4.54",
+          "previous": "PARTIAL",
+          "objective": "FEATURE ABLATION",
+          "original_acceptance": "Evaluate:\n\n- Permutation importance.\n- Reduced feature sets.\n- Feature contribution stability.\n- Redundant measurements.\n- Shortcut dependence.\n\nInvestigate whether important features are clinically\navailable at prediction time.",
+          "current": "EXPERIMENT_COMPLETE"
+        }
+      ],
+      "existing_implementation": [
+        "scripts/v5_study.py",
+        "scripts/v5_site_transfer.py"
+      ],
+      "missing_implementation": "Measure ablation and feature stability on identical grouped development splits",
+      "required_tests": [
+        "backend/tests/test_v5_methods.py",
+        "scripts/test_v5_site_transfer.py"
+      ],
+      "work_performed": "Paired eight/six-feature grouped development comparison, rank stability, held-out fold permutation Brier change",
+      "evidence": [
+        "ai/evaluation/v5/feature_ablation_extension.json"
+      ],
+      "current_source": [
+        "scripts/v5_study.py",
+        "scripts/v5_remaining_research.py"
+      ],
+      "current_tests": [
+        "backend/tests/test_v5_methods.py"
+      ],
+      "current_status": "COMPLETED",
+      "remaining_dependency": null
+    },
+    {
+      "item": "state",
+      "category": "A",
+      "original_ids": [
+        {
+          "id": "4.40",
+          "previous": "PARTIAL",
+          "objective": "LONGITUDINAL PATIENT STATE",
+          "original_acceptance": "Implement a consistent backend representation of:\n\n- Patient measurements.\n- Laboratory values.\n- Vital signs.\n- Medication events.\n- Historical observations.\n- Model predictions.\n- Evidence provenance.\n- Observation reliability.\n\nSupport time-indexed patient snapshots.",
+          "current": "PARTIAL"
+        },
+        {
+          "id": "5.23",
+          "previous": "PARTIAL",
+          "objective": "Unified patient state",
+          "original_acceptance": "verify cross-modality identity against linked encounters",
+          "current": "PARTIAL"
+        }
+      ],
+      "existing_implementation": [
+        "backend/app/twin_simulation.py",
+        "backend/app/twin_journal_api.py",
+        "backend/app/twin_multidisease.py",
+        "backend/app/research_longitudinal.py"
+      ],
+      "missing_implementation": "Verify identity and provenance propagation across all event types",
+      "required_tests": [
+        "backend/tests/test_twin_simulation.py",
+        "backend/tests/test_v41_engineering.py",
+        "backend/tests/test_v5_twin_replay.py"
+      ],
+      "work_performed": "Historical evidence lookup retains selection across repeated requests; one focused Playwright regression passed; 46 WSL authenticated/replay tests passed. Immutable PostgreSQL revision updates and reproducible journal/configuration fingerprints. Both hosted triggers passed the authenticated browser scenario around an API recreation. The selected historical journal fingerprint reproduced.",
+      "evidence": [
+        "frontend/app/twin-simulator.tsx",
+        "frontend/e2e/twin.spec.ts",
+        "frontend/e2e/authenticated.spec.ts",
+        "backend/app/twin_provenance.py"
+      ],
+      "current_source": [
+        "backend/app/twin_simulation.py",
+        "backend/app/twin_journal_api.py",
+        "backend/app/twin_multidisease.py",
+        "backend/app/research_longitudinal.py"
+      ],
+      "current_tests": [
+        "backend/tests/test_twin_simulation.py",
+        "backend/tests/test_v41_engineering.py",
+        "backend/tests/test_v5_twin_replay.py"
+      ],
+      "current_status": "PARTIAL",
+      "remaining_dependency": "Link non-journal event modalities with verified patient/encounter evidence.",
+      "next_executable_action": "For 4.40 and 5.23, extend the validated event provenance contract beyond journal observations when approved encounter linkage is available."
+    },
+    {
+      "item": "forecast",
+      "category": "H",
+      "original_ids": [
+        {
+          "id": "5.26",
+          "previous": "PARTIAL",
+          "objective": "Digital twin forecasting",
+          "original_acceptance": "beat persistence with calibrated coverage",
+          "current": "PARTIAL"
+        }
+      ],
+      "existing_implementation": [
+        "scripts/v5_twin_learning.py",
+        "scripts/v5_forecast_cqr.py"
+      ],
+      "missing_implementation": "Evaluate shift and uncertainty jointly before runtime promotion",
+      "required_tests": [
+        "backend/tests/test_v5_development_review.py",
+        "backend/tests/test_v5_forecast_cqr.py"
+      ],
+      "work_performed": "Fresh worst-family simultaneous conformal study, Wilson coverage intervals; width and family coverage gates failed New horizon-specific calibration improved MAE and failed the width, coverage and interval-score gates.",
+      "evidence": [
+        "ai/evaluation/v5/remaining_research.json",
+        "ai/evaluation/v5/horizon_calibration.json"
+      ],
+      "current_source": [
+        "scripts/v5_twin_learning.py",
+        "scripts/v5_remaining_research.py"
+      ],
+      "current_tests": [
+        "backend/tests/test_v5_development_review.py",
+        "backend/tests/test_v5_forecast_cqr.py"
+      ],
+      "current_status": "PARTIAL",
+      "remaining_dependency": "A new prospectively specified scenario model must pass all retained gates.",
+      "next_executable_action": "For 5.26, evaluate a prespecified model that has identifiable pre-cutoff regime evidence. The current delayed jump occurs entirely after cutoff and has no detectable precursor."
+    },
+    {
+      "item": "encoders",
+      "category": "A",
+      "original_ids": [
+        {
+          "id": "4.49",
+          "previous": "PARTIAL",
+          "objective": "MULTIMODAL FEATURE ENCODERS",
+          "original_acceptance": "Implement modular representation for:\n\n- Structured clinical variables.\n- Laboratory measurements.\n- ECG signals.\n- Medical imaging.\n- Medication exposure.\n- Time-series observations.\n\nMaintain modality-specific quality scores and timestamps\nwhere justified.",
+          "current": "ENGINEERING_COMPLETE"
+        }
+      ],
+      "existing_implementation": [
+        "backend/app/twin_simulation.py",
+        "backend/app/twin_replay.py",
+        "backend/app/twin_multidisease.py",
+        "backend/app/research_longitudinal.py"
+      ],
+      "missing_implementation": "No further 4.49 engineering gap; independent linked medication, ECG and image evidence remains a separate data dependency.",
+      "required_tests": [
+        "backend/tests/test_twin_simulation.py",
+        "backend/tests/test_v41_engineering.py",
+        "backend/tests/test_v5_twin_replay.py"
+      ],
+      "work_performed": "Versioned offline scoped tabular, longitudinal, ECG and image encoders now include medication and history representations, per-feature missing masks, optional bounded technical quality and source/observation/availability provenance. The authorized research-journal representation endpoint derives only compatible lab/vital inputs and withholds unavailable modalities. Synthetic and SQLite journal regression passed 36 focused tests; the Windows backend suite passed 997 tests before the final same-day ambiguity assertion was added, which passed in the focused rerun. No fusion or diagnosis was activated.",
+      "evidence": [
+        "frontend/app/twin-simulator.tsx",
+        "backend/app/twin_replay.py",
+        "ai/digital_twin/encoders.py",
+        "docs/V5_DIGITAL_TWIN.md"
+      ],
+      "current_source": [
+        "backend/app/twin_simulation.py",
+        "backend/app/twin_replay.py",
+        "backend/app/twin_multidisease.py",
+        "backend/app/research_longitudinal.py",
+        "backend/app/twin_journal_api.py",
+        "ai/digital_twin/encoders.py"
+      ],
+      "current_tests": [
+        "backend/tests/test_twin_simulation.py",
+        "backend/tests/test_v41_engineering.py",
+        "backend/tests/test_v5_twin_replay.py",
+        "backend/tests/test_v5_encoders.py"
+      ],
+      "current_status": "ENGINEERING_COMPLETE",
+      "remaining_dependency": null,
+      "next_executable_action": null
+    },
+    {
+      "item": "safety",
+      "category": "A",
+      "original_ids": [
+        {
+          "id": "4.64",
+          "previous": "PARTIAL",
+          "objective": "AI SAFETY AND FAIL-CLOSED INFERENCE",
+          "original_acceptance": "Verify rejection or withholding of:\n\n- Invalid model outputs.\n- NaN and infinite probabilities.\n- Unsupported features.\n- Invalid class order.\n- Missing artifacts.\n- Incompatible modalities.\n- Unreliable input conditions.\n\nPreserve ECG and medication safeguards.\n\nProduce:\n\ndocs/V38_FINAL_REPORT.md\ndocs/V38_EXPLAINABILITY.md\ndocs/V38_UNCERTAINTY.md\ndocs/V38_AI_SAFETY.md\nai/evaluation/v38/\n\nCommit verified changes.\n\nContinue automatically to V3.9.",
+          "current": "ENGINEERING_COMPLETE"
+        }
+      ],
+      "existing_implementation": [
+        "backend/app/research_routes.py",
+        "backend/app/strict_model_route.py"
+      ],
+      "missing_implementation": "Exercise malformed outputs and unsupported combinations across adapters",
+      "required_tests": [
+        "backend/tests/test_v5_release_contracts.py",
+        "backend/tests/test_v5_service.py"
+      ],
+      "work_performed": "Malformed probabilities, reversed fitted class order, direct malformed inputs and registry tampering regressions passed",
+      "evidence": [
+        "backend/tests/test_v5_served_contracts.py"
+      ],
+      "current_source": [
+        "backend/app/research_routes.py",
+        "ai/lazy_disease.py"
+      ],
+      "current_tests": [
+        "backend/tests/test_v5_served_contracts.py",
+        "backend/tests/test_v5_service.py"
+      ],
+      "current_status": "COMPLETED",
+      "remaining_dependency": null
+    },
+    {
+      "item": "tracking",
+      "category": "A",
+      "original_ids": [
+        {
+          "id": "4.67",
+          "previous": "PARTIAL",
+          "objective": "AUTOMATED EXPERIMENT TRACKING",
+          "original_acceptance": "Implement or improve experiment tracking.\n\nConsider local MLflow or existing lightweight alternatives.\n\nRecord:\n\n- Parameters.\n- Performance.\n- Dataset versions.\n- Source commit.\n- Model hashes.\n- Training duration.\n- Hardware.\n- Acceptance decisions.\n\nPrevent logging of protected records.",
+          "current": "ENGINEERING_COMPLETE"
+        },
+        {
+          "id": "5.40",
+          "previous": "PARTIAL",
+          "objective": "Experiment tracking",
+          "original_acceptance": "portable private replay paths",
+          "current": "ENGINEERING_COMPLETE"
+        },
+        {
+          "id": "5.59",
+          "previous": "PARTIAL",
+          "objective": "Code quality and maintenance",
+          "original_acceptance": "remove machine-specific research paths",
+          "current": "ENGINEERING_COMPLETE"
+        }
+      ],
+      "existing_implementation": [
+        "scripts/v5_evidence.py",
+        "scripts/v5_candidate.py"
+      ],
+      "missing_implementation": "No further 4.67 engineering gap; older experiments with absent manifests retain unknown lineage.",
+      "required_tests": [
+        "backend/tests/test_v4_research.py",
+        "backend/tests/test_v5_offline_paths.py"
+      ],
+      "work_performed": "Portable original artifact audit (28/28); explicit private artifact/data locations for V5 candidate, source, image, ECG, temporal and stress CLI entry points. Relocated 13 archived candidates and repeated 11 fitted-contract checks; phases 5.40 and 5.59 complete. The selected offline diabetes refit now records source and study digests, original and candidate lineage, code bytes and commit, development metrics, duration, versions, seeds, preprocessing and explicit withheld decisions in a private relocatable manifest. Synthetic relocation and invalid-input regression passed; 996 Windows backend tests passed.",
+      "evidence": [
+        "scripts/v5_artifact_audit.py",
+        "ai/evaluation/v5/original_artifact_recheck.json",
+        "ai/evaluation/v5/strict_candidate_replay.json",
+        "docs/V5_EXPERIMENT_TRACKING.md"
+      ],
+      "current_source": [
+        "scripts/v5_evidence.py",
+        "scripts/v5_candidate.py",
+        "scripts/v5_experiment.py"
+      ],
+      "current_tests": [
+        "backend/tests/test_v4_research.py",
+        "backend/tests/test_v5_offline_paths.py",
+        "backend/tests/test_v5_experiment.py"
+      ],
+      "current_status": "ENGINEERING_COMPLETE",
+      "remaining_dependency": null,
+      "next_executable_action": null
+    },
+    {
+      "item": "linux",
+      "category": "C",
+      "original_ids": [
+        {
+          "id": "4.69",
+          "previous": "ENVIRONMENT_REQUIRED",
+          "objective": "ENVIRONMENT REPRODUCIBILITY",
+          "original_acceptance": "Create reproducible environments for:\n\n- Backend.\n- CPU research.\n- GPU research.\n- Imaging.\n- Offline validation.\n\nVerify dependency compatibility.\n\nRecord unresolved scanner limitations.\n\nDo not modify unrelated working environments.",
+          "current": "ENVIRONMENT_REQUIRED"
+        },
+        {
+          "id": "5.2",
+          "previous": "ENVIRONMENT_REQUIRED",
+          "objective": "Complete dependency recovery",
+          "original_acceptance": "reproduce optional Linux stack",
+          "current": "ENGINEERING_COMPLETE"
+        },
+        {
+          "id": "5.46",
+          "previous": "ENVIRONMENT_REQUIRED",
+          "objective": "Automated ML tests",
+          "original_acceptance": "all optional runtime combinations",
+          "current": "ENVIRONMENT_REQUIRED"
+        },
+        {
+          "id": "5.47",
+          "previous": "ENVIRONMENT_REQUIRED",
+          "objective": "Unit and integration testing",
+          "original_acceptance": "optional environment matrix",
+          "current": "ENVIRONMENT_REQUIRED"
+        }
+      ],
+      "existing_implementation": [
+        ".github/workflows/ci.yml"
+      ],
+      "missing_implementation": "Reproduce optional Linux OCR, isolated workers and artifact-driven checks in a disposable environment",
+      "required_tests": [
+        "frontend/e2e/research.spec.ts"
+      ],
+      "work_performed": "WSL Linux 13 document/OCR/sandbox tests and 46 authenticated/replay tests passed; optional GPU suite passed six tests on the existing RTX 4050 with a separate dependency overlay.",
+      "evidence": [
+        "scripts/v5_wsl_checks.sh"
+      ],
+      "current_source": [
+        ".github/workflows/ci.yml"
+      ],
+      "current_tests": [
+        "frontend/e2e/research.spec.ts"
+      ],
+      "current_status": "PARTIAL",
+      "remaining_dependency": "Remaining optional runtime matrix combinations and Windows Docker Desktop verification."
+    },
+    {
+      "item": "hardware",
+      "category": "C",
+      "original_ids": [
+        {
+          "id": "4.70",
+          "previous": "ENVIRONMENT_REQUIRED",
+          "objective": "GPU OPTIMIZATION",
+          "original_acceptance": "Use the RTX 4050 with 6 GB VRAM.\n\nApply justified:\n\n- Small batches.\n- Gradient accumulation.\n- Mixed precision.\n- Memory-efficient training.\n- Early stopping.\n- Checkpoint recovery.\n\nMeasure actual peak allocation.\n\nDo not trade away numerical reliability.",
+          "current": "ENVIRONMENT_REQUIRED"
+        },
+        {
+          "id": "5.39",
+          "previous": "ENVIRONMENT_REQUIRED",
+          "objective": "GPU engineering",
+          "original_acceptance": "larger device and sustained load test",
+          "current": "ENVIRONMENT_REQUIRED"
+        }
+      ],
+      "existing_implementation": [
+        "scripts/v5_stress.py"
+      ],
+      "missing_implementation": "Benchmark sustained mixed precision and memory pressure on a second GPU",
+      "required_tests": [
+        "backend/tests/test_torch_artifacts.py"
+      ],
+      "work_performed": "Single NVIDIA RTX 4050 visible; existing GPU evidence retained Six optional ML tests passed after supplying wfdb 4.2.0 separately. CUDA available on the single GPU.",
+      "evidence": [
+        "ai/evaluation/v5/image_resolution.json"
+      ],
+      "current_source": [
+        "scripts/v5_stress.py"
+      ],
+      "current_tests": [
+        "backend/tests/test_torch_artifacts.py"
+      ],
+      "current_status": "PARTIAL",
+      "remaining_dependency": "Second physical GPU and sustained cross-device benchmark unavailable"
+    },
+    {
+      "item": "api",
+      "category": "A",
+      "original_ids": [
+        {
+          "id": "4.74",
+          "previous": "PARTIAL",
+          "objective": "BACKEND API RELIABILITY AND SECURITY",
+          "original_acceptance": "Review:\n\n- Authentication.\n- Authorization.\n- Data ownership.\n- Input validation.\n- File handling.\n- Error messages.\n- Rate limiting where appropriate.\n- Secret handling.\n- Data retention.\n- Sensitive logging.\n- Research output restrictions.\n\nUse established secure libraries.\n\nImplement defensive regression tests.\n\nDo not claim regulatory compliance without qualified review.",
+          "current": "ENGINEERING_COMPLETE"
+        },
+        {
+          "id": "5.5",
+          "previous": "PARTIAL",
+          "objective": "Backend defect elimination",
+          "original_acceptance": "broader fault injection",
+          "current": "ENGINEERING_COMPLETE"
+        },
+        {
+          "id": "5.38",
+          "previous": "PARTIAL",
+          "objective": "Inference orchestration",
+          "original_acceptance": "prolonged worker failure tests",
+          "current": "ENGINEERING_COMPLETE"
+        },
+        {
+          "id": "5.41",
+          "previous": "PARTIAL",
+          "objective": "API completion",
+          "original_acceptance": "verify all workspace routes",
+          "current": "ENGINEERING_COMPLETE"
+        }
+      ],
+      "existing_implementation": [
+        "backend/app/research_routes.py",
+        "backend/app/twin_journal_api.py"
+      ],
+      "missing_implementation": null,
+      "required_tests": [
+        "backend/tests/test_v5_service.py",
+        "backend/tests/test_v5_twin_replay.py"
+      ],
+      "work_performed": "Completed mounted API signed-out and patient-route policy sweep, patient-scoped clinician allowlist and optional document policy matrix, seven high-risk five-role cases, worker timeout recovery and transactional fault injection. Corrected digital-twin export to records:read. Disposable WSL PostgreSQL passed 49 authenticated tests; Windows focused suite passed 120 with one environment skip. Malformed POST may return 422 before auth but no saved content. See docs/V5_API_AUTH_AUDIT.md.",
+      "evidence": [
+        "ai/lazy_disease.py",
+        "frontend/app/twin-simulator.tsx",
+        "backend/tests/test_api.py",
+        "backend/tests/test_workspace.py",
+        "backend/tests/test_v5_served_contracts.py"
+      ],
+      "current_source": [
+        "backend/app/research_routes.py",
+        "backend/app/twin_journal_api.py",
+        "backend/app/workspace.py",
+        "backend/app/patient_access.py"
+      ],
+      "current_tests": [
+        "backend/tests/test_v5_service.py",
+        "backend/tests/test_v5_twin_replay.py",
+        "backend/tests/test_v5_authorization_matrix.py",
+        "backend/tests/test_workspace.py",
+        "backend/tests/test_v11_grants.py"
+      ],
+      "current_status": "COMPLETED",
+      "remaining_dependency": null,
+      "next_executable_action": null
+    },
+    {
+      "item": "workspace",
+      "category": "C",
+      "original_ids": [
+        {
+          "id": "4.77",
+          "previous": "ENVIRONMENT_REQUIRED",
+          "objective": "CLEAN-ENVIRONMENT REPRODUCIBILITY",
+          "original_acceptance": "Perform an independent clean-environment replay where\nresources permit.\n\nVerify:\n\n- Installation.\n- Backend startup.\n- Database setup.\n- Model registry.\n- Artifact availability.\n- Synthetic inference.\n- Research evaluation.\n- Application build.\n- Existing browser workflows.\n- Fresh environment testing.\n\nProvide tested Windows startup and verification commands.\n\nProduce:\n\ndocs/V39_FINAL_REPORT.md\ndocs/V39_MLOPS.md\ndocs/V39_PERFORMANCE.md\ndocs/V39_SECURITY.md\ndocs/V39_REPRODUCIBILITY.md\nai/evaluation/v39/\n\nCommit verified changes.\n\nContinue automatically to V4.0.",
+          "current": "ENVIRONMENT_REQUIRED"
+        },
+        {
+          "id": "5.42",
+          "previous": "ENVIRONMENT_REQUIRED",
+          "objective": "Database engineering",
+          "original_acceptance": "verify Windows Docker Desktop",
+          "current": "ENVIRONMENT_REQUIRED"
+        },
+        {
+          "id": "5.49",
+          "previous": "ENVIRONMENT_REQUIRED",
+          "objective": "Clean environment reproduction",
+          "original_acceptance": "clean Docker Desktop workspace run",
+          "current": "ENVIRONMENT_REQUIRED"
+        },
+        {
+          "id": "5.57",
+          "previous": "ENVIRONMENT_REQUIRED",
+          "objective": "One-command local startup",
+          "original_acceptance": "clean Windows Compose verification",
+          "current": "ENVIRONMENT_REQUIRED"
+        }
+      ],
+      "existing_implementation": [
+        ".github/workflows/ci.yml"
+      ],
+      "missing_implementation": "Reproduce clean Windows Docker Desktop startup and migration with disposable volumes",
+      "required_tests": [
+        "backend/tests/retention.sql"
+      ],
+      "work_performed": "Disposable WSL PostgreSQL 16 migrated; 46 authenticated PostgreSQL and replay tests passed. New patient-scoped explanation and revocation regression passed in WSL authenticated suite.",
+      "evidence": [
+        "scripts/v5_wsl_checks.sh"
+      ],
+      "current_source": [
+        ".github/workflows/ci.yml"
+      ],
+      "current_tests": [
+        "backend/tests/retention.sql"
+      ],
+      "current_status": "PARTIAL",
+      "remaining_dependency": "Windows Docker Desktop unavailable; hosted Compose and native WSL verification are distinct"
+    },
+    {
+      "item": "software",
+      "category": "A",
+      "original_ids": [
+        {
+          "id": "4.87",
+          "previous": "PARTIAL",
+          "objective": "FINAL SOFTWARE QUALITY VERIFICATION",
+          "original_acceptance": "Run all applicable:\n\n- Backend tests.\n- ML research tests.\n- Model integrity tests.\n- Training pipeline tests.\n- Statistical tests.\n- Dataset eligibility tests.\n- Authorization tests.\n- API tests.\n- PostgreSQL integration tests.\n- Migration tests.\n- Existing frontend regression tests.\n- Playwright browser tests.\n- Production build.\n- Dependency audits.\n- CPU/GPU consistency.\n- Backup and restore.\n- Container checks.\n- Clean installation.\n\nInvestigate remaining failures.\n\nReport actual results.\n\nDistinguish independent test suites from overlapping counts.\n\nDo not hide skipped tests.",
+          "current": "ENGINEERING_COMPLETE"
+        },
+        {
+          "id": "5.55",
+          "previous": "PARTIAL",
+          "objective": "Complete application integration",
+          "original_acceptance": "complete remaining authenticated scenarios",
+          "current": "ENGINEERING_COMPLETE"
+        },
+        {
+          "id": "5.58",
+          "previous": "PARTIAL",
+          "objective": "Final synthetic demonstration",
+          "original_acceptance": "full guided workflow verification",
+          "current": "ENGINEERING_COMPLETE"
+        }
+      ],
+      "existing_implementation": [
+        ".github/workflows/ci.yml",
+        "frontend/app/twin-simulator.tsx"
+      ],
+      "missing_implementation": "Exercise remaining authenticated scenarios and full guided synthetic demo",
+      "required_tests": [
+        "frontend/e2e/research.spec.ts",
+        "frontend/e2e/twin.spec.ts"
+      ],
+      "work_performed": "Both hosted triggers passed nine ordinary and two authenticated browser tests. Native isolated guided demo passed. Authenticated tests exercise prediction, saved-input explanation, research encounter, observations, comparison, export, and recovery after re-login.",
+      "evidence": [
+        "frontend/e2e/authenticated.spec.ts",
+        ".github/workflows/ci.yml"
+      ],
+      "current_source": [
+        ".github/workflows/ci.yml",
+        "frontend/app/twin-simulator.tsx"
+      ],
+      "current_tests": [
+        "frontend/e2e/research.spec.ts",
+        "frontend/e2e/twin.spec.ts"
+      ],
+      "current_status": "COMPLETED",
+      "remaining_dependency": null
+    },
+    {
+      "item": "ui",
+      "category": "A",
+      "original_ids": [
+        {
+          "id": "5.56",
+          "previous": "PARTIAL",
+          "objective": "Remove incomplete functionality",
+          "original_acceptance": "audit unsupported UI entry points",
+          "current": "ENGINEERING_COMPLETE"
+        }
+      ],
+      "existing_implementation": [
+        ".github/workflows/ci.yml",
+        "frontend/app/twin-simulator.tsx"
+      ],
+      "missing_implementation": "Inspect all entry points for unavailable capabilities and enforce disabled states",
+      "required_tests": [
+        "frontend/e2e/research.spec.ts",
+        "frontend/e2e/twin.spec.ts"
+      ],
+      "work_performed": "Both hosted triggers passed nine ordinary and two authenticated browser tests. Native isolated guided demo passed. Authenticated tests exercise prediction, saved-input explanation, research encounter, observations, comparison, export, and recovery after re-login.",
+      "evidence": [
+        "frontend/app/twin-simulator.tsx",
+        "frontend/e2e/twin.spec.ts"
+      ],
+      "current_source": [
+        ".github/workflows/ci.yml",
+        "frontend/app/twin-simulator.tsx"
+      ],
+      "current_tests": [
+        "frontend/e2e/research.spec.ts",
+        "frontend/e2e/twin.spec.ts"
+      ],
+      "current_status": "COMPLETED",
+      "remaining_dependency": null
+    }
+  ]
+}

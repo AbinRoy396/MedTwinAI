@@ -1,0 +1,36 @@
+{
+  "25": {
+    "cpu": {
+      "batch_seconds": 0.0009839066663213695,
+      "max_delta": 0.0,
+      "flips": 0,
+      "peak": null,
+      "noise_cosine": 0.9952461123466492,
+      "random_cosine": -0.1504037082195282,
+      "min_noise_cosine": 0.9935007095336914
+    },
+    "cuda": {
+      "batch_seconds": 0.001264106667561767,
+      "max_delta": 1.7881393432617188e-07,
+      "flips": 0,
+      "peak": 34243072
+    }
+  },
+  "26": {
+    "cpu": {
+      "batch_seconds": 0.001204813333849112,
+      "max_delta": 0.0,
+      "flips": 0,
+      "peak": null,
+      "noise_cosine": 0.9895531535148621,
+      "random_cosine": -0.011454565450549126,
+      "min_noise_cosine": 0.9808025360107422
+    },
+    "cuda": {
+      "batch_seconds": 0.0005723933330349004,
+      "max_delta": 5.960464477539063e-08,
+      "flips": 0,
+      "peak": 34881024
+    }
+  }
+}

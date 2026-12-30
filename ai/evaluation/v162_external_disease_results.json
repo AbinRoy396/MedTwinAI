@@ -1,0 +1,236 @@
+[
+  {
+    "model_id": "release:ckd_model.joblib",
+    "artifact": "ai/models/ckd_model.joblib",
+    "artifact_sha256": "191f54e1b754282035c3286d3453ebf9f4139ac6a3790f5584941a6f676e3a64",
+    "dataset": "https://archive.ics.uci.edu/static/public/336/data.csv",
+    "dataset_sha256": "0eeea8d17f5ad8792d854999d6ddf1602ec4e116616f6ccdfdaef0ba8109e694",
+    "target_definition": "UCI CKD class=ckd",
+    "feature_names": [
+      "age",
+      "bp",
+      "sg",
+      "al",
+      "su",
+      "rbc",
+      "pc",
+      "pcc",
+      "ba",
+      "bgr",
+      "bu",
+      "sc",
+      "sod",
+      "pot",
+      "hemo",
+      "pcv",
+      "wc",
+      "rc",
+      "htn",
+      "dm",
+      "cad",
+      "appet",
+      "pe",
+      "ane"
+    ],
+    "test_samples": 400,
+    "positive_cases": 250,
+    "threshold": 0.5,
+    "accuracy": 0.62,
+    "balanced_accuracy": 0.496,
+    "sensitivity": 0.992,
+    "specificity": 0.0,
+    "precision": 0.6231155778894473,
+    "f1": 0.7654320987654321,
+    "roc_auc": 0.32697333333333334,
+    "pr_auc": 0.5105034173735828,
+    "brier": 0.2867312931212647,
+    "confusion_matrix": [
+      [
+        0,
+        150
+      ],
+      [
+        2,
+        248
+      ]
+    ],
+    "majority_baseline_accuracy": 0.625,
+    "ci95_percentile_class_stratified_bootstrap_2000": {
+      "accuracy": [
+        0.6125,
+        0.625
+      ],
+      "sensitivity": [
+        0.98,
+        1.0
+      ],
+      "specificity": [
+        0.0,
+        0.0
+      ],
+      "roc_auc": [
+        0.272413,
+        0.3808016666666667
+      ],
+      "pr_auc": [
+        0.4881017945668683,
+        0.5427615720413377
+      ],
+      "brier": [
+        0.2795495273163539,
+        0.29339888322122104
+      ]
+    },
+    "evidence_route": "NEW INDEPENDENT EVALUATION",
+    "predictive_evaluation": "EVALUATED",
+    "performance_status": "FAIL",
+    "validation": "FAIL",
+    "limitations": "External benchmark of the exact persisted synthetic-trained artifact; not historical holdout reproduction or clinical validation. Cohort-specific labels and populations limit generalization. No threshold tuning was performed."
+  },
+  {
+    "model_id": "release:diabetes_model.joblib",
+    "artifact": "ai/models/diabetes_model.joblib",
+    "artifact_sha256": "1559a7497248cac58785938cc6aeee7985158187c64c04b3daf501c6cc64a9ac",
+    "dataset": "https://openml.org/data/v1/download/37/diabetes.arff",
+    "dataset_sha256": "4eddd5b2b64679e8888348e306520a393d6a28e1ddc9643cfb76fc5d912d6d40",
+    "target_definition": "OpenML Pima tested_positive",
+    "feature_names": [
+      "pregnancies",
+      "glucose",
+      "blood_pressure",
+      "skin_thickness",
+      "insulin",
+      "bmi",
+      "diabetes_pedigree",
+      "age"
+    ],
+    "test_samples": 768,
+    "positive_cases": 268,
+    "threshold": 0.5,
+    "accuracy": 0.3489583333333333,
+    "balanced_accuracy": 0.5,
+    "sensitivity": 1.0,
+    "specificity": 0.0,
+    "precision": 0.3489583333333333,
+    "f1": 0.5173745173745173,
+    "roc_auc": 0.5355522388059701,
+    "pr_auc": 0.33690791911531476,
+    "brier": 0.5494224531549003,
+    "confusion_matrix": [
+      [
+        0,
+        500
+      ],
+      [
+        0,
+        268
+      ]
+    ],
+    "majority_baseline_accuracy": 0.6510416666666667,
+    "ci95_percentile_class_stratified_bootstrap_2000": {
+      "accuracy": [
+        0.3489583333333333,
+        0.3489583333333333
+      ],
+      "sensitivity": [
+        1.0,
+        1.0
+      ],
+      "specificity": [
+        0.0,
+        0.0
+      ],
+      "roc_auc": [
+        0.49614841417910444,
+        0.5727586753731343
+      ],
+      "pr_auc": [
+        0.31885774703090386,
+        0.3605535642870171
+      ],
+      "brier": [
+        0.546391010983286,
+        0.5523450933434869
+      ]
+    },
+    "evidence_route": "NEW INDEPENDENT EVALUATION",
+    "predictive_evaluation": "EVALUATED",
+    "performance_status": "FAIL",
+    "validation": "FAIL",
+    "limitations": "External benchmark of the exact persisted synthetic-trained artifact; not historical holdout reproduction or clinical validation. Cohort-specific labels and populations limit generalization. No threshold tuning was performed."
+  },
+  {
+    "model_id": "release:liver_disease_model.joblib",
+    "artifact": "ai/models/liver_disease_model.joblib",
+    "artifact_sha256": "03e8315d7bcf9e2813286ea67128f291fad9dafb3389260de451fc5b70d71972",
+    "dataset": "https://archive.ics.uci.edu/static/public/225/data.csv",
+    "dataset_sha256": "dbb065e6bf2b226b6d9c04f066ddc0b45173861dfb3a4df83f3710d3927ef5de",
+    "target_definition": "UCI ILPD Selector=1",
+    "feature_names": [
+      "age",
+      "gender",
+      "total_bilirubin",
+      "direct_bilirubin",
+      "alkaline_phosphotase",
+      "sgpt",
+      "sgot",
+      "total_proteins",
+      "albumin",
+      "ag_ratio"
+    ],
+    "test_samples": 583,
+    "positive_cases": 416,
+    "threshold": 0.5,
+    "accuracy": 0.2864493996569468,
+    "balanced_accuracy": 0.5,
+    "sensitivity": 0.0,
+    "specificity": 1.0,
+    "precision": 0.0,
+    "f1": 0.0,
+    "roc_auc": 0.6121315062183326,
+    "pr_auc": 0.7723762449098783,
+    "brier": 0.3673385405046508,
+    "confusion_matrix": [
+      [
+        167,
+        0
+      ],
+      [
+        416,
+        0
+      ]
+    ],
+    "majority_baseline_accuracy": 0.7135506003430532,
+    "ci95_percentile_class_stratified_bootstrap_2000": {
+      "accuracy": [
+        0.2864493996569468,
+        0.2864493996569468
+      ],
+      "sensitivity": [
+        0.0,
+        0.0
+      ],
+      "specificity": [
+        1.0,
+        1.0
+      ],
+      "roc_auc": [
+        0.5600155458314141,
+        0.6641191775103639
+      ],
+      "pr_auc": [
+        0.7378235135666774,
+        0.8139922627172728
+      ],
+      "brier": [
+        0.36195517867622656,
+        0.37283521416796905
+      ]
+    },
+    "evidence_route": "NEW INDEPENDENT EVALUATION",
+    "predictive_evaluation": "EVALUATED",
+    "performance_status": "FAIL",
+    "validation": "FAIL",
+    "limitations": "External benchmark of the exact persisted synthetic-trained artifact; not historical holdout reproduction or clinical validation. Cohort-specific labels and populations limit generalization. No threshold tuning was performed."
+  }
+]

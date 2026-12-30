@@ -1,0 +1,241 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{amsmath,graphicx,booktabs,url}
+\title{When Should MedTwinAI Withhold a Prediction? Evidence from Selective Classification and Paired ECG Scores}
+\author{\IEEEauthorblockN{Anonymous review draft}}
+\begin{document}
+\maketitle
+\begin{abstract}
+A research prediction interface can emit a score even when its input record is incomplete. We evaluated two controls on a fixed set of tabular classifiers in MedTwinAI, a patient-state research prototype. A sigmoid-calibrated confidence gate lowered accepted error with at least 70\% coverage and a paired 95\% bootstrap interval below zero in three of six reused evaluations. Under synthetic masking, an all-fields completeness gate suppressed every altered record while retaining at most 13.1\% of requests in any cohort. A chronic kidney disease classifier obtained an AUROC of 1.000 on the historical holdout. The AUROC was .930 after excluding diagnostic laboratory measurements and .856 using missingness indicators alone. These results quantify the trade-off between withholding benchmark predictions and retaining coverage under historical site shift and controlled missingness. On 1,447 development subjects, averaging two electrocardiogram (ECG) scores reduced missed positives from 106 to 97 but increased false alarms from 125 to 146. No comparison establishes clinical utility.
+ In a separate analysis of 256 records with known mortality status, adding two measurements improved discrimination while prediction sets fell short of their nominal coverage. No model was approved for clinical use.
+\end{abstract}
+\begin{IEEEkeywords}
+selective classification, missing data, calibration, clinical prediction models
+\end{IEEEkeywords}
+
+\section{Introduction}
+Imputation can make a classifier callable on a partially populated patient record. It leaves open the question of whether the resulting score should be displayed. Confidence gating and evidence checks answer different parts of that question. A confidence gate uses the classifier output. A completeness gate uses the input record and may suppress large fractions of a cohort with routine missing measurements.
+
+We use MedTwinAI to measure these costs across several retrospective benchmarks. The study compares fixed classifiers and replays previously released artifacts, examines missingness as a predictor of CKD labels, and records when an input gate becomes unusably restrictive.
+
+\section{Related Work}
+Corral-Acero et al.~\cite{twin} describe patient-specific computational models for precision cardiology. MedTwinAI stores longitudinal observations and supports a synthetic simulator. Patient-specific physiological forecasting remains open. Geifman and El-Yaniv~\cite{selective} evaluate classification with rejection through risk and coverage. Guo et al.~\cite{calibration} study post hoc probability calibration. We use confidence gating as an established baseline and evaluate its behavior alongside an explicit input completeness policy. TRIPOD+AI~\cite{tripod} guides disclosure of intended use, data selection, and evaluation limitations.
+
+\section{Methodology}
+For binary label $y_i$ and raw logistic probability $p_i$, we fit a second logistic regression on development out-of-fold probabilities, with calibrated probability $q_i=\sigma(a p_i+b)$, where $\sigma(z)=(1+e^{-z})^{-1}$. The score is $\max(q_i,1-q_i)$. The cutoff $\tau$ is the twentieth percentile of cross-fitted development calibration scores. The test-time class is $\hat y_i=\mathbf{1}[q_i\geq .5]$. For acceptance indicator $A_i$, coverage $C$ and selective risk $R$ on $n$ requests are
+\begin{equation}
+C=\frac{\sum_i A_i}{n},\qquad
+R=\frac{\sum_i A_i\mathbf{1}[\hat y_i\ne y_i]}{\sum_i A_i}.
+\label{eq:risk}
+\end{equation}
+Risk is undefined at zero coverage. The prediction-only comparator accepts every request and classifies using raw probabilities at .5. We report the paired difference in accepted risk, conditional on the fitted models, using 500 class-stratified case bootstrap replicates. An exploratory success requires at least 70\% coverage and an interval below zero. Individual intervals are descriptive and unadjusted for the six comparisons.
+
+\section{System Architecture}
+A Next.js frontend connects to FastAPI routes for chart review. Timestamped observations feed a longitudinal state projection. The application has versioned research model metadata and verifies release artifacts before deserialization. Medication rule checks use a bounded local catalog. Synthetic scenario output stays separate from recorded observations. The selective policies in this study run offline on benchmark records. They have no effect on chart inference.
+
+\section{Experimental Setup}
+The tabular study used UCI Heart Disease~\cite{heart}, UCI CKD~\cite{ckd}, the Indian Liver Patient Dataset~\cite{liver}, and OpenML Diabetes~\cite{pima}. Cleveland served as development data for heart disease. The other sites were evaluated separately. Exact duplicate feature vectors and conflicting feature groups were excluded before splitting. External evaluations also excluded exact Cleveland matches. The remaining tasks used fixed stratified 25\% holdouts. Missingness indicators and preprocessing were fit within the applicable development partition. We compared logistic regression, class-balanced random forest, extra trees, histogram gradient boosting and a prevalence predictor using fixed settings. The selective experiment used logistic regression regardless of comparator performance.
+
+The corruption experiment independently masked each observed cell with probability .25. The evaluator identified rows with any changed cell. The policy inspected observed feature availability, which also reflects natural missingness. We tested completeness alone and with the confidence gate. The supplementary image replay used the released artifact and official pediatric PneumoniaMNIST partition~\cite{medmnist}.
+
+\section{Results and Discussion}
+\begin{table}[t]
+\caption{Selective evaluation on unmodified benchmark rows}
+\label{tab:results}
+\centering
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Cohort & $n$ & Raw err. & Coverage & Sel. err. \\
+\midrule
+Hungary & 292 & .205 & .877 & .180 \\
+Switzerland & 120 & .208 & .808 & .175 \\
+VA & 199 & .276 & .739 & .218 \\
+Diabetes & 192 & .276 & .781 & .200 \\
+CKD & 100 & .020 & .540 & .000 \\
+Liver & 143 & .301 & .797 & .281 \\
+\bottomrule
+\end{tabular}
+\end{table}
+The Hungary, VA and diabetes evaluations met the exploratory criterion. The respective paired risk changes were $-2.6$, $-5.9$ and $-7.6$ percentage points, with intervals of [$-4.6$, $-0.5$], [$-9.5$, $-1.9$] and [$-11.6$, $-3.8$] points. Swiss and liver intervals included zero. CKD coverage fell below the minimum. Fig.~\ref{fig:coverage} shows the variation across operating points. Sigmoid calibration increased diabetes Brier loss from .170 to .174 and liver Brier loss from .173 to .180.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../figures/risk_coverage.pdf}
+\caption{Accepted error versus coverage on unmodified rows. Dots mark cutoffs chosen in development. The displayed coverage range begins at .4.}
+\label{fig:coverage}
+\end{figure}
+On masked inputs, completeness checks accepted none of the altered records. Overall coverage ranged from 0 to .131. Both CKD and Switzerland had zero accepted predictions. The combined policy accepted only 8 of 192 diabetes requests and 7 of 143 liver requests. This test measures gate conformance and availability under the specified perturbation.
+
+The CKD full-feature logistic model achieved AUROC 1.000, compared with .750 using age and blood pressure, .930 after removing diagnostic labs, and .856 using only missingness indicators. The missingness result is consistent with collection patterns carrying label information. Measurement timing was unavailable. On the image replay, AUROC was .924 and average precision .923. No held-out image matched an exact training image. A difference-hash screen identified 172 of 624 test images within Hamming distance two of a training image. This screen yields candidates for review.
+
+\section{Audit of Reused Evidence}
+We distinguish reporting quality from applicability following the questions raised by PROBAST+AI~\cite{bias}. The audit uses the V2.5 report at revision 44e4469. Historical results are included to explain selection and exposure. The paired average below is the initial paired analysis.
+\subsection{Evidence hierarchy}
+A successful load establishes a narrow engineering fact. An executable artifact can still expect an incompatible feature order or predict an outcome with no relevant reference label. We separate technical compatibility, numerical performance and independence. A failure retained at the last tier records adverse evidence even where provenance is incomplete. Counting these failures as completed external studies would inflate validation coverage. We retain blocked cases in the denominator.
+
+\subsection{Registry}
+The registry assigns one row to each original instance and associates its digest with the historical decision. Identical names in different locations need separate provenance. The technical tier contains three blockers and no failures. Fourteen numerical failures and eight numerical blockers remain. The independent tier carries fourteen failures. Changing a wrapper changes the interface under test. We therefore store replacement experiments separately and preserve the source identity even if an alternative performs better.
+
+\subsection{Study design}
+An out-of-fold prediction comes from a fit that excluded the record in question. The analyst may nevertheless have inspected results from all folds before designing the next comparison. This distinction matters here because previous component performance motivated the averaging experiment. Freezing an arithmetic rule before calculating its result limits further choices but cannot reverse that exposure. New external testing requires a separate roster, a locked rule and compatible observation times.
+
+\subsection{Selective prediction}
+The three coverage figures refer to cohorts where the original exploratory interval also favored the selective policy. Consider the VA result. At 73.9 percent coverage, about one in four requests leaves the automated path. The apparent gain among retained cases cannot establish the consequence for the deferred group. A service would need to record review availability, delay and outcomes for those cases before treating the difference as an operational benefit.
+
+\subsection{Missing data}
+A missingness indicator can encode which tests a site tends to order when disease is suspected. A model can exploit that association without observing the underlying laboratory value. The ablation demonstrates that the measurement pattern carries signal in this sample. It does not identify why clinicians ordered tests or whether the association survives a change of site. A useful replication would log order time, result time and prediction time separately.
+
+
+\section{Matched ECG Analysis}
+We use PTB-XL~\cite{ptb} development scores, one recording per subject. The original fits used AdamW, eight epochs, two convolutional blocks and seed $250+k$ for fold $k$. We retained the component fits for this comparison. Revision 9c04535 fixes the averaging rule. Revision 3c81193 supplies aggregate results. Private score vectors are required to reproduce the pairing.
+\subsection{ECG experiment}
+The historical comparison used five folds of PTB-XL data with two temporal convolutional architectures. The residual variant recovered positives but increased false alarms. We retained both sets of scores, checked the control summaries and combined corresponding outputs with equal weights. Each subject contributes one binary reference. A binary abnormality score cannot distinguish myocardial infarction from other findings. The five-output checkpoint needs a separate training manifest and label-specific evaluation.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.91\textwidth,height=.38\textheight,keepaspectratio]{../../ai/evaluation/v25/ecg.png}
+\caption{Historical development comparison of the component models. The new equal-weight rule uses their retained scores without additional fitting.}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\caption{Development decisions at 0.50, same 1,447 subjects}
+\begin{tabular}{lrrrrr}
+\toprule
+Rule & FN & FP & Sens. & Spec. & AUROC\\
+\midrule
+Plain &106&125&.837&.843&.915\\
+Residual &89&187&.863&.765&.906\\
+Average &97&146&.851&.817&.922\\
+\bottomrule
+\end{tabular}
+\end{table}
+\subsection{ECG operating point}
+At a fixed probability threshold of one half the average recovered nine net positives relative to the plain network. It also produced twenty-one additional false alarms. The net count of errors therefore rose by twelve. Comparing only sensitivity would favor a different system than comparing total errors. Choosing between them requires an explicit judgment about the harm of each error and a capacity estimate for reviewing false alarms.
+
+\subsection{Paired inference}
+The two component classifiers disagreed on 199 subjects. The average and the plain classifier differed in correctness on 94. In the latter comparison the exact paired test conditions on the discordant count. Its result leaves appreciable uncertainty about the direction of the effect. An equivalence claim would require a prespecified margin and sufficient observations to exclude differences outside that margin. Neither follows from this test.
+
+
+For $D=94$ changes in correctness, the exact two-sided McNemar probability is $2\Pr[\mathrm{Binom}(D,0.5)\leq41]=.256$. Of 650 positive references, 553 were detected. Of 797 negative references, 651 were correctly rejected. Precision was .791, F1 was .820 and average precision was .919. The 1,000-resample intervals were [.823,.875] for sensitivity and [.790,.843] for specificity. Both lower endpoints fall below the corresponding development targets of .85 and .80. Point estimates alone would pass those two targets and the AUROC target of .90. The intervals remain conditional on the trained components.
+\subsection{Calibration}
+The average ranked cases better than the plain network on these records. Its mean squared probability error changed little, while its binned calibration error rose from 0.0525 to 0.0670. The quantities weight observations differently. A small group with systematically inaccurate probabilities may contribute little to a global average. Bins also depend on their boundaries. A transfer study should examine reliability within sites and record the number of observations contributing to each region.
+
+\subsection{Attribution}
+For a fixed neutral baseline, replacing one missing component by its observed probability changes the average by half the difference from neutral. This change is identical whichever component enters first. The order-averaged marginal contribution therefore has a closed form. Summing both contributions with the baseline reconstructs the combined probability. This diagnostic exposes which network moved the score. It provides no anatomical localization, causal interpretation or evidence about a specific waveform segment.
+
+
+Following additive attribution~\cite{shap}, define $v(S)$ as the mean of the two scores after replacing each absent component by .5. Then
+\begin{equation}
+ \phi_j=(p_j-.5)/2,\qquad v(\{1,2\})=.5+\phi_1+\phi_2.
+\end{equation}
+Mean absolute contributions were .187 and .185. A different reference distribution changes the interpretation of each term.
+
+\section{Failure Modes Beyond the ECG Benchmark}
+Imaging studies require explicit descriptions of partitions and acquisition~\cite{claim}. The following development perturbation differs from the earlier 624-image replay. The exposed 393-image sample must remain separate.
+\subsection{Imaging}
+The intervention adds training copies with a reassigned two-pixel border drawn from development images. Altering the outer pixels probes sensitivity to a nuisance cue while keeping the central region fixed. The gain under a black rim coexists with worse clean performance. Clean Brier loss increased from 0.0418 to 0.0493. Validation donors were excluded from training. A deployment decision would still require patient linkage, device metadata and evidence that the perturbation resembles acquisition conditions.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.91\textwidth,height=.38\textheight,keepaspectratio]{../../ai/evaluation/v24/comparisons.png}
+\caption{Earlier V2.4 benchmark comparisons retained as historical context. Conditions within a benchmark reuse records and cannot be pooled as independent replications.}
+\end{figure*}
+
+For pediatric transfer, PediCXR~\cite{pedi} raises separate questions of view, annotation and patient identity. No restricted images entered this analysis. A prospective comparison must specify the eligible projection, how uncertain findings enter the reference and whether serial examinations belong to the same child.
+
+Temporal tasks also require a declared evaluation unit. The PhysioNet sepsis challenge~\cite{icu} illustrates why the timing of an alert belongs in an evaluation protocol. We summarize a previous 5,000-resample stay analysis and a separate prior-stroke classification experiment.
+\subsection{Temporal alerts}
+Requiring two hours of persistence with six-hour spacing reduced false alerts by 0.194 per patient-day. The paired interval ran from 0.159 to 0.229. Both policies detected the same positive stays, yet first alerts occurred later for eleven of those stays. Equal observed sensitivity conceals this timing difference. Without clinical onset timestamps we cannot determine how much intervention time remained. Multiple stays from a single person may also introduce dependence.
+
+\subsection{Stroke status}
+The status classifier at one half missed every reported positive. In the group younger than sixty, lowering the exploratory cutoff to 0.03 recovered fifteen of thirty-two positives for the balanced variant at the cost of 303 false alarms. The comparison exposes the burden of choosing a low cutoff in a low prevalence population. A prospective task requires a verified incident event after an index time and follow-up for people without events.
+
+
+\section{Evidence Intake and System Boundaries}
+The external parser study used the arrhythmia database of Zheng et al.~\cite{rhythm}. Its engineering outcomes are reported separately from PTB-XL.
+\subsection{External evidence}
+An earlier engineering sample yielded 23 processed records and one unresolved failure. The pipeline harmonized gain, sampling frequency and lead order. Physician rhythm codes did not establish the absence of other diagnostic categories. Treating every unmentioned finding as negative would silently redefine the target. The sample remains exposed. It can inform parser design but cannot serve as the independent accuracy cohort for the binary task.
+
+\subsection{Multimodal linkage}
+A shared patient identifier is insufficient when two observations belong to different encounters. The evidence gate checks both identities and rejects repeated evidence. These checks constrain accidental mixing of records. They cannot prove that an upstream identifier was assigned correctly. Establishing a useful fusion task additionally requires a common time origin, modality availability at that time and adjudicated outcomes. A future comparison must include single-modality baselines on the same eligible people.
+
+\subsection{Engineering integrity}
+A string where a collection of identifiers was expected could be iterated character by character. The resulting exclusion set would omit a complete identifier even though parsing succeeded. A regression fixture reproduced the defect. The revised intake rejects malformed collections and duplicate keys before evaluating overlap. These structural checks help preserve the meaning of the exclusion list. They cannot recover a missing training manifest or link pseudonyms across institutions.
+
+\subsection{Longitudinal twin}
+The longitudinal view separates observed events from hypothetical trajectories. A synthetic renal example uses three measurement days and a slope multiplier. A changed multiplier affects the displayed future values without changing recorded observations. The displayed range illustrates scenario variation. It carries no measured coverage probability and cannot estimate response to medication. A keyboard-operated anatomical view offers a second way to inspect organ descriptions without inferring disease from surface color.
+
+
+\subsection{Verification}
+The local suite exercised application behavior with environment-dependent omissions. The browser checks exercised a synthetic trajectory, keyboard rotation and aggregate evidence downloads. A failed degree-symbol assertion exposed a test encoding issue. The corrected assertion passed across the selected widths. These checks establish repeatability for a narrow interaction sequence. They leave assistive technology usability, real acquisition variability and independent clinician interpretation open.
+
+\subsection{Release decision}
+The next study should define the target population and decision time before acquiring labels. Investigators should lock preprocessing, thresholds, minimum coverage and acceptable error burdens before accessing the outcome file. An independent reviewer should verify exclusions and retain a record of every abstention. Only then can an evaluation estimate transfer under those conditions. The present evidence supports continued development with automated ECG diagnosis withheld and no clinical promotion.
+
+
+
+\section{Recovery and Temporal Replication}
+Our extension tests whether an apparent gain can survive simultaneous accounting of missed positives, false alarms and the provenance of the evaluation cohort. All development changes remain exploratory.
+
+\subsection{Bounded development experiments}
+Within each of five grouped outer folds we selected an ensemble of 160 extremely randomized trees by minimum inner three-fold Brier loss over two minimum leaf sizes (2 and 10). We estimated the threshold maximizing sensitivity plus specificity on the inner predictions. Imputation was local to each fit. On the 323 liver records, using these cutoffs instead of .50 improved specificity from .116 to .832 but reduced sensitivity from .930 to .452. On the 3,283 prior-stroke development records, the new operating rule detected 82 positives and produced 1,019 false alarms. This result cautions against optimizing balanced accuracy in isolation.
+
+On the same 393 exposed radiographs, we replaced the outer two pixels by reflection from the interior only when the entire rim was constant. No clean image changed. With simulated black borders, false alarms fell from 93 to 17 but misses rose from zero to ten. A flat rim is an engineering indicator and cannot determine whether an image is diagnostically adequate.
+
+Gaussian noise augmentation (standard deviation .10 in preprocessed units) during training of the plain ECG network yielded 103 misses and 139 false alarms. With added test noise of standard deviation .25, specificity dropped from .826 to .793. A separate two-hour trailing mean on the GRU validation records reduced false alerts from 994 to 977 with 12 detections in both arms. One first detection moved earlier and one later. We lack adjudicated onset times.
+
+\subsection{A locked temporal comparison}
+Before acquiring the August 2021--August 2023 NHANES release~\cite{survey}, revision b74b574 fixed two status models, their thresholds and the target. We joined four public tables on unique respondent identifiers. Of 11,933 demographic entries, 6,053 examined adults aged 20 through the top-coded age of 80 met the sex-code and known-response criteria. Of these, 280 reported a stroke history (MCQ160F). No respondent key matched either training cycle. Person linkage across cycles is unavailable.
+
+\begin{table}[t]
+\centering
+\caption{Frozen prior-status classifiers in cycle L. Intervals use 1,000 respondent bootstrap draws.}
+\begin{tabular}{lrr}
+\toprule
+Measure & Model 21 & Model 28\\
+\midrule
+Cutoff & .030 & .690 (rounded)\\
+Sensitivity & .846 [.801,.888] & .425 [.367,.482]\\
+Specificity & .534 [.522,.547] & .837 [.827,.846]\\
+False positives & 2689 & 943\\
+False negatives & 43 & 161\\
+AUROC & .758 & .757\\
+\bottomrule
+\end{tabular}
+\end{table}
+The rankings were similar despite a difference of 118 misses. We kept the operating points fixed throughout. These unweighted comparisons describe the observed sample. They cannot quantify national prevalence, survey-design uncertainty or future stroke risk.
+
+\subsection{Attribution checks}
+We masked estimator inputs for all 28 artifacts using synthetic arrays. For 19 tabular or derived-feature estimators we averaged marginal contributions over 16 random permutations and their reversals. The reference was zero in estimator space. Contributions reconstructed the final output column relative to baseline to within $10^{-12}$. The largest absolute difference across two halves of the permutation budget was .0167. Numerical reconstruction does not establish clinical meaning, especially for synthetic values outside the training support.
+
+\section{When better ranking fails a coverage gate}
+We used the public heart failure records described by Chicco and Jurman~\cite{failure} to study a different endpoint from coronary disease classification. The question was whether serum creatinine and ejection fraction improved an age and sex model while maintaining useful uncertainty estimates. We treated those measurements as baseline covariates, an assumption requiring collection timestamps before transfer. Follow-up time defined censoring and was excluded from predictors.
+
+Among 299 records, 69 deaths occurred by day 90. The product of conditional survival fractions at distinct event times gave an estimated survival of .763 under independent censoring. We excluded 43 event-free records censored before day 90 only from the fixed-horizon analysis. Consequently, the classifier estimates performance conditional on known status. The 256 remaining records included 250 distinct four-variable profiles. We kept identical profiles together. A profile cannot establish identity across institutions.
+
+We used five grouped outer folds. In each development portion, we reserved one of four grouped folds for calibration. Three inner folds on the remaining data selected logistic regularization $C\in\{0.1,1\}$ by Brier score. Each fit estimated its own standardization. For $n$ calibration examples we took the $\lceil .9(n+1)\rceil$ order statistic of one minus the fitted probability assigned to the observed class. The prediction set retained classes with nonconformity no larger than this cutoff. Grouping, repeated profiles and censoring limit the exchangeability assumption. We measured empirical coverage without claiming a population guarantee.
+
+The expanded model increased AUROC from .617 to .695. A paired bootstrap of 500 profile resamples gave a difference interval of .011 to .144 conditional on the fitted predictions. Brier score fell from .188 to .177. At the .5 cutoff the expanded model detected only 8 of 69 deaths and returned 7 false positives. Seven previously incorrect decisions became correct and eight changed in the opposite direction at .5. The prediction sets covered 222 of 256 outcomes (.867), below the prespecified .90 requirement. Of 177 single-class sets, 34 were incorrect. Withholding the other 79 would defer 32 deaths. We therefore rejected advancement despite better ranking.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.93\textwidth]{outcomes.pdf}
+\caption{Panel A shows occupied probability bins on exposed development records. Sparse bins can vary sharply. Panel B compares methods on identical eligible origins within each horizon. Horizon-specific samples differ.}
+\end{figure*}
+
+\subsection{Longitudinal stress test}
+We generated twelve fictional trajectories with missed observations, periodic variation and slope changes. We required three known measurements including one at the forecast origin. The candidate added one quarter of the median historical daily increment multiplied by the horizon to the latest value. At 30, 60, 90 and 180 days the candidate had mean absolute errors of 2.34, 4.23, 5.22 and 4.02 against persistence errors of 2.29, 3.93, 4.72 and 3.42. Shrinkage did not prevent extrapolation across reversals. The elapsed-time filter performed best at 60 and 90 days only. These are software experiments and do not describe renal prognosis.
+
+\subsection{Safety, ethics and reproducibility}
+The offline radiograph workflow binds model hashes, protocol, score roster and quality accounting before accepting reviewer input. A local attempt marker precedes outcome access. We tested the workflow with synthetic images. Only a custodian can establish independent patient grouping and adjudicated negatives. No restricted radiographs were analyzed in this study. The accompanying scripts v35\_horizon, v36\_compare and v37\_forecast reproduce the new analyses. We retained adverse results and withheld automated electrocardiographic diagnosis.
+
+\section{Limitations}
+The public cohorts have been used in prior model development and are exploratory. Exact matching does not establish patient independence, and image hash similarity does not establish shared patient identity. Population coverage is restricted, including the historical cohort of women in the diabetes dataset and pediatric images in PneumoniaMNIST. Historical heart cohorts have different prevalence and measurement availability. The system was tested with software fixtures, and the paper does not estimate effects on clinical decisions or patient outcomes.
+
+\section{Conclusion}
+Confidence gating had heterogeneous effects across reused benchmarks. A universal completeness requirement substantially reduced prediction availability under masking. The CKD ablations support collecting measurement timing and examining test-ordering effects before interpreting near-perfect discrimination. A locked prospective evaluation is needed to estimate how selective prediction would perform within a specified clinical workflow.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}

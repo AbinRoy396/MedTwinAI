@@ -1,0 +1,65 @@
+{
+  "training": "563d109ee414205af812c2e4a68a32937500d207f4c7d23531c330d850377182",
+  "weights": "d96dda77c27cde4e2aef0bee72a2a33bf224bd9d41276a803bb336f91361479f",
+  "threshold": 0.34,
+  "development": {
+    "accuracy": 0.8078783690393918,
+    "balanced_accuracy": 0.8131107036000386,
+    "sensitivity": 0.8646153846153846,
+    "specificity": 0.7616060225846926,
+    "precision": 0.7473404255319149,
+    "f1": 0.8017118402282454,
+    "auroc": 0.8947553324968633,
+    "auprc": 0.8839632850465804,
+    "brier": 0.12706662542430303,
+    "ece_10_bins": 0.02577514337224296,
+    "threshold": 0.34,
+    "confusion_tn_fp_fn_tp": [
+      607,
+      190,
+      88,
+      562
+    ],
+    "sample_count": 1447,
+    "positive_count": 650,
+    "negative_count": 797,
+    "fp": 190,
+    "fn": 88,
+    "prevalence": 0.44920525224602625,
+    "majority": 0.5507947477539737,
+    "mean_probability": 0.4461876461586577,
+    "negative_class": {
+      "recall": 0.7616060225846926,
+      "precision": 0.8733812949640288,
+      "f1": 0.8136729222520107
+    },
+    "score_range": [
+      0.0003934408219598555,
+      0.9999753721632783
+    ],
+    "accuracy_ci95": [
+      0.7878369039391845,
+      0.8272287491361437
+    ],
+    "uncertainty_unit": "subject",
+    "sensitivity_ci95": [
+      0.8361612949048752,
+      0.8887850871354032
+    ],
+    "specificity_ci95": [
+      0.730813236638393,
+      0.7898890764187596
+    ],
+    "score_sha256": "c4960aaf15711633a3004fb50f3b47871a4d8add9e0f1cb31c9728f5c3374ff4",
+    "decision_sha256": "6ee34f8baf6a6d4847af06b47f7296c2c2f6008c4a1035fda671421bd2e1b66b"
+  },
+  "requested": 256,
+  "seed": 16801,
+  "task": "binary abnormal vs NORM",
+  "gate": [
+    0.85,
+    0.75,
+    0.8
+  ],
+  "parent": 26
+}

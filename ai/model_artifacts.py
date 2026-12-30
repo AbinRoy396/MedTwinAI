@@ -1,6 +1,7 @@
 """Verify the bytes passed to runtime model deserializers."""
 
 import json
+from os import fstat
 import re
 from hashlib import sha256
 from hmac import compare_digest
@@ -26,8 +27,11 @@ def verified_artifact(path, *, deployment_digest=None):
     if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-fA-F]{64}", digest):
         raise ArtifactVerificationError("Model artifact is not approved.")
     with path.open("rb") as artifact:
-        content = artifact.read(MAX_ARTIFACT_BYTES + 1)
-    if len(content) > MAX_ARTIFACT_BYTES or not compare_digest(sha256(content).hexdigest(), digest.lower()):
+        size = fstat(artifact.fileno()).st_size
+        if size > MAX_ARTIFACT_BYTES:
+            raise ArtifactVerificationError("Configured model artifact failed integrity verification.")
+        content = artifact.read(size + 1)
+    if len(content) != size or not compare_digest(sha256(content).hexdigest(), digest.lower()):
         raise ArtifactVerificationError("Configured model artifact failed integrity verification.")
     return BytesIO(content)
 

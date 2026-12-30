@@ -1,0 +1,17 @@
+{
+  "Requires a disposable loopback PostgreSQL 16 server (MEDTWIN_DOCUMENT_TEST_DATABASE_URL)": 88,
+  "Requires opt-in non-root Linux deployment verification with Bubblewrap and disposable PostgreSQL 16": 4,
+  "Requires authenticated PostgreSQL": 1,
+  "Authenticated PostgreSQL required": 3,
+  "Requires authenticated PostgreSQL workspace": 4,
+  "Requires non-root Linux Tesseract and PostgreSQL": 1,
+  "could not import 'torch': No module named 'torch'": 2,
+  "Requires explicit trusted artifact roots and offline ML dependencies": 7,
+  "Requires non-root POSIX with local OCR": 1,
+  "Requires opt-in non-root Linux and isolated PDF workers": 1,
+  "Requires POSIX FIFO": 1,
+  "Opt in on a migrated synthetic workspace after building Next.js": 1,
+  "Requires migrated synthetic PostgreSQL workspace": 1,
+  "Requires authenticated synthetic PostgreSQL": 1,
+  "Requires the authenticated PostgreSQL workspace": 3
+}

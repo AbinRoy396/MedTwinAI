@@ -1,0 +1,2594 @@
+{
+  "1": {
+    "model_id": "release:ckd_model.joblib",
+    "task": "ckd",
+    "artifact": "ai/models/ckd_model.joblib",
+    "sha256": "191f54e1b754282035c3286d3453ebf9f4139ac6a3790f5584941a6f676e3a64",
+    "expected": "191f54e1b754282035c3286d3453ebf9f4139ac6a3790f5584941a6f676e3a64",
+    "features": [
+      "age",
+      "bp",
+      "sg",
+      "al",
+      "su",
+      "rbc",
+      "pc",
+      "pcc",
+      "ba",
+      "bgr",
+      "bu",
+      "sc",
+      "sod",
+      "pot",
+      "hemo",
+      "pcv",
+      "wc",
+      "rc",
+      "htn",
+      "dm",
+      "cad",
+      "appet",
+      "pe",
+      "ane"
+    ],
+    "labels": [
+      0,
+      1
+    ],
+    "model": "HistGradientBoostingClassifier(early_stopping=True, learning_rate=0.05,\n                               max_depth=6, max_iter=300, random_state=42)",
+    "width": 24,
+    "preprocessing": [
+      "SimpleImputer(strategy='median')",
+      "StandardScaler()"
+    ],
+    "fitted_order": null,
+    "loaded": true,
+    "reason": null,
+    "dataset": "https://archive.ics.uci.edu/static/public/336/data.csv",
+    "dataset_sha256": "0eeea8d17f5ad8792d854999d6ddf1602ec4e116616f6ccdfdaef0ba8109e694",
+    "split": "full external vs generated training",
+    "subjects": null,
+    "checks": {
+      "test_duplicates": 0,
+      "train_matches": null,
+      "missing_cells": 1012
+    },
+    "metrics": {
+      "accuracy": 0.62,
+      "balanced_accuracy": 0.496,
+      "sensitivity": 0.992,
+      "specificity": 0.0,
+      "precision": 0.6231155778894473,
+      "f1": 0.7654320987654321,
+      "auroc": 0.32697333333333334,
+      "auprc": 0.5105034173735828,
+      "brier": 0.2867312931212647,
+      "ece_10_bins": 0.21347931319075888,
+      "threshold": 0.5,
+      "confusion_tn_fp_fn_tp": [
+        0,
+        150,
+        2,
+        248
+      ],
+      "sample_count": 400,
+      "positive_count": 250,
+      "negative_count": 150,
+      "fp": 150,
+      "fn": 2,
+      "prevalence": 0.625,
+      "majority": 0.625,
+      "mean_probability": 0.785461544863023,
+      "negative_class": {
+        "recall": 0.0,
+        "precision": 0.0,
+        "f1": 0.0
+      },
+      "score_range": [
+        0.4918422493984061,
+        0.9107932967758401
+      ],
+      "accuracy_ci95": [
+        0.575,
+        0.6675
+      ],
+      "uncertainty_unit": "row"
+    },
+    "prediction_sha256": "965703eba2b17e3d91a9fa681e3ee67ea19c1b234508a86c1d51f0fc5327d379",
+    "legacy_screen": "FAIL"
+  },
+  "2": {
+    "model_id": "release:ckd_public.joblib",
+    "task": "ckd",
+    "artifact": "ai/models/ckd_public.joblib",
+    "sha256": "52a10f1174ae71be55fcc886a99b23976a14fc7f19de62a9c49aad57cda47b1d",
+    "expected": "52a10f1174ae71be55fcc886a99b23976a14fc7f19de62a9c49aad57cda47b1d",
+    "features": [
+      "age",
+      "bp",
+      "sg",
+      "al",
+      "su",
+      "rbc",
+      "pc",
+      "pcc",
+      "ba",
+      "bgr",
+      "bu",
+      "sc",
+      "sod",
+      "pot",
+      "hemo",
+      "pcv",
+      "wc",
+      "rc",
+      "htn",
+      "dm",
+      "cad",
+      "appet",
+      "pe",
+      "ane"
+    ],
+    "labels": [
+      0,
+      1
+    ],
+    "model": "Pipeline(steps=[('columntransformer',\n                 ColumnTransformer(transformers=[('numeric',\n                                                  Pipeline(steps=[('simpleimputer',\n                                                                   SimpleImputer(strategy='median')),\n                                                                  ('standardscaler',\n                                                                   StandardScaler())]),\n                                                  ['age', 'bp', 'sg', 'al',\n                                                   'su', 'bgr', 'bu', 'sc',\n                                                   'sod', 'pot', 'hemo', 'pcv',\n                                                   'wc', 'rc']),\n                                                 ('categorical',\n                                                  Pipeline(steps=[('simpleimputer',\n                                                                   SimpleImputer(strategy='most_frequent')),\n                                                                  ('onehotencoder',\n                                                                   OneHotEncoder(handle_unknown='ignore'))]),\n                                                  ['rbc', 'pc', 'pcc', 'ba',\n                                                   'appet', 'htn', 'dm', 'cad',\n                                                   'pe', 'ane'])])),\n                ('logisticregression', LogisticRegression())])",
+    "width": 24,
+    "preprocessing": [],
+    "fitted_order": null,
+    "loaded": true,
+    "reason": null,
+    "dataset": "https://archive.ics.uci.edu/static/public/336/data.csv",
+    "dataset_sha256": "0eeea8d17f5ad8792d854999d6ddf1602ec4e116616f6ccdfdaef0ba8109e694",
+    "split": "unique stratified seed 42 test 25%",
+    "subjects": null,
+    "checks": {
+      "test_duplicates": 0,
+      "train_matches": 0,
+      "missing_cells": 207
+    },
+    "metrics": {
+      "accuracy": 0.99,
+      "balanced_accuracy": 0.9919354838709677,
+      "sensitivity": 0.9838709677419355,
+      "specificity": 1.0,
+      "precision": 1.0,
+      "f1": 0.991869918699187,
+      "auroc": 1.0,
+      "auprc": 1.0,
+      "brier": 0.008921385621995837,
+      "ece_10_bins": 0.03532639139011135,
+      "threshold": 0.4699999999999999,
+      "confusion_tn_fp_fn_tp": [
+        38,
+        0,
+        1,
+        61
+      ],
+      "sample_count": 100,
+      "positive_count": 62,
+      "negative_count": 38,
+      "fp": 0,
+      "fn": 1,
+      "prevalence": 0.62,
+      "majority": 0.62,
+      "mean_probability": 0.6094417072969409,
+      "negative_class": {
+        "recall": 1.0,
+        "precision": 0.9743589743589743,
+        "f1": 0.987012987012987
+      },
+      "score_range": [
+        0.00037699943514341564,
+        0.9999999999994076
+      ],
+      "accuracy_ci95": [
+        0.97,
+        1.0
+      ],
+      "uncertainty_unit": "row"
+    },
+    "prediction_sha256": "f5b0bb819c766caa90f68d51eda935dcb055b53806ceff4493874435f91d430d",
+    "legacy_screen": "PASS"
+  },
+  "3": {
+    "model_id": "release:cxr_model_chexpert.pt",
+    "task": "chest X-ray",
+    "artifact": "ai/models/cxr_model_chexpert.pt",
+    "sha256": "55e4e4bb6c8a63e30301f2a6fe175e97ce37cca0d813f8cf2a231f6c0ebcf1ef",
+    "expected": "55e4e4bb6c8a63e30301f2a6fe175e97ce37cca0d813f8cf2a231f6c0ebcf1ef",
+    "labels": [
+      "Atelectasis",
+      "Cardiomegaly",
+      "Consolidation",
+      "Edema",
+      "Pleural Effusion",
+      "Pneumonia",
+      "Pneumothorax"
+    ],
+    "version": "1.0-chexpert-dev-stub",
+    "features": "RGB resize 224, ImageNet normalization",
+    "loaded": true,
+    "reason": null,
+    "dataset": "CheXpert v1.0",
+    "dataset_sha256": "f56893bde2141ef2958a8a676179268738a41c69bbb189135c645e7ae882d20b",
+    "split": "official valid",
+    "subjects": 200,
+    "checks": {
+      "subject_overlap": 0,
+      "images_duplicated": 0,
+      "studies": 200
+    },
+    "metrics": {
+      "accuracy": 0.572039072039072,
+      "balanced_accuracy": 0.5,
+      "sensitivity": 0.42857142857142855,
+      "specificity": 0.5714285714285714,
+      "precision": null,
+      "f1": 0.14583608097988843,
+      "auroc": 0.47595809229468705,
+      "auprc": 0.20307380776651307,
+      "brier": 0.26969724199708517,
+      "ece_10_bins": 0.33845842574178375,
+      "majority": 0.8113553113553114,
+      "per_label": {
+        "Atelectasis": {
+          "accuracy": 0.3418803418803419,
+          "balanced_accuracy": 0.5,
+          "sensitivity": 1.0,
+          "specificity": 0.0,
+          "precision": 0.3418803418803419,
+          "f1": 0.5095541401273885,
+          "auroc": 0.4017857142857143,
+          "auprc": 0.2784192030429834,
+          "brier": 0.3557319283556932,
+          "ece_10_bins": 0.35982829306879616,
+          "threshold": 0.5,
+          "confusion_tn_fp_fn_tp": [
+            0,
+            154,
+            0,
+            80
+          ],
+          "sample_count": 234,
+          "positive_count": 80,
+          "negative_count": 154,
+          "fp": 154,
+          "fn": 0,
+          "prevalence": 0.3418803418803419,
+          "majority": 0.6581196581196581,
+          "mean_probability": 0.701708634949138,
+          "negative_class": {
+            "recall": 0.0,
+            "precision": null,
+            "f1": 0.0
+          },
+          "score_range": [
+            0.6836140155792236,
+            0.7332407236099243
+          ],
+          "accuracy_ci95": [
+            0.27497983870967746,
+            0.41429582480192284
+          ],
+          "uncertainty_unit": "subject"
+        },
+        "Cardiomegaly": {
+          "accuracy": 0.7094017094017094,
+          "balanced_accuracy": 0.5,
+          "sensitivity": 0.0,
+          "specificity": 1.0,
+          "precision": null,
+          "f1": 0.0,
+          "auroc": 0.593905031892275,
+          "auprc": 0.37282457297202154,
+          "brier": 0.2390862632466064,
+          "ece_10_bins": 0.18246193510344905,
+          "threshold": 0.5,
+          "confusion_tn_fp_fn_tp": [
+            166,
+            0,
+            68,
+            0
+          ],
+          "sample_count": 234,
+          "positive_count": 68,
+          "negative_count": 166,
+          "fp": 0,
+          "fn": 68,
+          "prevalence": 0.2905982905982906,
+          "majority": 0.7094017094017093,
+          "mean_probability": 0.47306022570173967,
+          "negative_class": {
+            "recall": 1.0,
+            "precision": 0.7094017094017094,
+            "f1": 0.83
+          },
+          "score_range": [
+            0.464348703622818,
+            0.4786752760410309
+          ],
+          "accuracy_ci95": [
+            0.6418453436229012,
+            0.7695721187025535
+          ],
+          "uncertainty_unit": "subject"
+        },
+        "Consolidation": {
+          "accuracy": 0.8589743589743589,
+          "balanced_accuracy": 0.5,
+          "sensitivity": 0.0,
+          "specificity": 1.0,
+          "precision": null,
+          "f1": 0.0,
+          "auroc": 0.6081712648876828,
+          "auprc": 0.22782368550395876,
+          "brier": 0.22082783561501299,
+          "ece_10_bins": 0.31613584206654477,
+          "threshold": 0.5,
+          "confusion_tn_fp_fn_tp": [
+            201,
+            0,
+            33,
+            0
+          ],
+          "sample_count": 234,
+          "positive_count": 33,
+          "negative_count": 201,
+          "fp": 0,
+          "fn": 33,
+          "prevalence": 0.14102564102564102,
+          "majority": 0.858974358974359,
+          "mean_probability": 0.4571614830921858,
+          "negative_class": {
+            "recall": 1.0,
+            "precision": 0.8589743589743589,
+            "f1": 0.9241379310344827
+          },
+          "score_range": [
+            0.44961050152778625,
+            0.464866042137146
+          ],
+          "accuracy_ci95": [
+            0.8122270742358079,
+            0.9037656903765691
+          ],
+          "uncertainty_unit": "subject"
+        },
+        "Edema": {
+          "accuracy": 0.8076923076923077,
+          "balanced_accuracy": 0.5,
+          "sensitivity": 0.0,
+          "specificity": 1.0,
+          "precision": null,
+          "f1": 0.0,
+          "auroc": 0.618694885361552,
+          "auprc": 0.25890017156790607,
+          "brier": 0.22467297392325397,
+          "ece_10_bins": 0.26420625560304034,
+          "threshold": 0.5,
+          "confusion_tn_fp_fn_tp": [
+            189,
+            0,
+            45,
+            0
+          ],
+          "sample_count": 234,
+          "positive_count": 45,
+          "negative_count": 189,
+          "fp": 0,
+          "fn": 45,
+          "prevalence": 0.19230769230769232,
+          "majority": 0.8076923076923077,
+          "mean_probability": 0.4565139479107327,
+          "negative_class": {
+            "recall": 1.0,
+            "precision": 0.8076923076923077,
+            "f1": 0.8936170212765957
+          },
+          "score_range": [
+            0.4451764225959778,
+            0.4698963165283203
+          ],
+          "accuracy_ci95": [
+            0.748898678414097,
+            0.858987603305785
+          ],
+          "uncertainty_unit": "subject"
+        },
+        "Pleural Effusion": {
+          "accuracy": 0.2863247863247863,
+          "balanced_accuracy": 0.5,
+          "sensitivity": 1.0,
+          "specificity": 0.0,
+          "precision": 0.2863247863247863,
+          "f1": 0.44518272425249167,
+          "auroc": 0.3458754133523997,
+          "auprc": 0.21964175495296717,
+          "brier": 0.26211719302384767,
+          "ece_10_bins": 0.23922338139297616,
+          "threshold": 0.5,
+          "confusion_tn_fp_fn_tp": [
+            0,
+            167,
+            0,
+            67
+          ],
+          "sample_count": 234,
+          "positive_count": 67,
+          "negative_count": 167,
+          "fp": 167,
+          "fn": 0,
+          "prevalence": 0.2863247863247863,
+          "majority": 0.7136752136752137,
+          "mean_probability": 0.5255481677177625,
+          "negative_class": {
+            "recall": 0.0,
+            "precision": null,
+            "f1": 0.0
+          },
+          "score_range": [
+            0.5193715691566467,
+            0.5341781973838806
+          ],
+          "accuracy_ci95": [
+            0.22688088055735114,
+            0.35196925410685215
+          ],
+          "uncertainty_unit": "subject"
+        },
+        "Pneumonia": {
+          "accuracy": 0.03418803418803419,
+          "balanced_accuracy": 0.5,
+          "sensitivity": 1.0,
+          "specificity": 0.0,
+          "precision": 0.03418803418803419,
+          "f1": 0.06611570247933884,
+          "auroc": 0.4922566371681416,
+          "auprc": 0.039065282024675865,
+          "brier": 0.3703719067085088,
+          "ece_10_bins": 0.580814209758726,
+          "threshold": 0.5,
+          "confusion_tn_fp_fn_tp": [
+            0,
+            226,
+            0,
+            8
+          ],
+          "sample_count": 234,
+          "positive_count": 8,
+          "negative_count": 226,
+          "fp": 226,
+          "fn": 0,
+          "prevalence": 0.03418803418803419,
+          "majority": 0.9658119658119658,
+          "mean_probability": 0.6150022439467602,
+          "negative_class": {
+            "recall": 0.0,
+            "precision": null,
+            "f1": 0.0
+          },
+          "score_range": [
+            0.6024556159973145,
+            0.6263357400894165
+          ],
+          "accuracy_ci95": [
+            0.012656898202318903,
+            0.05884230287859823
+          ],
+          "uncertainty_unit": "subject"
+        },
+        "Pneumothorax": {
+          "accuracy": 0.9658119658119658,
+          "balanced_accuracy": 0.5,
+          "sensitivity": 0.0,
+          "specificity": 1.0,
+          "precision": null,
+          "f1": 0.0,
+          "auroc": 0.27101769911504425,
+          "auprc": 0.024841984301078524,
+          "brier": 0.21507259310667326,
+          "ece_10_bins": 0.4265390631989536,
+          "threshold": 0.5,
+          "confusion_tn_fp_fn_tp": [
+            226,
+            0,
+            8,
+            0
+          ],
+          "sample_count": 234,
+          "positive_count": 8,
+          "negative_count": 226,
+          "fp": 0,
+          "fn": 8,
+          "prevalence": 0.03418803418803419,
+          "majority": 0.9658119658119658,
+          "mean_probability": 0.4607270973869878,
+          "negative_class": {
+            "recall": 1.0,
+            "precision": 0.9658119658119658,
+            "f1": 0.9826086956521739
+          },
+          "score_range": [
+            0.45380690693855286,
+            0.46663329005241394
+          ],
+          "accuracy_ci95": [
+            0.9330543933054394,
+            0.9915629468778137
+          ],
+          "uncertainty_unit": "subject"
+        }
+      },
+      "sample_count": 234,
+      "threshold": 0.5,
+      "exact_match": 0.0,
+      "fp": 547,
+      "fn": 154,
+      "accuracy_ci95": [
+        0.5537901912901912,
+        0.588746470920384
+      ]
+    },
+    "prediction_sha256": "583d5066443fc6bd0eb9639348b38a7ad4354a1ebbdd4cef61fc3d31d0662868",
+    "legacy_screen": "FAIL"
+  },
+  "4": {
+    "model_id": "release:diabetes_model.joblib",
+    "task": "diabetes",
+    "artifact": "ai/models/diabetes_model.joblib",
+    "sha256": "1559a7497248cac58785938cc6aeee7985158187c64c04b3daf501c6cc64a9ac",
+    "expected": "1559a7497248cac58785938cc6aeee7985158187c64c04b3daf501c6cc64a9ac",
+    "features": [
+      "pregnancies",
+      "glucose",
+      "blood_pressure",
+      "skin_thickness",
+      "insulin",
+      "bmi",
+      "diabetes_pedigree",
+      "age"
+    ],
+    "labels": [
+      0,
+      1
+    ],
+    "model": "HistGradientBoostingClassifier(early_stopping=True, learning_rate=0.05,\n                               max_depth=5, max_iter=200, random_state=42)",
+    "width": 8,
+    "preprocessing": [
+      "SimpleImputer(strategy='median')",
+      "StandardScaler()"
+    ],
+    "fitted_order": null,
+    "loaded": true,
+    "reason": null,
+    "dataset": "https://openml.org/data/v1/download/37/diabetes.arff",
+    "dataset_sha256": "4eddd5b2b64679e8888348e306520a393d6a28e1ddc9643cfb76fc5d912d6d40",
+    "split": "full external vs generated training",
+    "subjects": null,
+    "checks": {
+      "test_duplicates": 0,
+      "train_matches": null,
+      "missing_cells": 652
+    },
+    "metrics": {
+      "accuracy": 0.3489583333333333,
+      "balanced_accuracy": 0.5,
+      "sensitivity": 1.0,
+      "specificity": 0.0,
+      "precision": 0.3489583333333333,
+      "f1": 0.5173745173745173,
+      "auroc": 0.5355522388059701,
+      "auprc": 0.33690791911531476,
+      "brier": 0.5494224531549003,
+      "ece_10_bins": 0.5695039746034029,
+      "threshold": 0.5,
+      "confusion_tn_fp_fn_tp": [
+        0,
+        500,
+        0,
+        268
+      ],
+      "sample_count": 768,
+      "positive_count": 268,
+      "negative_count": 500,
+      "fp": 500,
+      "fn": 0,
+      "prevalence": 0.3489583333333333,
+      "majority": 0.6510416666666667,
+      "mean_probability": 0.9184623079367361,
+      "negative_class": {
+        "recall": 0.0,
+        "precision": null,
+        "f1": 0.0
+      },
+      "score_range": [
+        0.8246185091884944,
+        0.9527911637775597
+      ],
+      "accuracy_ci95": [
+        0.3151041666666667,
+        0.3841145833333333
+      ],
+      "uncertainty_unit": "row"
+    },
+    "prediction_sha256": "f6f87dd09dd43b385456c9b0b30f1a7bb83399c23fc1e83f8d42ff4484ea93f3",
+    "legacy_screen": "FAIL"
+  },
+  "5": {
+    "model_id": "release:diabetes_public.joblib",
+    "task": "diabetes",
+    "artifact": "ai/models/diabetes_public.joblib",
+    "sha256": "b72caa8b0d95457018660d960ea22732eb941d090e6897ac194c9e85eb6d48c4",
+    "expected": "b72caa8b0d95457018660d960ea22732eb941d090e6897ac194c9e85eb6d48c4",
+    "features": [
+      "pregnancies",
+      "glucose",
+      "blood_pressure",
+      "skin_thickness",
+      "insulin",
+      "bmi",
+      "diabetes_pedigree",
+      "age"
+    ],
+    "labels": [
+      0,
+      1
+    ],
+    "model": "Pipeline(steps=[('columntransformer',\n                 ColumnTransformer(transformers=[('numeric',\n                                                  Pipeline(steps=[('simpleimputer',\n                                                                   SimpleImputer(strategy='median')),\n                                                                  ('standardscaler',\n                                                                   StandardScaler())]),\n                                                  ['pregnancies', 'glucose',\n                                                   'blood_pressure',\n                                                   'skin_thickness', 'insulin',\n                                                   'bmi', 'diabetes_pedigree',\n                                                   'age']),\n                                                 ('categorical',\n                                                  Pipeline(steps=[('simpleimputer',\n                                                                   SimpleImputer(strategy='most_frequent')),\n                                                                  ('onehotencoder',\n                                                                   OneHotEncoder(handle_unknown='ignore'))]),\n                                                  [])])),\n                ('logisticregression', LogisticRegression())])",
+    "width": 8,
+    "preprocessing": [],
+    "fitted_order": null,
+    "loaded": true,
+    "reason": null,
+    "dataset": "https://openml.org/data/v1/download/37/diabetes.arff",
+    "dataset_sha256": "4eddd5b2b64679e8888348e306520a393d6a28e1ddc9643cfb76fc5d912d6d40",
+    "split": "unique stratified seed 42 test 25%",
+    "subjects": null,
+    "checks": {
+      "test_duplicates": 0,
+      "train_matches": 0,
+      "missing_cells": 177
+    },
+    "metrics": {
+      "accuracy": 0.71875,
+      "balanced_accuracy": 0.7320597014925373,
+      "sensitivity": 0.7761194029850746,
+      "specificity": 0.688,
+      "precision": 0.5714285714285714,
+      "f1": 0.6582278481012658,
+      "auroc": 0.8238805970149253,
+      "auprc": 0.6959681326963267,
+      "brier": 0.16993300596881036,
+      "ece_10_bins": 0.09227094804453864,
+      "threshold": 0.29,
+      "confusion_tn_fp_fn_tp": [
+        86,
+        39,
+        15,
+        52
+      ],
+      "sample_count": 192,
+      "positive_count": 67,
+      "negative_count": 125,
+      "fp": 39,
+      "fn": 15,
+      "prevalence": 0.3489583333333333,
+      "majority": 0.6510416666666667,
+      "mean_probability": 0.34460044982601773,
+      "negative_class": {
+        "recall": 0.688,
+        "precision": 0.8514851485148515,
+        "f1": 0.7610619469026548
+      },
+      "score_range": [
+        0.009427897129739545,
+        0.9910395083657474
+      ],
+      "accuracy_ci95": [
+        0.6561197916666667,
+        0.78125
+      ],
+      "uncertainty_unit": "row"
+    },
+    "prediction_sha256": "e81817b190351030e8458f858336f75ba252dffd11cf46f7b3899a6e2173319e",
+    "legacy_screen": "PASS"
+  },
+  "6": {
+    "model_id": "release:ecg_model_ptbxl.pt",
+    "task": "ECG",
+    "artifact": "ai/models/ecg_model_ptbxl.pt",
+    "sha256": "3ecaca395849c4467f098fcec2c8d85785175068f4d05197474b94f8b7a9517e",
+    "expected": "3ecaca395849c4467f098fcec2c8d85785175068f4d05197474b94f8b7a9517e",
+    "labels": [
+      "NORM",
+      "MI",
+      "STTC",
+      "CD",
+      "HYP"
+    ],
+    "version": "1.0-ptbxl",
+    "features": [
+      [
+        "I",
+        "II",
+        "III",
+        "AVR",
+        "AVL",
+        "AVF",
+        "V1",
+        "V2",
+        "V3",
+        "V4",
+        "V5",
+        "V6"
+      ],
+      "100 Hz x 10 s, mV, no additional filtering"
+    ],
+    "loaded": true,
+    "reason": "PTB-XL training IDs and exact preprocessing run absent. The five-class fold 10 probe may overlap training. Recover a verified exclusion manifest or use an external cohort with the same SCP labels.",
+    "dataset": "PTB-XL 1.0.3",
+    "dataset_sha256": "93807d9db86faa9b4f41339f02913f57f951bf69570e966522b9276cd65ed610",
+    "split": "fold 10 diagnostic probe only",
+    "subjects": 48,
+    "checks": {
+      "subject_overlap": null
+    },
+    "metrics": {
+      "accuracy": 0.8291666666666666,
+      "balanced_accuracy": 0.7179287454094899,
+      "sensitivity": 0.5530952380952381,
+      "specificity": 0.8827622527237418,
+      "precision": 0.6467756381549485,
+      "f1": 0.558921507645148,
+      "auroc": 0.8504975011794652,
+      "auprc": 0.6754076060135048,
+      "brier": 0.12221098542965414,
+      "ece_10_bins": 0.1146390927743293,
+      "majority": 0.7499999999999999,
+      "per_label": {
+        "NORM": {
+          "accuracy": 0.7708333333333334,
+          "balanced_accuracy": 0.7708333333333333,
+          "sensitivity": 0.875,
+          "specificity": 0.6666666666666666,
+          "precision": 0.7241379310344828,
+          "f1": 0.7924528301886793,
+          "auroc": 0.8090277777777777,
+          "auprc": 0.776564975979597,
+          "brier": 0.16978824891401353,
+          "ece_10_bins": 0.10194935006014322,
+          "threshold": 0.5,
+          "confusion_tn_fp_fn_tp": [
+            16,
+            8,
+            3,
+            21
+          ],
+          "sample_count": 48,
+          "positive_count": 24,
+          "negative_count": 24,
+          "fp": 8,
+          "fn": 3,
+          "prevalence": 0.5,
+          "majority": 0.5,
+          "mean_probability": 0.5191136379004698,
+          "negative_class": {
+            "recall": 0.6666666666666666,
+            "precision": 0.8421052631578947,
+            "f1": 0.7441860465116279
+          },
+          "score_range": [
+            0.0001515322655905038,
+            0.9558819532394409
+          ],
+          "accuracy_ci95": [
+            0.6666666666666666,
+            0.8958333333333334
+          ],
+          "uncertainty_unit": "subject"
+        },
+        "MI": {
+          "accuracy": 0.8541666666666666,
+          "balanced_accuracy": 0.6538461538461539,
+          "sensitivity": 0.3333333333333333,
+          "specificity": 0.9743589743589743,
+          "precision": 0.75,
+          "f1": 0.46153846153846156,
+          "auroc": 0.7948717948717949,
+          "auprc": 0.6113992794915963,
+          "brier": 0.11364075550452046,
+          "ece_10_bins": 0.06364784727338701,
+          "threshold": 0.5,
+          "confusion_tn_fp_fn_tp": [
+            38,
+            1,
+            6,
+            3
+          ],
+          "sample_count": 48,
+          "positive_count": 9,
+          "negative_count": 39,
+          "fp": 1,
+          "fn": 6,
+          "prevalence": 0.1875,
+          "majority": 0.8125,
+          "mean_probability": 0.18915990712897232,
+          "negative_class": {
+            "recall": 0.9743589743589743,
+            "precision": 0.8636363636363636,
+            "f1": 0.9156626506024096
+          },
+          "score_range": [
+            0.011603206396102905,
+            0.5960407853126526
+          ],
+          "accuracy_ci95": [
+            0.75,
+            0.9375
+          ],
+          "uncertainty_unit": "subject"
+        },
+        "STTC": {
+          "accuracy": 0.875,
+          "balanced_accuracy": 0.867595818815331,
+          "sensitivity": 0.8571428571428571,
+          "specificity": 0.8780487804878049,
+          "precision": 0.5454545454545454,
+          "f1": 0.6666666666666666,
+          "auroc": 0.9512195121951219,
+          "auprc": 0.6742019884877029,
+          "brier": 0.08871552564807046,
+          "ece_10_bins": 0.1282413922890555,
+          "threshold": 0.5,
+          "confusion_tn_fp_fn_tp": [
+            36,
+            5,
+            1,
+            6
+          ],
+          "sample_count": 48,
+          "positive_count": 7,
+          "negative_count": 41,
+          "fp": 5,
+          "fn": 1,
+          "prevalence": 0.14583333333333334,
+          "majority": 0.8541666666666666,
+          "mean_probability": 0.2740747256223888,
+          "negative_class": {
+            "recall": 0.8780487804878049,
+            "precision": 0.972972972972973,
+            "f1": 0.9230769230769231
+          },
+          "score_range": [
+            0.0016750243958085775,
+            0.8131410479545593
+          ],
+          "accuracy_ci95": [
+            0.7708333333333334,
+            0.9583333333333334
+          ],
+          "uncertainty_unit": "subject"
+        },
+        "CD": {
+          "accuracy": 0.8541666666666666,
+          "balanced_accuracy": 0.7236842105263157,
+          "sensitivity": 0.5,
+          "specificity": 0.9473684210526315,
+          "precision": 0.7142857142857143,
+          "f1": 0.5882352941176471,
+          "auroc": 0.9078947368421053,
+          "auprc": 0.7260047846889952,
+          "brier": 0.10463863330457988,
+          "ece_10_bins": 0.16265347825052837,
+          "threshold": 0.5,
+          "confusion_tn_fp_fn_tp": [
+            36,
+            2,
+            5,
+            5
+          ],
+          "sample_count": 48,
+          "positive_count": 10,
+          "negative_count": 38,
+          "fp": 2,
+          "fn": 5,
+          "prevalence": 0.20833333333333334,
+          "majority": 0.7916666666666666,
+          "mean_probability": 0.2058446016938736,
+          "negative_class": {
+            "recall": 0.9473684210526315,
+            "precision": 0.8780487804878049,
+            "f1": 0.9113924050632911
+          },
+          "score_range": [
+            0.009460348635911942,
+            0.9210313558578491
+          ],
+          "accuracy_ci95": [
+            0.7291666666666666,
+            0.9380208333333329
+          ],
+          "uncertainty_unit": "subject"
+        },
+        "HYP": {
+          "accuracy": 0.7916666666666666,
+          "balanced_accuracy": 0.5736842105263158,
+          "sensitivity": 0.2,
+          "specificity": 0.9473684210526315,
+          "precision": 0.5,
+          "f1": 0.2857142857142857,
+          "auroc": 0.7894736842105264,
+          "auprc": 0.588867001419633,
+          "brier": 0.1342717637770863,
+          "ece_10_bins": 0.11670339599853227,
+          "threshold": 0.5,
+          "confusion_tn_fp_fn_tp": [
+            36,
+            2,
+            8,
+            2
+          ],
+          "sample_count": 48,
+          "positive_count": 10,
+          "negative_count": 38,
+          "fp": 2,
+          "fn": 8,
+          "prevalence": 0.20833333333333334,
+          "majority": 0.7916666666666666,
+          "mean_probability": 0.14025602245722743,
+          "negative_class": {
+            "recall": 0.9473684210526315,
+            "precision": 0.8181818181818182,
+            "f1": 0.8780487804878049
+          },
+          "score_range": [
+            0.0015527487266808748,
+            0.8034613132476807
+          ],
+          "accuracy_ci95": [
+            0.6666666666666666,
+            0.8958333333333334
+          ],
+          "uncertainty_unit": "subject"
+        }
+      },
+      "sample_count": 48,
+      "threshold": 0.5,
+      "exact_match": 0.5416666666666666,
+      "fp": 18,
+      "fn": 23,
+      "accuracy_ci95": [
+        0.775,
+        0.8833333333333334
+      ]
+    },
+    "prediction_sha256": "2a4c416fa020ebc974d8850da7816425f240d290f5e34ed18c65881b7201810d",
+    "legacy_screen": "BLOCKED"
+  },
+  "7": {
+    "model_id": "release:fusion_model_gbdt.joblib",
+    "task": "multimodal fusion",
+    "artifact": "ai/models/fusion_model_gbdt.joblib",
+    "sha256": "ceec7cc29317c1eb7a39780f9b8428c7aafafe1426f6a0ad85af553c8616143d",
+    "expected": "ceec7cc29317c1eb7a39780f9b8428c7aafafe1426f6a0ad85af553c8616143d",
+    "features": [
+      "age",
+      "sex",
+      "cp",
+      "trestbps",
+      "chol",
+      "fbs",
+      "restecg",
+      "thalach",
+      "exang",
+      "oldpeak",
+      "slope",
+      "ca",
+      "thal"
+    ],
+    "labels": [
+      0,
+      1
+    ],
+    "model": "HistGradientBoostingClassifier(early_stopping=True, learning_rate=0.05,\n                               max_depth=6, max_iter=300, n_iter_no_change=20,\n                               random_state=42)",
+    "width": 1293,
+    "preprocessing": [],
+    "fitted_order": null,
+    "ecg": 256,
+    "cxr": 1024,
+    "loaded": true,
+    "reason": "train_multimodal truncates unrelated sources by position. No verified same-person, same-time ECG, CXR and tabular keys. Rebuild with linked modalities and locked subjects.",
+    "legacy_screen": "BLOCKED"
+  },
+  "8": {
+    "model_id": "release:heart_disease_benchmark.joblib",
+    "task": "heart disease",
+    "artifact": "ai/models/heart_disease_benchmark.joblib",
+    "sha256": "afe78eea95333794b9b278a63020839b1ab09478838fffe0b190cb645aaa5006",
+    "expected": "afe78eea95333794b9b278a63020839b1ab09478838fffe0b190cb645aaa5006",
+    "features": [
+      "age",
+      "sex",
+      "cp",
+      "trestbps",
+      "chol",
+      "fbs",
+      "restecg"
+    ],
+    "labels": [
+      0,
+      1
+    ],
+    "model": "Pipeline(steps=[('columntransformer',\n                 ColumnTransformer(transformers=[('numeric',\n                                                  Pipeline(steps=[('simpleimputer',\n                                                                   SimpleImputer(strategy='median')),\n                                                                  ('standardscaler',\n                                                                   StandardScaler())]),\n                                                  ['age', 'trestbps', 'chol']),\n                                                 ('categorical',\n                                                  Pipeline(steps=[('simpleimputer',\n                                                                   SimpleImputer(strategy='most_frequent')),\n                                                                  ('onehotencoder',\n                                                                   OneHotEncoder(handle_unknown='ignore'))]),\n                                                  ['sex', 'cp', 'fbs',\n                                                   'restecg'])])),\n                ('logisticregression', LogisticRegression())])",
+    "width": 7,
+    "preprocessing": [],
+    "fitted_order": null,
+    "loaded": true,
+    "reason": null,
+    "dataset": "https://archive.ics.uci.edu/ml/machine-learning-databases/heart-disease/processed.hungarian.data",
+    "dataset_sha256": "d1ad108f785768cd3d7e82dc522e6f5a61eea93cccfb3a46ee8076f73fc3d796",
+    "split": "Hungary vs Cleveland, cp minus one, zero BP/chol missing",
+    "subjects": null,
+    "checks": {
+      "train_matches": 0
+    },
+    "metrics": {
+      "accuracy": 0.8020477815699659,
+      "balanced_accuracy": 0.7931864235055724,
+      "sensitivity": 0.7619047619047619,
+      "specificity": 0.824468085106383,
+      "precision": 0.7079646017699115,
+      "f1": 0.7339449541284404,
+      "auroc": 0.8346504559270517,
+      "auprc": 0.7118455985728991,
+      "brier": 0.15309537685309368,
+      "ece_10_bins": 0.07530474309640536,
+      "threshold": 0.4749999999999999,
+      "confusion_tn_fp_fn_tp": [
+        155,
+        33,
+        25,
+        80
+      ],
+      "sample_count": 293,
+      "positive_count": 105,
+      "negative_count": 188,
+      "fp": 33,
+      "fn": 25,
+      "prevalence": 0.3583617747440273,
+      "majority": 0.6416382252559727,
+      "mean_probability": 0.38773415565544583,
+      "negative_class": {
+        "recall": 0.824468085106383,
+        "precision": 0.8611111111111112,
+        "f1": 0.842391304347826
+      },
+      "score_range": [
+        0.010242120350544975,
+        0.9655223772738551
+      ],
+      "accuracy_ci95": [
+        0.757679180887372,
+        0.8464163822525598
+      ],
+      "uncertainty_unit": "row"
+    },
+    "prediction_sha256": "0798efc504e6f525d51a623c15d96709e19569e80de23f929e996e5004d6d2dd",
+    "legacy_screen": "PASS"
+  },
+  "9": {
+    "model_id": "release:heart_disease_model.joblib",
+    "task": "heart disease",
+    "artifact": "ai/models/heart_disease_model.joblib",
+    "sha256": "0662f93dc3a4eba1e2fceab5269ecad6ac1abadb90d6a10d94f9cf3bffd1af8a",
+    "expected": "0662f93dc3a4eba1e2fceab5269ecad6ac1abadb90d6a10d94f9cf3bffd1af8a",
+    "features": [
+      "age",
+      "cp",
+      "thal",
+      "restecg",
+      "trestbps",
+      "oldpeak",
+      "chol",
+      "thalach",
+      "fbs",
+      "slope",
+      "sex",
+      "ca",
+      "exang"
+    ],
+    "labels": [
+      0,
+      1
+    ],
+    "model": "HistGradientBoostingClassifier(early_stopping=True, learning_rate=0.05,\n                               max_depth=6, max_iter=300, random_state=42)",
+    "width": 13,
+    "preprocessing": [
+      "SimpleImputer(strategy='median')",
+      "StandardScaler()"
+    ],
+    "fitted_order": [
+      "slope",
+      "sex",
+      "thalach",
+      "oldpeak",
+      "fbs",
+      "restecg",
+      "exang",
+      "thal",
+      "cp",
+      "age",
+      "chol",
+      "trestbps",
+      "ca"
+    ],
+    "loaded": true,
+    "reason": null,
+    "dataset": "Cleveland target >0",
+    "dataset_sha256": [
+      "a74b7efa387bc9d108d7d0115d831fe9b414b29ae7124f331b622b4efa0427c8",
+      "e185aa7d493f97bcc19c257587aad16c7ad5226b5ec61facf75c7acfc9b33c92"
+    ],
+    "split": "reconstructed stratified seed 42 test 20%",
+    "subjects": null,
+    "checks": {
+      "train_matches": 86,
+      "duplicate_test_rows": 86,
+      "full_medians_match": true,
+      "order_match": false,
+      "refit_exact": false
+    },
+    "metrics": {
+      "accuracy": 0.9344262295081968,
+      "balanced_accuracy": 0.933982683982684,
+      "sensitivity": 0.9285714285714286,
+      "specificity": 0.9393939393939394,
+      "precision": 0.9285714285714286,
+      "f1": 0.9285714285714286,
+      "auroc": 0.9924242424242424,
+      "auprc": 0.9911052497671908,
+      "brier": 0.03635512926968395,
+      "ece_10_bins": 0.07215361536373015,
+      "threshold": 0.5,
+      "confusion_tn_fp_fn_tp": [
+        62,
+        4,
+        4,
+        52
+      ],
+      "sample_count": 122,
+      "positive_count": 56,
+      "negative_count": 66,
+      "fp": 4,
+      "fn": 4,
+      "prevalence": 0.45901639344262296,
+      "majority": 0.540983606557377,
+      "mean_probability": 0.46034087508420635,
+      "negative_class": {
+        "recall": 0.9393939393939394,
+        "precision": 0.9393939393939394,
+        "f1": 0.9393939393939394
+      },
+      "score_range": [
+        0.0007548475281793394,
+        0.9989438038422747
+      ],
+      "accuracy_ci95": [
+        0.8934426229508197,
+        0.9754098360655737
+      ],
+      "uncertainty_unit": "row"
+    },
+    "prediction_sha256": "90fa341ea55e47abd3c6edda5a89a3d2316cd53cce5c1c7e322ab92d207cf862",
+    "legacy_screen": "FAIL"
+  },
+  "10": {
+    "model_id": "release:liver_disease_model.joblib",
+    "task": "liver disease",
+    "artifact": "ai/models/liver_disease_model.joblib",
+    "sha256": "03e8315d7bcf9e2813286ea67128f291fad9dafb3389260de451fc5b70d71972",
+    "expected": "03e8315d7bcf9e2813286ea67128f291fad9dafb3389260de451fc5b70d71972",
+    "features": [
+      "age",
+      "gender",
+      "total_bilirubin",
+      "direct_bilirubin",
+      "alkaline_phosphotase",
+      "sgpt",
+      "sgot",
+      "total_proteins",
+      "albumin",
+      "ag_ratio"
+    ],
+    "labels": [
+      0,
+      1
+    ],
+    "model": "HistGradientBoostingClassifier(early_stopping=True, learning_rate=0.05,\n                               max_depth=6, max_iter=300, random_state=42)",
+    "width": 10,
+    "preprocessing": [
+      "SimpleImputer(strategy='median')",
+      "StandardScaler()"
+    ],
+    "fitted_order": null,
+    "loaded": true,
+    "reason": null,
+    "dataset": "https://archive.ics.uci.edu/static/public/225/data.csv",
+    "dataset_sha256": "dbb065e6bf2b226b6d9c04f066ddc0b45173861dfb3a4df83f3710d3927ef5de",
+    "split": "full external vs generated training",
+    "subjects": null,
+    "checks": {
+      "test_duplicates": 13,
+      "train_matches": null,
+      "missing_cells": 4
+    },
+    "metrics": {
+      "accuracy": 0.2864493996569468,
+      "balanced_accuracy": 0.5,
+      "sensitivity": 0.0,
+      "specificity": 1.0,
+      "precision": null,
+      "f1": 0.0,
+      "auroc": 0.6121315062183326,
+      "auprc": 0.7723762449098783,
+      "brier": 0.3673385405046508,
+      "ece_10_bins": 0.41009681701231265,
+      "threshold": 0.5,
+      "confusion_tn_fp_fn_tp": [
+        167,
+        0,
+        416,
+        0
+      ],
+      "sample_count": 583,
+      "positive_count": 416,
+      "negative_count": 167,
+      "fp": 0,
+      "fn": 416,
+      "prevalence": 0.7135506003430532,
+      "majority": 0.7135506003430532,
+      "mean_probability": 0.3034537833307405,
+      "negative_class": {
+        "recall": 1.0,
+        "precision": 0.2864493996569468,
+        "f1": 0.44533333333333336
+      },
+      "score_range": [
+        0.178532023029965,
+        0.4515051805667399
+      ],
+      "accuracy_ci95": [
+        0.2521440823327616,
+        0.32246998284734135
+      ],
+      "uncertainty_unit": "row"
+    },
+    "prediction_sha256": "27d546c241deff2e49b3341ff2a26a26667b95c5df39352358a7efdc2cd39cba",
+    "legacy_screen": "FAIL"
+  },
+  "11": {
+    "model_id": "release:liver_disease_public.joblib",
+    "task": "liver disease",
+    "artifact": "ai/models/liver_disease_public.joblib",
+    "sha256": "57dcad52713688f7fcd8eb811a4a14aeb43a70a5fad1a87b6854aa9346d7f801",
+    "expected": "57dcad52713688f7fcd8eb811a4a14aeb43a70a5fad1a87b6854aa9346d7f801",
+    "features": [
+      "age",
+      "gender",
+      "total_bilirubin",
+      "direct_bilirubin",
+      "alkaline_phosphotase",
+      "sgpt",
+      "sgot",
+      "total_proteins",
+      "albumin",
+      "ag_ratio"
+    ],
+    "labels": [
+      0,
+      1
+    ],
+    "model": "Pipeline(steps=[('columntransformer',\n                 ColumnTransformer(transformers=[('numeric',\n                                                  Pipeline(steps=[('simpleimputer',\n                                                                   SimpleImputer(strategy='median')),\n                                                                  ('standardscaler',\n                                                                   StandardScaler())]),\n                                                  ['age', 'total_bilirubin',\n                                                   'direct_bilirubin',\n                                                   'alkaline_phosphotase',\n                                                   'sgpt', 'sgot',\n                                                   'total_proteins', 'albumin',\n                                                   'ag_ratio']),\n                                                 ('categorical',\n                                                  Pipeline(steps=[('simpleimputer',\n                                                                   SimpleImputer(strategy='most_frequent')),\n                                                                  ('onehotencoder',\n                                                                   OneHotEncoder(handle_unknown='ignore'))]),\n                                                  ['gender'])])),\n                ('logisticregression', LogisticRegression())])",
+    "width": 10,
+    "preprocessing": [],
+    "fitted_order": null,
+    "loaded": true,
+    "reason": null,
+    "dataset": "https://archive.ics.uci.edu/static/public/225/data.csv",
+    "dataset_sha256": "dbb065e6bf2b226b6d9c04f066ddc0b45173861dfb3a4df83f3710d3927ef5de",
+    "split": "unique stratified seed 42 test 25%",
+    "subjects": null,
+    "checks": {
+      "test_duplicates": 0,
+      "train_matches": 0,
+      "missing_cells": 1
+    },
+    "metrics": {
+      "accuracy": 0.6713286713286714,
+      "balanced_accuracy": 0.7404351984696318,
+      "sensitivity": 0.5784313725490197,
+      "specificity": 0.9024390243902439,
+      "precision": 0.9365079365079365,
+      "f1": 0.7151515151515152,
+      "auroc": 0.7520325203252033,
+      "auprc": 0.9069389406428955,
+      "brier": 0.17301800172029397,
+      "ece_10_bins": 0.0939437564921001,
+      "threshold": 0.7449999999999999,
+      "confusion_tn_fp_fn_tp": [
+        37,
+        4,
+        43,
+        59
+      ],
+      "sample_count": 143,
+      "positive_count": 102,
+      "negative_count": 41,
+      "fp": 4,
+      "fn": 43,
+      "prevalence": 0.7132867132867133,
+      "majority": 0.7132867132867133,
+      "mean_probability": 0.7218168724483918,
+      "negative_class": {
+        "recall": 0.9024390243902439,
+        "precision": 0.4625,
+        "f1": 0.6115702479338843
+      },
+      "score_range": [
+        0.32486441301182073,
+        0.9999982603982478
+      ],
+      "accuracy_ci95": [
+        0.5944055944055944,
+        0.7414335664335663
+      ],
+      "uncertainty_unit": "row"
+    },
+    "prediction_sha256": "137dbf21349ab3a8d7ddae5c17fd0ad5be5bedeb2edb31aa8c3e9bf6582cceaa",
+    "legacy_screen": "PASS"
+  },
+  "12": {
+    "model_id": "release:medication_adr_model.joblib",
+    "task": "medication ADR",
+    "artifact": "ai/models/medication_adr_model.joblib",
+    "sha256": "c389a7418e6d87ebc9d100684db0471837c28db9eac9c88c05830fae44b00576",
+    "expected": "c389a7418e6d87ebc9d100684db0471837c28db9eac9c88c05830fae44b00576",
+    "features": [
+      "age",
+      "male",
+      "female",
+      "condition_count",
+      "current_med_count",
+      "egfr",
+      "systolic_bp",
+      "diastolic_bp",
+      "heart_rate",
+      "glucose",
+      "potassium",
+      "inr",
+      "bilirubin",
+      "albumin",
+      "hemoglobin",
+      "weight_kg",
+      "systolic_bp_trend",
+      "egfr_change",
+      "bilirubin_trend",
+      "glucose_trend",
+      "drug_response_trend",
+      "previous_adverse_event_count",
+      "renal_impairment",
+      "hepatic_impairment",
+      "polypharmacy_signal",
+      "prior_good_response",
+      "prior_bad_response",
+      "time_since_med_change_days",
+      "metformin",
+      "lisinopril",
+      "atorvastatin",
+      "warfarin",
+      "furosemide",
+      "metoprolol",
+      "gabapentin",
+      "insulin_glargine",
+      "sertraline",
+      "omeprazole",
+      "prednisone",
+      "levothyroxine"
+    ],
+    "labels": [
+      "low",
+      "moderate",
+      "high"
+    ],
+    "model": "RandomForestClassifier(class_weight='balanced_subsample', min_samples_leaf=2,\n                       n_estimators=400, random_state=42)",
+    "width": 40,
+    "preprocessing": [],
+    "fitted_order": null,
+    "loaded": true,
+    "reason": "Synthetic ADR severity. Spontaneous reports lack adjudicated severity and matched non-events with this history. Obtain graded exposure outcomes.",
+    "legacy_screen": "BLOCKED"
+  },
+  "13": {
+    "model_id": "release:medication_ddi_model.joblib",
+    "task": "medication DDI",
+    "artifact": "ai/models/medication_ddi_model.joblib",
+    "sha256": "ec2b685f4a1288cf24d1cf0b2f4478b5e7fde438c0f0e53b87c187df66806331",
+    "expected": "ec2b685f4a1288cf24d1cf0b2f4478b5e7fde438c0f0e53b87c187df66806331",
+    "features": [
+      "age",
+      "condition_count",
+      "current_med_count",
+      "egfr",
+      "systolic_bp",
+      "bilirubin",
+      "polypharmacy_signal",
+      "previous_adverse_event_count",
+      "renal_impairment",
+      "hepatic_impairment",
+      "co_prescribed_interaction_risk",
+      "time_since_med_change_days",
+      "target_med_class_risk",
+      "graph_degree",
+      "graph_neighbor_weight",
+      "graph_path_strength",
+      "graph_centrality"
+    ],
+    "labels": [
+      "none",
+      "minor",
+      "moderate",
+      "major"
+    ],
+    "model": "RandomForestClassifier(class_weight='balanced_subsample', min_samples_leaf=2,\n                       n_estimators=350, random_state=42)",
+    "width": 17,
+    "preprocessing": [],
+    "fitted_order": null,
+    "loaded": true,
+    "reason": "Synthetic four-level DDI graph risk. Rule labels are circular. Obtain adjudicated co-exposures, severity and contraindications for serious miss counts.",
+    "legacy_screen": "BLOCKED"
+  },
+  "14": {
+    "model_id": "release:medication_outcome_model.joblib",
+    "task": "medication outcome",
+    "artifact": "ai/models/medication_outcome_model.joblib",
+    "sha256": "c0d9123b63ec40a40535a546bdc0ae5a4f512e9d1b916ec40e1cac470f4eb615",
+    "expected": "c0d9123b63ec40a40535a546bdc0ae5a4f512e9d1b916ec40e1cac470f4eb615",
+    "features": [
+      "age",
+      "male",
+      "female",
+      "condition_count",
+      "current_med_count",
+      "egfr",
+      "systolic_bp",
+      "diastolic_bp",
+      "heart_rate",
+      "glucose",
+      "potassium",
+      "inr",
+      "bilirubin",
+      "albumin",
+      "hemoglobin",
+      "weight_kg",
+      "systolic_bp_trend",
+      "egfr_change",
+      "bilirubin_trend",
+      "glucose_trend",
+      "drug_response_trend",
+      "previous_adverse_event_count",
+      "renal_impairment",
+      "hepatic_impairment",
+      "polypharmacy_signal",
+      "prior_good_response",
+      "prior_bad_response",
+      "time_since_med_change_days",
+      "metformin",
+      "lisinopril",
+      "atorvastatin",
+      "warfarin",
+      "furosemide",
+      "metoprolol",
+      "gabapentin",
+      "insulin_glargine",
+      "sertraline",
+      "omeprazole",
+      "prednisone",
+      "levothyroxine"
+    ],
+    "labels": [
+      "respond_well",
+      "limited_or_no_response",
+      "worsening_or_intolerance"
+    ],
+    "model": "RandomForestClassifier(class_weight='balanced_subsample', min_samples_leaf=2,\n                       n_estimators=400, random_state=42)",
+    "width": 40,
+    "preprocessing": [],
+    "fitted_order": null,
+    "loaded": true,
+    "reason": "Synthetic response categories without follow-up definition. Obtain linked treatment changes and timed adjudicated outcomes.",
+    "legacy_screen": "BLOCKED"
+  },
+  "15": {
+    "model_id": "release:pneumonia_model.joblib",
+    "task": "pneumonia",
+    "artifact": "ai/models/pneumonia_model.joblib",
+    "sha256": "a6548f06043b4b2d3be36d6e868657f690d8ee537f2195ab7a0ad562d17e9fa7",
+    "expected": "a6548f06043b4b2d3be36d6e868657f690d8ee537f2195ab7a0ad562d17e9fa7",
+    "features": [
+      "age",
+      "fever",
+      "cough",
+      "shortness_of_breath",
+      "oxygen_saturation",
+      "chest_pain",
+      "smoking",
+      "immunocompromised",
+      "wbc",
+      "crp"
+    ],
+    "labels": [
+      0,
+      1
+    ],
+    "model": "HistGradientBoostingClassifier(early_stopping=True, learning_rate=0.05,\n                               max_depth=5, max_iter=200, random_state=42)",
+    "width": 10,
+    "preprocessing": [
+      "SimpleImputer(strategy='median')",
+      "StandardScaler()"
+    ],
+    "fitted_order": null,
+    "loaded": true,
+    "reason": "Synthetic symptoms and labs. PneumoniaMNIST and CheXpert lack the ten tabular inputs. Obtain paired presentation data and adjudication.",
+    "legacy_screen": "BLOCKED"
+  },
+  "16": {
+    "model_id": "release:pneumonia_public.joblib",
+    "task": "pneumonia",
+    "artifact": "ai/models/pneumonia_public.joblib",
+    "sha256": "4236c5fc612e0e292e68a16a2daa66b7806a8dfec43cd1c42b08c043b6de3249",
+    "expected": "4236c5fc612e0e292e68a16a2daa66b7806a8dfec43cd1c42b08c043b6de3249",
+    "features": "28x28 grayscale, row-major flatten /255",
+    "labels": [
+      0,
+      1
+    ],
+    "model": "LogisticRegression(max_iter=1000)",
+    "width": 784,
+    "preprocessing": [],
+    "fitted_order": null,
+    "loaded": true,
+    "reason": null,
+    "dataset": "PneumoniaMNIST 28",
+    "dataset_sha256": "e1792d3f03751cb101e99f19a63b3c1941436c988665f47853417b05be250cd8",
+    "split": "official test vs train exact bytes",
+    "subjects": null,
+    "checks": {
+      "excluded": 0,
+      "train_matches": 0
+    },
+    "metrics": {
+      "accuracy": 0.8733974358974359,
+      "balanced_accuracy": 0.8397435897435898,
+      "sensitivity": 0.9743589743589743,
+      "specificity": 0.7051282051282052,
+      "precision": 0.8463251670378619,
+      "f1": 0.9058402860548271,
+      "auroc": 0.9240521586675433,
+      "auprc": 0.9227920086882219,
+      "brier": 0.12316697559296848,
+      "ece_10_bins": 0.13491580183608343,
+      "threshold": 0.73,
+      "confusion_tn_fp_fn_tp": [
+        165,
+        69,
+        10,
+        380
+      ],
+      "sample_count": 624,
+      "positive_count": 390,
+      "negative_count": 234,
+      "fp": 69,
+      "fn": 10,
+      "prevalence": 0.625,
+      "majority": 0.625,
+      "mean_probability": 0.7599158018360834,
+      "negative_class": {
+        "recall": 0.7051282051282052,
+        "precision": 0.9428571428571428,
+        "f1": 0.8068459657701712
+      },
+      "score_range": [
+        0.00043035895488228044,
+        0.9999999999963332
+      ],
+      "accuracy_ci95": [
+        0.8477564102564102,
+        0.8974358974358975
+      ],
+      "uncertainty_unit": "row"
+    },
+    "prediction_sha256": "2093c44fa3c4a04c18fc8a489d172f3e325ad07abeb95b8675943defdfbeca02",
+    "legacy_screen": "PASS"
+  },
+  "17": {
+    "model_id": "release:sepsis_model.joblib",
+    "task": "sepsis",
+    "artifact": "ai/models/sepsis_model.joblib",
+    "sha256": "fdf4648051ee0f44dc318ca422bbc96a659d6f5f423489e7d56ac6b2782cec2a",
+    "expected": "fdf4648051ee0f44dc318ca422bbc96a659d6f5f423489e7d56ac6b2782cec2a",
+    "features": [
+      "age",
+      "temperature",
+      "heart_rate",
+      "respiratory_rate",
+      "wbc_count",
+      "oxygen_saturation",
+      "map",
+      "lactate",
+      "sepsis_history",
+      "immunocompromised"
+    ],
+    "labels": [
+      0,
+      1
+    ],
+    "model": "HistGradientBoostingClassifier(early_stopping=True, learning_rate=0.05,\n                               max_depth=5, max_iter=200, random_state=42)",
+    "width": 10,
+    "preprocessing": [
+      "SimpleImputer(strategy='median')",
+      "StandardScaler()"
+    ],
+    "fitted_order": null,
+    "loaded": true,
+    "reason": "Synthetic static label without onset, window or horizon. PhysioNet lacks required history fields. Define a timed endpoint and retrain on grouped stays.",
+    "legacy_screen": "BLOCKED"
+  },
+  "18": {
+    "model_id": "release:stroke_model.joblib",
+    "task": "stroke",
+    "artifact": "ai/models/stroke_model.joblib",
+    "sha256": "23f1bd1ec4a8073c1adc89968a5523c74b43058cbe8947a48e49e814d4c7cd3a",
+    "expected": "23f1bd1ec4a8073c1adc89968a5523c74b43058cbe8947a48e49e814d4c7cd3a",
+    "features": [
+      "age",
+      "bmi",
+      "systolic_bp",
+      "smoking",
+      "diabetes",
+      "heart_disease",
+      "exercise",
+      "family_history",
+      "atrial_fib",
+      "cholesterol"
+    ],
+    "labels": [
+      0,
+      1
+    ],
+    "model": "HistGradientBoostingClassifier(early_stopping=True, learning_rate=0.05,\n                               max_depth=5, max_iter=200, random_state=42)",
+    "width": 10,
+    "preprocessing": [
+      "SimpleImputer(strategy='median')",
+      "StandardScaler()"
+    ],
+    "fitted_order": null,
+    "loaded": true,
+    "reason": "Synthetic score without dated incident or historical status endpoint. NHANES prior stroke lacks matching predictors and timing. Define outcome and retrain.",
+    "legacy_screen": "BLOCKED"
+  },
+  "19": {
+    "model_id": "release:tabular_model_hgb.joblib",
+    "task": "tabular fusion",
+    "artifact": "ai/models/tabular_model_hgb.joblib",
+    "sha256": "9440d41ae089514b249126e72dd501c73d97604aa2962b97bfa23d7ec1888b53",
+    "expected": "9440d41ae089514b249126e72dd501c73d97604aa2962b97bfa23d7ec1888b53",
+    "features": [
+      "age",
+      "sex",
+      "cp",
+      "trestbps",
+      "chol",
+      "fbs",
+      "restecg",
+      "thalach",
+      "exang",
+      "oldpeak",
+      "slope",
+      "ca",
+      "thal"
+    ],
+    "labels": [
+      0,
+      1
+    ],
+    "model": "HistGradientBoostingClassifier(learning_rate=0.05, max_depth=5, max_iter=200,\n                               random_state=42)",
+    "width": 13,
+    "preprocessing": [
+      "SimpleImputer(strategy='median')",
+      "StandardScaler()"
+    ],
+    "fitted_order": [
+      "age",
+      "sex",
+      "cp",
+      "trestbps",
+      "chol",
+      "fbs",
+      "restecg",
+      "thalach",
+      "exang",
+      "oldpeak",
+      "slope",
+      "ca",
+      "thal"
+    ],
+    "loaded": true,
+    "reason": null,
+    "dataset": "Cleveland target >0",
+    "dataset_sha256": "e185aa7d493f97bcc19c257587aad16c7ad5226b5ec61facf75c7acfc9b33c92",
+    "split": "reconstructed stratified seed 42 test 20%",
+    "subjects": null,
+    "checks": {
+      "train_matches": 0,
+      "duplicate_test_rows": 0,
+      "full_medians_match": true,
+      "order_match": true,
+      "refit_exact": true
+    },
+    "metrics": {
+      "accuracy": 0.9016393442622951,
+      "balanced_accuracy": 0.9036796536796536,
+      "sensitivity": 0.9285714285714286,
+      "specificity": 0.8787878787878788,
+      "precision": 0.8666666666666667,
+      "f1": 0.896551724137931,
+      "auroc": 0.9632034632034632,
+      "auprc": 0.9627819442050461,
+      "brier": 0.07665296538165733,
+      "ece_10_bins": 0.0738593531516038,
+      "threshold": 0.5,
+      "confusion_tn_fp_fn_tp": [
+        29,
+        4,
+        2,
+        26
+      ],
+      "sample_count": 61,
+      "positive_count": 28,
+      "negative_count": 33,
+      "fp": 4,
+      "fn": 2,
+      "prevalence": 0.45901639344262296,
+      "majority": 0.540983606557377,
+      "mean_probability": 0.516123380893594,
+      "negative_class": {
+        "recall": 0.8787878787878788,
+        "precision": 0.9354838709677419,
+        "f1": 0.90625
+      },
+      "score_range": [
+        0.002629021700810237,
+        0.9989885853130447
+      ],
+      "accuracy_ci95": [
+        0.819672131147541,
+        0.9672131147540983
+      ],
+      "uncertainty_unit": "row"
+    },
+    "prediction_sha256": "ce975ad355fa274b4a6913374ee949f124e8c75fd16895b8f237f0dbae4ad338",
+    "legacy_screen": "FAIL"
+  },
+  "20": {
+    "model_id": "research-v15:sepsis",
+    "task": "sepsis next-12-hour event classification",
+    "artifact": "ai/v15/sepsis.json",
+    "sha256": "269edbfdd5b34e9bcdd7ce8426192c8af31d3f5bf8eaec10f7b840b92604101d",
+    "expected": "269edbfdd5b34e9bcdd7ce8426192c8af31d3f5bf8eaec10f7b840b92604101d",
+    "features": [
+      "age",
+      "HR",
+      "O2Sat",
+      "Temp",
+      "SBP",
+      "Resp"
+    ],
+    "model": "median, missing flags, standardization, logistic",
+    "C": 1.0,
+    "loaded": true,
+    "reason": null,
+    "dataset": "PhysioNet 2019 B",
+    "dataset_sha256": "dbf7aa9397868bfd5c00ec435f7a791991068b84fd5a16cf379b0e3e3d0a207e",
+    "split": "v15_data.group, one row per subject",
+    "subjects": 1313,
+    "checks": {
+      "subject_overlap": 0,
+      "median_hours_to_first_positive_label_among_hits": 7.0
+    },
+    "metrics": {
+      "accuracy": 0.8164508758568164,
+      "balanced_accuracy": 0.6235506453730038,
+      "sensitivity": 0.42857142857142855,
+      "specificity": 0.8185298621745789,
+      "precision": 0.0125,
+      "f1": 0.024291497975708502,
+      "auroc": 0.7193174360096259,
+      "auprc": 0.014116952915385375,
+      "brier": 0.00532420769210609,
+      "ece_10_bins": 0.005525137425222459,
+      "threshold": 0.015,
+      "confusion_tn_fp_fn_tp": [
+        1069,
+        237,
+        4,
+        3
+      ],
+      "sample_count": 1313,
+      "positive_count": 7,
+      "negative_count": 1306,
+      "fp": 237,
+      "fn": 4,
+      "prevalence": 0.005331302361005331,
+      "majority": 0.9946686976389947,
+      "mean_probability": 0.01085643978622779,
+      "negative_class": {
+        "recall": 0.8185298621745789,
+        "precision": 0.9962721342031687,
+        "f1": 0.8986969314838167
+      },
+      "score_range": [
+        0.00047335266066247277,
+        0.042379984392039105
+      ],
+      "accuracy_ci95": [
+        0.7943640517897944,
+        0.837014470677837
+      ],
+      "uncertainty_unit": "subject"
+    },
+    "prediction_sha256": "705e00bfcaeac51efc63fc8a79df10cdf987485ea06f9e8b6cbfe169e23dfdbd",
+    "legacy_screen": "PASS"
+  },
+  "21": {
+    "model_id": "research-v15:stroke",
+    "task": "cross-sectional historical stroke status",
+    "artifact": "ai/v15/stroke.json",
+    "sha256": "4d3cefc823ac72f48c0d480cb8ee97ada5edcc58bfbd8995b530e2dba0e60c68",
+    "expected": "4d3cefc823ac72f48c0d480cb8ee97ada5edcc58bfbd8995b530e2dba0e60c68",
+    "features": [
+      "age",
+      "survey_sex",
+      "bmi",
+      "hypertension"
+    ],
+    "model": "median, missing flags, standardization, logistic",
+    "C": 0.1,
+    "loaded": true,
+    "reason": null,
+    "dataset": "NHANES 2015-16",
+    "dataset_sha256": "dbf7aa9397868bfd5c00ec435f7a791991068b84fd5a16cf379b0e3e3d0a207e",
+    "split": "v15_data.group, one row per subject",
+    "subjects": 1109,
+    "checks": {
+      "subject_overlap": 0,
+      "median_hours_to_first_positive_label_among_hits": null
+    },
+    "metrics": {
+      "accuracy": 0.6239855725879171,
+      "balanced_accuracy": 0.6998650251544031,
+      "sensitivity": 0.782608695652174,
+      "specificity": 0.6171213546566322,
+      "precision": 0.08126410835214447,
+      "f1": 0.147239263803681,
+      "auroc": 0.7513190723546976,
+      "auprc": 0.09832801635056737,
+      "brier": 0.03885962861240877,
+      "ece_10_bins": 0.008040799364527063,
+      "threshold": 0.03,
+      "confusion_tn_fp_fn_tp": [
+        656,
+        407,
+        10,
+        36
+      ],
+      "sample_count": 1109,
+      "positive_count": 46,
+      "negative_count": 1063,
+      "fp": 407,
+      "fn": 10,
+      "prevalence": 0.04147880973850315,
+      "majority": 0.9585211902614968,
+      "mean_probability": 0.0374850960174055,
+      "negative_class": {
+        "recall": 0.6171213546566322,
+        "precision": 0.984984984984985,
+        "f1": 0.7588201272411799
+      },
+      "score_range": [
+        0.0007699045189678554,
+        0.31711942293182915
+      ],
+      "accuracy_ci95": [
+        0.5969341749323716,
+        0.6537421100090172
+      ],
+      "uncertainty_unit": "subject"
+    },
+    "prediction_sha256": "364427cb65b30ca51cfe3246985e9bbf932512c0565104d13c9560b16fd1165d",
+    "legacy_screen": "PASS"
+  },
+  "22": {
+    "model_id": "research:phase22-ckd-extratrees",
+    "task": "ckd",
+    "artifact": "D:/MedTwinAI-phase22/artifacts/phase22_ckd_extra_trees_leaf3.joblib",
+    "sha256": "a05e4a646262e61a8c10aa28ca03d9ac6b86f44ceb2966fe5a1614351b67d7f5",
+    "expected": "a05e4a646262e61a8c10aa28ca03d9ac6b86f44ceb2966fe5a1614351b67d7f5",
+    "features": [
+      "age",
+      "bp",
+      "sg",
+      "al",
+      "su",
+      "rbc",
+      "pc",
+      "pcc",
+      "ba",
+      "bgr",
+      "bu",
+      "sc",
+      "sod",
+      "pot",
+      "hemo",
+      "pcv",
+      "wc",
+      "rc",
+      "htn",
+      "dm",
+      "cad",
+      "appet",
+      "pe",
+      "ane"
+    ],
+    "labels": [
+      0,
+      1
+    ],
+    "model": "Pipeline(steps=[('columntransformer',\n                 ColumnTransformer(transformers=[('numeric',\n                                                  Pipeline(steps=[('simpleimputer',\n                                                                   SimpleImputer(strategy='median')),\n                                                                  ('standardscaler',\n                                                                   StandardScaler())]),\n                                                  ['age', 'bp', 'sg', 'al',\n                                                   'su', 'rbc', 'pc', 'pcc',\n                                                   'ba', 'bgr', 'bu', 'sc',\n                                                   'sod', 'pot', 'hemo', 'pcv',\n                                                   'wc', 'rc', 'htn', 'dm',\n                                                   'cad', 'appet', 'pe',\n                                                   'ane']),\n                                                 ('categorical',\n                                                  Pipeline(steps=[('simpleimputer',\n                                                                   SimpleImputer(strategy='most_frequent')),\n                                                                  ('onehotencoder',\n                                                                   OneHotEncoder(handle_unknown='ignore',\n                                                                                 sparse_output=False))]),\n                                                  [])])),\n                ('extratreesclassifier',\n                 ExtraTreesClassifier(class_weight='balanced',\n                                      min_samples_leaf=3, n_estimators=300,\n                                      n_jobs=2, random_state=2201))])",
+    "width": 24,
+    "preprocessing": [],
+    "fitted_order": null,
+    "loaded": true,
+    "reason": null,
+    "dataset": "UCI Chronic Kidney Disease",
+    "dataset_sha256": "0eeea8d17f5ad8792d854999d6ddf1602ec4e116616f6ccdfdaef0ba8109e694",
+    "split": "phase22_tabular.split_task",
+    "subjects": null,
+    "checks": {
+      "train_matches": 0,
+      "test_duplicates": 0
+    },
+    "metrics": {
+      "accuracy": 0.97,
+      "balanced_accuracy": 0.9758064516129032,
+      "sensitivity": 0.9516129032258065,
+      "specificity": 1.0,
+      "precision": 1.0,
+      "f1": 0.9752066115702479,
+      "auroc": 1.0,
+      "auprc": 0.9999999999999999,
+      "brier": 0.019745185051768657,
+      "ece_10_bins": 0.0832513118661489,
+      "threshold": 0.42999999999999994,
+      "confusion_tn_fp_fn_tp": [
+        38,
+        0,
+        3,
+        59
+      ],
+      "sample_count": 100,
+      "positive_count": 62,
+      "negative_count": 38,
+      "fp": 0,
+      "fn": 3,
+      "prevalence": 0.62,
+      "majority": 0.62,
+      "mean_probability": 0.5866539677009293,
+      "negative_class": {
+        "recall": 1.0,
+        "precision": 0.926829268292683,
+        "f1": 0.9620253164556962
+      },
+      "score_range": [
+        0.02538606934802596,
+        1.0
+      ],
+      "accuracy_ci95": [
+        0.93,
+        1.0
+      ],
+      "uncertainty_unit": "row"
+    },
+    "prediction_sha256": "39d1cab6d8478b6a7b93902ebc75fe80e8938e254b1cc215139ae1c1752460e4",
+    "legacy_screen": "PASS"
+  },
+  "23": {
+    "model_id": "research:phase22-diabetes-529-extratrees",
+    "task": "diabetes_529",
+    "artifact": "D:/MedTwinAI-phase22/artifacts/phase22_diabetes_529_extra_trees_leaf3.joblib",
+    "sha256": "53cf4f1582f9e21161267f0aa0d661d51bd324497af04135427f10939c26d87b",
+    "expected": "53cf4f1582f9e21161267f0aa0d661d51bd324497af04135427f10939c26d87b",
+    "features": [
+      "age",
+      "gender",
+      "polyuria",
+      "polydipsia",
+      "sudden_weight_loss",
+      "weakness",
+      "polyphagia",
+      "genital_thrush",
+      "visual_blurring",
+      "itching",
+      "irritability",
+      "delayed_healing",
+      "partial_paresis",
+      "muscle_stiffness",
+      "alopecia",
+      "obesity"
+    ],
+    "labels": [
+      0,
+      1
+    ],
+    "model": "Pipeline(steps=[('columntransformer',\n                 ColumnTransformer(transformers=[('numeric',\n                                                  Pipeline(steps=[('simpleimputer',\n                                                                   SimpleImputer(strategy='median')),\n                                                                  ('standardscaler',\n                                                                   StandardScaler())]),\n                                                  ['age']),\n                                                 ('categorical',\n                                                  Pipeline(steps=[('simpleimputer',\n                                                                   SimpleImputer(strategy='most_frequent')),\n                                                                  ('onehotencoder',\n                                                                   OneHotEncoder(handle_unknown='ignore',\n                                                                                 sparse_outpu...\n                                                  ['gender', 'polyuria',\n                                                   'polydipsia',\n                                                   'sudden_weight_loss',\n                                                   'weakness', 'polyphagia',\n                                                   'genital_thrush',\n                                                   'visual_blurring', 'itching',\n                                                   'irritability',\n                                                   'delayed_healing',\n                                                   'partial_paresis',\n                                                   'muscle_stiffness',\n                                                   'alopecia', 'obesity'])])),\n                ('extratreesclassifier',\n                 ExtraTreesClassifier(class_weight='balanced',\n                                      min_samples_leaf=3, n_estimators=300,\n                                      n_jobs=2, random_state=2201))])",
+    "width": 16,
+    "preprocessing": [],
+    "fitted_order": null,
+    "loaded": true,
+    "reason": null,
+    "dataset": "UCI Early Stage Diabetes Risk Prediction",
+    "dataset_sha256": "f6bf14c5d2e939feccd78750da2542f131b78d80355ccf35f29554b1f03fcb97",
+    "split": "phase22_tabular.split_task",
+    "subjects": null,
+    "checks": {
+      "train_matches": 0,
+      "test_duplicates": 56
+    },
+    "metrics": {
+      "accuracy": 0.8285714285714286,
+      "balanced_accuracy": 0.7802435192458759,
+      "sensitivity": 0.9552238805970149,
+      "specificity": 0.6052631578947368,
+      "precision": 0.810126582278481,
+      "f1": 0.8767123287671232,
+      "auroc": 0.9579732914375491,
+      "auprc": 0.979957489002185,
+      "brier": 0.08107352812612512,
+      "ece_10_bins": 0.1190917080157413,
+      "threshold": 0.14999999999999997,
+      "confusion_tn_fp_fn_tp": [
+        23,
+        15,
+        3,
+        64
+      ],
+      "sample_count": 105,
+      "positive_count": 67,
+      "negative_count": 38,
+      "fp": 15,
+      "fn": 3,
+      "prevalence": 0.638095238095238,
+      "majority": 0.638095238095238,
+      "mean_probability": 0.578102892055151,
+      "negative_class": {
+        "recall": 0.6052631578947368,
+        "precision": 0.8846153846153846,
+        "f1": 0.71875
+      },
+      "score_range": [
+        0.004041046079832808,
+        1.0
+      ],
+      "accuracy_ci95": [
+        0.7523809523809524,
+        0.8952380952380953
+      ],
+      "uncertainty_unit": "row"
+    },
+    "prediction_sha256": "f838ded519e900bf3278bccf0cd9a8005f5e4a4fa72ffaa03baf4a4718787845",
+    "legacy_screen": "PASS"
+  },
+  "24": {
+    "model_id": "research:phase22-ilpd-extratrees",
+    "task": "liver",
+    "artifact": "D:/MedTwinAI-phase22/artifacts/phase22_liver_extra_trees_leaf3.joblib",
+    "sha256": "a98361b63a409eb85efa7c9be42ec5db66d99c2c2cf67360f054d8b362b7fcbe",
+    "expected": "a98361b63a409eb85efa7c9be42ec5db66d99c2c2cf67360f054d8b362b7fcbe",
+    "features": [
+      "age",
+      "gender",
+      "total_bilirubin",
+      "direct_bilirubin",
+      "alkaline_phosphotase",
+      "sgpt",
+      "sgot",
+      "total_proteins",
+      "albumin",
+      "ag_ratio"
+    ],
+    "labels": [
+      0,
+      1
+    ],
+    "model": "Pipeline(steps=[('columntransformer',\n                 ColumnTransformer(transformers=[('numeric',\n                                                  Pipeline(steps=[('simpleimputer',\n                                                                   SimpleImputer(strategy='median')),\n                                                                  ('standardscaler',\n                                                                   StandardScaler())]),\n                                                  ['age', 'gender',\n                                                   'total_bilirubin',\n                                                   'direct_bilirubin',\n                                                   'alkaline_phosphotase',\n                                                   'sgpt', 'sgot',\n                                                   'total_proteins', 'albumin',\n                                                   'ag_ratio']),\n                                                 ('categorical',\n                                                  Pipeline(steps=[('simpleimputer',\n                                                                   SimpleImputer(strategy='most_frequent')),\n                                                                  ('onehotencoder',\n                                                                   OneHotEncoder(handle_unknown='ignore',\n                                                                                 sparse_output=False))]),\n                                                  [])])),\n                ('extratreesclassifier',\n                 ExtraTreesClassifier(class_weight='balanced',\n                                      min_samples_leaf=3, n_estimators=300,\n                                      n_jobs=2, random_state=2201))])",
+    "width": 10,
+    "preprocessing": [],
+    "fitted_order": null,
+    "loaded": true,
+    "reason": null,
+    "dataset": "UCI Indian Liver Patient Dataset",
+    "dataset_sha256": "dbb065e6bf2b226b6d9c04f066ddc0b45173861dfb3a4df83f3710d3927ef5de",
+    "split": "phase22_tabular.split_task",
+    "subjects": null,
+    "checks": {
+      "train_matches": 0,
+      "test_duplicates": 0
+    },
+    "metrics": {
+      "accuracy": 0.7622377622377622,
+      "balanced_accuracy": 0.7312290769966523,
+      "sensitivity": 0.803921568627451,
+      "specificity": 0.6585365853658537,
+      "precision": 0.8541666666666666,
+      "f1": 0.8282828282828283,
+      "auroc": 0.7807269249163079,
+      "auprc": 0.8975984783614427,
+      "brier": 0.18698117601662279,
+      "ece_10_bins": 0.1323297519743599,
+      "threshold": 0.4499999999999999,
+      "confusion_tn_fp_fn_tp": [
+        27,
+        14,
+        20,
+        82
+      ],
+      "sample_count": 143,
+      "positive_count": 102,
+      "negative_count": 41,
+      "fp": 14,
+      "fn": 20,
+      "prevalence": 0.7132867132867133,
+      "majority": 0.7132867132867133,
+      "mean_probability": 0.5849186776951064,
+      "negative_class": {
+        "recall": 0.6585365853658537,
+        "precision": 0.574468085106383,
+        "f1": 0.6136363636363636
+      },
+      "score_range": [
+        0.2832627213668487,
+        0.9668344159596893
+      ],
+      "accuracy_ci95": [
+        0.6923076923076923,
+        0.8251748251748252
+      ],
+      "uncertainty_unit": "row"
+    },
+    "prediction_sha256": "bbd3885857ebb6c178d37d32791857f8b2e8b86f868113d79f2c4ba111737639",
+    "legacy_screen": "PASS"
+  },
+  "25": {
+    "model_id": "research:phase22-pneumoniamnist-cxr",
+    "task": "cxr",
+    "artifact": "D:/MedTwinAI-phase22/artifacts/phase22_cxr.pt",
+    "sha256": "6621f59fcb3c8719ad990bf1d3652e26cb203a78e6897a65f76da658ed82690d",
+    "expected": "6621f59fcb3c8719ad990bf1d3652e26cb203a78e6897a65f76da658ed82690d",
+    "features": "28x28 grayscale /255",
+    "loaded": true,
+    "reason": null,
+    "dataset": "PneumoniaMNIST 28",
+    "dataset_sha256": "e1792d3f03751cb101e99f19a63b3c1941436c988665f47853417b05be250cd8",
+    "split": "official test dHash distance >2 from retained train/validation",
+    "subjects": null,
+    "checks": {
+      "excluded": 175,
+      "train_matches": 0
+    },
+    "metrics": {
+      "accuracy": 0.8351893095768375,
+      "balanced_accuracy": 0.8054870783516168,
+      "sensitivity": 0.9661654135338346,
+      "specificity": 0.644808743169399,
+      "precision": 0.7981366459627329,
+      "f1": 0.8741496598639455,
+      "auroc": 0.9146020789679116,
+      "auprc": 0.9040053659981193,
+      "brier": 0.1304191915542002,
+      "ece_10_bins": 0.12332737152148368,
+      "threshold": 0.5,
+      "confusion_tn_fp_fn_tp": [
+        118,
+        65,
+        9,
+        257
+      ],
+      "sample_count": 449,
+      "positive_count": 266,
+      "negative_count": 183,
+      "fp": 65,
+      "fn": 9,
+      "prevalence": 0.5924276169265034,
+      "majority": 0.5924276169265034,
+      "mean_probability": 0.715754988447987,
+      "negative_class": {
+        "recall": 0.644808743169399,
+        "precision": 0.9291338582677166,
+        "f1": 0.7612903225806451
+      },
+      "score_range": [
+        0.0010314780520275235,
+        1.0
+      ],
+      "accuracy_ci95": [
+        0.799554565701559,
+        0.8664253897550112
+      ],
+      "uncertainty_unit": "row"
+    },
+    "prediction_sha256": "e397bffa86580b1b903c9f607eddd04c047694b72200c77188b4ce81ecb0c10b",
+    "legacy_screen": "PASS"
+  },
+  "26": {
+    "model_id": "research:phase22-ptbxl-ecg",
+    "task": "ecg",
+    "artifact": "D:/MedTwinAI-phase22/artifacts/phase22_ecg.pt",
+    "sha256": "fc6badf8e5720e83c84fe9f4c440e90f87b8e70ede4be4274e375a1a416bb9ef",
+    "expected": "fc6badf8e5720e83c84fe9f4c440e90f87b8e70ede4be4274e375a1a416bb9ef",
+    "features": [
+      [
+        "I",
+        "II",
+        "III",
+        "AVR",
+        "AVL",
+        "AVF",
+        "V1",
+        "V2",
+        "V3",
+        "V4",
+        "V5",
+        "V6"
+      ],
+      "100 Hz x 10 s, mV, no additional filtering"
+    ],
+    "loaded": true,
+    "reason": null,
+    "dataset": "PTB-XL 1.0.3",
+    "dataset_sha256": "93807d9db86faa9b4f41339f02913f57f951bf69570e966522b9276cd65ed610",
+    "split": "fold 10 vs 1-9 balanced subset",
+    "subjects": 48,
+    "checks": {
+      "subject_overlap": 0,
+      "waveform_overlap": 0
+    },
+    "metrics": {
+      "accuracy": 0.7083333333333334,
+      "balanced_accuracy": 0.7083333333333334,
+      "sensitivity": 0.5833333333333334,
+      "specificity": 0.8333333333333334,
+      "precision": 0.7777777777777778,
+      "f1": 0.6666666666666666,
+      "auroc": 0.78125,
+      "auprc": 0.7830593865087294,
+      "brier": 0.22670303229412184,
+      "ece_10_bins": 0.1638056046018998,
+      "threshold": 0.5,
+      "confusion_tn_fp_fn_tp": [
+        20,
+        4,
+        10,
+        14
+      ],
+      "sample_count": 48,
+      "positive_count": 24,
+      "negative_count": 24,
+      "fp": 4,
+      "fn": 10,
+      "prevalence": 0.5,
+      "majority": 0.5,
+      "mean_probability": 0.4944704280545314,
+      "negative_class": {
+        "recall": 0.8333333333333334,
+        "precision": 0.6666666666666666,
+        "f1": 0.7407407407407407
+      },
+      "score_range": [
+        0.4102794826030731,
+        0.8835243582725525
+      ],
+      "accuracy_ci95": [
+        0.5828125000000001,
+        0.8333333333333334
+      ],
+      "uncertainty_unit": "subject"
+    },
+    "prediction_sha256": "acba955ef2842893c1fb853b3aab75153ed346795ca31de9d460617c0ca6e9ba",
+    "legacy_screen": "PASS"
+  },
+  "27": {
+    "model_id": "research:sepsis_research_v1",
+    "task": "hourly_sepsis_label_classification",
+    "artifact": "D:/MedTwinAI-phase25/artifacts/sepsis/sepsis_research_v1.joblib",
+    "sha256": "f2864d6444255b7196709e445881b2f2a3893e39e4bdb65b0030c20bfacf151f",
+    "expected": "f2864d6444255b7196709e445881b2f2a3893e39e4bdb65b0030c20bfacf151f",
+    "features": [
+      "Age",
+      "HR_current",
+      "HR_last_within_6h",
+      "HR_mean_6h",
+      "HR_current_missing",
+      "HR_hours_since",
+      "O2Sat_current",
+      "O2Sat_last_within_6h",
+      "O2Sat_mean_6h",
+      "O2Sat_current_missing",
+      "O2Sat_hours_since",
+      "Temp_current",
+      "Temp_last_within_6h",
+      "Temp_mean_6h",
+      "Temp_current_missing",
+      "Temp_hours_since",
+      "SBP_current",
+      "SBP_last_within_6h",
+      "SBP_mean_6h",
+      "SBP_current_missing",
+      "SBP_hours_since",
+      "MAP_current",
+      "MAP_last_within_6h",
+      "MAP_mean_6h",
+      "MAP_current_missing",
+      "MAP_hours_since",
+      "Resp_current",
+      "Resp_last_within_6h",
+      "Resp_mean_6h",
+      "Resp_current_missing",
+      "Resp_hours_since",
+      "WBC_current",
+      "WBC_last_within_6h",
+      "WBC_mean_6h",
+      "WBC_current_missing",
+      "WBC_hours_since",
+      "Lactate_current",
+      "Lactate_last_within_6h",
+      "Lactate_mean_6h",
+      "Lactate_current_missing",
+      "Lactate_hours_since"
+    ],
+    "labels": [
+      0,
+      1
+    ],
+    "model": "Pipeline(steps=[('simpleimputer', SimpleImputer(keep_empty_features=True)),\n                ('standardscaler', StandardScaler()),\n                ('logisticregression',\n                 LogisticRegression(class_weight='balanced', max_iter=300,\n                                    random_state=2507))])",
+    "width": 41,
+    "preprocessing": [],
+    "fitted_order": null,
+    "loaded": true,
+    "reason": null,
+    "dataset": "PhysioNet 2019 hours <=48",
+    "dataset_sha256": "fa58af96230e1e01c32a565efe40ca99dc77dba53666b072742350da494399ec",
+    "split": "Phase25 sepsis-splits.json",
+    "subjects": 360,
+    "checks": {
+      "subject_overlap": 0,
+      "event_patients": 15,
+      "patients_with_detected_positive_hour": 13,
+      "false_alert_patients": 221,
+      "site_metrics": {
+        "A": {
+          "accuracy": 0.8003172085646313,
+          "balanced_accuracy": 0.5498445969515134,
+          "sensitivity": 0.2926829268292683,
+          "specificity": 0.8070062670737587,
+          "precision": 0.019591836734693877,
+          "f1": 0.036725325172149964,
+          "auroc": 0.5658415084873972,
+          "auprc": 0.03604795113756212,
+          "brier": 0.24074069967617967,
+          "ece_10_bins": 0.4474023155774694,
+          "threshold": 0.6099507782063838,
+          "confusion_tn_fp_fn_tp": [
+            5022,
+            1201,
+            58,
+            24
+          ],
+          "sample_count": 6305,
+          "positive_count": 82,
+          "negative_count": 6223,
+          "fp": 1201,
+          "fn": 58,
+          "prevalence": 0.013005551149881047,
+          "majority": 0.986994448850119,
+          "mean_probability": 0.4604078667273504,
+          "negative_class": {
+            "recall": 0.8070062670737587,
+            "precision": 0.9885826771653543,
+            "f1": 0.8886136423958241
+          },
+          "score_range": [
+            0.00729188473817061,
+            0.9866505641758383
+          ],
+          "accuracy_ci95": [
+            0.7644757065665918,
+            0.8316903598516583
+          ],
+          "uncertainty_unit": "subject"
+        },
+        "B": {
+          "accuracy": 0.8961965134706814,
+          "balanced_accuracy": 0.6828545899794825,
+          "sensitivity": 0.46551724137931033,
+          "specificity": 0.9001919385796545,
+          "precision": 0.041474654377880185,
+          "f1": 0.076163610719323,
+          "auroc": 0.7128739493017406,
+          "auprc": 0.08794946120370722,
+          "brier": 0.18669533917618736,
+          "ece_10_bins": 0.3935770827854013,
+          "threshold": 0.6099507782063838,
+          "confusion_tn_fp_fn_tp": [
+            5628,
+            624,
+            31,
+            27
+          ],
+          "sample_count": 6310,
+          "positive_count": 58,
+          "negative_count": 6252,
+          "fp": 624,
+          "fn": 31,
+          "prevalence": 0.00919175911251981,
+          "majority": 0.9908082408874802,
+          "mean_probability": 0.40276884189792117,
+          "negative_class": {
+            "recall": 0.9001919385796545,
+            "precision": 0.9945220003534193,
+            "f1": 0.9450088153807404
+          },
+          "score_range": [
+            0.018649567097030924,
+            0.9685537270341755
+          ],
+          "accuracy_ci95": [
+            0.8725637390379234,
+            0.9177843407004029
+          ],
+          "uncertainty_unit": "subject"
+        }
+      },
+      "sites": {
+        "A": 180,
+        "B": 180
+      }
+    },
+    "metrics": {
+      "accuracy": 0.8482758620689655,
+      "balanced_accuracy": 0.6089965645576868,
+      "sensitivity": 0.36428571428571427,
+      "specificity": 0.8537074148296593,
+      "precision": 0.027185501066098083,
+      "f1": 0.050595238095238096,
+      "auroc": 0.6379410249069568,
+      "auprc": 0.04584185949191925,
+      "brier": 0.21370730889100714,
+      "ece_10_bins": 0.42047903227045796,
+      "threshold": 0.6099507782063838,
+      "confusion_tn_fp_fn_tp": [
+        10650,
+        1825,
+        89,
+        51
+      ],
+      "sample_count": 12615,
+      "positive_count": 140,
+      "negative_count": 12475,
+      "fp": 1825,
+      "fn": 89,
+      "prevalence": 0.01109789932619897,
+      "majority": 0.988902100673801,
+      "mean_probability": 0.431576931596657,
+      "negative_class": {
+        "recall": 0.8537074148296593,
+        "precision": 0.9917124499487848,
+        "f1": 0.9175497544585164
+      },
+      "score_range": [
+        0.00729188473817061,
+        0.9866505641758383
+      ],
+      "accuracy_ci95": [
+        0.827490223503035,
+        0.8678306316562093
+      ],
+      "uncertainty_unit": "subject"
+    },
+    "prediction_sha256": "06b07b41b1f57068cd87c0887fd53faacd56b5b4fd6d56bf4b6c7c561505571e",
+    "legacy_screen": "PASS"
+  },
+  "28": {
+    "model_id": "research:stroke_status_research_v1",
+    "task": "prior_stroke_status_classification",
+    "artifact": "D:/MedTwinAI-phase25/artifacts/stroke_status/stroke_status_research_v1.joblib",
+    "sha256": "16c02cb8eabf376e45b0a5e941818dc2cb8ce57273c742ebe30b1125668234cd",
+    "expected": "16c02cb8eabf376e45b0a5e941818dc2cb8ce57273c742ebe30b1125668234cd",
+    "features": [
+      "RIDAGEYR",
+      "BMXBMI",
+      "RIAGENDR",
+      "BPQ020"
+    ],
+    "labels": [
+      0,
+      1
+    ],
+    "model": "Pipeline(steps=[('columntransformer',\n                 ColumnTransformer(transformers=[('numeric',\n                                                  Pipeline(steps=[('simpleimputer',\n                                                                   SimpleImputer(add_indicator=True)),\n                                                                  ('standardscaler',\n                                                                   StandardScaler())]),\n                                                  ['RIDAGEYR', 'BMXBMI']),\n                                                 ('categorical',\n                                                  Pipeline(steps=[('simpleimputer',\n                                                                   SimpleImputer(strategy='most_frequent')),\n                                                                  ('onehotencoder',\n                                                                   OneHotEncoder(handle_unknown='ignore',\n                                                                                 sparse_output=False))]),\n                                                  ['RIAGENDR', 'BPQ020'])])),\n                ('logisticregression',\n                 LogisticRegression(class_weight='balanced',\n                                    random_state=2507))])",
+    "width": 4,
+    "preprocessing": [],
+    "fitted_order": null,
+    "loaded": true,
+    "reason": null,
+    "dataset": "NHANES 2017-18",
+    "dataset_sha256": "0f18b4c8ac3ed4ef1f784ef31dd89a31aece8914762fc4d71503dccd4e1b3da7",
+    "split": "Phase25 stroke-status-splits.json",
+    "subjects": 785,
+    "checks": {
+      "subject_overlap": 0
+    },
+    "metrics": {
+      "accuracy": 0.8484076433121019,
+      "balanced_accuracy": 0.6122368421052631,
+      "sensitivity": 0.36,
+      "specificity": 0.8644736842105263,
+      "precision": 0.08035714285714286,
+      "f1": 0.13138686131386862,
+      "auroc": 0.8156578947368421,
+      "auprc": 0.10401419707054314,
+      "brier": 0.19209524475834372,
+      "ece_10_bins": 0.34663398165879283,
+      "threshold": 0.6898679783160517,
+      "confusion_tn_fp_fn_tp": [
+        657,
+        103,
+        16,
+        9
+      ],
+      "sample_count": 785,
+      "positive_count": 25,
+      "negative_count": 760,
+      "fp": 103,
+      "fn": 16,
+      "prevalence": 0.03184713375796178,
+      "majority": 0.9681528662420382,
+      "mean_probability": 0.37848111541675455,
+      "negative_class": {
+        "recall": 0.8644736842105263,
+        "precision": 0.9762258543833581,
+        "f1": 0.9169574319609212
+      },
+      "score_range": [
+        0.06816056058802701,
+        0.8163747647285171
+      ],
+      "accuracy_ci95": [
+        0.8229299363057325,
+        0.8726433121019108
+      ],
+      "uncertainty_unit": "subject"
+    },
+    "prediction_sha256": "88b31ca2eceabe4655a70f9763897724852bb6e5ecf74f22ca937445c5bdb2bf",
+    "legacy_screen": "PASS"
+  }
+}

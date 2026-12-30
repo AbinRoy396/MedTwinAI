@@ -13,6 +13,35 @@ def test_health_endpoint():
     assert response.json()["status"] == "ok"
 
 
+def test_saved_reference_explanation_uses_exact_record_and_image_digest(monkeypatch):
+    from app import main
+
+    assert client.post("/predictions/no-such-prediction/explanation",json={}).status_code==404
+    example=next(item["example"] for item in client.get("/conditions").json() if item["id"]=="heart-disease")
+    saved=client.post("/predict/heart-disease",json=example).json()
+    path=f"/predictions/{saved['prediction_id']}/explanation"
+    result=client.post(path,json={})
+    assert result.status_code==200 and result.headers["cache-control"]=="private, no-store"
+    assert result.json()["artifact_sha256"] == saved["artifact_sha256"]
+    direct=client.post("/explain",json={"model_type":"tabular","instance_data":saved["inputs_used"],"method":"reference"})
+    assert result.json()==direct.json()
+    assert client.post(path,json={"instance_data":{"age":1}}).status_code==422
+    assert client.post(path,content='{"image":null,"image":null}',headers={"Content-Type":"application/json"}).status_code==422
+    pixels=[128]*784
+    assert client.post(path,json={"image":{"pixels":pixels}}).status_code==422
+    record=main._hydrate_prediction(saved["prediction_id"])
+    for update,status in (({"model_version":"obsolete"},409),({"inputs_used":None},422),
+                          ({"artifact_sha256":"0"*64},409)):
+        with monkeypatch.context() as patch:
+            patch.setattr(main,"_hydrate_prediction",lambda _:record.model_copy(update=update))
+            assert client.post(path,json={}).status_code==status
+    saved=client.post("/predict/pneumonia",json={"pixels":pixels}).json()
+    path=f"/predictions/{saved['prediction_id']}/explanation"
+    assert client.post(path,json={}).status_code==422
+    assert client.post(path,json={"image":{"pixels":[127]+pixels[1:]}}).status_code==422
+    assert client.post(path,json={"image":{"pixels":pixels}}).json()["research_only"] is True
+
+
 def test_predict_heart_disease_endpoint_returns_explanation():
     # Use exact model features for heart disease (UCI Cleveland)
     payload = {
@@ -288,6 +317,27 @@ def test_explanation_rejects_non_model_features():
     # Should fail because extra fields not allowed in ExplainabilityInput
     # (or should handle gracefully)
     assert response.status_code in {200, 422}
+
+
+def test_explanation_rejects_partial_or_non_numeric_contract():
+    from app.main import heart_model
+    partial = {"age": 60, "cp": 0, "thal": 2, "restecg": 0}
+    assert client.post("/explain", json={"model_type": "tabular",
+                        "instance_data": partial}).status_code == 422
+    exact = {name: heart_model.reference[name] for name in heart_model.feature_names}
+    exact = {k: float(v) for k, v in exact.items()}
+    exact.update(trestbps=120, age=60, cp=0, thal=2, restecg=0, ca=0, oldpeak=1)
+    exact = {k: exact[k] for k in heart_model.feature_names}
+    response = client.post("/explain", json={"model_type": "tabular", "instance_data": exact})
+    assert response.status_code == 200
+    assert response.json()["metadata"]["research_only"] is True
+    assert client.post("/explain", json={"model_type": "tabular", "instance_data": exact,
+                        "method": "lime"}).status_code == 422
+    assert client.post("/explain", json={"model_type": "tabular", "instance_data": exact,
+                        "background_data": [[0.]]}).status_code == 422
+    exact["age"] = True
+    assert client.post("/explain", json={"model_type": "tabular",
+                        "instance_data": exact}).status_code == 422
 
 
 def test_model_calibration_metadata():

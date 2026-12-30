@@ -2,9 +2,10 @@
 
 These projections are not disease forecasts, causal simulations or treatment predictions.
 """
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 from math import isfinite
 from statistics import median
+from .twin_forecast import utc_timestamp
 
 # Exact recorded units only. No implicit conversions or clinical thresholds.
 INDICATORS = {
@@ -30,12 +31,12 @@ def indicator_series(measurements, indicator):
         if getattr(getattr(item, "vital_type", None), "value", None) != indicator:
             continue
         value = getattr(item, "value", None)
-        if not isinstance(value, (int, float)) or not isfinite(value) or not low <= value <= high:
+        if type(value) not in (int, float) or not low <= value <= high:
             continue
-        if getattr(item, "unit", "").strip() not in spec["units"]:
+        if not isinstance(getattr(item, "unit", None), str) or item.unit.strip() not in spec["units"]:
             continue
-        timestamp = getattr(item, "measured_at", None)
-        if timestamp is None or timestamp.tzinfo is None:
+        timestamp = utc_timestamp(getattr(item, "measured_at", None))
+        if timestamp is None:
             continue
         series.append((timestamp, float(value)))
     series.sort(key=lambda x: x[0])
@@ -45,6 +46,9 @@ def indicator_series(measurements, indicator):
 def forecast_indicator(measurements, indicator, *, horizon_days=90, step_days=30, slope_multiplier=1.0):
     if indicator not in INDICATORS:
         raise ValueError("Unsupported indicator")
+    if (type(horizon_days) is not int or type(step_days) is not int
+            or type(slope_multiplier) not in (int, float)):
+        raise ValueError("Invalid projection settings")
     if not 1 <= horizon_days <= 365 or not 1 <= step_days <= 90:
         raise ValueError("Invalid horizon or step")
     if not isfinite(slope_multiplier) or not 0.5 <= slope_multiplier <= 1.5:
@@ -59,6 +63,8 @@ def forecast_indicator(measurements, indicator, *, horizon_days=90, step_days=30
     if len(series) < 3 or (series[-1][0] - series[0][0]).total_seconds() < 60 * 86400:
         return {"status": "insufficient_data", "reason": "At least three readings over 60 days required", "points": []}
     anchor = series[-1][0]
+    if (datetime.max.replace(tzinfo=timezone.utc) - anchor).days < horizon_days:
+        return {"status": "insufficient_data", "reason": "Forecast date exceeds supported range", "points": []}
     days = [(t - anchor).total_seconds() / 86400 for t, _ in series]
     slopes = [(series[j][1] - series[i][1]) / (days[j] - days[i])
               for i in range(len(series)) for j in range(i + 1, len(series)) if days[j] > days[i]]
@@ -70,12 +76,13 @@ def forecast_indicator(measurements, indicator, *, horizon_days=90, step_days=30
         offsets.append(horizon_days)
     points = []
     for offset in offsets:
-        estimate = max(low, min(high, intercept + slope * offset))
+        raw = intercept + slope * offset
+        estimate = max(low, min(high, raw))
         band = max(spec["band_floor"], 2 * residual + abs(slope) * offset * 0.25)
         points.append({
             "date": (anchor + timedelta(days=offset)).date().isoformat(),
             "estimate": round(estimate, 2),
-            "illustrative_lower": round(max(low, estimate - band), 2),
+            "clipped": raw != estimate, "illustrative_lower": round(max(low, estimate - band), 2),
             "illustrative_upper": round(min(high, estimate + band), 2),
         })
     return {

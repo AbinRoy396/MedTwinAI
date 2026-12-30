@@ -1,0 +1,155 @@
+{
+  "files": {
+    "45.zip": {
+      "source": "https://archive.ics.uci.edu/static/public/45/heart+disease.zip",
+      "bytes": 128894,
+      "sha256": "b17cd273da9ce1caa4710fce80227ea454d4dbf9fcbc8e6a9121672751563adc"
+    },
+    "225.zip": {
+      "source": "https://archive.ics.uci.edu/static/public/225/ilpd+indian+liver+patient+dataset.zip",
+      "bytes": 23931,
+      "sha256": "60e18fbfe7f84daf58c178ea280ba5fe8db7e2507aabce01b57425b3b822cf0b"
+    },
+    "336.zip": {
+      "source": "https://archive.ics.uci.edu/static/public/336/chronic+kidney+disease.zip",
+      "bytes": 19410,
+      "sha256": "3f0d0e5bab0f453165acfa2c77eae695393089c5b338cb4cd98339c96a26a585"
+    },
+    "529.zip": {
+      "source": "https://archive.ics.uci.edu/static/public/529/early+stage+diabetes+risk+prediction+dataset.zip",
+      "bytes": 34828,
+      "sha256": "67594c0f11257688b57493798e70737b7156ba37a2e6ac75507ae3a35221a388"
+    },
+    "openml.json": {
+      "source": "https://www.openml.org/api/v1/json/data/37",
+      "bytes": 4761,
+      "sha256": "9c5737c190ab2ed1cfcc84bf1c0a281ece11acd3dce065706217d1b0f5e3d2e7"
+    },
+    "pima.arff": {
+      "source": "https://openml.org/data/v1/download/37/diabetes.arff",
+      "bytes": 37419,
+      "sha256": "4eddd5b2b64679e8888348e306520a393d6a28e1ddc9643cfb76fc5d912d6d40"
+    }
+  },
+  "panels": {
+    "225": {
+      "sha256": "84feac16488de5cf89bd22bd802c77f25841fe93e9ddd32355683e94d46c3425",
+      "comparison": {
+        "rows": 583,
+        "width": 11,
+        "malformed": 0,
+        "missing_cells": 4,
+        "duplicates": 13,
+        "matching_prior_rows": 583,
+        "prior_rows": 583,
+        "patient_independence": false
+      }
+    },
+    "336": {
+      "sha256": "0f3360c0e9239d3d211bfbbdedbe818e4569e6d7399e7398c9b464f6e8feeebe",
+      "comparison": {
+        "rows": 400,
+        "width": 25,
+        "malformed": 3,
+        "missing_cells": 1002,
+        "duplicates": 0,
+        "matching_prior_rows": 397,
+        "prior_rows": 400,
+        "patient_independence": false
+      }
+    },
+    "529": {
+      "sha256": "7889d9d0beb7dd1ccc58da99f72763f16afb259b5dbbaa086f8195366ff66137",
+      "comparison": {
+        "rows": 520,
+        "width": 17,
+        "malformed": 0,
+        "missing_cells": 0,
+        "duplicates": 269,
+        "matching_prior_rows": 520,
+        "prior_rows": 520,
+        "patient_independence": false
+      }
+    },
+    "cleveland": {
+      "sha256": "a74b7efa387bc9d108d7d0115d831fe9b414b29ae7124f331b622b4efa0427c8",
+      "exact_match": true,
+      "comparison": {
+        "rows": 303,
+        "width": 14,
+        "malformed": 0,
+        "missing_cells": 6,
+        "duplicates": 0,
+        "matching_prior_rows": 303,
+        "prior_rows": 303,
+        "patient_independence": false
+      }
+    },
+    "hungarian": {
+      "sha256": "d1ad108f785768cd3d7e82dc522e6f5a61eea93cccfb3a46ee8076f73fc3d796",
+      "exact_match": true,
+      "comparison": {
+        "rows": 294,
+        "width": 14,
+        "malformed": 0,
+        "missing_cells": 782,
+        "duplicates": 1,
+        "matching_prior_rows": 294,
+        "prior_rows": 294,
+        "patient_independence": false
+      }
+    },
+    "switzerland": {
+      "sha256": "834a405ccf5b66ab4056bb77794adc8df0b7125186454c0a1d002d33c6c3b314",
+      "exact_match": true,
+      "comparison": {
+        "rows": 123,
+        "width": 14,
+        "malformed": 0,
+        "missing_cells": 273,
+        "duplicates": 0,
+        "matching_prior_rows": 123,
+        "prior_rows": 123,
+        "patient_independence": false
+      }
+    },
+    "va": {
+      "sha256": "e7c93d8d0d2acdadfa4c5e8de768e2191e7f618b952e29623f1f0d5949ff6b8f",
+      "exact_match": true,
+      "comparison": {
+        "rows": 200,
+        "width": 14,
+        "malformed": 0,
+        "missing_cells": 698,
+        "duplicates": 1,
+        "matching_prior_rows": 200,
+        "prior_rows": 200,
+        "patient_independence": false
+      }
+    },
+    "heart_warning": true,
+    "hungarian_raw": {
+      "records": 294,
+      "distinct_first_fields": 293,
+      "verified_linkage": false
+    },
+    "switzerland_raw": {
+      "records": 123,
+      "distinct_first_fields": 123,
+      "verified_linkage": false
+    },
+    "long-beach-va_raw": {
+      "records": 200,
+      "distinct_first_fields": 200,
+      "verified_linkage": false
+    },
+    "37": {
+      "version": "1",
+      "license": "Public",
+      "row_key": null,
+      "exact_match": true
+    }
+  },
+  "confirmation_eligible": false,
+  "acquired": "2026-12-19/20 IST"
+}

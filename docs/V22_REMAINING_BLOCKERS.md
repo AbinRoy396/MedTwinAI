@@ -1,0 +1,2 @@
+# Acquisition order
+First obtain training and external subject keys for kidney 2/22, diabetes 5, Cleveland and Hungary 8, radiographs 16 and ILPD 24. Recover the original ECG training manifest. Fusion requires linked encounters. Drug tasks require independent exposure and response adjudication. Pneumonia release needs matched clinical inputs. Sepsis and stroke require timestamps. [Per-model next actions](V21_MODEL_RESULTS.md) and [failure criteria](../ai/evaluation/v22/failures.json) remain applicable.

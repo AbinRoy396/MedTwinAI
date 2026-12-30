@@ -1,0 +1,5 @@
+# From 57620fa to V2.5
+
+Parsed 79 historical JSON files across v169, v17, v170 and v2 through v24. Matched each original SHA-256 against both the original register and V2.1 compatibility evidence. V2.4 local log confirms 768 passes with 119 skips before additional checks. Execution history includes synthetic probes and was not repeated for every estimator. Original technical 25/0/3, numerical 6/14/8 and independent 0/14/14 in pass/fail/blocked order. No promotions in either version. A retained independent-tier FAIL records adverse evidence even when external independence cannot be established. Never interpret this as 14 newly completed external studies.
+
+The [matrix](../ai/evaluation/v25/matrix.json) preserves historical transforms and operating points. See [feature and population evidence](../ai/evaluation/v21/compatibility.json) for original schemas and [exposure history](V24_INDEPENDENT_VALIDATION.md). The V2.4 image control and calibrated tabular baseline point estimates reproduced. No new original validation results.

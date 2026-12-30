@@ -3,10 +3,12 @@ from typing import Dict, List, Optional
 from pathlib import Path
 
 from ai.model_artifacts import load_verified_joblib
+from ai.research_binary_contract import checked_threshold, binary_score
 import numpy as np
 import pandas as pd
 
 from ai.model_registry import get_model_metadata
+from ai.served_contracts import contract, validate_adapter
 
 
 @dataclass
@@ -17,6 +19,7 @@ class DiseasePredictionResult:
     top_contributors: List[Dict[str, float]]
     recommendation: str
     decision_threshold: float | None = None
+    artifact_sha256: str | None = None
 
 
 class BaseDiseaseModel:
@@ -36,26 +39,41 @@ class BaseDiseaseModel:
         self.imputer = None
         self.scaler = None
         self._load_model()
+        validate_adapter(self.condition_id, self)
+
+    @property
+    def condition_id(self):
+        return {"ckd": "chronic-kidney-disease", "stroke": "stroke-risk"}.get(
+            self.model_name, self.model_name.replace("_", "-"))
+
+    def _artifact(self):
+        row = contract(self.condition_id)
+        path = Path(__file__).resolve().parents[1] / "models" / get_model_metadata(self.condition_id)["artifact"]
+        return load_verified_joblib(path, deployment_digest=row["sha256"])
     
     def _load_model(self):
-        model_path = Path(__file__).resolve().parents[1] / 'models' / f'{self.model_name}_model.joblib'
-        if model_path.exists():
-            data = load_verified_joblib(model_path)
-            self.model = data['model']
-            self.imputer = data.get('imputer')
-            self.scaler = data.get('scaler')
-            if 'feature_names' in data:
-                self.feature_names = data['feature_names']
-        else:
-            raise FileNotFoundError(f"Model not found: {model_path}")
+        data = self._artifact()
+        self.model = data['model']
+        self.imputer = data.get('imputer')
+        self.scaler = data.get('scaler')
+        if data.get('feature_names') != self.feature_names:
+            raise ValueError("Model feature order mismatch.")
+        if any(getattr(transform, 'n_features_in_', None) != len(self.feature_names)
+               for transform in (self.imputer, self.scaler) if transform is not None):
+            raise ValueError("Model preprocessing width mismatch.")
     
     def _features(self, payload: Dict[str, float]):
-        # Validate all required features are present - NO DEFAULTS
-        missing = [name for name in self.feature_names if name not in payload or payload[name] is None]
-        if missing:
-            raise ValueError(f"Missing required features for {self.model_name}: {missing}")
-        
-        features = np.array([[payload[name] for name in self.feature_names]], dtype=float)
+        return self._feature_rows([payload])
+
+    def _feature_rows(self, payloads):
+        if type(payloads) is not list or not 1 <= len(payloads) <= 64:
+            raise ValueError("Unsupported batch size.")
+        for payload in payloads:
+            if not isinstance(payload, dict) or any(
+                type(payload.get(name)) not in (int, float) for name in self.feature_names
+            ):
+                raise ValueError("Missing or invalid model features.")
+        features = np.array([[payload[name] for name in self.feature_names] for payload in payloads], dtype=float)
         if not np.isfinite(features).all():
             raise ValueError("Model inputs must be finite.")
         
@@ -63,14 +81,41 @@ class BaseDiseaseModel:
             features = self.imputer.transform(features)
         if self.scaler:
             features = self.scaler.transform(features)
-
+        if features.shape != (len(payloads), len(self.feature_names)) or not np.isfinite(features).all():
+            raise ValueError("Invalid preprocessed feature matrix.")
         return features
 
     def predict(self, payload: Dict[str, float]) -> DiseasePredictionResult:
-        features = self._features(payload)
-        label = int(self.model.predict(features)[0])
-        probs = self.model.predict_proba(features)[0]
-        confidence = int(round(max(probs) * 100))
+        return self.predict_batch([payload])[0]
+
+    def _probabilities(self, features):
+        checked_threshold(self.model.classes_, .5)
+        scores = np.asarray(self.model.predict_proba(features))
+        if scores.shape != (len(features), 2):
+            raise ValueError("Invalid batch output.")
+        return [binary_score(scores[i:i+1]) for i in range(len(features))]
+
+    def predict_batch(self, payloads):
+        features = self._feature_rows(payloads)
+        probabilities = self._probabilities(features)
+        labels = np.asarray(self.model.predict(features))
+        if labels.shape != (len(payloads),):
+            raise ValueError("Invalid batch labels.")
+        return [self._result(label, p) for label, p in zip(labels, probabilities, strict=True)]
+
+    def explain_reference(self, payload, reference):
+        """Describe the synthetic estimator's positive-class score under substitutions."""
+        rows = [payload, reference] + [{**payload, name: reference[name]} for name in self.feature_names]
+        p = self._probabilities(self._feature_rows(rows))
+        return dict(method="single-feature reference substitution", units="positive-class score difference",
+                    score=p[0], reference_score=p[1], reference=reference,
+                    feature_importance={name: p[0]-value for name, value in
+                                        zip(self.feature_names, p[2:], strict=True)})
+
+    def _result(self, label, probability):
+        if label not in (0, 1) or label != int(probability > .5) and probability != .5:
+            raise ValueError("Inconsistent model decision.")
+        confidence = int(round(max(probability, 1-probability) * 100))
         
         if label == 1:
             prediction = self.positive_label
@@ -91,16 +136,20 @@ class BaseDiseaseModel:
 class PublicTabularModel(BaseDiseaseModel):
     def _load_model(self):
         condition = "chronic-kidney-disease" if self.model_name == "ckd" else self.model_name.replace("_", "-")
-        artifact_name = get_model_metadata(condition)["artifact"]
-        artifact = load_verified_joblib(Path(__file__).resolve().parents[1] / "models" / artifact_name)
+        artifact = self._artifact()
         self.model = artifact["model"]
         self.feature_names = artifact["feature_names"]
         self.reference = artifact["reference"]
-        self.threshold = float(artifact.get("threshold", 0.5))
+        self.threshold = checked_threshold(self.model.classes_, artifact["threshold"])
         if list(self.model.feature_names_in_) != self.feature_names:
             raise ValueError(f"{condition} benchmark metadata does not match the fitted input columns.")
+        if set(self.reference) != set(self.feature_names) or not all(np.isfinite(v) for v in self.reference.values()):
+            raise ValueError("Invalid frozen model reference.")
 
     def _frame(self, rows: List[Dict[str, float]]) -> pd.DataFrame:
+        if any(not isinstance(row, dict) or any(type(row.get(name)) not in (int, float) or
+                not np.isfinite(row[name]) for name in self.feature_names) for row in rows):
+            raise ValueError("Missing or invalid benchmark inputs.")
         frame = pd.DataFrame(rows, columns=self.feature_names)
         if self.model_name == "diabetes":
             zero_as_missing = ["glucose", "blood_pressure", "skin_thickness", "insulin", "bmi"]
@@ -112,25 +161,62 @@ class PublicTabularModel(BaseDiseaseModel):
         # one feature to its reference isolates that feature's log-odds effect.
         rows = [payload] + [{**payload, name: self.reference[name]} for name in self.feature_names]
         scores = self.model.decision_function(self._frame(rows))
+        if np.shape(scores) != (len(rows),) or not np.isfinite(scores).all():
+            raise ValueError("Invalid model explanation.")
         values = [{"feature": name, "value": float(scores[0] - score)}
                   for name, score in zip(self.feature_names, scores[1:])]
         return sorted(values, key=lambda item: abs(item["value"]), reverse=True)
 
+    def explain_reference(self, payload, reference=None):
+        if reference is not None:
+            raise ValueError("Only the frozen model reference is supported.")
+        checked_threshold(self.model.classes_, self.threshold)
+        score = binary_score(self.model.predict_proba(self._frame([payload])))
+        return dict(score=score, threshold=self.threshold, reference=dict(self.reference),
+                    feature_importance={item["feature"]: item["value"] for item in self.contributions(payload)})
+
     def predict(self, payload: Dict[str, float]) -> DiseasePredictionResult:
-        if any(payload.get(name) is None for name in self.feature_names):
-            raise ValueError("Required benchmark inputs are missing.")
-        if not np.isfinite([float(payload[name]) for name in self.feature_names]).all():
-            raise ValueError("Model inputs must be finite.")
-        probability = float(self.model.predict_proba(self._frame([payload]))[0, 1])
-        positive = probability >= self.threshold
-        return DiseasePredictionResult(
-            prediction=self.positive_label if positive else self.negative_label,
-            confidence=round(100 * (probability if positive else 1 - probability)),
-            explanation="Contributors show changes in model log-odds relative to training reference values.",
-            top_contributors=self.contributions(payload)[:4],
-            recommendation="Review the benchmark result in the demo workflow.",
-            decision_threshold=self.threshold,
-        )
+        return self.predict_batch([payload])[0]
+
+    def predict_batch(self, payloads: List[Dict[str, float]]) -> List[DiseasePredictionResult]:
+        """Bounded, in-memory research batch with one frame and model call per operation."""
+        if type(payloads) is not list or not 1 <= len(payloads) <= 64:
+            raise ValueError("Unsupported batch size.")
+        for payload in payloads:
+            if not isinstance(payload, dict) or any(
+                type(payload.get(name)) not in (int, float) or not np.isfinite(payload[name])
+                for name in self.feature_names
+            ):
+                raise ValueError("Missing or invalid benchmark inputs.")
+        checked_threshold(self.model.classes_, self.threshold)
+        perturbations = [row for payload in payloads
+                         for row in ([payload] + [{**payload, name: self.reference[name]}
+                                                 for name in self.feature_names])]
+        width = len(self.feature_names)+1
+        # Transform both original and perturbed rows together. The fitted
+        # pipeline is pinned and its preprocessing acts independently per row.
+        transformed = self.model[:-1].transform(self._frame(perturbations))
+        estimator = self.model[-1]
+        scores = np.asarray(estimator.predict_proba(transformed[::width]))
+        if scores.shape != (len(payloads), 2):
+            raise ValueError("Invalid batch output.")
+        probabilities = [binary_score(scores[i:i+1]) for i in range(len(payloads))]
+        logits = np.asarray(estimator.decision_function(transformed))
+        if logits.shape != (len(payloads)*width,) or not np.isfinite(logits).all():
+            raise ValueError("Invalid batch explanations.")
+        results = []
+        for p, values in zip(probabilities, logits.reshape(len(payloads), width), strict=True):
+            positive = p >= self.threshold
+            contributions = [{"feature": name, "value": float(values[0]-value)}
+                             for name, value in zip(self.feature_names, values[1:], strict=True)]
+            results.append(DiseasePredictionResult(
+                prediction=self.positive_label if positive else self.negative_label,
+                confidence=round(100 * (p if positive else 1-p)),
+                explanation="Contributors show changes in model log-odds relative to training reference values.",
+                top_contributors=sorted(contributions, key=lambda x: abs(x["value"]), reverse=True)[:4],
+                recommendation="Review the benchmark result in the demo workflow.",
+                decision_threshold=self.threshold))
+        return results
 
 
 class HeartDiseaseModel(PublicTabularModel):
@@ -158,17 +244,35 @@ class PneumoniaModel(BaseDiseaseModel):
         super().__init__("pneumonia", ["pixels"])
 
     def _load_model(self):
-        name = get_model_metadata("pneumonia")["artifact"]
-        artifact = load_verified_joblib(Path(__file__).resolve().parents[1] / "models" / name)
+        artifact = self._artifact()
         self.model = artifact["model"]
-        self.threshold = float(artifact.get("threshold", 0.5))
+        self.threshold = checked_threshold(self.model.classes_, artifact["threshold"])
+        if self.model.n_features_in_ != 784:
+            raise ValueError("Model feature width mismatch.")
 
     @staticmethod
     def _pixels(payload):
-        return np.asarray(payload["pixels"], dtype=float).reshape(1, 784) / 255
+        if not isinstance(payload, dict) or not isinstance(payload.get("pixels"), (list, tuple)) or any(
+                type(value) not in (int, float) for value in payload["pixels"]):
+            raise ValueError("Invalid image input.")
+        values = np.asarray(payload["pixels"])
+        if values.shape != (784,) or values.dtype.kind not in "iuf" or not np.all((values >= 0) & (values <= 255)):
+            raise ValueError("Invalid image input.")
+        return values.astype(float).reshape(1, 784) / 255
 
     def predict(self, payload):
-        probability = float(self.model.predict_proba(self._pixels(payload))[0, 1])
+        return self.predict_batch([payload])[0]
+
+    def predict_batch(self, payloads):
+        if type(payloads) is not list or not 1 <= len(payloads) <= 64:
+            raise ValueError("Unsupported batch size.")
+        checked_threshold(self.model.classes_, self.threshold)
+        scores = np.asarray(self.model.predict_proba(np.vstack([self._pixels(row) for row in payloads])))
+        if scores.shape != (len(payloads), 2):
+            raise ValueError("Invalid batch output.")
+        return [self._image_result(binary_score(scores[i:i+1])) for i in range(len(payloads))]
+
+    def _image_result(self, probability):
         positive = probability >= self.threshold
         return DiseasePredictionResult(
             prediction="Pneumonia pattern" if positive else "Normal pattern",
@@ -178,6 +282,10 @@ class PneumoniaModel(BaseDiseaseModel):
             recommendation="Review the benchmark result in the demo workflow.",
             decision_threshold=self.threshold,
         )
+
+    def explain_pixels(self, pixels):
+        from ai.pixel_attribution import explain_image
+        return explain_image(self, pixels)
 
 
 class StrokeRiskModel(BaseDiseaseModel):

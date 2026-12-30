@@ -1,0 +1,180 @@
+{
+  "2": {
+    "patient_ids": false,
+    "previously_examined": true,
+    "partitions": {
+      "train": {
+        "n": 300,
+        "duplicates": 0,
+        "ordered_profile_digest": "f6598f988c5825c4381aed2805ce0ebdd23f48ccf4a17ff9cff23f1ab187bdac"
+      },
+      "test": {
+        "n": 100,
+        "duplicates": 0,
+        "ordered_profile_digest": "a9989b0dd8b476db53d82ed19fa05d46b76a0d631ee8a4436f077a872ae65d68"
+      }
+    },
+    "intersections": {
+      "train_test": 0
+    },
+    "source_duplicates": 0,
+    "dataset": "https://archive.ics.uci.edu/static/public/336/data.csv",
+    "sha256": "0eeea8d17f5ad8792d854999d6ddf1602ec4e116616f6ccdfdaef0ba8109e694"
+  },
+  "5": {
+    "patient_ids": false,
+    "previously_examined": true,
+    "partitions": {
+      "train": {
+        "n": 576,
+        "duplicates": 0,
+        "ordered_profile_digest": "3dd27ff7c037124869eece4cf41c82b4bb373317254b27af90ebb1b0c86c26ad"
+      },
+      "test": {
+        "n": 192,
+        "duplicates": 0,
+        "ordered_profile_digest": "0244632ae793d640fcedb97541ecb24f5e87cfe8b9f83a9757ea4c70ae61eee4"
+      }
+    },
+    "intersections": {
+      "train_test": 0
+    },
+    "source_duplicates": 0,
+    "dataset": "https://openml.org/data/v1/download/37/diabetes.arff",
+    "sha256": "4eddd5b2b64679e8888348e306520a393d6a28e1ddc9643cfb76fc5d912d6d40"
+  },
+  "22": {
+    "patient_ids": false,
+    "previously_examined": true,
+    "partitions": {
+      "train": {
+        "n": 200,
+        "duplicates": 0,
+        "ordered_profile_digest": "fd881a5e1a90b5b181a2018fe3913ee2b425cdc619ca42463b814c52ab30d52c"
+      },
+      "val": {
+        "n": 100,
+        "duplicates": 0,
+        "ordered_profile_digest": "08358c1130c22be513471fa35d3703099f30ce538fa5713bc1f2cb0dd552b168"
+      },
+      "test": {
+        "n": 100,
+        "duplicates": 0,
+        "ordered_profile_digest": "06fd77e71d7134017577934611c7c84369120290e4769c5732da54132d09ff41"
+      }
+    },
+    "intersections": {
+      "train_val": 0,
+      "train_test": 0,
+      "val_test": 0
+    },
+    "dataset": "UCI Chronic Kidney Disease",
+    "sha256": "0eeea8d17f5ad8792d854999d6ddf1602ec4e116616f6ccdfdaef0ba8109e694"
+  },
+  "23": {
+    "patient_ids": false,
+    "previously_examined": true,
+    "partitions": {
+      "train": {
+        "n": 298,
+        "duplicates": 145,
+        "ordered_profile_digest": "3cb297dc83140e8e7473f6c43840b7de07716dc031833303a92632f854fd11e3"
+      },
+      "val": {
+        "n": 117,
+        "duplicates": 68,
+        "ordered_profile_digest": "509ddbe960891d64c41a1cbf474cb66e2731e170a2237827f62d53f1b6de3154"
+      },
+      "test": {
+        "n": 105,
+        "duplicates": 56,
+        "ordered_profile_digest": "156ec2985afbf8226e925ad43d658cd30a395d5e8a903b41890070c0c927d6ad"
+      }
+    },
+    "intersections": {
+      "train_val": 0,
+      "train_test": 0,
+      "val_test": 0
+    },
+    "dataset": "UCI Early Stage Diabetes Risk Prediction",
+    "sha256": "f6bf14c5d2e939feccd78750da2542f131b78d80355ccf35f29554b1f03fcb97"
+  },
+  "24": {
+    "patient_ids": false,
+    "previously_examined": true,
+    "partitions": {
+      "train": {
+        "n": 284,
+        "duplicates": 0,
+        "ordered_profile_digest": "56bc69d1214d65edb51a1b63210920e33b3660f66d4244d25b9d69a2bf1b1ba8"
+      },
+      "val": {
+        "n": 143,
+        "duplicates": 0,
+        "ordered_profile_digest": "9ccb5227a8c13aa932a12be20220dfdc530c379d2dde3d5790bb67a0a5491f56"
+      },
+      "test": {
+        "n": 143,
+        "duplicates": 0,
+        "ordered_profile_digest": "cebabcf4c7f1712efa785576457304347f0b1148c08c8a94f7fe2d8c40e74ec3"
+      }
+    },
+    "intersections": {
+      "train_val": 0,
+      "train_test": 0,
+      "val_test": 0
+    },
+    "dataset": "UCI Indian Liver Patient Dataset",
+    "sha256": "dbb065e6bf2b226b6d9c04f066ddc0b45173861dfb3a4df83f3710d3927ef5de"
+  },
+  "8": {
+    "patient_ids": false,
+    "previously_examined": true,
+    "partitions": {
+      "train": {
+        "n": 303,
+        "duplicates": 0,
+        "ordered_profile_digest": "8bcfbe8c9d8ce8db7ba35b5804f7d3c341643c70fb0be1b9c8fd75509978f2f3"
+      },
+      "test": {
+        "n": 293,
+        "duplicates": 1,
+        "ordered_profile_digest": "db3cdc75c83904f10bc2f76b71cf3816783bbde9d04c923132e2cb2c22568024"
+      }
+    },
+    "intersections": {
+      "train_test": 0
+    },
+    "excluded": 1,
+    "dataset": "https://archive.ics.uci.edu/ml/machine-learning-databases/heart-disease/processed.hungarian.data",
+    "sha256": "d1ad108f785768cd3d7e82dc522e6f5a61eea93cccfb3a46ee8076f73fc3d796"
+  },
+  "16": {
+    "patient_ids": false,
+    "previously_examined": true,
+    "partitions": {
+      "train": {
+        "n": 4708,
+        "duplicates": 18,
+        "ordered_profile_digest": "26d586580313f094b17f98fe94d60c7f783bace91ac17f24c58d8a15317a4f1f"
+      },
+      "val": {
+        "n": 524,
+        "duplicates": 0,
+        "ordered_profile_digest": "ee29c68625a3049584e4aa2dc4a99502510eb913909627bb8a2a97366e6323fb"
+      },
+      "test": {
+        "n": 624,
+        "duplicates": 3,
+        "ordered_profile_digest": "d9ee874b109b16443ee8cd3418b2f4e2c287a9f29803269b92c3bcf7934e4bcc"
+      }
+    },
+    "intersections": {
+      "train_val": 8,
+      "train_test": 0,
+      "val_test": 0
+    },
+    "dataset": "PneumoniaMNIST 28",
+    "sha256": "e1792d3f03751cb101e99f19a63b3c1941436c988665f47853417b05be250cd8"
+  }
+}

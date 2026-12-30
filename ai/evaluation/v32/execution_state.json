@@ -1,0 +1,672 @@
+[
+  {
+    "experiment": "V32-1",
+    "models": "all",
+    "hypothesis": "COMPLETE MODEL VIABILITY ASSESSMENT",
+    "baseline": "f1b3cae",
+    "failure": "See V31 failure recovery matrix",
+    "dataset": "Synthetic or aggregate evidence only",
+    "configuration": "docs/V32_MODEL_VIABILITY.md",
+    "validation": "See linked evidence",
+    "seeds": [],
+    "metrics": "28 original hashes matched",
+    "decision": "AUDITED",
+    "evidence": [
+      "docs/V32_MODEL_VIABILITY.md"
+    ],
+    "blockers": [],
+    "commits": [
+      "c6af277"
+    ]
+  },
+  {
+    "experiment": "V32-2",
+    "models": "1,4,9,10,21",
+    "hypothesis": "ADVANCED DATA QUALITY ENGINEERING",
+    "baseline": "f1b3cae",
+    "failure": "Class imbalance and transfer risk",
+    "dataset": "V3.1 development partitions",
+    "configuration": "python -m scripts.v32_tabular. Three fixed learners, inner logistic calibration and specificity constraint",
+    "validation": "5 outer and 3 inner grouped folds",
+    "seeds": [
+      230,
+      231,
+      320
+    ],
+    "metrics": "Five datasets. Separate probability and threshold decisions.",
+    "decision": "DEVELOPMENT ONLY",
+    "evidence": [
+      "scripts/v32_tabular.py",
+      "ai/evaluation/v32/"
+    ],
+    "blockers": [
+      "Independent outcomes unavailable"
+    ],
+    "commits": [
+      "afffd93",
+      "d01d3c1"
+    ]
+  },
+  {
+    "experiment": "V32-3",
+    "models": "1,4,9,10,21",
+    "hypothesis": "FEATURE ENGINEERING AND SELECTION",
+    "baseline": "f1b3cae",
+    "failure": "Class imbalance and transfer risk",
+    "dataset": "V3.1 development partitions",
+    "configuration": "python -m scripts.v32_tabular. Three fixed learners, inner logistic calibration and specificity constraint",
+    "validation": "5 outer and 3 inner grouped folds",
+    "seeds": [
+      230,
+      231,
+      320
+    ],
+    "metrics": "Five datasets. Separate probability and threshold decisions.",
+    "decision": "DEVELOPMENT ONLY",
+    "evidence": [
+      "scripts/v32_tabular.py",
+      "ai/evaluation/v32/"
+    ],
+    "blockers": [
+      "Independent outcomes unavailable"
+    ],
+    "commits": [
+      "afffd93",
+      "d01d3c1"
+    ]
+  },
+  {
+    "experiment": "V32-4",
+    "models": "1,4,9,10,21",
+    "hypothesis": "ADVANCED MACHINE LEARNING BENCHMARK",
+    "baseline": "f1b3cae",
+    "failure": "Class imbalance and transfer risk",
+    "dataset": "V3.1 development partitions",
+    "configuration": "python -m scripts.v32_tabular. Three fixed learners, inner logistic calibration and specificity constraint",
+    "validation": "5 outer and 3 inner grouped folds",
+    "seeds": [
+      230,
+      231,
+      320
+    ],
+    "metrics": "Five datasets. Separate probability and threshold decisions.",
+    "decision": "DEVELOPMENT ONLY",
+    "evidence": [
+      "scripts/v32_tabular.py",
+      "ai/evaluation/v32/"
+    ],
+    "blockers": [
+      "Independent outcomes unavailable"
+    ],
+    "commits": [
+      "afffd93",
+      "d01d3c1"
+    ]
+  },
+  {
+    "experiment": "V32-5",
+    "models": "1,4,9,10,21",
+    "hypothesis": "HYPERPARAMETER OPTIMIZATION",
+    "baseline": "f1b3cae",
+    "failure": "Class imbalance and transfer risk",
+    "dataset": "V3.1 development partitions",
+    "configuration": "python -m scripts.v32_tabular. Three fixed learners, inner logistic calibration and specificity constraint",
+    "validation": "5 outer and 3 inner grouped folds",
+    "seeds": [
+      230,
+      231,
+      320
+    ],
+    "metrics": "Five datasets. Separate probability and threshold decisions.",
+    "decision": "DEVELOPMENT ONLY",
+    "evidence": [
+      "scripts/v32_tabular.py",
+      "ai/evaluation/v32/"
+    ],
+    "blockers": [
+      "Independent outcomes unavailable"
+    ],
+    "commits": [
+      "afffd93",
+      "d01d3c1"
+    ]
+  },
+  {
+    "experiment": "V32-6",
+    "models": "1,4,9,10,21",
+    "hypothesis": "CLASS IMBALANCE AND THRESHOLD ENGINEERING",
+    "baseline": "f1b3cae",
+    "failure": "Class imbalance and transfer risk",
+    "dataset": "V3.1 development partitions",
+    "configuration": "python -m scripts.v32_tabular. Three fixed learners, inner logistic calibration and specificity constraint",
+    "validation": "5 outer and 3 inner grouped folds",
+    "seeds": [
+      230,
+      231,
+      320
+    ],
+    "metrics": "Five datasets. Separate probability and threshold decisions.",
+    "decision": "DEVELOPMENT ONLY",
+    "evidence": [
+      "scripts/v32_tabular.py",
+      "ai/evaluation/v32/"
+    ],
+    "blockers": [
+      "Independent outcomes unavailable"
+    ],
+    "commits": [
+      "afffd93",
+      "d01d3c1"
+    ]
+  },
+  {
+    "experiment": "V32-7",
+    "models": "21,28",
+    "hypothesis": "STROKE MODEL RECONSTRUCTION",
+    "baseline": "f1b3cae",
+    "failure": "Class imbalance and transfer risk",
+    "dataset": "stroke",
+    "configuration": "python -m scripts.v32_tabular. Three fixed learners, inner logistic calibration and specificity constraint",
+    "validation": "5 outer and 3 inner grouped folds",
+    "seeds": [
+      230,
+      231,
+      320
+    ],
+    "metrics": "stroke nested rule 47 misses and 788 false positives.",
+    "decision": "DEVELOPMENT ONLY",
+    "evidence": [
+      "scripts/v32_tabular.py",
+      "ai/evaluation/v32/stroke.json"
+    ],
+    "blockers": [
+      "Independent outcomes unavailable"
+    ],
+    "commits": [
+      "afffd93",
+      "d01d3c1"
+    ]
+  },
+  {
+    "experiment": "V32-8",
+    "models": "10,11,24",
+    "hypothesis": "LIVER DISEASE MODEL RECONSTRUCTION",
+    "baseline": "f1b3cae",
+    "failure": "Class imbalance and transfer risk",
+    "dataset": "liver",
+    "configuration": "python -m scripts.v32_tabular. Three fixed learners, inner logistic calibration and specificity constraint",
+    "validation": "5 outer and 3 inner grouped folds",
+    "seeds": [
+      230,
+      231,
+      320
+    ],
+    "metrics": "liver nested rule 97 misses and 25 false positives.",
+    "decision": "DEVELOPMENT ONLY",
+    "evidence": [
+      "scripts/v32_tabular.py",
+      "ai/evaluation/v32/liver.json"
+    ],
+    "blockers": [
+      "Independent outcomes unavailable"
+    ],
+    "commits": [
+      "afffd93",
+      "d01d3c1"
+    ]
+  },
+  {
+    "experiment": "V32-9",
+    "models": "4,5",
+    "hypothesis": "DIABETES MODEL IMPROVEMENT",
+    "baseline": "f1b3cae",
+    "failure": "Class imbalance and transfer risk",
+    "dataset": "diabetes",
+    "configuration": "python -m scripts.v32_tabular. Three fixed learners, inner logistic calibration and specificity constraint",
+    "validation": "5 outer and 3 inner grouped folds",
+    "seeds": [
+      230,
+      231,
+      320
+    ],
+    "metrics": "diabetes nested rule 45 misses and 90 false positives.",
+    "decision": "DEVELOPMENT ONLY",
+    "evidence": [
+      "scripts/v32_tabular.py",
+      "ai/evaluation/v32/diabetes.json"
+    ],
+    "blockers": [
+      "Independent outcomes unavailable"
+    ],
+    "commits": [
+      "afffd93",
+      "d01d3c1"
+    ]
+  },
+  {
+    "experiment": "V32-10",
+    "models": "1,2,22",
+    "hypothesis": "CKD GENERALIZATION AND LEAKAGE INVESTIGATION",
+    "baseline": "f1b3cae",
+    "failure": "Class imbalance and transfer risk",
+    "dataset": "ckd",
+    "configuration": "python -m scripts.v32_tabular. Three fixed learners, inner logistic calibration and specificity constraint",
+    "validation": "5 outer and 3 inner grouped folds",
+    "seeds": [
+      230,
+      231,
+      320
+    ],
+    "metrics": "ckd nested rule 1 misses and 3 false positives.",
+    "decision": "DEVELOPMENT ONLY",
+    "evidence": [
+      "scripts/v32_tabular.py",
+      "ai/evaluation/v32/ckd.json"
+    ],
+    "blockers": [
+      "Independent outcomes unavailable"
+    ],
+    "commits": [
+      "afffd93",
+      "d01d3c1"
+    ]
+  },
+  {
+    "experiment": "V32-11",
+    "models": "8,9,19",
+    "hypothesis": "HEART DISEASE MODEL ADVANCEMENT",
+    "baseline": "f1b3cae",
+    "failure": "Class imbalance and transfer risk",
+    "dataset": "heart",
+    "configuration": "python -m scripts.v32_tabular. Three fixed learners, inner logistic calibration and specificity constraint",
+    "validation": "5 outer and 3 inner grouped folds",
+    "seeds": [
+      230,
+      231,
+      320
+    ],
+    "metrics": "heart nested rule 20 misses and 33 false positives.",
+    "decision": "DEVELOPMENT ONLY",
+    "evidence": [
+      "scripts/v32_tabular.py",
+      "ai/evaluation/v32/heart.json",
+      "ai/evaluation/v32/sites.json"
+    ],
+    "blockers": [
+      "Independent outcomes unavailable"
+    ],
+    "commits": [
+      "afffd93",
+      "d01d3c1",
+      "bc192d7"
+    ]
+  },
+  {
+    "experiment": "V32-12",
+    "models": "6,26",
+    "hypothesis": "ECG DEEP LEARNING RECONSTRUCTION",
+    "baseline": "f1b3cae",
+    "failure": "Unverified robustness",
+    "dataset": "ecg",
+    "configuration": "python -m scripts.v32_ecg then python -m scripts.v32_signals",
+    "validation": "Development partitions only",
+    "seeds": [
+      320,
+      321,
+      322,
+      323,
+      324
+    ],
+    "metrics": "Rejected. 193 clean misses versus 106.",
+    "decision": "REJECTED CANDIDATE",
+    "evidence": [
+      "ai/evaluation/v32/ecg.json"
+    ],
+    "blockers": [
+      "No site confirmation"
+    ],
+    "commits": [
+      "afffd93",
+      "d01d3c1"
+    ]
+  },
+  {
+    "experiment": "V32-13",
+    "models": "3,16,25",
+    "hypothesis": "MEDICAL IMAGING AI ADVANCEMENT",
+    "baseline": "f1b3cae",
+    "failure": "Unverified robustness",
+    "dataset": "image",
+    "configuration": "python -m scripts.v32_ecg train and scripts.v32_signals",
+    "validation": "Development partitions only",
+    "seeds": [
+      320,
+      321,
+      322,
+      323,
+      324
+    ],
+    "metrics": "Clean FP 6, black rim FP 29.",
+    "decision": "DEVELOPMENT ONLY",
+    "evidence": [
+      "ai/evaluation/v32/image.json"
+    ],
+    "blockers": [
+      "No site confirmation"
+    ],
+    "commits": [
+      "afffd93",
+      "d01d3c1"
+    ]
+  },
+  {
+    "experiment": "V32-14",
+    "models": "17,20,27",
+    "hypothesis": "SEPSIS TEMPORAL INTELLIGENCE",
+    "baseline": "f1b3cae",
+    "failure": "Unverified robustness",
+    "dataset": "sepsis",
+    "configuration": "python -m scripts.v32_ecg train and scripts.v32_signals",
+    "validation": "Development partitions only",
+    "seeds": [
+      320,
+      321,
+      322,
+      323,
+      324
+    ],
+    "metrics": "980 false alerts. Two later detections.",
+    "decision": "DEVELOPMENT ONLY",
+    "evidence": [
+      "ai/evaluation/v32/sepsis.json"
+    ],
+    "blockers": [
+      "No site confirmation"
+    ],
+    "commits": [
+      "afffd93",
+      "d01d3c1"
+    ]
+  },
+  {
+    "experiment": "V32-15",
+    "models": "12,13,14",
+    "hypothesis": "MEDICATION AI RECONSTRUCTION",
+    "baseline": "f1b3cae",
+    "failure": "See V31 failure recovery matrix",
+    "dataset": "Synthetic or aggregate evidence only",
+    "configuration": "backend/app/research_longitudinal.py",
+    "validation": "See linked evidence",
+    "seeds": [],
+    "metrics": "Reviewed exposure and timing checks only",
+    "decision": "BLOCKED",
+    "evidence": [
+      "backend/app/research_longitudinal.py"
+    ],
+    "blockers": [
+      "Missing independent outcomes"
+    ],
+    "commits": [
+      "db1793d"
+    ]
+  },
+  {
+    "experiment": "V32-16",
+    "models": "1,4,9,10,21",
+    "hypothesis": "ADVANCED ENSEMBLE AND CALIBRATION SYSTEM",
+    "baseline": "f1b3cae",
+    "failure": "Class imbalance and transfer risk",
+    "dataset": "V3.1 development partitions",
+    "configuration": "python -m scripts.v32_tabular. Three fixed learners, inner logistic calibration and specificity constraint",
+    "validation": "5 outer and 3 inner grouped folds",
+    "seeds": [
+      230,
+      231,
+      320
+    ],
+    "metrics": "Five datasets. Separate probability and threshold decisions.",
+    "decision": "DEVELOPMENT ONLY",
+    "evidence": [
+      "scripts/v32_tabular.py",
+      "ai/evaluation/v32/"
+    ],
+    "blockers": [
+      "Independent outcomes unavailable"
+    ],
+    "commits": [
+      "afffd93",
+      "d01d3c1"
+    ]
+  },
+  {
+    "experiment": "V32-17",
+    "models": "twin",
+    "hypothesis": "DIGITAL TWIN INTELLIGENCE",
+    "baseline": "f1b3cae",
+    "failure": "See V31 failure recovery matrix",
+    "dataset": "Synthetic or aggregate evidence only",
+    "configuration": "ai/evaluation/v32/twin.json",
+    "validation": "See linked evidence",
+    "seeds": [],
+    "metrics": "Synthetic MAE worse at 30 days and better at 90",
+    "decision": "DEVELOPMENT ONLY",
+    "evidence": [
+      "ai/evaluation/v32/twin.json"
+    ],
+    "blockers": [
+      "Missing independent outcomes"
+    ],
+    "commits": [
+      "bc192d7"
+    ]
+  },
+  {
+    "experiment": "V32-18",
+    "models": "7",
+    "hypothesis": "MULTIMODAL MACHINE LEARNING",
+    "baseline": "f1b3cae",
+    "failure": "See V31 failure recovery matrix",
+    "dataset": "Synthetic or aggregate evidence only",
+    "configuration": "backend/app/encounter_evidence.py",
+    "validation": "See linked evidence",
+    "seeds": [],
+    "metrics": "Offline only. Scope checked before load",
+    "decision": "BLOCKED",
+    "evidence": [
+      "backend/app/encounter_evidence.py"
+    ],
+    "blockers": [
+      "Missing independent outcomes"
+    ],
+    "commits": [
+      "db1793d"
+    ]
+  },
+  {
+    "experiment": "V32-19",
+    "models": "25,26,tabular",
+    "hypothesis": "ADVANCED EXPLAINABLE AI AND UNCERTAINTY",
+    "baseline": "f1b3cae",
+    "failure": "See V31 failure recovery matrix",
+    "dataset": "Synthetic or aggregate evidence only",
+    "configuration": "docs/V32_EXPLAINABILITY.md",
+    "validation": "See linked evidence",
+    "seeds": [],
+    "metrics": "393 image maps and tabular permutation studies",
+    "decision": "DEVELOPMENT ONLY",
+    "evidence": [
+      "docs/V32_EXPLAINABILITY.md"
+    ],
+    "blockers": [
+      "Missing independent outcomes"
+    ],
+    "commits": [
+      "d01d3c1"
+    ]
+  },
+  {
+    "experiment": "V32-20",
+    "models": "all",
+    "hypothesis": "GENUINE EXTERNAL DATASET DISCOVERY",
+    "baseline": "f1b3cae",
+    "failure": "See V31 failure recovery matrix",
+    "dataset": "Synthetic or aggregate evidence only",
+    "configuration": "docs/V32_EXTERNAL_VALIDATION.md",
+    "validation": "See linked evidence",
+    "seeds": [],
+    "metrics": "No eligible new cohort",
+    "decision": "AUDITED",
+    "evidence": [
+      "docs/V32_EXTERNAL_VALIDATION.md"
+    ],
+    "blockers": [
+      "Missing independent outcomes"
+    ],
+    "commits": [
+      "da0bc28"
+    ]
+  },
+  {
+    "experiment": "V32-21",
+    "models": "all",
+    "hypothesis": "INDEPENDENT VALIDATION",
+    "baseline": "f1b3cae",
+    "failure": "See V31 failure recovery matrix",
+    "dataset": "Synthetic or aggregate evidence only",
+    "configuration": "docs/V32_FAILURE_RECOVERY_MATRIX.md",
+    "validation": "See linked evidence",
+    "seeds": [],
+    "metrics": "No independent promotion",
+    "decision": "BLOCKED",
+    "evidence": [
+      "docs/V32_FAILURE_RECOVERY_MATRIX.md"
+    ],
+    "blockers": [
+      "Missing independent outcomes"
+    ],
+    "commits": [
+      "da0bc28"
+    ]
+  },
+  {
+    "experiment": "V32-22",
+    "models": "development",
+    "hypothesis": "ADVANCED STATISTICAL EVALUATION",
+    "baseline": "f1b3cae",
+    "failure": "Class imbalance and transfer risk",
+    "dataset": "V3.1 development partitions",
+    "configuration": "python -m scripts.v32_tabular. Three fixed learners, inner logistic calibration and specificity constraint",
+    "validation": "5 outer and 3 inner grouped folds",
+    "seeds": [
+      230,
+      231,
+      320
+    ],
+    "metrics": "Five datasets. Separate probability and threshold decisions.",
+    "decision": "DEVELOPMENT ONLY",
+    "evidence": [
+      "scripts/v32_tabular.py",
+      "ai/evaluation/v32/",
+      "ai/evaluation/v32/holm.json"
+    ],
+    "blockers": [
+      "Independent outcomes unavailable"
+    ],
+    "commits": [
+      "afffd93",
+      "d01d3c1",
+      "bc192d7"
+    ]
+  },
+  {
+    "experiment": "V32-23",
+    "models": "all",
+    "hypothesis": "MLOPS AND MODEL LIFECYCLE",
+    "baseline": "f1b3cae",
+    "failure": "See V31 failure recovery matrix",
+    "dataset": "Synthetic or aggregate evidence only",
+    "configuration": "scripts/v32_lock.py",
+    "validation": "See linked evidence",
+    "seeds": [],
+    "metrics": "30 private hashes verified and reservation test passed",
+    "decision": "AUDITED",
+    "evidence": [
+      "scripts/v32_lock.py"
+    ],
+    "blockers": [],
+    "commits": [
+      "da0bc28"
+    ]
+  },
+  {
+    "experiment": "V32-24",
+    "models": "26",
+    "hypothesis": "GPU PERFORMANCE AND REPRODUCIBILITY",
+    "baseline": "f1b3cae",
+    "failure": "Unverified robustness",
+    "dataset": "ecg_training",
+    "configuration": "python -m scripts.v32_ecg train and scripts.v32_signals",
+    "validation": "Development partitions only",
+    "seeds": [
+      320,
+      321,
+      322,
+      323,
+      324
+    ],
+    "metrics": "Zero CPU/GPU threshold flips.",
+    "decision": "DEVELOPMENT ONLY",
+    "evidence": [
+      "ai/evaluation/v32/ecg_training.json"
+    ],
+    "blockers": [
+      "No site confirmation"
+    ],
+    "commits": [
+      "afffd93",
+      "d01d3c1"
+    ]
+  },
+  {
+    "experiment": "V32-25",
+    "models": "services",
+    "hypothesis": "BACKEND ML SERVICE IMPROVEMENT",
+    "baseline": "f1b3cae",
+    "failure": "See V31 failure recovery matrix",
+    "dataset": "Synthetic or aggregate evidence only",
+    "configuration": "docs/V32_REPRODUCIBILITY.md",
+    "validation": "See linked evidence",
+    "seeds": [],
+    "metrics": "54 targeted checks passed after fusion isolation",
+    "decision": "AUDITED",
+    "evidence": [
+      "docs/V32_REPRODUCIBILITY.md"
+    ],
+    "blockers": [],
+    "commits": [
+      "db1793d"
+    ]
+  },
+  {
+    "experiment": "V32-26",
+    "models": "all",
+    "hypothesis": "FINAL MODEL SELECTION AND QUALITY AUDIT",
+    "baseline": "f1b3cae",
+    "failure": "See V31 failure recovery matrix",
+    "dataset": "Synthetic or aggregate evidence only",
+    "configuration": "docs/V32_FINAL_REPORT.md",
+    "validation": "See linked evidence",
+    "seeds": [],
+    "metrics": "No accepted replacements",
+    "decision": "AUDITED",
+    "evidence": [
+      "docs/V32_FINAL_REPORT.md"
+    ],
+    "blockers": [
+      "Missing independent outcomes"
+    ],
+    "commits": [
+      "c6af277"
+    ]
+  }
+]

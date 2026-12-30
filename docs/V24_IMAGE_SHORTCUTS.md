@@ -1,0 +1,5 @@
+# Image stress study
+
+PneumoniaMNIST validation, 393 images after prior filtering. Same training set and threshold. Blackening the rim changed control specificity from .8387 to zero. Masking rims in half the training examples recovered .8495 stress specificity and reduced false positives from 93 to 14, while introducing 13 stress misses. Paired accuracy p about 1.07e-12. Random rim exchange improved accuracy .8931 to .9313, nominal p .0135. Unmodified sensitivity fell .9667 to .9600. Reject replacement. Intensity normalization alone retained zero specificity under black rims. Removing the rim consistently made the interior classifier invariant to rim edits but reduced clean accuracy.
+
+[All conditions including JPEG and downsampling](V24_CANDIDATE_RESULTS.md). Record-level paired exact tests and bootstrap intervals are exploratory, unadjusted and conditional on fitted scores. Original acquisition devices, text marker metadata and patient keys unavailable. A framing effect does not identify its cause. No justified high-resolution training or external tuning.

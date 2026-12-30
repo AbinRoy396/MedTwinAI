@@ -1,0 +1,33 @@
+{
+  "baseline": "1506629",
+  "seeds": {
+    "ecg": 165,
+    "nested_cv": 170,
+    "bootstrap": 163
+  },
+  "python": "3.12.10",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "packages": {
+    "numpy": "2.5.4",
+    "scikit-learn": "1.7.2",
+    "torch": "2.7.1+cpu",
+    "pandas": "2.2.3",
+    "joblib": "1.6.0",
+    "threadpoolctl": "3.8.0"
+  },
+  "sha256_lf": {
+    "ai/evaluation/v165/inventory.json": "e79df61b32711a3f03ed183c616bdbf2c5ea60cf5ca6f19d0fb99a6adf770251",
+    "ai/evaluation/v165/candidates.json": "faef6ef974fee3afa44341b1a4e5f52d56f18cf84a17426771c6881bf8d0fdb8",
+    "ai/evaluation/v17/experiments.json": "d9d536277d4eb2bae053f048b4590330ad7518ae5cdf3f7676568218752c4527",
+    "ai/evaluation/v18/ecg.json": "ebbd56571a65e05c5ef651d1b51eb5acac76a529b12bdc55ca2fdad27db91238",
+    "ai/evaluation/v18/sepsis.json": "94de7bb31ff989b0b837f5f6a2a1bca1d5dc482be6579b1a8f8d1c0508668d5e",
+    "ai/evaluation/v19/protocol.md": "cec469d443d7da8a34d070c039509988cd0802b0393f66e1e41a626e4bbb461a",
+    "ai/evaluation/v163_full_revalidation/fresh_evaluation_results.json": "5f58ba7923412ac401e1e96bb77198d533b694912461c4edc870a90a4d630875",
+    "ai/evaluation/v164/recovery.json": "a34721ba34b8a39aeb419a752293d68c6bceab98283dc5e9ffbf70e274cdf6f4",
+    "scripts/v165_fetch.py": "61b497c21c930c3f15662119163294a6ba5751191d6ce590008307d4a23f908e",
+    "scripts/v17_recovery.py": "82d420cd56e4803f4c87960f61d9a7e23c90bb22f5161f150cfe368a64d19e8a",
+    "scripts/v18_audit.py": "3d584e10149beee947285b6cbb7efc80e71e319d3b13f7aaaadb3657ed38e7db",
+    "ai/ecg_quality.py": "b5be3699891df2a0aa2f98cafd5a6218d426f8ce37cc6931c0914cbf077a2890",
+    "ai/evidence_gate.py": "5207584b6e22ed2f382fdac5fdc44cf4d892ef0f06901126420765ed2153c524"
+  }
+}

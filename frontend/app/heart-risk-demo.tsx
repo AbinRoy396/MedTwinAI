@@ -19,6 +19,18 @@ type Prediction = {
   clinician_review: { status: string };
 };
 
+type ReferenceExplanation = {
+  artifact_sha256: string;
+  model_id?: number;
+  model_version?: string;
+  metadata?: {disease_model: string; model_version: string; method_detail: string; units: string; research_only: boolean};
+  method: string;
+  units?: string;
+  research_only?: boolean;
+  feature_importance?: Record<string, number>;
+  quadrant_changes?: Record<string, number>;
+};
+
 const reviewLabels: Record<string, string> = {
   pending: "Pending",
   accepted: "Accepted",
@@ -125,6 +137,20 @@ function PredictionDemo({
   const [historyLoading, setHistoryLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [artifactStatus, setArtifactStatus] = useState<string>("unknown");
+  const [explainInput, setExplainInput] = useState<{id:string; data:Record<string, number | number[]>}>();
+  const [explanation, setExplanation] = useState<{id:string; result:ReferenceExplanation}>();
+  const unavailable = artifactStatus === "unavailable";
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void apiFetch(`${apiUrl}/conditions`, { signal: controller.signal }).then(async response => {
+      if (!response.ok) return;
+      const entries: {id:string;artifact_status?:string}[] = await response.json();
+      if (!controller.signal.aborted) setArtifactStatus(entries.find(item => item.id === condition)?.artifact_status ?? "unknown");
+    }).catch(() => {});
+    return () => controller.abort();
+  }, [condition]);
 
   useEffect(() => {
     if (!imageFile) {
@@ -183,6 +209,7 @@ function PredictionDemo({
   }
 
   async function runPrediction(values?: Record<string, number>) {
+    if (unavailable) return;
     setBusy(true);
     setError("");
     try {
@@ -194,8 +221,20 @@ function PredictionDemo({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...payload, patient_id: patientId }),
       });
+      if (response.status === 503) {
+        const info = await response.json().catch(() => ({}));
+        if (info.detail === "Research model busy. Retry shortly.") {
+          setError("The research model is busy. Retry shortly.");
+          return;
+        }
+        setArtifactStatus("unavailable");
+        setError("The verified model artifact is unavailable. Restart this view after restoring the artifact.");
+        return;
+      }
       if (!response.ok) throw new Error("Prediction failed");
       const result: Prediction = await response.json();
+      setExplainInput({id:result.prediction_id,data:payload});
+      setExplanation(undefined);
       setHistory((items) => [result, ...items]);
       setSelectedId(result.prediction_id);
       onSaved();
@@ -210,6 +249,31 @@ function PredictionDemo({
   function submitInputs(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     void runPrediction(Object.fromEntries(fields.map(({ key }) => [key, Number(inputs[key])])));
+  }
+
+  async function explainCurrent(item: Prediction) {
+    if (explainInput?.id !== item.prediction_id) return;
+    setBusy(true);
+    setError("");
+    setExplanation(undefined);
+    try {
+      const response = await apiFetch(`${apiUrl}/predictions/${encodeURIComponent(item.prediction_id)}/explanation`, {
+        method: "POST", headers: {"Content-Type":"application/json"},
+        body: JSON.stringify(imageDemo ? {image:explainInput.data} : {}),
+      });
+      if (!response.ok) throw new Error("Explanation unavailable");
+      const result: ReferenceExplanation = await response.json();
+      const identified = imageDemo ? result.model_id === 16 && result.research_only && result.model_version === item.model_version
+        : result.metadata?.disease_model === condition && result.metadata.research_only && result.metadata.model_version === item.model_version;
+      const effects = imageDemo ? result.quadrant_changes : result.feature_importance;
+      if (!identified || !item.model_version || !/^[a-f0-9]{64}$/.test(result.artifact_sha256) ||
+          !effects || !Object.values(effects).every(Number.isFinite)) throw new Error("Incompatible explanation");
+      setExplanation({id:item.prediction_id,result});
+    } catch {
+      setError("Research explanation unavailable. Retry the current prediction if needed.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function submitReview(predictionId: string) {
@@ -244,13 +308,21 @@ function PredictionDemo({
     <section aria-labelledby="prediction-demo-title" className="space-y-4 rounded-2xl border border-slate-700 bg-slate-900 p-6">
       <div>
         <h2 id="prediction-demo-title" className="text-xl font-semibold">{title}</h2>
+        <details className="mt-2 text-sm text-amber-200">
+          <summary className="cursor-pointer">Research use only · Release model limitations</summary>
+          <p>Failed evaluation in v1.6.3 — the synthetic kidney, diabetes and liver classifiers,
+            the seven-finding X-ray prototype and two Cleveland heart models had performance or data leakage problems.</p>
+          <p>Validation blocked — the release ECG, fusion, medication, tabular pneumonia,
+            sepsis and stroke models lack independent evidence. Public benchmarks use separate models.
+            Do not use these results for diagnosis.</p>
+        </details>
         {canReview && <p className="mt-1 text-sm text-slate-300">
           {imageDemo ? "Use a public benchmark image for this demo. The image is converted to 28 × 28 grayscale pixels in your browser."
             : editable ? "Enter synthetic values or load the benchmark example. Submitting saves the inputs and result to the selected demo patient."
             : "Runs the catalog’s sample inputs and attaches the result to the selected demo patient."}
         </p>}
       </div>
-      {canReview && !editable && !imageDemo && <button type="button" className={buttonClass} disabled={busy || historyLoading} onClick={() => void runPrediction()}>
+      {canReview && !editable && !imageDemo && <button type="button" className={buttonClass} disabled={busy || historyLoading || unavailable} onClick={() => void runPrediction()}>
         Run sample prediction
       </button>}
       {canReview && imageDemo && (
@@ -273,7 +345,7 @@ function PredictionDemo({
             }} />
           </label>
           {preview && <img src={preview} alt="Selected benchmark chest X-ray preview" className="max-h-52 max-w-full rounded-lg object-contain" />}
-          <button className={buttonClass} disabled={busy || historyLoading || !imageFile}>Run pneumonia prediction</button>
+          <button className={buttonClass} disabled={busy || historyLoading || !imageFile || unavailable}>Run pneumonia prediction</button>
         </form>
       )}
       {canReview && editable && (
@@ -290,10 +362,11 @@ function PredictionDemo({
           </div>
           <div className="flex flex-wrap gap-2">
             <button type="button" className={selectClass} disabled={busy} onClick={() => void loadSample()}>Load sample inputs</button>
-            <button className={buttonClass} disabled={busy || historyLoading}>Run {name.toLowerCase()} prediction</button>
+            <button className={buttonClass} disabled={busy || historyLoading || unavailable}>Run {name.toLowerCase()} prediction</button>
           </div>
         </form>
       )}
+      {unavailable && <p role="status" className="text-sm text-amber-200">Model artifact unavailable. Restore the approved artifact and reopen this view.</p>}
       {historyLoading && <p role="status" className="text-sm text-slate-300">Loading prediction history…</p>}
       {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
       {prediction && (
@@ -342,6 +415,16 @@ function PredictionDemo({
               </ul>
             </div>
           )}
+          {explainInput?.id === prediction.prediction_id && <button type="button" className={buttonClass}
+            disabled={busy || unavailable} onClick={()=>void explainCurrent(prediction)}>Explain current prediction</button>}
+          {explanation?.id === prediction.prediction_id && <section aria-label="Research reference explanation" className="space-y-2">
+            <h3 className="font-semibold">Reference explanation</h3>
+            <p>{explanation.result.metadata?.method_detail ?? explanation.result.method} · {explanation.result.metadata?.units ?? explanation.result.units}</p>
+            <p className="text-amber-200">Research only. Model sensitivity to the fixed reference does not establish causation or medical localization.</p>
+            <ul className="list-disc pl-5">{Object.entries(explanation.result.feature_importance ?? explanation.result.quadrant_changes ?? {})
+              .map(([key,value])=><li key={key}>{key.replaceAll("_"," ")}: {value.toPrecision(3)}</li>)}</ul>
+            <p className="break-all">Artifact SHA-256 {explanation.result.artifact_sha256}</p>
+          </section>}
           <p role="status">Demo review: {reviewLabels[prediction.clinician_review.status]}</p>
           {canReview && <form className="flex flex-wrap items-end gap-3" onSubmit={(event) => {
             event.preventDefault();

@@ -1,0 +1,119 @@
+{
+  "validation_only": true,
+  "training_performed": false,
+  "models": [
+    {
+      "model": "stroke_status_research_v1",
+      "artifact_sha256": "16c02cb8eabf376e45b0a5e941818dc2cb8ce57273c742ebe30b1125668234cd",
+      "dataset": "NHANES 2017-2018; self-reported prior stroke status",
+      "test_count": 785,
+      "stored_replay_match": true,
+      "metrics": {
+        "n": 785,
+        "positive_count": 25,
+        "accuracy": 0.8484076433121019,
+        "balanced_accuracy": 0.6122368421052631,
+        "precision": 0.08035714285714286,
+        "sensitivity": 0.36,
+        "specificity": 0.8644736842105263,
+        "f1": 0.13138686131386862,
+        "roc_auc": 0.8156578947368421,
+        "pr_auc": 0.10401419707054314,
+        "confusion_matrix": [
+          [
+            657,
+            103
+          ],
+          [
+            16,
+            9
+          ]
+        ]
+      },
+      "threshold": 0.6898679783160517,
+      "recorded_metrics": {
+        "n": 785,
+        "positive_hours": 25,
+        "accuracy": 0.8484076433121019,
+        "balanced_accuracy": 0.6122368421052631,
+        "sensitivity": 0.36,
+        "specificity": 0.8644736842105263,
+        "precision": 0.08035714285714286,
+        "f1": 0.13138686131386862,
+        "auroc": 0.8156578947368421,
+        "auprc": 0.10401419707054314,
+        "brier": 0.19209524475834372,
+        "confusion": [
+          [
+            657,
+            103
+          ],
+          [
+            16,
+            9
+          ]
+        ],
+        "calibration_intercept": -3.496365336963468,
+        "calibration_slope": 1.1794418906257556
+      }
+    },
+    {
+      "model": "sepsis_research_v1",
+      "artifact_sha256": "f2864d6444255b7196709e445881b2f2a3893e39e4bdb65b0030c20bfacf151f",
+      "dataset": "PhysioNet/CinC Challenge 2019; public subset; patient-level test split",
+      "test_count": 12615,
+      "positive_count": 140,
+      "stored_replay_match": true,
+      "metrics": {
+        "n": 12615,
+        "positive_count": 140,
+        "accuracy": 0.8482758620689655,
+        "balanced_accuracy": 0.6089965645576868,
+        "precision": 0.027185501066098083,
+        "sensitivity": 0.36428571428571427,
+        "specificity": 0.8537074148296593,
+        "f1": 0.050595238095238096,
+        "roc_auc": 0.6379410249069568,
+        "pr_auc": 0.04584185949191925,
+        "confusion_matrix": [
+          [
+            10650,
+            1825
+          ],
+          [
+            89,
+            51
+          ]
+        ]
+      },
+      "threshold": 0.6099507782063838,
+      "recorded_metrics": {
+        "n": 12615,
+        "positive_hours": 140,
+        "accuracy": 0.8482758620689655,
+        "balanced_accuracy": 0.6089965645576868,
+        "sensitivity": 0.36428571428571427,
+        "specificity": 0.8537074148296593,
+        "precision": 0.027185501066098083,
+        "f1": 0.050595238095238096,
+        "auroc": 0.6379410249069568,
+        "auprc": 0.04584185949191925,
+        "brier": 0.21370730889100714,
+        "confusion": [
+          [
+            10650,
+            1825
+          ],
+          [
+            89,
+            51
+          ]
+        ],
+        "calibration_intercept": -4.444557829044273,
+        "calibration_slope": 0.7595690151335708
+      },
+      "limitations": "The test split contains 15 patients and 140 positive hourly labels; precision intervals are wide.",
+      "patient_groups": 360
+    }
+  ]
+}

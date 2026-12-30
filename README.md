@@ -1,5 +1,35 @@
 # MedTwinAI
 
+## V5 research checkpoint
+
+[Windows startup](docs/V5_INSTALLATION.md) · [Engineering status](docs/V5_FINAL_REPORT.md) · [Model evidence](docs/V5_MODEL_RESULTS.md) · [Phase tracker](docs/V5_MASTER_EXECUTION_TRACKER.md)
+
+Synthetic demonstration and controlled research only. No candidate has clinical authorization.
+
+## V4.0 research edition
+
+[Findings](docs/V4_FINAL_REPORT.md) · [90 phases](docs/V4_MASTER_EXECUTION_TRACKER.md) · [28 models](docs/V4_MODEL_RESULTS.md) · [Reproduction](docs/V4_REPRODUCIBILITY.md) · [Synthetic demonstration](docs/V4_DEMONSTRATION_GUIDE.md) · [Paper](paper/v4/main.pdf) · [Defense](docs/v4/defense/defense.pptx)
+
+All original artifacts are preserved. The separate mortality study improved ranking but missed the prediction-set coverage target. No independent PASS or approved replacement. ECG diagnosis, learned medication decisions and deployment remain withheld. [Offline imaging instructions for authorized custodians](docs/V34_VINDR_OFFLINE_GUIDE.md).
+
+## V3.1 model recovery study
+
+[Findings and limits](docs/V31_FINAL_REPORT.md) · [28 original models](docs/V31_MODEL_RESULTS.md) · [Development experiments](docs/V31_CANDIDATE_COMPARISONS.md) · [Temporal replication](docs/V31_INDEPENDENT_VALIDATION.md) · [Manuscript](paper/v31/main.pdf) · [Defense](docs/v31/defense.pptx)
+
+Two frozen models were evaluated on 6,053 later survey respondents. Both classify reported prior stroke. Neither estimates incident risk. All clinical and medication restrictions remain in effect.
+
+## V3 research edition
+
+Explore a fictional longitudinal chart, compare scenarios and inspect the evidence behind 28 original model instances. **Zero models have independent acceptance.** Automated ECG diagnosis and combined medication predictions remain withheld.
+
+[Synthetic demonstration and audit](docs/v3/README.md) · [Model cards](docs/V3_MODEL_CARDS.md) · [Execution tracker](docs/V3_MASTER_EXECUTION_TRACKER.md) · [IEEE manuscript](paper/v3/main.pdf) · [Engineering report](docs/v3/defense/report.pdf) · [Editable presentation](docs/v3/defense/defense.pptx)
+
+### Historical research lab
+
+**v1.5 research lab** · [Guide](docs/V15_USER_GUIDE.md) · [Stroke history](docs/V15_STROKE_EVALUATION.md) · [ICU label transition](docs/V15_SEPSIS_EVALUATION.md) · [Data governance](docs/V15_DATASET_GOVERNANCE.md) · [Reproduction](docs/V15_REPRODUCIBILITY.md) · [Audit](docs/V15_FINAL_AUDIT.md) · [Demo](docs/V15_DEMO_SCRIPT.md)
+
+For supervised fictional scenarios only. The stroke experiment classifies survey history. The ICU experiment missed four of seven positive test cases and produced 237 false alerts. Neither score supports clinical decisions.
+
 **v1.4 medication evidence review** · [Guide](docs/V14_USER_GUIDE.md) · [Architecture](docs/V14_ARCHITECTURE.md) · [Benchmark](docs/V14_MEDICATION_EVALUATION.md) · [Security](docs/V14_SECURITY.md) · [Setup and audit](docs/V14_VERIFICATION.md) · [Demo](docs/V14_DEMO_SCRIPT.md) · [Draft notes](docs/V14_RELEASE_NOTES.md)
 
 The synthetic medication screen missed six of 24 documented interactions on the held-out reference challenge. An unanswered pair or a negative study endpoint cannot establish medication safety. No personalized medication response model is deployed.

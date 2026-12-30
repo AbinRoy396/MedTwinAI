@@ -1,0 +1,210 @@
+{
+  "models": [
+    {
+      "model_id": "release:ckd_model.joblib",
+      "task": "ckd",
+      "artifact": "ai/models/ckd_model.joblib",
+      "expected": "191f54e1b754282035c3286d3453ebf9f4139ac6a3790f5584941a6f676e3a64",
+      "dataset_sha256": "0eeea8d17f5ad8792d854999d6ddf1602ec4e116616f6ccdfdaef0ba8109e694"
+    },
+    {
+      "model_id": "release:ckd_public.joblib",
+      "task": "ckd",
+      "artifact": "ai/models/ckd_public.joblib",
+      "expected": "52a10f1174ae71be55fcc886a99b23976a14fc7f19de62a9c49aad57cda47b1d",
+      "dataset_sha256": "0eeea8d17f5ad8792d854999d6ddf1602ec4e116616f6ccdfdaef0ba8109e694"
+    },
+    {
+      "model_id": "release:cxr_model_chexpert.pt",
+      "task": "chest X-ray",
+      "artifact": "ai/models/cxr_model_chexpert.pt",
+      "expected": "55e4e4bb6c8a63e30301f2a6fe175e97ce37cca0d813f8cf2a231f6c0ebcf1ef",
+      "dataset_sha256": "f56893bde2141ef2958a8a676179268738a41c69bbb189135c645e7ae882d20b"
+    },
+    {
+      "model_id": "release:diabetes_model.joblib",
+      "task": "diabetes",
+      "artifact": "ai/models/diabetes_model.joblib",
+      "expected": "1559a7497248cac58785938cc6aeee7985158187c64c04b3daf501c6cc64a9ac",
+      "dataset_sha256": "4eddd5b2b64679e8888348e306520a393d6a28e1ddc9643cfb76fc5d912d6d40"
+    },
+    {
+      "model_id": "release:diabetes_public.joblib",
+      "task": "diabetes",
+      "artifact": "ai/models/diabetes_public.joblib",
+      "expected": "b72caa8b0d95457018660d960ea22732eb941d090e6897ac194c9e85eb6d48c4",
+      "dataset_sha256": "4eddd5b2b64679e8888348e306520a393d6a28e1ddc9643cfb76fc5d912d6d40"
+    },
+    {
+      "model_id": "release:ecg_model_ptbxl.pt",
+      "task": "ECG",
+      "artifact": "ai/models/ecg_model_ptbxl.pt",
+      "expected": "3ecaca395849c4467f098fcec2c8d85785175068f4d05197474b94f8b7a9517e",
+      "dataset_sha256": "93807d9db86faa9b4f41339f02913f57f951bf69570e966522b9276cd65ed610"
+    },
+    {
+      "model_id": "release:fusion_model_gbdt.joblib",
+      "task": "multimodal fusion",
+      "artifact": "ai/models/fusion_model_gbdt.joblib",
+      "expected": "ceec7cc29317c1eb7a39780f9b8428c7aafafe1426f6a0ad85af553c8616143d",
+      "dataset_sha256": null
+    },
+    {
+      "model_id": "release:heart_disease_benchmark.joblib",
+      "task": "heart disease",
+      "artifact": "ai/models/heart_disease_benchmark.joblib",
+      "expected": "afe78eea95333794b9b278a63020839b1ab09478838fffe0b190cb645aaa5006",
+      "dataset_sha256": "d1ad108f785768cd3d7e82dc522e6f5a61eea93cccfb3a46ee8076f73fc3d796"
+    },
+    {
+      "model_id": "release:heart_disease_model.joblib",
+      "task": "heart disease",
+      "artifact": "ai/models/heart_disease_model.joblib",
+      "expected": "0662f93dc3a4eba1e2fceab5269ecad6ac1abadb90d6a10d94f9cf3bffd1af8a",
+      "dataset_sha256": [
+        "a74b7efa387bc9d108d7d0115d831fe9b414b29ae7124f331b622b4efa0427c8",
+        "e185aa7d493f97bcc19c257587aad16c7ad5226b5ec61facf75c7acfc9b33c92"
+      ]
+    },
+    {
+      "model_id": "release:liver_disease_model.joblib",
+      "task": "liver disease",
+      "artifact": "ai/models/liver_disease_model.joblib",
+      "expected": "03e8315d7bcf9e2813286ea67128f291fad9dafb3389260de451fc5b70d71972",
+      "dataset_sha256": "dbb065e6bf2b226b6d9c04f066ddc0b45173861dfb3a4df83f3710d3927ef5de"
+    },
+    {
+      "model_id": "release:liver_disease_public.joblib",
+      "task": "liver disease",
+      "artifact": "ai/models/liver_disease_public.joblib",
+      "expected": "57dcad52713688f7fcd8eb811a4a14aeb43a70a5fad1a87b6854aa9346d7f801",
+      "dataset_sha256": "dbb065e6bf2b226b6d9c04f066ddc0b45173861dfb3a4df83f3710d3927ef5de"
+    },
+    {
+      "model_id": "release:medication_adr_model.joblib",
+      "task": "medication ADR",
+      "artifact": "ai/models/medication_adr_model.joblib",
+      "expected": "c389a7418e6d87ebc9d100684db0471837c28db9eac9c88c05830fae44b00576",
+      "dataset_sha256": null
+    },
+    {
+      "model_id": "release:medication_ddi_model.joblib",
+      "task": "medication DDI",
+      "artifact": "ai/models/medication_ddi_model.joblib",
+      "expected": "ec2b685f4a1288cf24d1cf0b2f4478b5e7fde438c0f0e53b87c187df66806331",
+      "dataset_sha256": null
+    },
+    {
+      "model_id": "release:medication_outcome_model.joblib",
+      "task": "medication outcome",
+      "artifact": "ai/models/medication_outcome_model.joblib",
+      "expected": "c0d9123b63ec40a40535a546bdc0ae5a4f512e9d1b916ec40e1cac470f4eb615",
+      "dataset_sha256": null
+    },
+    {
+      "model_id": "release:pneumonia_model.joblib",
+      "task": "pneumonia",
+      "artifact": "ai/models/pneumonia_model.joblib",
+      "expected": "a6548f06043b4b2d3be36d6e868657f690d8ee537f2195ab7a0ad562d17e9fa7",
+      "dataset_sha256": null
+    },
+    {
+      "model_id": "release:pneumonia_public.joblib",
+      "task": "pneumonia",
+      "artifact": "ai/models/pneumonia_public.joblib",
+      "expected": "4236c5fc612e0e292e68a16a2daa66b7806a8dfec43cd1c42b08c043b6de3249",
+      "dataset_sha256": "e1792d3f03751cb101e99f19a63b3c1941436c988665f47853417b05be250cd8"
+    },
+    {
+      "model_id": "release:sepsis_model.joblib",
+      "task": "sepsis",
+      "artifact": "ai/models/sepsis_model.joblib",
+      "expected": "fdf4648051ee0f44dc318ca422bbc96a659d6f5f423489e7d56ac6b2782cec2a",
+      "dataset_sha256": null
+    },
+    {
+      "model_id": "release:stroke_model.joblib",
+      "task": "stroke",
+      "artifact": "ai/models/stroke_model.joblib",
+      "expected": "23f1bd1ec4a8073c1adc89968a5523c74b43058cbe8947a48e49e814d4c7cd3a",
+      "dataset_sha256": null
+    },
+    {
+      "model_id": "release:tabular_model_hgb.joblib",
+      "task": "tabular fusion",
+      "artifact": "ai/models/tabular_model_hgb.joblib",
+      "expected": "9440d41ae089514b249126e72dd501c73d97604aa2962b97bfa23d7ec1888b53",
+      "dataset_sha256": "e185aa7d493f97bcc19c257587aad16c7ad5226b5ec61facf75c7acfc9b33c92"
+    },
+    {
+      "model_id": "research-v15:sepsis",
+      "task": "sepsis next-12-hour event classification",
+      "artifact": "ai/v15/sepsis.json",
+      "expected": "269edbfdd5b34e9bcdd7ce8426192c8af31d3f5bf8eaec10f7b840b92604101d",
+      "dataset_sha256": "dbf7aa9397868bfd5c00ec435f7a791991068b84fd5a16cf379b0e3e3d0a207e"
+    },
+    {
+      "model_id": "research-v15:stroke",
+      "task": "cross-sectional historical stroke status",
+      "artifact": "ai/v15/stroke.json",
+      "expected": "4d3cefc823ac72f48c0d480cb8ee97ada5edcc58bfbd8995b530e2dba0e60c68",
+      "dataset_sha256": "dbf7aa9397868bfd5c00ec435f7a791991068b84fd5a16cf379b0e3e3d0a207e"
+    },
+    {
+      "model_id": "research:phase22-ckd-extratrees",
+      "task": "ckd",
+      "artifact": "D:/MedTwinAI-phase22/artifacts/phase22_ckd_extra_trees_leaf3.joblib",
+      "expected": "a05e4a646262e61a8c10aa28ca03d9ac6b86f44ceb2966fe5a1614351b67d7f5",
+      "dataset_sha256": "0eeea8d17f5ad8792d854999d6ddf1602ec4e116616f6ccdfdaef0ba8109e694"
+    },
+    {
+      "model_id": "research:phase22-diabetes-529-extratrees",
+      "task": "diabetes_529",
+      "artifact": "D:/MedTwinAI-phase22/artifacts/phase22_diabetes_529_extra_trees_leaf3.joblib",
+      "expected": "53cf4f1582f9e21161267f0aa0d661d51bd324497af04135427f10939c26d87b",
+      "dataset_sha256": "f6bf14c5d2e939feccd78750da2542f131b78d80355ccf35f29554b1f03fcb97"
+    },
+    {
+      "model_id": "research:phase22-ilpd-extratrees",
+      "task": "liver",
+      "artifact": "D:/MedTwinAI-phase22/artifacts/phase22_liver_extra_trees_leaf3.joblib",
+      "expected": "a98361b63a409eb85efa7c9be42ec5db66d99c2c2cf67360f054d8b362b7fcbe",
+      "dataset_sha256": "dbb065e6bf2b226b6d9c04f066ddc0b45173861dfb3a4df83f3710d3927ef5de"
+    },
+    {
+      "model_id": "research:phase22-pneumoniamnist-cxr",
+      "task": "cxr",
+      "artifact": "D:/MedTwinAI-phase22/artifacts/phase22_cxr.pt",
+      "expected": "6621f59fcb3c8719ad990bf1d3652e26cb203a78e6897a65f76da658ed82690d",
+      "dataset_sha256": "e1792d3f03751cb101e99f19a63b3c1941436c988665f47853417b05be250cd8"
+    },
+    {
+      "model_id": "research:phase22-ptbxl-ecg",
+      "task": "ecg",
+      "artifact": "D:/MedTwinAI-phase22/artifacts/phase22_ecg.pt",
+      "expected": "fc6badf8e5720e83c84fe9f4c440e90f87b8e70ede4be4274e375a1a416bb9ef",
+      "dataset_sha256": "93807d9db86faa9b4f41339f02913f57f951bf69570e966522b9276cd65ed610"
+    },
+    {
+      "model_id": "research:sepsis_research_v1",
+      "task": "hourly_sepsis_label_classification",
+      "artifact": "D:/MedTwinAI-phase25/artifacts/sepsis/sepsis_research_v1.joblib",
+      "expected": "f2864d6444255b7196709e445881b2f2a3893e39e4bdb65b0030c20bfacf151f",
+      "dataset_sha256": "fa58af96230e1e01c32a565efe40ca99dc77dba53666b072742350da494399ec"
+    },
+    {
+      "model_id": "research:stroke_status_research_v1",
+      "task": "prior_stroke_status_classification",
+      "artifact": "D:/MedTwinAI-phase25/artifacts/stroke_status/stroke_status_research_v1.joblib",
+      "expected": "16c02cb8eabf376e45b0a5e941818dc2cb8ce57273c742ebe30b1125668234cd",
+      "dataset_sha256": "0f18b4c8ac3ed4ef1f784ef31dd89a31aece8914762fc4d71503dccd4e1b3da7"
+    }
+  ],
+  "nhanes": {
+    "DEMO_H.xpt": "f8f0cbb3085a323d4cde22349b164878fea1e64dbc404e65b5815c7816b547d7",
+    "BMX_H.xpt": "fd5e9fc6e6aab0a4aee6e699f51497bbc9b62101f7f43aee924c473e38fd9442",
+    "BPQ_H.xpt": "aa6ddeab80c73b074ccfd04ad010da404ecb91c048476a194594ce9552d03d49",
+    "MCQ_H.xpt": "5c83210e6e1fe929282621322ed0f94d95cdb0a37ccaff36f703ab0b2e7b9dc6"
+  },
+  "ecg": "51847e5c415511214017e0048b6f19bd80c881b729c5fe63b08a85b6c49c4288"
+}

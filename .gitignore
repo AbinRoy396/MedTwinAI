@@ -239,3 +239,12 @@ medtwin-demo.backup
 /tmp/pg.jar
 /tmp/pg.tgz
 /tmp/scope*.log
+
+# Restricted research files never belong in the repository
+**/VinDr-PCXR/
+**/vindr-pcxr/
+*.dicom
+*.dcm
+**/image_labels_*.csv
+**/annotations_*.csv
+*.part

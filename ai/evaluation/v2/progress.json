@@ -1,0 +1,217 @@
+{
+  "baseline": "29e3280",
+  "phases": [
+    {
+      "id": 1,
+      "name": "protocol",
+      "status": "COMPLETED",
+      "commit": "58c65bc",
+      "experiments": [
+        "V2-P01"
+      ],
+      "completed": "Protocol and verified reporting bibliography",
+      "next_action": "Obtain statistical and clinical review before any policy revision",
+      "commands_and_tests": "docs/V2_REPRODUCIBILITY.md",
+      "evidence": "docs/V2_EXPERIMENT_REGISTER.md",
+      "limitations": "Obtain statistical and clinical review before any policy revision"
+    },
+    {
+      "id": 2,
+      "name": "provenance",
+      "status": "PARTIALLY COMPLETED",
+      "commit": "f5743c7",
+      "experiments": [
+        "V2-Q"
+      ],
+      "completed": "Provenance, near-image and identifier screens",
+      "next_action": "Resolve missing source rights and cross-site linkage",
+      "commands_and_tests": "docs/V2_REPRODUCIBILITY.md",
+      "evidence": "docs/V2_EXPERIMENT_REGISTER.md",
+      "limitations": "Resolve missing source rights and cross-site linkage"
+    },
+    {
+      "id": 3,
+      "name": "qualifiers",
+      "status": "BLOCKED",
+      "commit": "6a12f75",
+      "experiments": [
+        "V2-REPLAY"
+      ],
+      "completed": "All six qualifiers replayed",
+      "next_action": "Obtain keyed training exclusions and fresh cohorts",
+      "commands_and_tests": "docs/V2_REPRODUCIBILITY.md",
+      "evidence": "docs/V2_EXPERIMENT_REGISTER.md",
+      "limitations": "Obtain keyed training exclusions and fresh cohorts"
+    },
+    {
+      "id": 4,
+      "name": "tabular",
+      "status": "PARTIALLY COMPLETED",
+      "commit": "6a12f75",
+      "experiments": [
+        "V2-D",
+        "V2-T1",
+        "V2-T10"
+      ],
+      "completed": "Four tabular development studies",
+      "next_action": "Resolve shortcut bias and acquire keyed test sites",
+      "commands_and_tests": "docs/V2_REPRODUCIBILITY.md",
+      "evidence": "docs/V2_EXPERIMENT_REGISTER.md",
+      "limitations": "Resolve shortcut bias and acquire keyed test sites"
+    },
+    {
+      "id": 5,
+      "name": "ecg",
+      "status": "PARTIALLY COMPLETED",
+      "commit": "6a12f75",
+      "experiments": [
+        "V2-E26"
+      ],
+      "completed": "45 misses and stress tests",
+      "next_action": "Recover five-label provenance and fresh multisite signals",
+      "commands_and_tests": "docs/V2_REPRODUCIBILITY.md",
+      "evidence": "docs/V2_EXPERIMENT_REGISTER.md",
+      "limitations": "Recover five-label provenance and fresh multisite signals"
+    },
+    {
+      "id": 6,
+      "name": "imaging",
+      "status": "PARTIALLY COMPLETED",
+      "commit": "6a12f75",
+      "experiments": [
+        "V2-I25"
+      ],
+      "completed": "Border and saliency sensitivity",
+      "next_action": "Obtain image crosswalks and authorized training images",
+      "commands_and_tests": "docs/V2_REPRODUCIBILITY.md",
+      "evidence": "docs/V2_EXPERIMENT_REGISTER.md",
+      "limitations": "Obtain image crosswalks and authorized training images"
+    },
+    {
+      "id": 7,
+      "name": "temporal",
+      "status": "PARTIALLY COMPLETED",
+      "commit": "6a12f75",
+      "experiments": [
+        "V2-P",
+        "V2-S"
+      ],
+      "completed": "Precision replay and survey risk review",
+      "next_action": "Obtain prospective onset and follow-up data",
+      "commands_and_tests": "docs/V2_REPRODUCIBILITY.md",
+      "evidence": "docs/V2_EXPERIMENT_REGISTER.md",
+      "limitations": "Obtain prospective onset and follow-up data"
+    },
+    {
+      "id": 8,
+      "name": "endpoints",
+      "status": "BLOCKED",
+      "commit": "f5743c7",
+      "experiments": [
+        "V2-Q"
+      ],
+      "completed": "Eight endpoint intake contracts",
+      "next_action": "Obtain adjudicated schemas before implementing source loaders",
+      "commands_and_tests": "docs/V2_REPRODUCIBILITY.md",
+      "evidence": "docs/V2_EXPERIMENT_REGISTER.md",
+      "limitations": "Obtain adjudicated schemas before implementing source loaders"
+    },
+    {
+      "id": 9,
+      "name": "twin",
+      "status": "PARTIALLY COMPLETED",
+      "commit": "5a006f7",
+      "experiments": [
+        "V2-W"
+      ],
+      "completed": "Cutoff-aware simulations and dashboard",
+      "next_action": "Verify source timestamps and prospective behavior",
+      "commands_and_tests": "docs/V2_REPRODUCIBILITY.md",
+      "evidence": "docs/V2_EXPERIMENT_REGISTER.md",
+      "limitations": "Verify source timestamps and prospective behavior"
+    },
+    {
+      "id": 10,
+      "name": "uncertainty",
+      "status": "PARTIALLY COMPLETED",
+      "commit": "6a12f75",
+      "experiments": [
+        "V2-C",
+        "V2-R"
+      ],
+      "completed": "Calibration, coverage and attribution",
+      "next_action": "Validate abstention and explanation stability externally",
+      "commands_and_tests": "docs/V2_REPRODUCIBILITY.md",
+      "evidence": "docs/V2_EXPERIMENT_REGISTER.md",
+      "limitations": "Validate abstention and explanation stability externally"
+    },
+    {
+      "id": 11,
+      "name": "validation",
+      "status": "BLOCKED",
+      "commit": "6a12f75",
+      "experiments": [
+        "V2-REPLAY",
+        "V2-H"
+      ],
+      "completed": "Three-axis matrix and clean decision comparison",
+      "next_action": "Lock eligible external cohort with independent adjudication",
+      "commands_and_tests": "docs/V2_REPRODUCIBILITY.md",
+      "evidence": "docs/V2_EXPERIMENT_REGISTER.md",
+      "limitations": "Lock eligible external cohort with independent adjudication"
+    },
+    {
+      "id": 12,
+      "name": "application",
+      "status": "PARTIALLY COMPLETED",
+      "commit": "5a006f7",
+      "experiments": [
+        "V2-W",
+        "V2-P"
+      ],
+      "completed": "Mobile evidence UI, precision timings and dependency review",
+      "next_action": "Verify patched CUDA pair and profile API and database latency",
+      "commands_and_tests": "docs/V2_REPRODUCIBILITY.md",
+      "evidence": "docs/V2_EXPERIMENT_REGISTER.md",
+      "limitations": "Verify patched CUDA pair and profile API and database latency"
+    },
+    {
+      "id": 13,
+      "name": "verification",
+      "status": "PARTIALLY COMPLETED",
+      "commit": "6a12f75",
+      "experiments": [
+        "V2-REPLAY"
+      ],
+      "completed": "Local suite and CPU reconstruction",
+      "next_action": "Review workflow logs and remaining environment-specific skips",
+      "commands_and_tests": "docs/V2_REPRODUCIBILITY.md",
+      "evidence": "docs/V2_EXPERIMENT_REGISTER.md",
+      "limitations": "Review workflow logs and remaining environment-specific skips"
+    }
+  ],
+  "release": false,
+  "clinical_authorization": false,
+  "ecg_diagnosis": "WITHHELD",
+  "originals": {
+    "PASS": 0,
+    "FAIL": 14,
+    "BLOCKED": 14
+  },
+  "accepted_replacements": 0,
+  "source_manifest": "ai/evaluation/v2/data.json",
+  "artifacts": "ai/evaluation/v2/matrix.json",
+  "failed_experiments": "docs/V2_STUDIES.md",
+  "evidence_sha256": {
+    "data.json": "b31c24a7634ec28cf0cfe20e8e6a86155e11b3c007fcd525084bb9bb654d2566",
+    "development.json": "8dbae4a6ae513f314fdd1d1ac85141176358e52190a4e4de859c504272904db5",
+    "local_skips.json": "812922fcc113dcb05026120be0c55a8062c409d33cd1251476e27765ed4e0956",
+    "matrix.json": "9301b03a0f352c77fb4749a1031c16129d7b65b33ec4ff6007214891958683c9",
+    "precision.json": "7c2fe7d2a4058b0dc9d2b438c61e4099d17f4152df92d6f6b45cc2fd9711609d",
+    "reduction.json": "f32ebbc1fc16e0e4e7ed226c704525471fa61be48c7b63f93df951ec4be30194",
+    "reliability.svg": "e85f75c7eade7c4d0ce00401403eb8cba73893d387c7da4a83dab1009f60b204",
+    "replay.json": "1c31954761add22edc235ce54405fc4c1981bd3ee72114086056263069cc4a9e",
+    "study.json": "0cbd8d97995b6736cc19c2e871785c76e9c792cc739bcc14299b7bb871fbd19f",
+    "study_image.json": "57f5e91a1edf6c77b8b6f78fa789c01cdb264e6764aeb463144065ba667e594a"
+  }
+}

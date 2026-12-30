@@ -18,7 +18,6 @@ from fastapi.openapi.utils import get_openapi
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
 
-from ai.model_artifacts import MODEL_ROOT, load_verified_joblib
 from app.config import get_settings
 from app.medication_reference import router as medication_reference_router
 from app.safety_review import mount_safety
@@ -46,7 +45,7 @@ from app.state_store import (
 )
 from ai.medication.medication_module import MedicationAssessmentInput as MedicationAssessmentServiceInput
 from ai.medication.medication_module import analyze_medication_assessment, recorded_allergy_matches as _recorded_allergy_matches
-from ai.medication.medication_ml import predict_medication_intelligence
+from ai.medication.verified_inference import MedicationEvidenceError, predict_medication_intelligence
 from ai.ehr.ingestion import EHRIngestionPipeline, parse_encounter_date
 
 from ai.diseases.models import (
@@ -54,6 +53,8 @@ from ai.diseases.models import (
     LiverDiseaseModel, PneumoniaModel, StrokeRiskModel, SepsisModel
 )
 from ai.model_registry import MODEL_REGISTRY, get_model_metadata
+from ai.lazy_disease import LazyDiseaseModel, ModelUnavailable, ModelBusy
+from .strict_model_route import StrictModelRoute
 
 try:
     from ai.tabular.explainability import TabularExplainer, TabularExplanationResult, create_tabular_explainer, explain_tabular_prediction
@@ -102,6 +103,7 @@ app = FastAPI(
     description="Prototype clinical decision-support API. Outputs are not a diagnosis and require clinician review.",
     dependencies=[Depends(workspace.authorize)],
 )
+app.router.route_class = StrictModelRoute
 app.include_router(workspace.router)
 app.include_router(medication_reference_router)
 app.include_router(patient_access.router)
@@ -161,10 +163,20 @@ app.add_middleware(
 
 @app.exception_handler(RequestValidationError)
 async def safe_validation_error(_: Request, exception: RequestValidationError):
+    if _.scope.get("route") and _.scope["route"].path.startswith("/digital-twin/{patient_id}/experimental-v15"):
+        return JSONResponse({"status":"validation_failure","detail":"Invalid research scenario."},status_code=422)
     if _.scope.get("route") and _.scope["route"].path.startswith("/digital-twin/{patient_id}/experimental-medication-screen"):
         return JSONResponse({"detail": "Invalid medication screen request."}, status_code=422)
     errors = [{key: error[key] for key in ("type", "loc", "msg")} for error in exception.errors()[:30]]
     return JSONResponse({"detail": errors}, status_code=422)
+
+
+@app.exception_handler(ModelUnavailable)
+async def model_unavailable(_: Request, exception: ModelUnavailable):
+    if isinstance(exception, ModelBusy):
+        return JSONResponse({"detail": "Research model busy. Retry shortly."}, status_code=503,
+                            headers={"Retry-After": "1"})
+    return JSONResponse({"detail": "Research model unavailable."}, status_code=503)
 
 
 Age = Annotated[int, Field(ge=0, le=120, description="Age in years (0–120).")]
@@ -254,6 +266,11 @@ class ExplainabilityInput(BaseModel):
     background_data: List[List[float]] | None = Field(default=None, description="Background data for SHAP/LIME")
 
 
+class SavedExplanationInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    image: PneumoniaFeatures | None = None
+
+
 class Contributor(BaseModel):
     feature: str
     value: float
@@ -284,6 +301,7 @@ class Condition(BaseModel):
     model_status: str = "candidate"
     data_source: str = "unknown"
     warning: str | None = None
+    artifact_status: Literal["unavailable", "checksum_verified", "initialized", "busy"] | None = None
 
 
 class PredictionDetails(BaseModel):
@@ -586,6 +604,7 @@ class PredictionResponse(BaseModel):
     condition: Condition
     model_status: str
     model_version: str | None = None
+    artifact_sha256: str | None = None
     decision_threshold: float | None = None
     inputs_used: dict[str, int | float] | None = None
     image_input: BenchmarkImageInputRecord | None = None
@@ -607,6 +626,7 @@ class SyntheticDemoResponse(BaseModel):
     condition: Condition
     model_status: str = "synthetic_demo"
     model_version: str | None = None
+    artifact_sha256: str | None = None
     task_scope: Literal["synthetic status demonstration only"] = "synthetic status demonstration only"
     warning: str
     prediction: PredictionDetails
@@ -617,12 +637,19 @@ class SyntheticDemoResponse(BaseModel):
     clinician_review: ClinicianReview
 
 
-heart_model = HeartDiseaseModel(); diabetes_model = DiabetesModel(); ckd_model = CKDModel()
-pneumonia_model = PneumoniaModel(); stroke_model = StrokeRiskModel(); sepsis_model = SepsisModel(); liver_model = LiverDiseaseModel()
+heart_model = LazyDiseaseModel.approved(HeartDiseaseModel, "heart-disease")
+diabetes_model = LazyDiseaseModel.approved(DiabetesModel, "diabetes")
+ckd_model = LazyDiseaseModel.approved(CKDModel, "chronic-kidney-disease")
+pneumonia_model = LazyDiseaseModel.approved(PneumoniaModel, "pneumonia")
+stroke_model = LazyDiseaseModel.approved(StrokeRiskModel, "stroke-risk")
+sepsis_model = LazyDiseaseModel.approved(SepsisModel, "sepsis")
+liver_model = LazyDiseaseModel.approved(LiverDiseaseModel, "liver-disease")
 
-ecg_model = ECGModel(model_path=MODEL_ROOT / "ecg_model_ptbxl.pt") if IMAGING_AVAILABLE else None
-cxr_model = ChestXrayModel(model_path=MODEL_ROOT / "cxr_model_chexpert.pt") if IMAGING_AVAILABLE else None
-fusion_model = MultimodalFusionModel(model_path=MODEL_ROOT / "fusion_model_gbdt.joblib") if IMAGING_AVAILABLE else None
+ecg_model = None
+cxr_model = None
+# No independently linked outcomes for this artifact. Keep offline replay
+# separate from API startup, even when optional imaging libraries are installed.
+fusion_model = None
 report_summarizer = ReportSummarizer() if IMAGING_AVAILABLE else None
 ecg_report_summarizer = ECGReportSummarizer() if IMAGING_AVAILABLE else None
 radiology_report_summarizer = RadiologyReportSummarizer() if IMAGING_AVAILABLE else None
@@ -963,7 +990,11 @@ def _parse_ehr_import_records(payload: EHRImportRequest) -> List[Dict[str, Any]]
 @app.get("/conditions", response_model=List[Condition], tags=["catalog"])
 def list_conditions():
     """List every supported condition, endpoint, accepted fields, and a runnable example."""
-    return CONDITIONS
+    adapters = {"heart-disease": heart_model, "diabetes": diabetes_model,
+                "chronic-kidney-disease": ckd_model, "pneumonia": pneumonia_model,
+                "stroke-risk": stroke_model, "sepsis": sepsis_model, "liver-disease": liver_model}
+    return [condition.model_copy(update={"artifact_status": adapters[condition.id].availability()})
+            for condition in CONDITIONS]
 
 
 @app.post("/ehr/ingest", response_model=EHRIngestionResult, tags=["ehr"])
@@ -1198,11 +1229,15 @@ def _phase11_actor(request: Request, patient_id: str,
 mount_safety(app, _phase11_actor)
 
 from .twin_simulation import mount_simulations
+from .twin_journal_api import mount_journal
 from .ecg_api import mount_ecg
 from .medication_screen_api import mount_medication_screen
+from .benchmark_api import mount_benchmarks
 mount_ecg(app, _phase11_actor)
 mount_medication_screen(app, _phase11_actor)
+mount_benchmarks(app, _phase11_actor)
 mount_simulations(app, _phase11_actor, lambda patient: _convert_to_digital_twin(patient))
+mount_journal(app, _phase11_actor)
 
 
 def _validate_manual_patient_id(patient_id: str) -> None:
@@ -2194,6 +2229,7 @@ def create_prediction_response(
         condition=CONDITION_BY_ID[condition_id],
         model_status=get_model_metadata(condition_id)["status"],
         model_version=get_model_metadata(condition_id)["version"],
+        artifact_sha256=getattr(result, "artifact_sha256", None),
         decision_threshold=result.decision_threshold,
         inputs_used=inputs_used,
         image_input=image_input,
@@ -2230,6 +2266,7 @@ def create_synthetic_demo_response(condition_id: str, result: Any, patient_id: s
         condition=condition,
         model_status=get_model_metadata(condition_id)["status"],
         model_version=get_model_metadata(condition_id).get("version"),
+        artifact_sha256=getattr(result, "artifact_sha256", None),
         warning=get_model_metadata(condition_id)["warning"],
         prediction=PredictionDetails(label="Demo Result", confidence_percent=confidence),
         trust=TrustSummary(
@@ -2327,25 +2364,8 @@ def predict_liver_disease(payload: LiverDiseaseInput):
 
 @app.post("/analyze/ecg", response_model=ImagingAnalysisResult, tags=["medical imaging"])
 def analyze_ecg(payload: ECGInput):
-    """Analyze 12-lead ECG signal for cardiac abnormalities."""
-    import numpy as np
-    model = _require_imaging_model(ecg_model, "ECG analysis")
-    ecg_array = np.array(payload.ecg_signal, dtype=np.float32)
-    if ecg_array.shape != (12, 1000):
-        raise HTTPException(status_code=400, detail="ECG signal must be 12 leads x 1000 samples")
-    result = model.predict(ecg_array)
-    top_preds = [TopPrediction(condition=p["condition"], probability=p["probability"]) for p in result.top_predictions]
-    contributors = [Contributor(feature=c["feature"], value=c["value"]) for c in result.contributors]
-    return ImagingAnalysisResult(
-        predictions=result.predictions,
-        top_predictions=top_preds,
-        risk_level=result.risk_level,
-        confidence=result.confidence,
-        explanation=result.explanation,
-        contributors=contributors,
-        recommendation=result.recommendation,
-        model_version=result.model_version,
-    )
+    """Legacy diagnostic route remains withheld in every environment."""
+    raise HTTPException(503, "Automated ECG diagnosis is withheld.")
 
 
 def _decode_chest_image(encoded: str):
@@ -2367,49 +2387,17 @@ def _decode_chest_image(encoded: str):
 
 @app.post("/analyze/chest-xray", response_model=ImagingAnalysisResult, tags=["medical imaging"])
 def analyze_chest_xray(payload: ChestXrayInput):
-    """Analyze chest X-ray image for pulmonary and cardiac findings."""
-    image = _decode_chest_image(payload.image_base64)
-    model = _require_imaging_model(cxr_model, "Chest X-ray analysis")
-    result = model.predict(image)
-    top_preds = [TopPrediction(condition=p["condition"], probability=p["probability"]) for p in result.top_predictions]
-    contributors = [Contributor(feature=c["feature"], value=c["value"]) for c in result.contributors]
-    return ImagingAnalysisResult(
-        predictions=result.predictions,
-        top_predictions=top_preds,
-        risk_level=result.risk_level,
-        confidence=result.confidence,
-        explanation=result.explanation,
-        contributors=contributors,
-        recommendation=result.recommendation,
-        model_version=result.model_version,
-    )
+    """Validate the image without returning unapproved diagnostic scores."""
+    _decode_chest_image(payload.image_base64)
+    raise HTTPException(503, "Release CXR classification is withheld.")
 
 
 @app.post("/predict/multimodal", response_model=ImagingAnalysisResult, tags=["medical imaging"])
 def predict_multimodal(payload: MultimodalInput):
-    """Multimodal risk prediction combining tabular, ECG, and Chest X-ray data."""
-    import numpy as np
-    ecg_array = np.array(payload.ecg_signal, dtype=np.float32) if payload.ecg_signal is not None else None
-    cxr_image = _decode_chest_image(payload.image_base64) if payload.image_base64 is not None else None
-    model = _require_imaging_model(fusion_model, "Multimodal prediction")
-
-    result = model.predict(
-        tabular_data=payload.tabular_data,
-        ecg_data=ecg_array,
-        cxr_image=cxr_image,
-    )
-    top_preds = [TopPrediction(condition=result.prediction, probability=result.confidence / 100.0)]
-    contributors = [Contributor(feature=c["feature"], value=c["importance"]) for c in result.top_contributors]
-    return ImagingAnalysisResult(
-        predictions={"multimodal_risk": result.confidence / 100.0},
-        top_predictions=top_preds,
-        risk_level=result.prediction,
-        confidence=result.confidence,
-        explanation=result.explanation,
-        contributors=contributors,
-        recommendation=result.recommendation,
-        model_version=result.model_version,
-    )
+    """Reject unapproved fusion after validating supplied image data."""
+    if payload.image_base64 is not None:
+        _decode_chest_image(payload.image_base64)
+    raise HTTPException(503, "Multimodal prediction is withheld.")
 
 
 @app.post("/summarize/report", response_model=dict, tags=["medical imaging"])
@@ -2434,123 +2422,111 @@ def summarize_report(payload: ReportSummarizationInput):
     }
 
 
-def _load_tabular_model_artifact(disease_id: str) -> Dict:
-    """Load the actual sklearn model artifact from joblib."""
-    from pathlib import Path
-    
-    model_name = disease_id.replace("-", "_")
-    model_path = Path(__file__).resolve().parents[2] / 'ai' / 'models' / f'{model_name}_model.joblib'
-    
-    if not model_path.exists():
-        raise FileNotFoundError(f"Model artifact not found: {model_path}")
-    
-    data = load_verified_joblib(model_path)
+@app.post("/explain", response_model=dict, tags=["explainable AI"])
+def explain_prediction(payload: ExplainabilityInput):
+    """Explain the exact served public benchmark using its training reference."""
+    synthetic = {"stroke_demo": ("stroke-risk", stroke_model, StrokeFeatures),
+                 "sepsis_demo": ("sepsis", sepsis_model, SepsisFeatures)}
+    if payload.model_type in synthetic:
+        if payload.method not in {"auto", "reference"} or payload.background_data is not None:
+            raise HTTPException(422, "Only the fixed synthetic reference is available.")
+        condition, model, schema = synthetic[payload.model_type]
+        try:
+            inputs = schema.model_validate(payload.instance_data).model_dump()
+            reference = schema.model_validate(CONDITION_BY_ID[condition].example).model_dump()
+        except ValueError:
+            raise HTTPException(422, "Invalid synthetic demonstration input.") from None
+        result = model.explain_reference(inputs, reference)
+        return {**result, "model_id": condition, "model_version": get_model_metadata(condition)["version"],
+                "synthetic_only": True, "research_only": True, "diagnostic_approval": False,
+                "limitation": "Synthetic model behavior only. Feature effects are non-additive substitutions."}
+    if payload.model_type == "pneumonia_benchmark":
+        if payload.method not in {"auto", "reference"} or payload.background_data is not None:
+            raise HTTPException(422, "Only the fixed image reference is available.")
+        try:
+            inputs = PneumoniaFeatures.model_validate(payload.instance_data)
+        except ValueError:
+            raise HTTPException(422, "Invalid benchmark image pixels.") from None
+        result = pneumonia_model.explain_pixels(inputs.pixels)
+        return {**result, "model_version": get_model_metadata("pneumonia")["version"]}
+    if payload.model_type == "multimodal":
+        _require_imaging_model(fusion_model, "Multimodal explanations")
+    if payload.model_type != "tabular":
+        raise HTTPException(422, "Explanation unavailable for this model family.")
+    if payload.method not in {"auto", "shap", "reference"} or payload.background_data is not None:
+        raise HTTPException(422, "Only the frozen reference explanation is available.")
+    contracts = (
+        ("heart-disease", heart_model, HeartDiseaseFeatures),
+        ("diabetes", diabetes_model, DiabetesFeatures),
+        ("chronic-kidney-disease", ckd_model, CKDFeatures),
+        ("liver-disease", liver_model, LiverDiseaseFeatures),
+    )
+    keys = set(payload.instance_data)
+    matches = [(name, model, schema) for name, model, schema in contracts
+               if keys <= set(schema.model_fields) and set(model.feature_names) <= keys]
+    if len(matches) != 1:
+        raise HTTPException(422, "A complete unambiguous model input is required.")
+    disease_id, model, schema = matches[0]
+    if any(type(payload.instance_data[k]) not in (int, float) for k in keys):
+        raise HTTPException(422, "Explanation requires numeric model inputs.")
+    # The legacy heart form contains additional measurements the served model ignores.
+    # Validate only the provided fields against their established schema constraints.
+    from pydantic import TypeAdapter, ValidationError
+    from typing import Annotated
+    try:
+        inputs = {}
+        for name in keys:
+            field = schema.model_fields[name]
+            annotation = Annotated[field.annotation, *field.metadata] if field.metadata else field.annotation
+            inputs[name] = TypeAdapter(annotation).validate_python(payload.instance_data[name])
+    except (ValidationError, ValueError, TypeError):
+        raise HTTPException(422, "Invalid explanation input.") from None
+    try:
+        explanation = model.explain_reference(inputs, None)
+    except (ValueError, TypeError, KeyError, ArithmeticError):
+        raise HTTPException(503, "Explanation unavailable.") from None
     return {
-        'model': data['model'],
-        'imputer': data.get('imputer'),
-        'scaler': data.get('scaler'),
-        'feature_names': data.get('feature_names', []),
-        'metrics': data.get('metrics', {}),
+        "method": "Built-in",
+        **explanation,
+        "metadata": {"disease_model": disease_id, "units": "log-odds relative to reference",
+                     "model_version": get_model_metadata(disease_id)["version"],
+                     "research_only": True, "method_detail": "Single-feature reference substitution",
+                     "requested_method": payload.method,
+                     "background": "frozen training reference", "clinical_validation": "unestablished"},
     }
 
 
-@app.post("/explain", response_model=dict, tags=["explainable AI"])
-def explain_prediction(payload: ExplainabilityInput):
-    """Generate explanation for a model prediction using SHAP or LIME."""
-    import numpy as np
-    
-    if payload.model_type == "multimodal":
-        _require_imaging_model(fusion_model, "Multimodal explanations")
-    
-    instance = np.array([list(payload.instance_data.values())], dtype=np.float32)
-    feature_names = list(payload.instance_data.keys())
-    
-    background = None
-    if payload.background_data is not None:
-        background = np.array(payload.background_data, dtype=np.float32)
-    
-    if payload.model_type == "tabular":
-        # Load the actual sklearn model artifact for proper SHAP explanations
-        disease_id = _infer_disease_from_features(feature_names)
-        public_model = {
-            "heart-disease": heart_model, "diabetes": diabetes_model,
-            "chronic-kidney-disease": ckd_model, "liver-disease": liver_model,
-        }.get(disease_id)
-        if public_model is not None:
-            return {
-                "method": "Built-in",
-                "feature_importance": {
-                    item["feature"]: item["value"] for item in public_model.contributions(payload.instance_data)
-                },
-                "metadata": {"disease_model": disease_id, "units": "log-odds relative to reference"},
-            }
-        if disease_id:
-            artifact = _load_tabular_model_artifact(disease_id)
-            sklearn_model = artifact['model']
-            imputer = artifact['imputer']
-            scaler = artifact['scaler']
-            model_feature_names = artifact['feature_names']
-            
-            # Transform instance through imputer and scaler if available
-            transformed_instance = instance.copy()
-            if imputer:
-                transformed_instance = imputer.transform(transformed_instance)
-            if scaler:
-                transformed_instance = scaler.transform(transformed_instance)
-            
-            # Use dedicated tabular explainer (no imaging dependencies)
-            explainer = create_tabular_explainer(
-                model=sklearn_model,
-                feature_names=model_feature_names,
-                background_data=background,
-            )
-            result = explainer.explain_instance(transformed_instance, method=payload.method)
-            
-            return {
-                "method": result.method,
-                "feature_importance": result.feature_importance,
-                "local_explanation": result.local_explanation,
-                "visualization_base64": result.visualization_base64,
-                "metadata": {
-                    "num_features": len(model_feature_names),
-                    "disease_model": disease_id,
-                    "sklearn_model_type": type(sklearn_model).__name__,
-                },
-            }
-        else:
-            return {"error": "Could not determine disease model from features"}
-    
-    elif payload.model_type == "multimodal":
-        explainer = MultimodalExplainer(
-            fusion_model=fusion_model.fusion_model,
-            tabular_feature_names=feature_names,
-            ecg_feature_dim=256,
-            cxr_feature_dim=1024,
-        )
-        result = explainer.explain_modality_contributions(instance)
-        return {
-            "method": result.method,
-            "modality_contributions": result.feature_importance,
-            "local_explanation": result.local_explanation,
-            "metadata": result.metadata,
-        }
+@app.post("/predictions/{prediction_id}/explanation", tags=["explainable AI"])
+def explain_saved_prediction(prediction_id: str, payload: SavedExplanationInput, request: Request):
+    """Explain an authorized saved benchmark input. Images must match their saved digest."""
+    prediction = _hydrate_prediction(prediction_id)
+    if prediction is None:
+        raise HTTPException(404, "Prediction not found.")
+    condition = prediction.condition.id
+    if (prediction.model_status != "candidate_unvalidated" or condition not in {
+            "heart-disease", "diabetes", "chronic-kidney-disease", "liver-disease", "pneumonia"}
+            or prediction.model_version != get_model_metadata(condition)["version"]):
+        raise HTTPException(409, "Saved prediction explanation unavailable.")
+    if workspace.AUTH_ENABLED:
+        if prediction.patient_id is None:
+            raise HTTPException(403, "Patient-scoped prediction required.")
+        workspace.recheck_patient_access(request, prediction.patient_id)
+    if condition == "pneumonia":
+        if (payload.image is None or prediction.image_input is None or
+                sha256(bytes(payload.image.pixels)).hexdigest() != prediction.image_input.pixel_sha256):
+            raise HTTPException(422, "Image must match the saved prediction input.")
+        result = explain_prediction(ExplainabilityInput(model_type="pneumonia_benchmark",
+                                    instance_data=payload.image.model_dump(),method="reference"))
     else:
-        return {"error": f"Model type {payload.model_type} not yet supported for explanations"}
-
-
-def _infer_disease_from_features(feature_names: List[str]) -> Optional[str]:
-    """Infer which disease model based on feature names."""
-    from ai.diseases.feature_schemas import MODEL_FEATURE_SCHEMAS
-    
-    feature_set = set(feature_names)
-    for disease_id, schema in MODEL_FEATURE_SCHEMAS.items():
-        schema_features = set(schema["features"])
-        if feature_set == schema_features:
-            return disease_id
-        # Also check if it's a subset (for partial explanations)
-        if feature_set.issubset(schema_features) and len(feature_set) > 3:
-            return disease_id
-    return None
+        if payload.image is not None or prediction.inputs_used is None:
+            raise HTTPException(422, "Saved tabular input is required.")
+        result = explain_prediction(ExplainabilityInput(model_type="tabular",
+                                    instance_data=prediction.inputs_used,method="reference"))
+    if prediction.artifact_sha256 is not None and result.get("artifact_sha256") != prediction.artifact_sha256:
+        raise HTTPException(409, "Saved prediction artifact does not match the current model.")
+    if workspace.AUTH_ENABLED:
+        workspace.recheck_patient_access(request, prediction.patient_id)
+    return JSONResponse(content=jsonable_encoder(result),headers={"Cache-Control":"private, no-store"})
 
 
 @app.get("/imaging/conditions", tags=["medical imaging"])
@@ -2561,6 +2537,7 @@ def list_imaging_conditions():
             "id": "ecg-analysis",
             "name": "12-Lead ECG Analysis",
             "endpoint": "/analyze/ecg",
+            "availability": "withheld",
             "description": "PTB-XL based multi-label ECG classification (NORM, MI, STTC, CD, HYP)",
             "input_format": "12 leads x 1000 samples (10s @ 100Hz)",
         },
@@ -2568,6 +2545,7 @@ def list_imaging_conditions():
             "id": "chest-xray-analysis",
             "name": "Chest X-ray Analysis",
             "endpoint": "/analyze/chest-xray",
+            "availability": "withheld",
             "description": "CheXpert based multi-label CXR classification (7 pathologies)",
             "input_format": "Base64 encoded PNG/JPEG image",
         },
@@ -2575,6 +2553,7 @@ def list_imaging_conditions():
             "id": "multimodal-fusion",
             "name": "Multimodal Risk Fusion",
             "endpoint": "/predict/multimodal",
+            "availability": "withheld",
             "description": "Combined tabular + ECG + CXR risk prediction",
             "input_format": "Tabular features + optional ECG + optional CXR",
         },
@@ -2839,59 +2818,10 @@ class DosageAdjustmentResult(BaseModel):
 
 @app.post("/predict/all-conditions", response_model=UnifiedPredictionResponse, tags=["unified"])
 def predict_all_conditions(payload: UnifiedPredictionInput):
-    """Predict all 5 ECG + 7 CXR + 1 Heart Disease conditions in one call."""
-    import numpy as np
-    ecg_array = np.array(payload.ecg_signal, dtype=np.float32) if payload.ecg_signal is not None else None
-    cxr_image = _decode_chest_image(payload.image_base64) if payload.image_base64 is not None else None
-    if ecg_model is None or cxr_model is None or fusion_model is None:
-        raise HTTPException(status_code=503, detail="Unified imaging prediction is unavailable in this environment.")
-
-    tabular_data = payload.tabular_data
-    
-    # Default tabular data if not provided
-    if tabular_data is None:
-        tabular_data = {
-            'age': 50, 'bmi': 25, 'systolic_bp': 120, 'diastolic_bp': 80,
-            'cholesterol': 200, 'glucose': 100, 'smoking': 0, 'diabetes': 0,
-            'hypertension': 0, 'family_history': 0, 'exercise': 1, 'diet': 1, 'stress': 1
-        }
-    
-    results = {"ecg": {}, "cxr": {}, "heart": 0.5}
-    
-    if ecg_array is not None:
-        results["ecg"] = ecg_model.predict(ecg_array).predictions
-    if cxr_image is not None:
-        results["cxr"] = cxr_model.predict(cxr_image).predictions
-
-    if ecg_array is not None or cxr_image is not None:
-        fusion_result = fusion_model.predict(
-            tabular_data=tabular_data,
-            ecg_data=ecg_array,
-            cxr_image=cxr_image,
-        )
-        results["heart"] = fusion_result.confidence / 100.0
-    else:
-        # Tabular only
-        heart_result = heart_model.predict(tabular_data)
-        results["heart"] = heart_result.confidence / 100.0
-    
-    # Determine overall risk
-    all_probs = list(results["ecg"].values()) + list(results["cxr"].values()) + [results["heart"]]
-    max_prob = max(all_probs) if all_probs else 0.5
-    if max_prob > 0.7:
-        overall_risk = "High Risk"
-    elif max_prob > 0.4:
-        overall_risk = "Moderate Risk"
-    else:
-        overall_risk = "Low Risk"
-    
-    return UnifiedPredictionResponse(
-        ecg_conditions=results["ecg"],
-        cxr_conditions=results["cxr"],
-        heart_disease_risk=results["heart"],
-        overall_risk_level=overall_risk,
-        confidence=max_prob,
-    )
+    """Legacy unified prediction is withheld. Individual benchmark routes remain separate."""
+    if payload.image_base64 is not None:
+        _decode_chest_image(payload.image_base64)
+    raise HTTPException(503, "Unified imaging prediction is withheld.")
 
 
 # Drug Safety API Endpoints
@@ -3191,7 +3121,14 @@ def medication_intelligence(payload: MedicationIntelligenceInput):
             labs=labs, vitals=labs, egfr=egfr, hepatic_impairment=hepatic,
             weight_kg=timeline.patient.weight_kg, previous_response=None,
         )
-    model_prediction = predict_medication_intelligence(baseline_payload)
+    try:
+        model_prediction = predict_medication_intelligence(baseline_payload)
+    except MedicationEvidenceError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="Medication model output withheld due to incomplete or invalid evidence. "
+                   "Rule-based assessment remains separate.",
+        ) from exc
 
     if assessment.contraindications or assessment.recorded_allergy_matches or assessment.interactions:
         recommendation = "Review the catalog findings with a clinician before making a medication decision."
@@ -3546,8 +3483,10 @@ def predict_disease_with_drug_safety(payload: DiseaseDrugSafetyInput):
     try:
         prediction_input = input_class(**payload.patient_data)
         disease_result = model.predict(prediction_input.model_dump())
-    except Exception as e:
-        raise HTTPException(status_code=400, detail=f"Invalid patient data for {payload.condition}: {str(e)}")
+    except ModelUnavailable:
+        raise
+    except (ValueError, TypeError):
+        raise HTTPException(status_code=400, detail="Invalid patient data.") from None
     
     # Run drug safety check
     safety_input = ComprehensiveSafetyCheckInput(

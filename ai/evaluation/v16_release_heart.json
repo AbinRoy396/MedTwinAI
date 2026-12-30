@@ -1,0 +1,90 @@
+{
+  "training_reference": {
+    "url": "https://archive.ics.uci.edu/ml/machine-learning-databases/heart-disease/processed.cleveland.data",
+    "sha256": "a74b7efa387bc9d108d7d0115d831fe9b414b29ae7124f331b622b4efa0427c8"
+  },
+  "threshold": 0.4749999999999999,
+  "sites": [
+    {
+      "site": "hungarian",
+      "source": {
+        "url": "https://archive.ics.uci.edu/ml/machine-learning-databases/heart-disease/processed.hungarian.data",
+        "sha256": "d1ad108f785768cd3d7e82dc522e6f5a61eea93cccfb3a46ee8076f73fc3d796"
+      },
+      "rows": 293,
+      "excluded_matching_rows": 1,
+      "accuracy": 0.8020477815699659,
+      "precision": 0.7079646017699115,
+      "sensitivity": 0.7619047619047619,
+      "specificity": 0.824468085106383,
+      "f1": 0.7339449541284404,
+      "auroc": 0.8346504559270517,
+      "auprc_average_precision": 0.7118455985728991,
+      "brier": 0.15309537685309368,
+      "confusion_matrix": [
+        [
+          155,
+          33
+        ],
+        [
+          25,
+          80
+        ]
+      ]
+    },
+    {
+      "site": "switzerland",
+      "source": {
+        "url": "https://archive.ics.uci.edu/ml/machine-learning-databases/heart-disease/processed.switzerland.data",
+        "sha256": "834a405ccf5b66ab4056bb77794adc8df0b7125186454c0a1d002d33c6c3b314"
+      },
+      "rows": 123,
+      "excluded_matching_rows": 0,
+      "accuracy": 0.8048780487804879,
+      "precision": 0.9595959595959596,
+      "sensitivity": 0.8260869565217391,
+      "specificity": 0.5,
+      "f1": 0.8878504672897196,
+      "auroc": 0.7641304347826088,
+      "auprc_average_precision": 0.9735769512554515,
+      "brier": 0.15710273620115703,
+      "confusion_matrix": [
+        [
+          4,
+          4
+        ],
+        [
+          20,
+          95
+        ]
+      ]
+    },
+    {
+      "site": "va",
+      "source": {
+        "url": "https://archive.ics.uci.edu/ml/machine-learning-databases/heart-disease/processed.va.data",
+        "sha256": "e7c93d8d0d2acdadfa4c5e8de768e2191e7f618b952e29623f1f0d5949ff6b8f"
+      },
+      "rows": 200,
+      "excluded_matching_rows": 0,
+      "accuracy": 0.73,
+      "precision": 0.8064516129032258,
+      "sensitivity": 0.8389261744966443,
+      "specificity": 0.4117647058823529,
+      "f1": 0.8223684210526315,
+      "auroc": 0.6844321621265956,
+      "auprc_average_precision": 0.8525931228679944,
+      "brier": 0.1863384335792086,
+      "confusion_matrix": [
+        [
+          21,
+          30
+        ],
+        [
+          24,
+          125
+        ]
+      ]
+    }
+  ]
+}

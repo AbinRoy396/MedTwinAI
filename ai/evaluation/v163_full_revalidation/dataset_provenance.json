@@ -1,0 +1,504 @@
+{
+  "1": {
+    "model_id": "release:ckd_model.joblib",
+    "task": "ckd",
+    "dataset": "https://archive.ics.uci.edu/static/public/336/data.csv",
+    "dataset_sha256": "0eeea8d17f5ad8792d854999d6ddf1602ec4e116616f6ccdfdaef0ba8109e694",
+    "split": "full external vs generated training",
+    "subjects": null,
+    "checks": {
+      "test_duplicates": 0,
+      "train_matches": null,
+      "missing_cells": 1012
+    },
+    "reason": null,
+    "analysis": "Poor appetite is 1 in the generator, reversed from the public loader. Corrected before scoring. The generator independently permutes labels. All negatives misclassified even after correction. Replace with observed CKD training.",
+    "candidate": "v163_ckd.joblib"
+  },
+  "2": {
+    "model_id": "release:ckd_public.joblib",
+    "task": "ckd",
+    "dataset": "https://archive.ics.uci.edu/static/public/336/data.csv",
+    "dataset_sha256": "0eeea8d17f5ad8792d854999d6ddf1602ec4e116616f6ccdfdaef0ba8109e694",
+    "split": "unique stratified seed 42 test 25%",
+    "subjects": null,
+    "checks": {
+      "test_duplicates": 0,
+      "train_matches": 0,
+      "missing_cells": 207
+    },
+    "reason": null,
+    "analysis": "See split and limitations.",
+    "candidate": null
+  },
+  "3": {
+    "model_id": "release:cxr_model_chexpert.pt",
+    "task": "chest X-ray",
+    "dataset": "CheXpert v1.0",
+    "dataset_sha256": "f56893bde2141ef2958a8a676179268738a41c69bbb189135c645e7ae882d20b",
+    "split": "official valid",
+    "subjects": 200,
+    "checks": {
+      "subject_overlap": 0,
+      "images_duplicated": 0,
+      "studies": 200
+    },
+    "reason": null,
+    "analysis": "Checkpoint version identifies a development stub. Every label has a constant decision at 0.5. No usable training images in the staged CheXpert train directory. Validation images were excluded from development. Obtain licensed training studies and a separate test site.",
+    "candidate": null
+  },
+  "4": {
+    "model_id": "release:diabetes_model.joblib",
+    "task": "diabetes",
+    "dataset": "https://openml.org/data/v1/download/37/diabetes.arff",
+    "dataset_sha256": "4eddd5b2b64679e8888348e306520a393d6a28e1ddc9643cfb76fc5d912d6d40",
+    "split": "full external vs generated training",
+    "subjects": null,
+    "checks": {
+      "test_duplicates": 0,
+      "train_matches": null,
+      "missing_cells": 652
+    },
+    "reason": null,
+    "analysis": "The generated labels were shuffled independently. All 768 Pima records classified positive. Zero measurements in five physiologic columns are missing by the public loader contract. Replace synthetic supervision.",
+    "candidate": "v163_pima.joblib"
+  },
+  "5": {
+    "model_id": "release:diabetes_public.joblib",
+    "task": "diabetes",
+    "dataset": "https://openml.org/data/v1/download/37/diabetes.arff",
+    "dataset_sha256": "4eddd5b2b64679e8888348e306520a393d6a28e1ddc9643cfb76fc5d912d6d40",
+    "split": "unique stratified seed 42 test 25%",
+    "subjects": null,
+    "checks": {
+      "test_duplicates": 0,
+      "train_matches": 0,
+      "missing_cells": 177
+    },
+    "reason": null,
+    "analysis": "Pima logistic pipeline uses median imputation and a saved cutoff. Discrimination persists but 39 false positives and 15 misses limit accuracy. Compared missing indicators and nonlinear trees on development folds.",
+    "candidate": "v163_pima.joblib"
+  },
+  "6": {
+    "model_id": "release:ecg_model_ptbxl.pt",
+    "task": "ECG",
+    "dataset": "PTB-XL 1.0.3",
+    "dataset_sha256": "93807d9db86faa9b4f41339f02913f57f951bf69570e966522b9276cd65ed610",
+    "split": "fold 10 diagnostic probe only",
+    "subjects": 48,
+    "checks": {
+      "subject_overlap": null
+    },
+    "reason": "PTB-XL training IDs and exact preprocessing run absent. The five-class fold 10 probe may overlap training. Recover a verified exclusion manifest or use an external cohort with the same SCP labels.",
+    "analysis": "Five findings can co-occur. Exploratory per-label accuracy overstates exact agreement. No patient exclusions can be established against this checkpoint. Binary ECG candidate applies only to row 26.",
+    "candidate": null
+  },
+  "7": {
+    "model_id": "release:fusion_model_gbdt.joblib",
+    "task": "multimodal fusion",
+    "dataset": null,
+    "dataset_sha256": null,
+    "split": null,
+    "subjects": null,
+    "checks": null,
+    "reason": "train_multimodal truncates unrelated sources by position. No verified same-person, same-time ECG, CXR and tabular keys. Rebuild with linked modalities and locked subjects.",
+    "analysis": "train_multimodal truncates unrelated sources by position. No verified same-person, same-time ECG, CXR and tabular keys. Rebuild with linked modalities and locked subjects.",
+    "candidate": null
+  },
+  "8": {
+    "model_id": "release:heart_disease_benchmark.joblib",
+    "task": "heart disease",
+    "dataset": "https://archive.ics.uci.edu/ml/machine-learning-databases/heart-disease/processed.hungarian.data",
+    "dataset_sha256": "d1ad108f785768cd3d7e82dc522e6f5a61eea93cccfb3a46ee8076f73fc3d796",
+    "split": "Hungary vs Cleveland, cp minus one, zero BP/chol missing",
+    "subjects": null,
+    "checks": {
+      "train_matches": 0
+    },
+    "reason": null,
+    "analysis": "See split and limitations.",
+    "candidate": null
+  },
+  "9": {
+    "model_id": "release:heart_disease_model.joblib",
+    "task": "heart disease",
+    "dataset": "Cleveland target >0",
+    "dataset_sha256": [
+      "a74b7efa387bc9d108d7d0115d831fe9b414b29ae7124f331b622b4efa0427c8",
+      "e185aa7d493f97bcc19c257587aad16c7ad5226b5ec61facf75c7acfc9b33c92"
+    ],
+    "split": "reconstructed stratified seed 42 test 20%",
+    "subjects": null,
+    "checks": {
+      "train_matches": 86,
+      "duplicate_test_rows": 86,
+      "full_medians_match": true,
+      "order_match": false,
+      "refit_exact": false
+    },
+    "reason": null,
+    "analysis": "The fitted feature order differs from the bundle. Using imputer order reconstructs 86 cross-split repeats among 122 test rows. Both preprocessing steps used all rows. Rebuild from one copy.",
+    "candidate": "v163_heart.joblib"
+  },
+  "10": {
+    "model_id": "release:liver_disease_model.joblib",
+    "task": "liver disease",
+    "dataset": "https://archive.ics.uci.edu/static/public/225/data.csv",
+    "dataset_sha256": "dbb065e6bf2b226b6d9c04f066ddc0b45173861dfb3a4df83f3710d3927ef5de",
+    "split": "full external vs generated training",
+    "subjects": null,
+    "checks": {
+      "test_duplicates": 13,
+      "train_matches": null,
+      "missing_cells": 4
+    },
+    "reason": null,
+    "analysis": "The ILPD mapping is Selector 1 positive, male 1. Synthetic training shuffles labels and has a different class prior. All 416 cases missed. Replace generated supervision.",
+    "candidate": "v163_ilpd.joblib"
+  },
+  "11": {
+    "model_id": "release:liver_disease_public.joblib",
+    "task": "liver disease",
+    "dataset": "https://archive.ics.uci.edu/static/public/225/data.csv",
+    "dataset_sha256": "dbb065e6bf2b226b6d9c04f066ddc0b45173861dfb3a4df83f3710d3927ef5de",
+    "split": "unique stratified seed 42 test 25%",
+    "subjects": null,
+    "checks": {
+      "test_duplicates": 0,
+      "train_matches": 0,
+      "missing_cells": 1
+    },
+    "reason": null,
+    "analysis": "Only four false positives but 43 misses. Threshold and class imbalance favor specificity. Compared fold-local logistic and trees using the smaller common development pool.",
+    "candidate": "v163_ilpd.joblib"
+  },
+  "12": {
+    "model_id": "release:medication_adr_model.joblib",
+    "task": "medication ADR",
+    "dataset": null,
+    "dataset_sha256": null,
+    "split": null,
+    "subjects": null,
+    "checks": null,
+    "reason": "Synthetic ADR severity. Spontaneous reports lack adjudicated severity and matched non-events with this history. Obtain graded exposure outcomes.",
+    "analysis": "Synthetic ADR severity. Spontaneous reports lack adjudicated severity and matched non-events with this history. Obtain graded exposure outcomes.",
+    "candidate": null
+  },
+  "13": {
+    "model_id": "release:medication_ddi_model.joblib",
+    "task": "medication DDI",
+    "dataset": null,
+    "dataset_sha256": null,
+    "split": null,
+    "subjects": null,
+    "checks": null,
+    "reason": "Synthetic four-level DDI graph risk. Rule labels are circular. Obtain adjudicated co-exposures, severity and contraindications for serious miss counts.",
+    "analysis": "Synthetic four-level DDI graph risk. Rule labels are circular. Obtain adjudicated co-exposures, severity and contraindications for serious miss counts.",
+    "candidate": null
+  },
+  "14": {
+    "model_id": "release:medication_outcome_model.joblib",
+    "task": "medication outcome",
+    "dataset": null,
+    "dataset_sha256": null,
+    "split": null,
+    "subjects": null,
+    "checks": null,
+    "reason": "Synthetic response categories without follow-up definition. Obtain linked treatment changes and timed adjudicated outcomes.",
+    "analysis": "Synthetic response categories without follow-up definition. Obtain linked treatment changes and timed adjudicated outcomes.",
+    "candidate": null
+  },
+  "15": {
+    "model_id": "release:pneumonia_model.joblib",
+    "task": "pneumonia",
+    "dataset": null,
+    "dataset_sha256": null,
+    "split": null,
+    "subjects": null,
+    "checks": null,
+    "reason": "Synthetic symptoms and labs. PneumoniaMNIST and CheXpert lack the ten tabular inputs. Obtain paired presentation data and adjudication.",
+    "analysis": "Synthetic symptoms and labs. PneumoniaMNIST and CheXpert lack the ten tabular inputs. Obtain paired presentation data and adjudication.",
+    "candidate": null
+  },
+  "16": {
+    "model_id": "release:pneumonia_public.joblib",
+    "task": "pneumonia",
+    "dataset": "PneumoniaMNIST 28",
+    "dataset_sha256": "e1792d3f03751cb101e99f19a63b3c1941436c988665f47853417b05be250cd8",
+    "split": "official test vs train exact bytes",
+    "subjects": null,
+    "checks": {
+      "excluded": 0,
+      "train_matches": 0
+    },
+    "reason": null,
+    "analysis": "See split and limitations.",
+    "candidate": null
+  },
+  "17": {
+    "model_id": "release:sepsis_model.joblib",
+    "task": "sepsis",
+    "dataset": null,
+    "dataset_sha256": null,
+    "split": null,
+    "subjects": null,
+    "checks": null,
+    "reason": "Synthetic static label without onset, window or horizon. PhysioNet lacks required history fields. Define a timed endpoint and retrain on grouped stays.",
+    "analysis": "Synthetic static label without onset, window or horizon. PhysioNet lacks required history fields. Define a timed endpoint and retrain on grouped stays.",
+    "candidate": null
+  },
+  "18": {
+    "model_id": "release:stroke_model.joblib",
+    "task": "stroke",
+    "dataset": null,
+    "dataset_sha256": null,
+    "split": null,
+    "subjects": null,
+    "checks": null,
+    "reason": "Synthetic score without dated incident or historical status endpoint. NHANES prior stroke lacks matching predictors and timing. Define outcome and retrain.",
+    "analysis": "Synthetic score without dated incident or historical status endpoint. NHANES prior stroke lacks matching predictors and timing. Define outcome and retrain.",
+    "candidate": null
+  },
+  "19": {
+    "model_id": "release:tabular_model_hgb.joblib",
+    "task": "tabular fusion",
+    "dataset": "Cleveland target >0",
+    "dataset_sha256": "e185aa7d493f97bcc19c257587aad16c7ad5226b5ec61facf75c7acfc9b33c92",
+    "split": "reconstructed stratified seed 42 test 20%",
+    "subjects": null,
+    "checks": {
+      "train_matches": 0,
+      "duplicate_test_rows": 0,
+      "full_medians_match": true,
+      "order_match": true,
+      "refit_exact": true
+    },
+    "reason": null,
+    "analysis": "The 13 columns match Cleveland. Seed 42 stratification, full-data imputation and training-only scaling reproduce all 303 probabilities with a cloned HGB. Training-only medians differ. This is strong reconstruction evidence, with no original split seal. Reject for preprocessing leakage.",
+    "candidate": "v163_heart.joblib"
+  },
+  "20": {
+    "model_id": "research-v15:sepsis",
+    "task": "sepsis next-12-hour event classification",
+    "dataset": "PhysioNet 2019 B",
+    "dataset_sha256": "dbf7aa9397868bfd5c00ec435f7a791991068b84fd5a16cf379b0e3e3d0a207e",
+    "split": "v15_data.group, one row per subject",
+    "subjects": 1313,
+    "checks": {
+      "subject_overlap": 0,
+      "median_hours_to_first_positive_label_among_hits": 7.0
+    },
+    "reason": null,
+    "analysis": "One landmark after six observed rows, label at row 18 among initially negative stays. 237 false alerts and four missed events. Median seven hours to first positive label among hits. No clinical onset time.",
+    "candidate": null
+  },
+  "21": {
+    "model_id": "research-v15:stroke",
+    "task": "cross-sectional historical stroke status",
+    "dataset": "NHANES 2015-16",
+    "dataset_sha256": "dbf7aa9397868bfd5c00ec435f7a791991068b84fd5a16cf379b0e3e3d0a207e",
+    "split": "v15_data.group, one row per subject",
+    "subjects": 1109,
+    "checks": {
+      "subject_overlap": 0,
+      "median_hours_to_first_positive_label_among_hits": null
+    },
+    "reason": null,
+    "analysis": "Historical survey status has low prevalence. The low original threshold produces 407 false positives. Tested missing indicators and balanced operating points, preserving the prior-stroke endpoint.",
+    "candidate": "v163_stroke.joblib"
+  },
+  "22": {
+    "model_id": "research:phase22-ckd-extratrees",
+    "task": "ckd",
+    "dataset": "UCI Chronic Kidney Disease",
+    "dataset_sha256": "0eeea8d17f5ad8792d854999d6ddf1602ec4e116616f6ccdfdaef0ba8109e694",
+    "split": "phase22_tabular.split_task",
+    "subjects": null,
+    "checks": {
+      "train_matches": 0,
+      "test_duplicates": 0
+    },
+    "reason": null,
+    "analysis": "See split and limitations.",
+    "candidate": null
+  },
+  "23": {
+    "model_id": "research:phase22-diabetes-529-extratrees",
+    "task": "diabetes_529",
+    "dataset": "UCI Early Stage Diabetes Risk Prediction",
+    "dataset_sha256": "f6bf14c5d2e939feccd78750da2542f131b78d80355ccf35f29554b1f03fcb97",
+    "split": "phase22_tabular.split_task",
+    "subjects": null,
+    "checks": {
+      "train_matches": 0,
+      "test_duplicates": 56
+    },
+    "reason": null,
+    "analysis": "56 repeated feature vectors inside the holdout reduce effective sample diversity. Identical vectors were grouped across splits.",
+    "candidate": null
+  },
+  "24": {
+    "model_id": "research:phase22-ilpd-extratrees",
+    "task": "liver",
+    "dataset": "UCI Indian Liver Patient Dataset",
+    "dataset_sha256": "dbb065e6bf2b226b6d9c04f066ddc0b45173861dfb3a4df83f3710d3927ef5de",
+    "split": "phase22_tabular.split_task",
+    "subjects": null,
+    "checks": {
+      "train_matches": 0,
+      "test_duplicates": 0
+    },
+    "reason": null,
+    "analysis": "Small ILPD holdout. ExtraTrees misses 20 positives and flags 14 negatives. Different split from public liver. The development comparison excludes both historical tests.",
+    "candidate": "v163_ilpd.joblib"
+  },
+  "25": {
+    "model_id": "research:phase22-pneumoniamnist-cxr",
+    "task": "cxr",
+    "dataset": "PneumoniaMNIST 28",
+    "dataset_sha256": "e1792d3f03751cb101e99f19a63b3c1941436c988665f47853417b05be250cd8",
+    "split": "official test dHash distance >2 from retained train/validation",
+    "subjects": null,
+    "checks": {
+      "excluded": 175,
+      "train_matches": 0
+    },
+    "reason": null,
+    "analysis": "See split and limitations.",
+    "candidate": null
+  },
+  "26": {
+    "model_id": "research:phase22-ptbxl-ecg",
+    "task": "ecg",
+    "dataset": "PTB-XL 1.0.3",
+    "dataset_sha256": "93807d9db86faa9b4f41339f02913f57f951bf69570e966522b9276cd65ed610",
+    "split": "fold 10 vs 1-9 balanced subset",
+    "subjects": 48,
+    "checks": {
+      "subject_overlap": 0,
+      "waveform_overlap": 0
+    },
+    "reason": null,
+    "analysis": "Only 48 balanced patients and ten false negatives. Tested larger patient-separated training folds and voltage and difference summaries. Normal versus other diagnostic superclass only.",
+    "candidate": "v163_ecg.joblib"
+  },
+  "27": {
+    "model_id": "research:sepsis_research_v1",
+    "task": "hourly_sepsis_label_classification",
+    "dataset": "PhysioNet 2019 hours <=48",
+    "dataset_sha256": "fa58af96230e1e01c32a565efe40ca99dc77dba53666b072742350da494399ec",
+    "split": "Phase25 sepsis-splits.json",
+    "subjects": 360,
+    "checks": {
+      "subject_overlap": 0,
+      "event_patients": 15,
+      "patients_with_detected_positive_hour": 13,
+      "false_alert_patients": 221,
+      "site_metrics": {
+        "A": {
+          "accuracy": 0.8003172085646313,
+          "balanced_accuracy": 0.5498445969515134,
+          "sensitivity": 0.2926829268292683,
+          "specificity": 0.8070062670737587,
+          "precision": 0.019591836734693877,
+          "f1": 0.036725325172149964,
+          "auroc": 0.5658415084873972,
+          "auprc": 0.03604795113756212,
+          "brier": 0.24074069967617967,
+          "ece_10_bins": 0.4474023155774694,
+          "threshold": 0.6099507782063838,
+          "confusion_tn_fp_fn_tp": [
+            5022,
+            1201,
+            58,
+            24
+          ],
+          "sample_count": 6305,
+          "positive_count": 82,
+          "negative_count": 6223,
+          "fp": 1201,
+          "fn": 58,
+          "prevalence": 0.013005551149881047,
+          "majority": 0.986994448850119,
+          "mean_probability": 0.4604078667273504,
+          "negative_class": {
+            "recall": 0.8070062670737587,
+            "precision": 0.9885826771653543,
+            "f1": 0.8886136423958241
+          },
+          "score_range": [
+            0.00729188473817061,
+            0.9866505641758383
+          ],
+          "accuracy_ci95": [
+            0.7644757065665918,
+            0.8316903598516583
+          ],
+          "uncertainty_unit": "subject"
+        },
+        "B": {
+          "accuracy": 0.8961965134706814,
+          "balanced_accuracy": 0.6828545899794825,
+          "sensitivity": 0.46551724137931033,
+          "specificity": 0.9001919385796545,
+          "precision": 0.041474654377880185,
+          "f1": 0.076163610719323,
+          "auroc": 0.7128739493017406,
+          "auprc": 0.08794946120370722,
+          "brier": 0.18669533917618736,
+          "ece_10_bins": 0.3935770827854013,
+          "threshold": 0.6099507782063838,
+          "confusion_tn_fp_fn_tp": [
+            5628,
+            624,
+            31,
+            27
+          ],
+          "sample_count": 6310,
+          "positive_count": 58,
+          "negative_count": 6252,
+          "fp": 624,
+          "fn": 31,
+          "prevalence": 0.00919175911251981,
+          "majority": 0.9908082408874802,
+          "mean_probability": 0.40276884189792117,
+          "negative_class": {
+            "recall": 0.9001919385796545,
+            "precision": 0.9945220003534193,
+            "f1": 0.9450088153807404
+          },
+          "score_range": [
+            0.018649567097030924,
+            0.9685537270341755
+          ],
+          "accuracy_ci95": [
+            0.8725637390379234,
+            0.9177843407004029
+          ],
+          "uncertainty_unit": "subject"
+        }
+      },
+      "sites": {
+        "A": 180,
+        "B": 180
+      }
+    },
+    "reason": null,
+    "analysis": "13 of 15 positive patients had a detected positive hour. 221 of 345 negative patients were flagged. Hourly label classification within ICU hours 1\u201348 uses current and trailing measurements. Clinical lead time cannot be inferred from shifted labels.",
+    "candidate": null
+  },
+  "28": {
+    "model_id": "research:stroke_status_research_v1",
+    "task": "prior_stroke_status_classification",
+    "dataset": "NHANES 2017-18",
+    "dataset_sha256": "0f18b4c8ac3ed4ef1f784ef31dd89a31aece8914762fc4d71503dccd4e1b3da7",
+    "split": "Phase25 stroke-status-splits.json",
+    "subjects": 785,
+    "checks": {
+      "subject_overlap": 0
+    },
+    "reason": null,
+    "analysis": "Prior stroke is uncommon. The model misses 16 positives despite high accuracy. Survey status cannot establish incident risk.",
+    "candidate": null
+  }
+}

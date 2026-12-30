@@ -1,0 +1,616 @@
+[
+  {
+    "id": "W1",
+    "phase": 32,
+    "objective": "COMPLETE 28-MODEL FORENSIC AUDIT",
+    "baseline": "Read-only integrity checks, render review and metric reconciliation completed locally. No deployment. Public evidence job passed on push and PR at 4a4bf25. Checked local links, all notes, PDFs and Office path metadata.",
+    "problem": [
+      "Independent human quality review outstanding. Remote checks are tied to the PR head."
+    ],
+    "correction": "Verify pinned bytes and run deterministic estimator-space probes",
+    "implementation": "Verify pinned bytes and run deterministic estimator-space probes",
+    "commands": [
+      "python -m scripts.v3_audit --originals; python -m scripts.v31_probes"
+    ],
+    "tests": [
+      "28 repeated synthetic probes"
+    ],
+    "results": "28 digests and repeated calls verified",
+    "evidence": [
+      "ai/evaluation/v31/probes.json",
+      "docs/V31_FINAL_REPORT.md"
+    ],
+    "decision": "COMPLETED",
+    "blockers": [],
+    "commits": [
+      "549c07d"
+    ]
+  },
+  {
+    "id": "W2",
+    "phase": 10,
+    "objective": "RECOVER ALL 14 NUMERICAL FAILURES",
+    "baseline": "Prior timing and subgroup failures retained",
+    "problem": [
+      "Onset and prospective outcomes unavailable"
+    ],
+    "correction": "Fit ExtraTrees with grouped nested selection and compare conditional repair",
+    "implementation": "Fit ExtraTrees with grouped nested selection and compare conditional repair",
+    "commands": [
+      "python -m scripts.v31_study"
+    ],
+    "tests": [
+      "Five outer folds and held development images"
+    ],
+    "results": "Liver specificity improved at major recall cost. No promotion.",
+    "evidence": [
+      "ai/evaluation/v31/candidates",
+      "docs/V31_FINAL_REPORT.md"
+    ],
+    "decision": "PARTIAL",
+    "blockers": [
+      "External data and matched training examples missing"
+    ],
+    "commits": [
+      "549c07d"
+    ]
+  },
+  {
+    "id": "W3",
+    "phase": 10,
+    "objective": "ADVANCED MODEL OPTIMIZATION",
+    "baseline": "Prior timing and subgroup failures retained",
+    "problem": [
+      "Onset and prospective outcomes unavailable"
+    ],
+    "correction": "Fit ExtraTrees with grouped nested selection and compare conditional repair",
+    "implementation": "Fit ExtraTrees with grouped nested selection and compare conditional repair",
+    "commands": [
+      "python -m scripts.v31_study"
+    ],
+    "tests": [
+      "Five outer folds and held development images"
+    ],
+    "results": "Liver specificity improved at major recall cost. No promotion.",
+    "evidence": [
+      "ai/evaluation/v31/candidates"
+    ],
+    "decision": "PARTIAL",
+    "blockers": [
+      "External data and matched training examples missing"
+    ],
+    "commits": [
+      "549c07d"
+    ]
+  },
+  {
+    "id": "W4",
+    "phase": 12,
+    "objective": "RESOLVE EIGHT NUMERICALLY BLOCKED MODELS",
+    "baseline": "No new eligible cohort",
+    "problem": [
+      "Unverified linkage"
+    ],
+    "correction": "Probe medication adapters and reject non-real evidence",
+    "implementation": "Probe medication adapters and reject non-real evidence",
+    "commands": [
+      "python -m pytest backend/tests/test_v31.py backend/tests/test_v21_medication.py"
+    ],
+    "tests": [
+      "51 focused tests including encounter and transfer"
+    ],
+    "results": "DDI remains withheld. Unsupported labels were not filled.",
+    "evidence": [
+      "ai/medication/verified_inference.py",
+      "backend/tests/test_v31.py",
+      "docs/V31_FINAL_REPORT.md"
+    ],
+    "decision": "PARTIAL",
+    "blockers": [
+      "Adjudicated exposures and missing DDI class"
+    ],
+    "commits": [
+      "549c07d",
+      "f43ab3c"
+    ]
+  },
+  {
+    "id": "W5",
+    "phase": 3,
+    "objective": "PHASE 3: TECHNICAL MODEL COMPATIBILITY",
+    "baseline": "Two adapters supported. DDI class missing",
+    "problem": [
+      "Adjudicated co-exposures needed"
+    ],
+    "correction": "Probe medication adapters and reject non-real evidence",
+    "implementation": "Probe medication adapters and reject non-real evidence",
+    "commands": [
+      "python -m pytest backend/tests/test_v31.py backend/tests/test_v21_medication.py"
+    ],
+    "tests": [
+      "51 focused tests including encounter and transfer"
+    ],
+    "results": "DDI remains withheld. Unsupported labels were not filled.",
+    "evidence": [
+      "ai/medication/verified_inference.py",
+      "backend/tests/test_v31.py",
+      "docs/V31_FINAL_REPORT.md"
+    ],
+    "decision": "PARTIAL",
+    "blockers": [
+      "Adjudicated exposures and missing DDI class"
+    ],
+    "commits": [
+      "549c07d",
+      "f43ab3c"
+    ]
+  },
+  {
+    "id": "W6",
+    "phase": 8,
+    "objective": "PHASE 8: MEDICAL IMAGING RECOVERY",
+    "baseline": "Prior image trials and offline gates reviewed",
+    "problem": [
+      "Restricted records excluded"
+    ],
+    "correction": "Condition reflection on a flat image rim and implement offline integrity screen",
+    "implementation": "Condition reflection on a flat image rim and implement offline integrity screen",
+    "commands": [
+      "python -m scripts.v31_study"
+    ],
+    "tests": [
+      "393 exposed development images"
+    ],
+    "results": "Black rim FP 93 to 17, clean FN unchanged at 10",
+    "evidence": [
+      "ai/evaluation/v31/candidates/image.json",
+      "scripts/v31_integrity.py"
+    ],
+    "decision": "PARTIAL",
+    "blockers": [
+      "Restricted cohort not accessed"
+    ],
+    "commits": [
+      "549c07d",
+      "f43ab3c"
+    ]
+  },
+  {
+    "id": "W7",
+    "phase": 9,
+    "objective": "PHASE 9: ECG PERFORMANCE AND RELIABILITY",
+    "baseline": "New pair sensitivity .8508 specificity .8168",
+    "problem": [
+      "No external adjudication"
+    ],
+    "correction": "Train augmented CNN in five GPU folds",
+    "implementation": "Train augmented CNN in five GPU folds",
+    "commands": [
+      "python -m scripts.v31_ecg train; python -m scripts.v31_ecg report"
+    ],
+    "tests": [
+      "1447 development subjects"
+    ],
+    "results": "103 misses and 139 false alarms. GPU peak allocated 167788544 bytes.",
+    "evidence": [
+      "ai/evaluation/v31/candidates/ecg.json"
+    ],
+    "decision": "PARTIAL",
+    "blockers": [
+      "Device, CPU parity and independent references missing"
+    ],
+    "commits": [
+      "549c07d"
+    ]
+  },
+  {
+    "id": "W8",
+    "phase": 10,
+    "objective": "PHASE 10: TABULAR MODEL RECOVERY",
+    "baseline": "Prior timing and subgroup failures retained",
+    "problem": [
+      "Onset and prospective outcomes unavailable"
+    ],
+    "correction": "Fit ExtraTrees with grouped nested selection and compare conditional repair",
+    "implementation": "Fit ExtraTrees with grouped nested selection and compare conditional repair",
+    "commands": [
+      "python -m scripts.v31_study"
+    ],
+    "tests": [
+      "Five outer folds and held development images"
+    ],
+    "results": "Liver specificity improved at major recall cost. No promotion.",
+    "evidence": [
+      "ai/evaluation/v31/candidates",
+      "docs/V31_FINAL_REPORT.md"
+    ],
+    "decision": "PARTIAL",
+    "blockers": [
+      "External data and matched training examples missing"
+    ],
+    "commits": [
+      "549c07d"
+    ]
+  },
+  {
+    "id": "W9",
+    "phase": 10,
+    "objective": "PHASE 10: SEPSIS AND STROKE",
+    "baseline": "Prior timing and subgroup failures retained",
+    "problem": [
+      "Onset and prospective outcomes unavailable"
+    ],
+    "correction": "Compare two-hour mean and frozen survey classifiers",
+    "implementation": "Compare two-hour mean and frozen survey classifiers",
+    "commands": [
+      "python -m scripts.v31_temporal; python -m scripts.v31_survey"
+    ],
+    "tests": [
+      "360 stays and 6053 survey respondents"
+    ],
+    "results": "17 fewer false alerts, 1 later detection",
+    "evidence": [
+      "ai/evaluation/v31/candidates/sepsis.json",
+      "ai/evaluation/v31/survey.json",
+      "docs/V31_FINAL_REPORT.md"
+    ],
+    "decision": "PARTIAL",
+    "blockers": [
+      "Clinical timing unavailable"
+    ],
+    "commits": [
+      "b74b574",
+      "3b3ead9"
+    ]
+  },
+  {
+    "id": "W10",
+    "phase": 11,
+    "objective": "PHASE 11: EXTERNAL DATASET DISCOVERY",
+    "baseline": "PTB-XL+ shares the parent population. Prior external rhythm labels remain incompatible.",
+    "problem": [
+      "Independent cohort with matching outcomes unavailable"
+    ],
+    "correction": "Check cycle L exclusions and score prior status",
+    "implementation": "Check cycle L exclusions and score prior status",
+    "commands": [
+      "python -m scripts.v31_survey"
+    ],
+    "tests": [
+      "CDC MCQ, BPQ, BMX and DEMO joined by unique SEQN"
+    ],
+    "results": "Zero survey key overlap. No person linkage.",
+    "evidence": [
+      "ai/evaluation/v31/survey.json",
+      "docs/V31_DATASET_REGISTER.md",
+      "docs/V31_FINAL_REPORT.md"
+    ],
+    "decision": "COMPLETED",
+    "blockers": [
+      "External subjects cannot be reconciled"
+    ],
+    "commits": [
+      "b74b574",
+      "3b3ead9",
+      "1dba0d0"
+    ]
+  },
+  {
+    "id": "W11",
+    "phase": 12,
+    "objective": "PHASE 12: INDEPENDENT VALIDATION",
+    "baseline": "No new eligible cohort",
+    "problem": [
+      "Unverified linkage"
+    ],
+    "correction": "Check cycle L exclusions and score prior status",
+    "implementation": "Check cycle L exclusions and score prior status",
+    "commands": [
+      "python -m scripts.v31_survey"
+    ],
+    "tests": [
+      "CDC MCQ, BPQ, BMX and DEMO joined by unique SEQN"
+    ],
+    "results": "Two temporal replications. No eligible independent acceptance panel.",
+    "evidence": [
+      "ai/evaluation/v31/survey.json",
+      "docs/V31_FINAL_REPORT.md"
+    ],
+    "decision": "BLOCKED",
+    "blockers": [
+      "External subjects cannot be reconciled"
+    ],
+    "commits": [
+      "b74b574",
+      "3b3ead9"
+    ]
+  },
+  {
+    "id": "W12",
+    "phase": 16,
+    "objective": "PHASE 16: ADVANCED MULTIMODAL DIGITAL TWIN",
+    "baseline": "Mismatches, late and duplicate evidence tested",
+    "problem": [
+      "Encounter gate only. No linked clinical inference"
+    ],
+    "correction": "Add scoped snapshot and modality masks",
+    "implementation": "Add scoped snapshot and modality masks",
+    "commands": [
+      "python -m pytest backend/tests/test_v31.py"
+    ],
+    "tests": [
+      "Synthetic denied read and timing checks"
+    ],
+    "results": "Eight supported modalities. Fusion disabled.",
+    "evidence": [
+      "backend/app/encounter_evidence.py",
+      "docs/V31_FINAL_REPORT.md"
+    ],
+    "decision": "PARTIAL",
+    "blockers": [
+      "Requires real authorized linkage and integration"
+    ],
+    "commits": [
+      "f43ab3c"
+    ]
+  },
+  {
+    "id": "W13",
+    "phase": 17,
+    "objective": "PHASE 17: COMPREHENSIVE EXPLAINABLE AI",
+    "baseline": "Exact two-score contributions",
+    "problem": [
+      "Score-level only"
+    ],
+    "correction": "Synthetic masking and permutation Shapley estimates",
+    "implementation": "Synthetic masking and permutation Shapley estimates",
+    "commands": [
+      "python -m scripts.v31_probes; python -m scripts.v31_shapley",
+      "python -m scripts.v31_gradient"
+    ],
+    "tests": [
+      "Check repeated outputs, telescoping sum and split stability"
+    ],
+    "results": "28 masking probes and 19 Shapley decompositions Synthetic integrated gradients on two frozen networks.",
+    "evidence": [
+      "ai/evaluation/v31/probes.json",
+      "ai/evaluation/v31/synthetic_shapley.json",
+      "docs/V31_EXPLAINABILITY.md",
+      "docs/V31_FINAL_REPORT.md",
+      "ai/evaluation/v31/gradient.json"
+    ],
+    "decision": "PARTIAL",
+    "blockers": [
+      "Patient relevance, temporal and spatial validation pending"
+    ],
+    "commits": [
+      "549c07d",
+      "81ffeb3",
+      "abd1d86"
+    ]
+  },
+  {
+    "id": "W14",
+    "phase": 19,
+    "objective": "PHASE 19: COMPLETE PROFESSIONAL UI/UX",
+    "baseline": "Anatomy, exports and responsive states",
+    "problem": [
+      "Selected panels reviewed"
+    ],
+    "correction": "Improve clinician header, keyboard focus, model search and evidence disclosures",
+    "implementation": "Improve clinician header, keyboard focus, model search and evidence disclosures",
+    "commands": [
+      "powershell.exe -File scripts/v3_demo.ps1"
+    ],
+    "tests": [
+      "Six browser tests and scoped axe"
+    ],
+    "results": "27 synthetic screenshots over nine widths Fresh build and keyboard jump passed. Keyboard zoom and containment passed.",
+    "evidence": [
+      "frontend/e2e/twin.spec.ts",
+      "docs/v31",
+      "docs/V31_FINAL_REPORT.md"
+    ],
+    "decision": "PARTIAL",
+    "blockers": [
+      "Other pages and assistive technology review pending"
+    ],
+    "commits": [
+      "3505ba7",
+      "2911baf",
+      "8616407"
+    ]
+  },
+  {
+    "id": "W15",
+    "phase": 22,
+    "objective": "PHASE 22: ACCESSIBILITY AND RESPONSIVENESS",
+    "baseline": "Six widths and keyboard checks",
+    "problem": [
+      "Full accessibility review pending"
+    ],
+    "correction": "Improve clinician header, keyboard focus, model search and evidence disclosures",
+    "implementation": "Improve clinician header, keyboard focus, model search and evidence disclosures",
+    "commands": [
+      "powershell.exe -File scripts/v3_demo.ps1"
+    ],
+    "tests": [
+      "Six browser tests and scoped axe"
+    ],
+    "results": "27 synthetic screenshots over nine widths Fresh build and keyboard jump passed. Keyboard zoom and containment passed.",
+    "evidence": [
+      "frontend/e2e/twin.spec.ts",
+      "docs/v31",
+      "docs/V31_FINAL_REPORT.md"
+    ],
+    "decision": "PARTIAL",
+    "blockers": [
+      "Other pages and assistive technology review pending"
+    ],
+    "commits": [
+      "3505ba7",
+      "2911baf",
+      "8616407"
+    ]
+  },
+  {
+    "id": "W16",
+    "phase": 32,
+    "objective": "MODEL STATISTICS AND PROMOTION POLICY",
+    "baseline": "Read-only integrity checks, render review and metric reconciliation completed locally. No deployment. Public evidence job passed on push and PR at 4a4bf25. Checked local links, all notes, PDFs and Office path metadata.",
+    "problem": [
+      "Independent human quality review outstanding. Remote checks are tied to the PR head."
+    ],
+    "correction": "Check sample accounting and preserve original gates",
+    "implementation": "Check sample accounting and preserve original gates",
+    "commands": [
+      "python -m scripts.v31_audit"
+    ],
+    "tests": [
+      "Reconcile confusion counts, subgroup totals and threshold locks"
+    ],
+    "results": "Survey groups reconcile. No promotions.",
+    "evidence": [
+      "docs/V31_STATISTICAL_ANALYSIS.md",
+      "ai/evaluation/v31/survey.json",
+      "docs/V31_FINAL_REPORT.md"
+    ],
+    "decision": "PARTIAL",
+    "blockers": [
+      "No calibration slope or intercept and no independent acceptance"
+    ],
+    "commits": [
+      "81ffeb3",
+      "d44e120"
+    ]
+  },
+  {
+    "id": "W17",
+    "phase": 9,
+    "objective": "GPU TRAINING AND COMPUTATIONAL EFFICIENCY",
+    "baseline": "New pair sensitivity .8508 specificity .8168",
+    "problem": [
+      "No external adjudication"
+    ],
+    "correction": "Bound five fold GPU training and verify CPU fallback, memory and latency",
+    "implementation": "Bound five fold GPU training and verify CPU fallback, memory and latency",
+    "commands": [
+      "python -m scripts.v31_gradient; python -m scripts.v31_ecg train"
+    ],
+    "tests": [
+      "Synthetic CPU training smoke and 20 timing repetitions on CPU and GPU"
+    ],
+    "results": "No threshold flips for 16 synthetic cases each on models 25 and 26. CPU fixture passed after dtype and file handle fixes.",
+    "evidence": [
+      "ai/evaluation/v31/gradient.json",
+      "docs/V31_REPRODUCIBILITY.md"
+    ],
+    "decision": "COMPLETED",
+    "blockers": [
+      "No equivalence claim for clinical data"
+    ],
+    "commits": [
+      "549c07d",
+      "abd1d86",
+      "11df902"
+    ]
+  },
+  {
+    "id": "W18",
+    "phase": 32,
+    "objective": "SOFTWARE QUALITY AND SECURITY",
+    "baseline": "Read-only integrity checks, render review and metric reconciliation completed locally. No deployment. Public evidence job passed on push and PR at 4a4bf25. Checked local links, all notes, PDFs and Office path metadata.",
+    "problem": [
+      "Independent human quality review outstanding. Remote checks are tied to the PR head."
+    ],
+    "correction": "Verify builds, audit dependencies, migrations, rollback, browser and access controls",
+    "implementation": "Verify builds, audit dependencies, migrations, rollback, browser and access controls",
+    "commands": [
+      "gh run view 50738008769; gh run view 50738012598"
+    ],
+    "tests": [
+      "Push and PR jobs at 344b20c"
+    ],
+    "results": "804 passed and 119 skipped, isolated 88 plus 1, authenticated 121 and 3 skipped, E2E 8 passed",
+    "evidence": [
+      "docs/V31_QUALITY_AUDIT.md",
+      ".github/workflows/ci.yml"
+    ],
+    "decision": "COMPLETED",
+    "blockers": [
+      "Environment-dependent tests remain. See PR 8 for latest head."
+    ],
+    "commits": [
+      "d44e120",
+      "344b20c"
+    ]
+  },
+  {
+    "id": "W19",
+    "phase": 32,
+    "objective": "PHASE 32: FINAL QUALITY AUDIT",
+    "baseline": "Read-only integrity checks, render review and metric reconciliation completed locally. No deployment. Public evidence job passed on push and PR at 4a4bf25. Checked local links, all notes, PDFs and Office path metadata.",
+    "problem": [
+      "Independent human quality review outstanding. Remote checks are tied to the PR head."
+    ],
+    "correction": "Reconcile original gates, inspect uncertainty and verify software checks",
+    "implementation": "Reconcile original gates, inspect uncertainty and verify software checks",
+    "commands": [
+      "python -m scripts.v3_audit --originals",
+      "python -m scripts.v31_audit"
+    ],
+    "tests": [
+      "Focused suite and browser checks"
+    ],
+    "results": "51 focused passes and 6 browser passes Public evidence reconciled. Head-specific CI on PR 8. CI at 344b20c passed both workflows.",
+    "evidence": [
+      "ai/evaluation/v31/candidates",
+      "backend/tests/test_v31.py",
+      "docs/V31_FINAL_REPORT.md"
+    ],
+    "decision": "PARTIAL",
+    "blockers": [
+      "Independent quality and usability review required"
+    ],
+    "commits": [
+      "549c07d",
+      "f43ab3c",
+      "3505ba7",
+      "d44e120",
+      "1dba0d0",
+      "344b20c"
+    ]
+  },
+  {
+    "id": "W20",
+    "phase": 32,
+    "objective": "UPDATE ACADEMIC DELIVERABLES",
+    "baseline": "Read-only integrity checks, render review and metric reconciliation completed locally. No deployment. Public evidence job passed on push and PR at 4a4bf25. Checked local links, all notes, PDFs and Office path metadata.",
+    "problem": [
+      "Independent human quality review outstanding. Remote checks are tied to the PR head."
+    ],
+    "correction": "Revise academic drafts with later survey and adverse results",
+    "implementation": "Revise academic drafts with later survey and adverse results",
+    "commands": [
+      "pdflatex main; bibtex main; pdflatex main; pdflatex main; python -m scripts.v31_audit"
+    ],
+    "tests": [
+      "Office PDF exports, thumbnail inspection and notes validation"
+    ],
+    "results": "7 IEEE pages, 17 sources, 16 report pages, 20 slides and 112 questions",
+    "evidence": [
+      "paper/v31/main.pdf",
+      "docs/v31/report.pdf",
+      "docs/v31/defense.pptx",
+      "docs/v31/VIVA.md",
+      "docs/V31_FINAL_REPORT.md"
+    ],
+    "decision": "COMPLETED",
+    "blockers": [
+      "Institutional review pending"
+    ],
+    "commits": [
+      "d44e120"
+    ]
+  }
+]

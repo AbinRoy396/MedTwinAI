@@ -1,0 +1,2 @@
+# Time-aware snapshots
+Both recorded and measured timestamps must precede or equal cutoff. Age is elapsed whole days since the last eligible reading. An end date on or before the UTC cutoff date marks a historical scenario. Empty histories and legacy snapshots retain unknown fields. Slopes and stored estimates are unchanged. No medication effects, modality fusion or inferred observations. Additional longitudinal modalities and calibrated uncertainty remain open.

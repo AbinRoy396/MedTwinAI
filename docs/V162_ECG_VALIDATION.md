@@ -1,0 +1,3 @@
+# v1.6.2 ECG Validation
+
+Release artifact `ai/models/ecg_model_ptbxl.pt`, SHA-256 `3ecaca395849c4467f098fcec2c8d85785175068f4d05197474b94f8b7a9517e`, strictly loads into the documented 12-lead five-superclass architecture. Predictive validation remains BLOCKED: original PTB-XL patient-level IDs, split, labels and training preprocessing are absent. Phase 22 ECG evidence is a distinct checkpoint and is not transferred. The current clinician workflow remains measurement/review oriented; no automatic diagnosis or emergency alert is enabled. Needed: exact checkpoint contract, PTB-XL split IDs and signal preprocessing or a verified new patient-disjoint cohort, mapped classes, independent prediction metrics and signal exclusion accounting.

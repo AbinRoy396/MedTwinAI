@@ -1,0 +1,20 @@
+{
+  "hash": "a83461217c2e3d9cdb659c957df16c8b8faba5d3c2186f98b7bf42eb7319bacf",
+  "source": "e1792d3f03751cb101e99f19a63b3c1941436c988665f47853417b05be250cd8",
+  "excluded": {
+    "train": 0,
+    "val": 131,
+    "test": 175
+  },
+  "n": 449,
+  "map_nonzero": 449,
+  "rim_area": 0.4897959183673469,
+  "mean_rim_mass": 0.6046496033668518,
+  "noisy_pairs": 449,
+  "noisy_cosine": 0.9998199939727783,
+  "noise_flips": 0,
+  "border_flips": 38,
+  "border_fp": 153,
+  "border_fn": 0,
+  "seconds": 1.452999999979511
+}

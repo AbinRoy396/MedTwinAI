@@ -1,0 +1,21 @@
+# Research protocol draft, no recruitment or clinical pilot
+
+For the offline ECG extension, lock seed 165, 320 new subjects, the two frozen binary estimators and their stored thresholds. Verify the ordered file digest fb124f0bbaad1380977307110e6e2b8094d929a8a48c3a203269ddeccaa84d53. Test clean, 0.03 mV Gaussian noise, ×1.2 gain, flat lead, baseline drift, motion and clipping. Report raw errors and coverage separately. No acceptance if a missing lead is scored by the screened pipeline, clean coverage falls below 90%, specificity drops more than five percentage points, or the population lacks independent external replication. Do not optimize using these results.
+
+## Proposed independent studies
+
+All intended uses are research comparisons only. Before enrolling, approve population, exclusions, clinical comparators, reference standards, operating points, harms, minimum acceptable sensitivity and specificity, calibration and maximum abstentions with independent clinicians and a statistician. Freeze a signed analysis plan, code, hashes, feature order, patient splits and predictions before outcome unblinding. The site custodian releases a locked holdout once. Log failed analyses. Any post-unblinding change requires another untouched evaluation. No algorithmic or statistical pass constitutes authorization.
+
+| Population and setting | Primary assessment and reference | Additional outcomes |
+|---|---|---|
+| Adults undergoing matching CKD, diabetes, liver or coronary evaluation | Separate disease-specific sensitivity and specificity against blinded adjudication using the matching case definition | Calibration, missingness, referral burden, age and sex |
+| ECG recordings in specified acquisition settings | Binary abnormal screen against paired independent readers and adjudicated disagreements, separate study for each supported pathology | Device, lead loss, noise, operator comprehension and abstentions |
+| Patients undergoing chest imaging | Per-finding sensitivity against adjudicated radiology, pediatric pneumonia studied separately | False referrals, site shift, view and acquisition quality |
+| ICU admissions | First timely warning relative to independently timestamped sepsis onset | Alerts per patient-day, lead distribution, missed events and alarm fatigue |
+| Stroke-free adults at a verified index visit | First confirmed incident stroke within a prespecified year | Competing events, censoring, calibration by age and false alerts |
+| Medication initiators and overlapping exposures | Separately adjudicated adverse effects, interactions and treatment response over fixed drug-specific windows | Severe misses, follow-up completeness and confounding |
+| Encounters with aligned clinical and imaging evidence | Paired incremental benefit over best single modality on the same subjects and outcome | Missing-modality coverage, time to result and selection bias |
+
+Start with at least two independent sites and no shared patients, families of duplicate studies or repeated stays across partitions. For planning a single proportion with ±5 percentage point precision at 95%, a conservative normal approximation gives ceil(1.96² × 0.25 / 0.05²) = 385 positives for sensitivity and 385 negatives for specificity. This is a precision illustration only. Size each study separately for expected prevalence, clustering, multiplicity, attrition, subgroup precision and paired clinical margins, with an independent power calculation before enrollment. Report patient-clustered intervals, AUPRC, AUROC, Brier, calibration curves, decision burden and rejection rates by site, device, age, sex and relevant protected groups where lawful.
+
+Require ethics, consent or applicable waiver, data agreements and local privacy review before access. Follow external validation with an authorized silent study. Separately test clinician interpretation, time, escalation, missed warnings and automation bias in simulated review with randomized display order. Keep outputs away from care until institutional, regulatory, security, usability and independent safety approvals exist. Stop for unauthorized disclosure, missed critical escalation, material drift or inappropriate reliance. No human study has been conducted here.

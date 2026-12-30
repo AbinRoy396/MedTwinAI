@@ -150,8 +150,9 @@ export default function WorkspaceSession({
     <main className="grid min-h-screen place-items-center bg-slate-950 p-6 text-slate-100">
       <section className="w-full max-w-md space-y-4 rounded-2xl border border-slate-700 bg-slate-900 p-6">
         <h1 className="text-2xl font-semibold">MedTwinAI workspace</h1>
+        <p className="text-sm leading-6 text-slate-300">Use your assigned research account. Automated diagnoses are withheld. Keep patient identifiers out of demonstrations.</p>
         {session ? (
-          <form className="space-y-4" onSubmit={signIn}>
+          <form aria-label="Workspace sign in" aria-busy={busy} className="space-y-4" onSubmit={signIn}>
             <label className="grid gap-1">
               Username
               <input name="username" autoComplete="username" className="rounded-lg bg-slate-950 p-3" required />

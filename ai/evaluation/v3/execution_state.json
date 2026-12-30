@@ -1,0 +1,898 @@
+{
+  "baseline": "44e4469",
+  "clinical": false,
+  "phases": [
+    {
+      "phase": 1,
+      "version": "2.6",
+      "objective": "Audit repository and historical evidence",
+      "status": "COMPLETED",
+      "baseline": "44e4469",
+      "tasks": "Reconcile V2.5 with Git and prior decisions",
+      "acceptance": "Reconcile V2.5 with Git and prior decisions",
+      "commands": [
+        "python -m scripts.v3_audit --originals"
+      ],
+      "results": "Verified all 28 original binaries by SHA-256. No change to policy or weights.",
+      "evidence": [
+        "docs/V25_BASELINE_AUDIT.md",
+        "scripts/v3_audit.py"
+      ],
+      "blockers": [],
+      "commits": [
+        "84e94a9"
+      ]
+    },
+    {
+      "phase": 2,
+      "version": "2.6",
+      "objective": "Centralize registry and model cards",
+      "status": "COMPLETED",
+      "baseline": "44e4469",
+      "tasks": "Cover all 28 instances with source, thresholds and limits",
+      "acceptance": "Cover all 28 instances with source, thresholds and limits",
+      "commands": [
+        "python -m scripts.v3_registry; git log -5 --oneline",
+        "Get-Content docs/V3_MODEL_CARDS.md"
+      ],
+      "results": "28 instance cards with thresholds and hashes",
+      "evidence": [
+        "docs/V3_MODEL_CARDS.md"
+      ],
+      "blockers": [],
+      "commits": [
+        "3c81193"
+      ]
+    },
+    {
+      "phase": 3,
+      "version": "2.6",
+      "objective": "Resolve technical blockers",
+      "status": "PARTIAL",
+      "baseline": "44e4469",
+      "tasks": "Verify supported adapters and withhold incomplete mappings",
+      "acceptance": "Verify supported adapters and withhold incomplete mappings",
+      "commands": [
+        "python -m scripts.v3_registry; git log -5 --oneline"
+      ],
+      "results": "Two adapters supported. DDI class missing",
+      "evidence": [
+        "ai/medication/verified_inference.py"
+      ],
+      "blockers": [
+        "Adjudicated co-exposures needed"
+      ],
+      "commits": [
+        "3c81193"
+      ],
+      "v31_review": {
+        "id": "W5",
+        "results": "DDI remains withheld. Unsupported labels were not filled.",
+        "evidence": [
+          "ai/medication/verified_inference.py",
+          "backend/tests/test_v31.py",
+          "docs/V31_FINAL_REPORT.md"
+        ],
+        "blockers": [
+          "Adjudicated exposures and missing DDI class"
+        ],
+        "commits": [
+          "549c07d",
+          "f43ab3c"
+        ],
+        "decision": "PARTIAL"
+      }
+    },
+    {
+      "phase": 4,
+      "version": "2.6",
+      "objective": "Offline integrity and recovery",
+      "status": "COMPLETED",
+      "baseline": "44e4469",
+      "tasks": "Reject malformed rosters and duplicate evidence keys",
+      "acceptance": "Reject malformed rosters and duplicate evidence keys",
+      "commands": [
+        "python -m pytest backend/tests/test_v25_transfer.py backend/tests/test_v24_vindr.py -q"
+      ],
+      "results": "Reproduced roster bypass, fixed and observed 28 focused passes",
+      "evidence": [
+        "scripts/v25_transfer.py",
+        "backend/tests/test_v25_transfer.py"
+      ],
+      "blockers": [],
+      "commits": [
+        "ed99b44"
+      ]
+    },
+    {
+      "phase": 5,
+      "version": "2.6",
+      "objective": "Backend reliability",
+      "status": "COMPLETED",
+      "baseline": "44e4469",
+      "tasks": "Test patient scoping and denial behavior",
+      "acceptance": "Test patient scoping and denial behavior",
+      "commands": [
+        "python -m pytest backend/tests -q"
+      ],
+      "results": "798 passed and 119 skipped",
+      "evidence": [
+        "backend/tests/test_v3_encounter.py"
+      ],
+      "blockers": [],
+      "commits": [
+        "49857e9"
+      ]
+    },
+    {
+      "phase": 6,
+      "version": "2.7",
+      "objective": "Audit all model metrics",
+      "status": "COMPLETED",
+      "baseline": "44e4469",
+      "tasks": "Trace each decision to its original artifact",
+      "acceptance": "Trace each decision to its original artifact",
+      "commands": [
+        "python -m scripts.v3_registry; git log -5 --oneline"
+      ],
+      "results": "28 records reconciled to prior results",
+      "evidence": [
+        "ai/evaluation/v3/registry.json"
+      ],
+      "blockers": [],
+      "commits": [
+        "3c81193"
+      ]
+    },
+    {
+      "phase": 7,
+      "version": "2.7",
+      "objective": "Selective candidate development",
+      "status": "COMPLETED",
+      "baseline": "44e4469",
+      "tasks": "Document rejection or justify a new fit",
+      "acceptance": "Document rejection or justify a new fit",
+      "commands": [
+        "python -m scripts.v3_pair"
+      ],
+      "results": "Evaluated fixed average on saved predictions. No grounds to repeat training",
+      "evidence": [
+        "docs/V3_ECG_PROTOCOL.md",
+        "ai/evaluation/v3/ecg_pair.json"
+      ],
+      "blockers": [],
+      "commits": [
+        "9c04535",
+        "3c81193"
+      ]
+    },
+    {
+      "phase": 8,
+      "version": "2.7",
+      "objective": "Imaging robustness and readiness",
+      "status": "PARTIAL",
+      "baseline": "44e4469",
+      "tasks": "Check locked image transfer and perturbation findings",
+      "acceptance": "Check locked image transfer and perturbation findings",
+      "commands": [
+        "python -m scripts.v3_registry; git log -5 --oneline",
+        "Get-Content docs/V25_IMAGING_RECOVERY.md"
+      ],
+      "results": "Prior image trials and offline gates reviewed",
+      "evidence": [
+        "docs/V25_IMAGING_RECOVERY.md"
+      ],
+      "blockers": [
+        "Restricted records excluded"
+      ],
+      "commits": [
+        "3c81193"
+      ],
+      "v31_review": {
+        "id": "W6",
+        "results": "Black rim FP 93 to 17, clean FN unchanged at 10",
+        "evidence": [
+          "ai/evaluation/v31/candidates/image.json",
+          "scripts/v31_integrity.py"
+        ],
+        "blockers": [
+          "Restricted cohort not accessed"
+        ],
+        "commits": [
+          "549c07d",
+          "f43ab3c"
+        ],
+        "decision": "PARTIAL"
+      }
+    },
+    {
+      "phase": 9,
+      "version": "2.7",
+      "objective": "ECG reliability",
+      "status": "PARTIAL",
+      "baseline": "44e4469",
+      "tasks": "Verify abstention and reference constraints",
+      "acceptance": "Verify abstention and reference constraints",
+      "commands": [
+        "python -m scripts.v3_pair"
+      ],
+      "results": "New pair sensitivity .8508 specificity .8168",
+      "evidence": [
+        "ai/evaluation/v3/ecg_pair.json"
+      ],
+      "blockers": [
+        "No external adjudication"
+      ],
+      "commits": [
+        "3c81193"
+      ],
+      "v31_review": {
+        "id": "W7",
+        "results": "103 misses and 139 false alarms. GPU peak allocated 167788544 bytes.",
+        "evidence": [
+          "ai/evaluation/v31/candidates/ecg.json"
+        ],
+        "blockers": [
+          "Device, CPU parity and independent references missing"
+        ],
+        "commits": [
+          "549c07d"
+        ],
+        "decision": "PARTIAL"
+      }
+    },
+    {
+      "phase": 10,
+      "version": "2.7",
+      "objective": "Tabular, sepsis and stroke",
+      "status": "PARTIAL",
+      "baseline": "44e4469",
+      "tasks": "Quantify tradeoffs and timing limitations",
+      "acceptance": "Quantify tradeoffs and timing limitations",
+      "commands": [
+        "python -m scripts.v3_registry; git log -5 --oneline",
+        "Get-Content docs/V25_SEPSIS_STROKE.md"
+      ],
+      "results": "Prior timing and subgroup failures retained",
+      "evidence": [
+        "docs/V25_SEPSIS_STROKE.md"
+      ],
+      "blockers": [
+        "Onset and prospective outcomes unavailable"
+      ],
+      "commits": [
+        "3c81193"
+      ],
+      "v31_review": {
+        "id": "W9",
+        "results": "17 fewer false alerts, 1 later detection",
+        "evidence": [
+          "ai/evaluation/v31/candidates/sepsis.json",
+          "ai/evaluation/v31/survey.json",
+          "docs/V31_FINAL_REPORT.md"
+        ],
+        "blockers": [
+          "Clinical timing unavailable"
+        ],
+        "commits": [
+          "b74b574",
+          "3b3ead9"
+        ],
+        "decision": "PARTIAL"
+      }
+    },
+    {
+      "phase": 11,
+      "version": "2.7",
+      "objective": "External dataset discovery",
+      "status": "PARTIAL",
+      "baseline": "44e4469",
+      "tasks": "Check new compatible sources and access",
+      "acceptance": "Check new compatible sources and access",
+      "commands": [
+        "Reviewed https://physionet.org/content/ptb-xl-plus/1.0.1/"
+      ],
+      "results": "PTB-XL+ shares the parent population. Prior external rhythm labels remain incompatible.",
+      "evidence": [
+        "docs/v3/README.md",
+        "docs/V25_DATASET_REGISTER.md"
+      ],
+      "blockers": [
+        "Independent cohort with matching outcomes unavailable"
+      ],
+      "commits": [
+        "e334f21"
+      ],
+      "v31_review": {
+        "id": "W10",
+        "results": "Zero survey key overlap. No person linkage.",
+        "evidence": [
+          "ai/evaluation/v31/survey.json",
+          "docs/V31_DATASET_REGISTER.md",
+          "docs/V31_FINAL_REPORT.md"
+        ],
+        "blockers": [
+          "External subjects cannot be reconciled"
+        ],
+        "commits": [
+          "b74b574",
+          "3b3ead9",
+          "1dba0d0"
+        ],
+        "decision": "COMPLETED"
+      }
+    },
+    {
+      "phase": 12,
+      "version": "2.7",
+      "objective": "Independent validation",
+      "status": "BLOCKED",
+      "baseline": "44e4469",
+      "tasks": "Require lawful patient separation and matched outcomes",
+      "acceptance": "Require lawful patient separation and matched outcomes",
+      "commands": [
+        "python -m scripts.v3_registry; git log -5 --oneline",
+        "Get-Content docs/V25_INDEPENDENT_VALIDATION.md"
+      ],
+      "results": "No new eligible cohort",
+      "evidence": [
+        "docs/V25_INDEPENDENT_VALIDATION.md"
+      ],
+      "blockers": [
+        "Unverified linkage"
+      ],
+      "commits": [
+        "3c81193"
+      ],
+      "v31_review": {
+        "id": "W11",
+        "results": "Two temporal replications. No eligible independent acceptance panel.",
+        "evidence": [
+          "ai/evaluation/v31/survey.json",
+          "docs/V31_FINAL_REPORT.md"
+        ],
+        "blockers": [
+          "External subjects cannot be reconciled"
+        ],
+        "commits": [
+          "b74b574",
+          "3b3ead9"
+        ],
+        "decision": "BLOCKED"
+      }
+    },
+    {
+      "phase": 13,
+      "version": "2.8",
+      "objective": "Longitudinal twin",
+      "status": "COMPLETED",
+      "baseline": "44e4469",
+      "tasks": "Preserve cutoff, history and missingness",
+      "acceptance": "Preserve cutoff, history and missingness",
+      "commands": [
+        "npx.cmd playwright test e2e/twin.spec.ts"
+      ],
+      "results": "Dated timeline, gaps and freshness retained",
+      "evidence": [
+        "frontend/e2e/twin.spec.ts",
+        "docs/v3"
+      ],
+      "blockers": [],
+      "commits": [
+        "49857e9"
+      ]
+    },
+    {
+      "phase": 14,
+      "version": "2.8",
+      "objective": "Interactive anatomy",
+      "status": "COMPLETED",
+      "baseline": "44e4469",
+      "tasks": "Offer rotatable 3D anatomy and keyboard fallback",
+      "acceptance": "Offer rotatable 3D anatomy and keyboard fallback",
+      "commands": [
+        "npx.cmd playwright test e2e/twin.spec.ts"
+      ],
+      "results": "3D surfaces and accessible text controls verified",
+      "evidence": [
+        "frontend/e2e/twin.spec.ts",
+        "docs/v3"
+      ],
+      "blockers": [],
+      "commits": [
+        "49857e9"
+      ]
+    },
+    {
+      "phase": 15,
+      "version": "2.8",
+      "objective": "Scenario comparison",
+      "status": "COMPLETED",
+      "baseline": "44e4469",
+      "tasks": "Keep recorded and hypothetical values separate",
+      "acceptance": "Keep recorded and hypothetical values separate",
+      "commands": [
+        "npx.cmd playwright test e2e/twin.spec.ts"
+      ],
+      "results": "Scenario and gap checks passed",
+      "evidence": [
+        "frontend/e2e/twin.spec.ts",
+        "docs/v3"
+      ],
+      "blockers": [],
+      "commits": [
+        "49857e9"
+      ]
+    },
+    {
+      "phase": 16,
+      "version": "2.8",
+      "objective": "Multimodal linkage",
+      "status": "PARTIAL",
+      "baseline": "44e4469",
+      "tasks": "Gate on patient and encounter identity",
+      "acceptance": "Gate on patient and encounter identity",
+      "commands": [
+        "python -m pytest backend/tests -q"
+      ],
+      "results": "Mismatches, late and duplicate evidence tested",
+      "evidence": [
+        "backend/tests/test_v3_encounter.py"
+      ],
+      "blockers": [
+        "Encounter gate only. No linked clinical inference"
+      ],
+      "commits": [
+        "49857e9"
+      ],
+      "v31_review": {
+        "id": "W12",
+        "results": "Eight supported modalities. Fusion disabled.",
+        "evidence": [
+          "backend/app/encounter_evidence.py",
+          "docs/V31_FINAL_REPORT.md"
+        ],
+        "blockers": [
+          "Requires real authorized linkage and integration"
+        ],
+        "commits": [
+          "f43ab3c"
+        ],
+        "decision": "PARTIAL"
+      }
+    },
+    {
+      "phase": 17,
+      "version": "2.8",
+      "objective": "Explainability",
+      "status": "PARTIAL",
+      "baseline": "44e4469",
+      "tasks": "Show valid attribution and limitations",
+      "acceptance": "Show valid attribution and limitations",
+      "commands": [
+        "python -m scripts.v3_pair"
+      ],
+      "results": "Exact two-score contributions",
+      "evidence": [
+        "ai/evaluation/v3/ecg_pair.json"
+      ],
+      "blockers": [
+        "Score-level only"
+      ],
+      "commits": [
+        "3c81193"
+      ],
+      "v31_review": {
+        "id": "W13",
+        "results": "28 masking probes and 19 Shapley decompositions",
+        "evidence": [
+          "ai/evaluation/v31/probes.json",
+          "ai/evaluation/v31/synthetic_shapley.json",
+          "docs/V31_EXPLAINABILITY.md",
+          "docs/V31_FINAL_REPORT.md"
+        ],
+        "blockers": [
+          "Patient relevance, temporal and spatial validation pending"
+        ],
+        "commits": [
+          "549c07d",
+          "81ffeb3"
+        ],
+        "decision": "PARTIAL"
+      }
+    },
+    {
+      "phase": 18,
+      "version": "2.8",
+      "objective": "Uncertainty and abstention",
+      "status": "COMPLETED",
+      "baseline": "44e4469",
+      "tasks": "Report coverage with conditional error",
+      "acceptance": "Report coverage with conditional error",
+      "commands": [
+        "npx.cmd playwright test e2e/twin.spec.ts"
+      ],
+      "results": "Prior selective error and coverage preserved",
+      "evidence": [
+        "frontend/e2e/twin.spec.ts",
+        "docs/v3"
+      ],
+      "blockers": [],
+      "commits": [
+        "49857e9"
+      ]
+    },
+    {
+      "phase": 19,
+      "version": "2.9",
+      "objective": "Professional UI",
+      "status": "PARTIAL",
+      "baseline": "44e4469",
+      "tasks": "Inspect major application workflows",
+      "acceptance": "Inspect major application workflows",
+      "commands": [
+        "npx.cmd playwright test e2e/twin.spec.ts"
+      ],
+      "results": "Anatomy, exports and responsive states",
+      "evidence": [
+        "frontend/e2e/twin.spec.ts",
+        "docs/v3"
+      ],
+      "blockers": [
+        "Selected panels reviewed"
+      ],
+      "commits": [
+        "49857e9"
+      ],
+      "v31_review": {
+        "id": "W14",
+        "results": "27 synthetic screenshots over nine widths Fresh build and keyboard jump passed.",
+        "evidence": [
+          "frontend/e2e/twin.spec.ts",
+          "docs/v31",
+          "docs/V31_FINAL_REPORT.md"
+        ],
+        "blockers": [
+          "Other pages and assistive technology review pending"
+        ],
+        "commits": [
+          "3505ba7",
+          "2911baf"
+        ],
+        "decision": "PARTIAL"
+      }
+    },
+    {
+      "phase": 20,
+      "version": "2.9",
+      "objective": "Interactive dashboard",
+      "status": "COMPLETED",
+      "baseline": "44e4469",
+      "tasks": "Provide usable filters and accessible details",
+      "acceptance": "Provide usable filters and accessible details",
+      "commands": [
+        "npx.cmd playwright test e2e/twin.spec.ts"
+      ],
+      "results": "Three stage filters verified",
+      "evidence": [
+        "frontend/e2e/twin.spec.ts",
+        "docs/v3"
+      ],
+      "blockers": [],
+      "commits": [
+        "49857e9"
+      ]
+    },
+    {
+      "phase": 21,
+      "version": "2.9",
+      "objective": "Research exports",
+      "status": "COMPLETED",
+      "baseline": "44e4469",
+      "tasks": "Generate PDF, JSON and CSV without patient data",
+      "acceptance": "Generate PDF, JSON and CSV without patient data",
+      "commands": [
+        "powershell.exe -File scripts/v3_demo.ps1"
+      ],
+      "results": "Verified six filtered records in JSON, CSV and PDF preview with no synthetic patient ID.",
+      "evidence": [
+        "frontend/app/research-evidence.tsx",
+        "frontend/e2e/twin.spec.ts"
+      ],
+      "blockers": [],
+      "commits": [
+        "84e94a9"
+      ]
+    },
+    {
+      "phase": 22,
+      "version": "2.9",
+      "objective": "Responsive accessibility",
+      "status": "PARTIAL",
+      "baseline": "44e4469",
+      "tasks": "Exercise six viewport widths and keyboard controls",
+      "acceptance": "Exercise six viewport widths and keyboard controls",
+      "commands": [
+        "npx.cmd playwright test e2e/twin.spec.ts"
+      ],
+      "results": "Six widths and keyboard checks",
+      "evidence": [
+        "frontend/e2e/twin.spec.ts",
+        "docs/v3"
+      ],
+      "blockers": [
+        "Full accessibility review pending"
+      ],
+      "commits": [
+        "49857e9"
+      ],
+      "v31_review": {
+        "id": "W15",
+        "results": "27 synthetic screenshots over nine widths Fresh build and keyboard jump passed.",
+        "evidence": [
+          "frontend/e2e/twin.spec.ts",
+          "docs/v31",
+          "docs/V31_FINAL_REPORT.md"
+        ],
+        "blockers": [
+          "Other pages and assistive technology review pending"
+        ],
+        "commits": [
+          "3505ba7",
+          "2911baf"
+        ],
+        "decision": "PARTIAL"
+      }
+    },
+    {
+      "phase": 23,
+      "version": "2.9",
+      "objective": "Security and privacy",
+      "status": "COMPLETED",
+      "baseline": "44e4469",
+      "tasks": "Test evidence intake and preserve withholding",
+      "acceptance": "Test evidence intake and preserve withholding",
+      "commands": [
+        "python -m pytest backend/tests -q"
+      ],
+      "results": "Denied overlap and restricted access preserved",
+      "evidence": [
+        "backend/tests/test_v3_encounter.py"
+      ],
+      "blockers": [],
+      "commits": [
+        "49857e9"
+      ]
+    },
+    {
+      "phase": 24,
+      "version": "2.9",
+      "objective": "Performance",
+      "status": "COMPLETED",
+      "baseline": "44e4469",
+      "tasks": "Measure resource costs and optimize a bottleneck",
+      "acceptance": "Measure resource costs and optimize a bottleneck",
+      "commands": [
+        "python -m scripts.v3_screen"
+      ],
+      "results": "Standalone synthetic screen matched all 2204 near pairs on 4105 hashes. Three-run median 0.00649 s versus exhaustive 0.6831 s. No downloader changes.",
+      "evidence": [
+        "scripts/v3_screen.py"
+      ],
+      "blockers": [],
+      "commits": [
+        "a1d48b8"
+      ]
+    },
+    {
+      "phase": 25,
+      "version": "2.9",
+      "objective": "Software and reproducibility",
+      "status": "COMPLETED",
+      "baseline": "44e4469",
+      "tasks": "Verify local suites and remote workflows",
+      "acceptance": "Verify local suites and remote workflows",
+      "commands": [
+        "powershell.exe -File scripts/v3_demo.ps1; python -m scripts.v3_audit; gh run view 50666705307; bash -n scripts/v3_postgres_ci.sh",
+        "bash scripts/v3_postgres_ci.sh",
+        "python -m pytest backend/tests -p scripts.v3_schema_tests --ignore=backend/tests/test_document_deployment.py --ignore=backend/tests/test_workspace.py --ignore=backend/tests/test_phase19_ocr_live.py --ignore=backend/tests/test_phase8_synthetic_pilot.py -k \"not test_composed_workflow_real_ocr_correction_and_publication\" --collect-only -q"
+      ],
+      "results": "At 4a4bf25 push 50666705307 and PR 50666709518 passed. Backend 798 passed 119 skipped, browser 8 passed, authenticated 117 passed 3 skipped. Added a separate loopback job to exercise omitted schema fixtures. At b53cd57 push 50730797800 and PR 50730800554 passed including 20 isolated schema tests and 1 concurrent writer test. Expanded selector collected 88 tests locally. Final execution counts are reported on PR 8.",
+      "evidence": [
+        "scripts/v3_demo.ps1",
+        "scripts/v3_postgres_ci.sh",
+        ".github/workflows/ci.yml",
+        "docs/v3/README.md",
+        "scripts/v3_schema_tests.py"
+      ],
+      "blockers": [
+        "Optional platform and offline model environments remain separate. Check PR 8 for the final CI run."
+      ],
+      "commits": [
+        "49857e9",
+        "84e94a9",
+        "e334f21",
+        "4a4bf25",
+        "2f06785",
+        "b53cd57",
+        "2109ad9"
+      ]
+    },
+    {
+      "phase": 26,
+      "version": "3.0",
+      "objective": "Scientific and statistical audit",
+      "status": "COMPLETED",
+      "baseline": "44e4469",
+      "tasks": "Check comparisons, uncertainty and exposure limits",
+      "acceptance": "Check comparisons, uncertainty and exposure limits",
+      "commands": [
+        "python -m scripts.v3_audit"
+      ],
+      "results": "Verified confusion-derived metrics and inspected historical exposure, timing and multiplicity. Within-class reordering cannot be excluded by aggregate checks alone.",
+      "evidence": [
+        "ai/evaluation/v3/ecg_pair.json",
+        "docs/V25_STATISTICAL_ANALYSIS.md",
+        "docs/v3/README.md"
+      ],
+      "blockers": [],
+      "commits": [
+        "3c81193",
+        "84e94a9"
+      ]
+    },
+    {
+      "phase": 27,
+      "version": "3.0",
+      "objective": "IEEE manuscript",
+      "status": "COMPLETED",
+      "baseline": "44e4469",
+      "tasks": "Compile six or seven pages with 15 to 20 references",
+      "acceptance": "Compile six or seven pages with 15 to 20 references",
+      "commands": [
+        "cd paper/v3; pdflatex main; bibtex main; pdflatex main; pdflatex main"
+      ],
+      "results": "Anonymous IEEE draft compiled to six pages with 16 references.",
+      "evidence": [
+        "paper/v3/main.pdf",
+        "paper/v3/main.tex",
+        "paper/v3/references.bib"
+      ],
+      "blockers": [],
+      "commits": [
+        "a1d48b8"
+      ]
+    },
+    {
+      "phase": 28,
+      "version": "3.0",
+      "objective": "B.Tech report",
+      "status": "COMPLETED",
+      "baseline": "44e4469",
+      "tasks": "Deliver DOCX and PDF with architecture diagrams",
+      "acceptance": "Deliver DOCX and PDF with architecture diagrams",
+      "commands": [
+        "Word ExportAsFixedFormat; PyMuPDF page inspection"
+      ],
+      "results": "13-page anonymous engineering report with two architecture flows and registry appendices. Inspected rendered pages.",
+      "evidence": [
+        "docs/v3/defense/report.docx",
+        "docs/v3/defense/report.pdf"
+      ],
+      "blockers": [],
+      "commits": [
+        "5da560a"
+      ]
+    },
+    {
+      "phase": 29,
+      "version": "3.0",
+      "objective": "Defense materials",
+      "status": "COMPLETED",
+      "baseline": "44e4469",
+      "tasks": "Deliver editable 18 to 22 slides, notes and 100 answers",
+      "acceptance": "Deliver editable 18 to 22 slides, notes and 100 answers",
+      "commands": [
+        "PowerPoint SaveAs PDF; python -m scripts.v3_audit"
+      ],
+      "results": "20 editable slides with speaker notes, 100 numbered answers. Corrected empty native table and checked PowerPoint render.",
+      "evidence": [
+        "docs/v3/defense/defense.pptx",
+        "docs/v3/defense/VIVA.md"
+      ],
+      "blockers": [],
+      "commits": [
+        "5da560a",
+        "84e94a9"
+      ]
+    },
+    {
+      "phase": 30,
+      "version": "3.0",
+      "objective": "Synthetic demonstration",
+      "status": "COMPLETED",
+      "baseline": "44e4469",
+      "tasks": "Run an isolated reproducible demonstration",
+      "acceptance": "Run an isolated reproducible demonstration",
+      "commands": [
+        "powershell.exe -File scripts/v3_demo.ps1"
+      ],
+      "results": "Loopback demonstration passed all six tests in 8.9 seconds after build.",
+      "evidence": [
+        "scripts/v3_demo.ps1",
+        "docs/v3/README.md"
+      ],
+      "blockers": [],
+      "commits": [
+        "84e94a9",
+        "e334f21"
+      ]
+    },
+    {
+      "phase": 31,
+      "version": "3.0",
+      "objective": "Portfolio documentation",
+      "status": "COMPLETED",
+      "baseline": "44e4469",
+      "tasks": "Link verified artifacts and limitations",
+      "acceptance": "Link verified artifacts and limitations",
+      "commands": [
+        "python -m scripts.v3_audit"
+      ],
+      "results": "Linked manuscript, report, cards, deck, limitations and synthetic walkthrough.",
+      "evidence": [
+        "README.md",
+        "docs/v3/README.md"
+      ],
+      "blockers": [],
+      "commits": [
+        "e334f21"
+      ]
+    },
+    {
+      "phase": 32,
+      "version": "3.0",
+      "objective": "Final quality audit",
+      "status": "PARTIAL",
+      "baseline": "44e4469",
+      "tasks": "Review delivered files, tests and remaining defects",
+      "acceptance": "Review delivered files, tests and remaining defects",
+      "commands": [
+        "python -m scripts.v3_audit --originals"
+      ],
+      "results": "Read-only integrity checks, render review and metric reconciliation completed locally. No deployment. Public evidence job passed on push and PR at 4a4bf25. Checked local links, all notes, PDFs and Office path metadata.",
+      "evidence": [
+        "scripts/v3_audit.py",
+        "docs/v3/README.md"
+      ],
+      "blockers": [
+        "Independent human quality review outstanding. Remote checks are tied to the PR head."
+      ],
+      "commits": [
+        "84e94a9",
+        "e334f21",
+        "4a4bf25"
+      ],
+      "v31_review": {
+        "id": "W19",
+        "results": "51 focused passes and 6 browser passes Public evidence reconciled. Head-specific CI on PR 8.",
+        "evidence": [
+          "ai/evaluation/v31/candidates",
+          "backend/tests/test_v31.py",
+          "docs/V31_FINAL_REPORT.md"
+        ],
+        "blockers": [
+          "Independent quality and usability review required"
+        ],
+        "commits": [
+          "549c07d",
+          "f43ab3c",
+          "3505ba7",
+          "d44e120",
+          "1dba0d0"
+        ],
+        "decision": "PARTIAL"
+      }
+    }
+  ]
+}

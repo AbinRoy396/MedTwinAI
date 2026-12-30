@@ -1,0 +1,20 @@
+{
+  "sha256": "bb3e894ae39b55fdbcb2d12887e8b433dabf499f7ec33db83c840acb689f5b85",
+  "n": 576,
+  "independent": false,
+  "units": "log odds",
+  "max_error": 8.881784197001252e-16,
+  "repeat_equal": true,
+  "mean_absolute": {
+    "pregnancies": 0.3129655591908788,
+    "glucose": 0.8306710630455006,
+    "blood_pressure": 0.01766797799400592,
+    "skin_thickness": 0.01313759573084221,
+    "insulin": 0.009440705199340331,
+    "bmi": 0.49497783389270406,
+    "diabetes_pedigree": 0.14957307660032818,
+    "age": 0.11500544461630545
+  },
+  "background_mean_absolute_shift": 0.008144676351803829,
+  "leading_changes": 19
+}

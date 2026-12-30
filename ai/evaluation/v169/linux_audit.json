@@ -1,0 +1,8 @@
+{
+  "packages": 59,
+  "entries": 0,
+  "skips": [
+    "Dependency not found on PyPI and could not be audited: torch (2.15.0+cpu)",
+    "Dependency not found on PyPI and could not be audited: torchvision (0.29.2+cpu)"
+  ]
+}

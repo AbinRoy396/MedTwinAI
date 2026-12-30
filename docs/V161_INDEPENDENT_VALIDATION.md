@@ -1,0 +1,7 @@
+# v1.6.1 independent validation report
+
+Independent replay is defined as fresh inference from the exact persisted model plus independently recalculated metrics on a verified appropriate held-out dataset. Artifact hash/load checks are separate. The unchanged v1.6 framework already independently replayed 14/28 artifacts (50.00%): five public release classifiers, v1.5 stroke/sepsis, five Phase 22 research models, and two Phase 25 research models. The 14 release artifacts lacking valid held-out replay remain BLOCKED; model-specific reasons and actions are in `V161_MODEL_INVENTORY.md`.
+
+Validation counts: **28 instances; 14 PASS; 0 predictive FAIL; 14 BLOCKED; coverage 50.00%.** `v161_all_model_results.json` preserves the previous metrics and adds per-model blockers, stroke candidate evidence, and separated synthetic software evaluations. A synthetic conformance run is never counted in predictive coverage. Research benchmark passes are retrospective computational reproducibility, not clinical validity.
+
+The stroke comparison fails sensitivity and calibration gates and is not adopted. Medication rules achieved expected outputs on 13 hand-authored synthetic cases, while three learned models remain unevaluated. Digital Twin forecasts are compared against LOCF, mean, and trend baselines. Release ECG/CXR strict loading does not replace a missing patient-level held-out replay. Detailed specialized reports: `V161_STROKE_IMPROVEMENT.md`, `V161_MEDICATION_SAFETY.md`, `V161_DIGITAL_TWIN_VALIDATION.md`, and `V161_ECG_CXR_VALIDATION.md`.

@@ -1,0 +1,24 @@
+{
+  "model": "LogisticRegression",
+  "cutoff": 0.2829000178628916,
+  "margin": 0.04599999999999993,
+  "inner_brier": 0.154845872086152,
+  "sha256": "bb3e894ae39b55fdbcb2d12887e8b433dabf499f7ec33db83c840acb689f5b85",
+  "bytes": 2372,
+  "features": [
+    "pregnancies",
+    "glucose",
+    "blood_pressure",
+    "skin_thickness",
+    "insulin",
+    "bmi",
+    "diabetes_pedigree",
+    "age"
+  ],
+  "n": 576,
+  "source": "4eddd5b2b64679e8888348e306520a393d6a28e1ddc9643cfb76fc5d912d6d40",
+  "eligible_for_clinical_use": false,
+  "independent": false,
+  "replay": "two synthetic rows",
+  "stage": "development refit only"
+}

@@ -1,0 +1,19 @@
+{
+  "id": 16,
+  "sha256": "4236c5fc612e0e292e68a16a2daa66b7806a8dfec43cd1c42b08c043b6de3249",
+  "archive": "e1792d3f03751cb101e99f19a63b3c1941436c988665f47853417b05be250cd8",
+  "n": 393,
+  "independent": false,
+  "seed": 508,
+  "max_reconstruction_error": 1.9984014443252818e-14,
+  "repeat_equal": true,
+  "max_region_deletion_error": 1.5987211554602254e-14,
+  "different_top_with_training_mean": 267,
+  "different_top_under_noise": 5,
+  "mean_abs_quadrant_changes": [
+    3.912284134562677,
+    4.573084628383431,
+    2.7541217859816682,
+    6.8668950993135
+  ]
+}

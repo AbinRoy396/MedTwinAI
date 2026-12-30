@@ -1,5 +1,7 @@
 """Loopback-only research catalogue and explicitly enabled detached inference."""
+from copy import deepcopy
 from datetime import datetime, timezone
+from functools import lru_cache
 from ipaddress import ip_address
 import json
 import os
@@ -15,11 +17,17 @@ from starlette.concurrency import run_in_threadpool
 
 from ai.research_inputs import CONTRACTS, RequestBody
 from ai.research_registry import load_research_registry
-from ai.research_worker import MAX_BODY, artifact_bytes
+from ai.research_worker import MAX_BODY, artifact_bytes, unique_fields
 from . import workspace
 from .document_lifecycle import DocumentServiceError
 from .document_routes import DocumentRoute, UploadTooLarge, media_type
 from .medical_file_routes import bounded_stream
+
+
+@lru_cache(maxsize=len(CONTRACTS))
+def _input_schema(schema):
+    """Cache only static metadata. Artifact state is verified on each request."""
+    return schema.model_json_schema()
 
 
 def require_loopback(request: Request):
@@ -82,10 +90,10 @@ class ResearchModels:
             except (OSError, ValueError):
                 status = "rejected"
         _, _, schema, _ = CONTRACTS[model_id]
-        return {"model_id": model_id, **model, "research_only": True,
+        return {"model_id": model_id, **deepcopy(model), "research_only": True,
                 "clinical_validation": "unestablished", "artifact_status": status,
                 "inference_available": self.enabled and status == "checksum_verified",
-                "input_schema": schema.model_json_schema()}
+                "input_schema": deepcopy(_input_schema(schema))}
 
     def infer(self, model_id, raw):
         if not self.enabled:
@@ -110,19 +118,28 @@ class ResearchModels:
             completed = subprocess.run([self.python, "-B", "-m", "ai.research_worker", model_id, str(root)],
                                        cwd=Path(__file__).resolve().parents[2], env=env, input=raw,
                                        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=25, check=True)
-            result = json.loads(completed.stdout)
-            if result.get("error") == "invalid_input":
+            if not isinstance(completed.stdout, bytes) or len(completed.stdout) > 4096:
+                raise DocumentServiceError("research_unavailable")
+            result = json.loads(completed.stdout, object_pairs_hook=unique_fields)
+            if not isinstance(result, dict):
+                raise DocumentServiceError("research_unavailable")
+            if result == {"error": "invalid_input"}:
                 raise DocumentServiceError("invalid_input")
-            if set(result) != {"score", "threshold", "positive_class"}:
+            if (set(result) != {"score", "threshold", "positive_class"}
+                    or any(type(result[k]) not in (int, float) or not 0 <= result[k] <= 1
+                           for k in ("score", "threshold"))
+                    or result["positive_class"] is not (result["score"] >= result["threshold"])):
                 raise DocumentServiceError("research_unavailable")
             model = self.registry["models"][model_id]
+            if model["artifact"]["format"] == "pytorch_state_dict" and result["threshold"] != .5:
+                raise DocumentServiceError("research_unavailable")
             return ScoreResponse(model_id=model_id, task=model["task_id"], version=model["version"],
                                  limitation=model["limitation"], **result)
         except subprocess.TimeoutExpired:
             raise DocumentServiceError("research_timeout") from None
         except DocumentServiceError:
             raise
-        except (OSError, subprocess.SubprocessError, ValueError):
+        except (OSError, subprocess.SubprocessError, ValueError, RecursionError):
             raise DocumentServiceError("research_unavailable") from None
         finally:
             _EXECUTION.release()

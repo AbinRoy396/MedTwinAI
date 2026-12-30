@@ -1,0 +1,3 @@
+# Exposed binary ECG gain robustness
+
+Previous lead permutation and clipping changed decisions. Test fixed gain factors 0.5, 0.8, 1.2, 1.5 and 2 on the same pinned V3.2 development folds, along with loss of lead I by zero masking. This measures sensitivity to synthetic acquisition changes. It cannot establish clinically plausible corruption or support a correction algorithm. Retain clean scores, calculate aggregate changes at the existing 0.5 threshold, record false positives and misses, AUROC, AUPRC, calibration and CPU/CUDA decision equivalence. No tuning, no new labels, no independent evaluation. The release ECG checkpoint stays withheld.

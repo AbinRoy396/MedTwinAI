@@ -1,0 +1,68 @@
+{
+  "source": "UCI 412",
+  "weights": "022867c0195c2f465ad40bec848292304b956c1b5ff92ea07c18c458e677d6b2",
+  "features": [
+    "age",
+    "sex",
+    "typical",
+    "atypical",
+    "nonanginal"
+  ],
+  "train": 303,
+  "training_source": "UCI 45 Cleveland",
+  "repeated_profiles": 144,
+  "matches": 113,
+  "patient_overlap": null,
+  "metrics": {
+    "accuracy": 0.44884488448844884,
+    "balanced_accuracy": 0.5722381864623244,
+    "sensitivity": 0.2824074074074074,
+    "specificity": 0.8620689655172413,
+    "precision": 0.8356164383561644,
+    "f1": 0.42214532871972316,
+    "auroc": 0.68034269902086,
+    "auprc": 0.7983447097317229,
+    "brier": 0.33732677251095805,
+    "ece_10_bins": 0.3811334815786905,
+    "threshold": 0.5,
+    "confusion_tn_fp_fn_tp": [
+      75,
+      12,
+      155,
+      61
+    ],
+    "sample_count": 303,
+    "positive_count": 216,
+    "negative_count": 87,
+    "fp": 12,
+    "fn": 155,
+    "prevalence": 0.7128712871287128,
+    "majority": 0.7128712871287128,
+    "mean_probability": 0.3537684677306726,
+    "negative_class": {
+      "recall": 0.8620689655172413,
+      "precision": 0.32608695652173914,
+      "f1": 0.47318611987381703
+    },
+    "score_range": [
+      0.03847775316942301,
+      0.965480435911066
+    ],
+    "accuracy_ci95": [
+      0.3927392739273927,
+      0.504950495049505
+    ],
+    "uncertainty_unit": "row",
+    "sensitivity_ci95": [
+      0.22658091748364384,
+      0.34583822263556474
+    ],
+    "specificity_ci95": [
+      0.7742137261595752,
+      0.919302217087786
+    ],
+    "score_sha256": "7b1f1629a7cd36b8531ed2659c1d525b958c72c30c26120f33a911d1c8b6d6ec",
+    "decision_sha256": "c00640841ba4258c4dec8d51189d0ad67bcde5b115980cf5f5bdc3221036b5b4"
+  },
+  "limitation": "All negative pain indicators share reference coding. CAD definitions and symptom elicitation may differ."
+}

@@ -1,0 +1,114 @@
+[
+  {
+    "name": "v164_ckd.joblib",
+    "status": "verified"
+  },
+  {
+    "name": "v164_diabetes.joblib",
+    "status": "verified"
+  },
+  {
+    "name": "v164_diabetes_balanced.joblib",
+    "status": "verified"
+  },
+  {
+    "name": "v164_liver.joblib",
+    "status": "verified"
+  },
+  {
+    "name": "v164_liver_balanced.joblib",
+    "status": "verified"
+  },
+  {
+    "name": "v164_heart.joblib",
+    "status": "verified"
+  },
+  {
+    "name": "v164_hgb.joblib",
+    "status": "verified"
+  },
+  {
+    "name": "v17_ckd.joblib",
+    "status": "not present in supplied roots"
+  },
+  {
+    "name": "v17_diabetes.joblib",
+    "status": "not present in supplied roots"
+  },
+  {
+    "name": "v17_liver.joblib",
+    "status": "not present in supplied roots"
+  },
+  {
+    "name": "v17_heart.joblib",
+    "status": "not present in supplied roots"
+  },
+  {
+    "name": "v21:ckd",
+    "status": "no binary locator recorded"
+  },
+  {
+    "name": "v21:diabetes",
+    "status": "no binary locator recorded"
+  },
+  {
+    "name": "v21:liver",
+    "status": "no binary locator recorded"
+  },
+  {
+    "name": "v21:heart",
+    "status": "no binary locator recorded"
+  },
+  {
+    "name": "v21:binary_ecg",
+    "status": "no binary locator recorded"
+  },
+  {
+    "name": "v21:cutoff",
+    "status": "no binary locator recorded"
+  },
+  {
+    "name": "v168:binary abnormal vs NORM",
+    "status": "no binary locator recorded"
+  },
+  {
+    "name": "v31:ckd",
+    "status": "no binary locator recorded"
+  },
+  {
+    "name": "v31:diabetes",
+    "status": "no binary locator recorded"
+  },
+  {
+    "name": "v31:heart",
+    "status": "no binary locator recorded"
+  },
+  {
+    "name": "v31:liver",
+    "status": "no binary locator recorded"
+  },
+  {
+    "name": "v31:ecg",
+    "status": "no binary locator recorded"
+  },
+  {
+    "name": "v31:image",
+    "status": "no binary locator recorded"
+  },
+  {
+    "name": "v31:sepsis",
+    "status": "no binary locator recorded"
+  },
+  {
+    "name": "v31:stroke",
+    "status": "no binary locator recorded"
+  },
+  {
+    "name": "v5:diabetes-refit",
+    "status": "verified"
+  },
+  {
+    "name": "v5:cxr-spatial",
+    "status": "verified"
+  }
+]

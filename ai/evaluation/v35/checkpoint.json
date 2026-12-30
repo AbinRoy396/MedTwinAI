@@ -1,0 +1,422 @@
+[
+  {
+    "phase": 14,
+    "version": "35",
+    "objective": "SYSTEMATIC DATASET DISCOVERY",
+    "status": "PARTIAL",
+    "previous": "90effe9",
+    "hypothesis": "SYSTEMATIC DATASET DISCOVERY under the preserved research gates",
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 14",
+    "dependencies": [
+      "Other endpoints lack new compatible and linked sources"
+    ],
+    "commands": [
+      "python -m scripts.v35_horizon"
+    ],
+    "changes": [
+      "ai/evaluation/v35/horizon.json"
+    ],
+    "tests": [
+      "python -m scripts.v35_horizon"
+    ],
+    "observed": "UCI 519 mortality eligibility only. 43 early censored",
+    "statistics": "UCI 519 mortality eligibility only. 43 early censored",
+    "evidence": [
+      "ai/evaluation/v35/horizon.json"
+    ],
+    "limitations": [
+      "Other endpoints lack new compatible and linked sources"
+    ],
+    "commits": [
+      "00f2512"
+    ],
+    "engineering": "PARTIAL",
+    "research": "PARTIAL",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  },
+  {
+    "phase": 15,
+    "version": "35",
+    "objective": "DATASET PROVENANCE AND LICENSING",
+    "status": "PARTIAL",
+    "previous": "90effe9",
+    "hypothesis": "DATASET PROVENANCE AND LICENSING under the preserved research gates",
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 15",
+    "dependencies": [
+      "Other endpoints lack new compatible and linked sources"
+    ],
+    "commands": [
+      "python -m scripts.v35_horizon"
+    ],
+    "changes": [
+      "ai/evaluation/v35/horizon.json"
+    ],
+    "tests": [
+      "python -m scripts.v35_horizon"
+    ],
+    "observed": "UCI 519 mortality eligibility only. 43 early censored",
+    "statistics": "UCI 519 mortality eligibility only. 43 early censored",
+    "evidence": [
+      "ai/evaluation/v35/horizon.json"
+    ],
+    "limitations": [
+      "Other endpoints lack new compatible and linked sources"
+    ],
+    "commits": [
+      "00f2512"
+    ],
+    "engineering": "PARTIAL",
+    "research": "PARTIAL",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  },
+  {
+    "phase": 16,
+    "version": "35",
+    "objective": "AUTOMATED DATA QUALITY AUDITING",
+    "status": "PARTIAL",
+    "previous": "90effe9",
+    "hypothesis": "AUTOMATED DATA QUALITY AUDITING under the preserved research gates",
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 16",
+    "dependencies": [
+      "Other endpoints lack new compatible and linked sources"
+    ],
+    "commands": [
+      "python -m scripts.v35_horizon"
+    ],
+    "changes": [
+      "ai/evaluation/v35/horizon.json"
+    ],
+    "tests": [
+      "python -m scripts.v35_horizon"
+    ],
+    "observed": "UCI 519 mortality eligibility only. 43 early censored",
+    "statistics": "UCI 519 mortality eligibility only. 43 early censored",
+    "evidence": [
+      "ai/evaluation/v35/horizon.json"
+    ],
+    "limitations": [
+      "Other endpoints lack new compatible and linked sources"
+    ],
+    "commits": [
+      "00f2512"
+    ],
+    "engineering": "PARTIAL",
+    "research": "PARTIAL",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  },
+  {
+    "phase": 17,
+    "version": "35",
+    "objective": "PATIENT AND DATA LEAKAGE PREVENTION",
+    "status": "PARTIAL",
+    "previous": "90effe9",
+    "hypothesis": "PATIENT AND DATA LEAKAGE PREVENTION under the preserved research gates",
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 17",
+    "dependencies": [
+      "Other endpoints lack new compatible and linked sources"
+    ],
+    "commands": [
+      "python -m scripts.v35_horizon"
+    ],
+    "changes": [
+      "ai/evaluation/v35/horizon.json"
+    ],
+    "tests": [
+      "python -m scripts.v35_horizon"
+    ],
+    "observed": "UCI 519 mortality eligibility only. 43 early censored",
+    "statistics": "UCI 519 mortality eligibility only. 43 early censored",
+    "evidence": [
+      "ai/evaluation/v35/horizon.json"
+    ],
+    "limitations": [
+      "Other endpoints lack new compatible and linked sources"
+    ],
+    "commits": [
+      "00f2512"
+    ],
+    "engineering": "PARTIAL",
+    "research": "PARTIAL",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  },
+  {
+    "phase": 18,
+    "version": "35",
+    "objective": "CROSS-DATASET HARMONIZATION",
+    "status": "PARTIAL",
+    "previous": "90effe9",
+    "hypothesis": "CROSS-DATASET HARMONIZATION under the preserved research gates",
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 18",
+    "dependencies": [
+      "Other endpoints lack new compatible and linked sources"
+    ],
+    "commands": [
+      "python -m scripts.v35_horizon"
+    ],
+    "changes": [
+      "ai/evaluation/v35/horizon.json"
+    ],
+    "tests": [
+      "python -m scripts.v35_horizon"
+    ],
+    "observed": "UCI 519 mortality eligibility only. 43 early censored",
+    "statistics": "UCI 519 mortality eligibility only. 43 early censored",
+    "evidence": [
+      "ai/evaluation/v35/horizon.json"
+    ],
+    "limitations": [
+      "Other endpoints lack new compatible and linked sources"
+    ],
+    "commits": [
+      "00f2512"
+    ],
+    "engineering": "PARTIAL",
+    "research": "PARTIAL",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  },
+  {
+    "phase": 19,
+    "version": "35",
+    "objective": "CKD RECONSTRUCTION",
+    "status": "BLOCKED",
+    "previous": "90effe9",
+    "hypothesis": "CKD RECONSTRUCTION under the preserved research gates",
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 19",
+    "dependencies": [
+      "Other endpoints lack new compatible and linked sources"
+    ],
+    "commands": [],
+    "changes": [],
+    "tests": [],
+    "observed": "No new eligible evaluation for this objective. Other endpoints lack new compatible and linked sources",
+    "statistics": null,
+    "evidence": [
+      "docs/V4_MODEL_CARDS.md"
+    ],
+    "limitations": [
+      "Other endpoints lack new compatible and linked sources"
+    ],
+    "commits": [
+      "00f2512"
+    ],
+    "engineering": "BLOCKED",
+    "research": "BLOCKED",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  },
+  {
+    "phase": 20,
+    "version": "35",
+    "objective": "DIABETES DATASET EXPANSION",
+    "status": "BLOCKED",
+    "previous": "90effe9",
+    "hypothesis": "DIABETES DATASET EXPANSION under the preserved research gates",
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 20",
+    "dependencies": [
+      "Other endpoints lack new compatible and linked sources"
+    ],
+    "commands": [],
+    "changes": [],
+    "tests": [],
+    "observed": "No new eligible evaluation for this objective. Other endpoints lack new compatible and linked sources",
+    "statistics": null,
+    "evidence": [
+      "docs/V4_MODEL_CARDS.md"
+    ],
+    "limitations": [
+      "Other endpoints lack new compatible and linked sources"
+    ],
+    "commits": [
+      "00f2512"
+    ],
+    "engineering": "BLOCKED",
+    "research": "BLOCKED",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  },
+  {
+    "phase": 21,
+    "version": "35",
+    "objective": "HEART DISEASE HARMONIZATION",
+    "status": "BLOCKED",
+    "previous": "90effe9",
+    "hypothesis": "HEART DISEASE HARMONIZATION under the preserved research gates",
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 21",
+    "dependencies": [
+      "Other endpoints lack new compatible and linked sources"
+    ],
+    "commands": [],
+    "changes": [],
+    "tests": [],
+    "observed": "No new eligible evaluation for this objective. Other endpoints lack new compatible and linked sources",
+    "statistics": null,
+    "evidence": [
+      "docs/V4_MODEL_CARDS.md"
+    ],
+    "limitations": [
+      "Other endpoints lack new compatible and linked sources"
+    ],
+    "commits": [
+      "00f2512"
+    ],
+    "engineering": "BLOCKED",
+    "research": "BLOCKED",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  },
+  {
+    "phase": 22,
+    "version": "35",
+    "objective": "LIVER MODEL RECONSTRUCTION",
+    "status": "BLOCKED",
+    "previous": "90effe9",
+    "hypothesis": "LIVER MODEL RECONSTRUCTION under the preserved research gates",
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 22",
+    "dependencies": [
+      "Other endpoints lack new compatible and linked sources"
+    ],
+    "commands": [],
+    "changes": [],
+    "tests": [],
+    "observed": "No new eligible evaluation for this objective. Other endpoints lack new compatible and linked sources",
+    "statistics": null,
+    "evidence": [
+      "docs/V4_MODEL_CARDS.md"
+    ],
+    "limitations": [
+      "Other endpoints lack new compatible and linked sources"
+    ],
+    "commits": [
+      "00f2512"
+    ],
+    "engineering": "BLOCKED",
+    "research": "BLOCKED",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  },
+  {
+    "phase": 23,
+    "version": "35",
+    "objective": "STROKE ENDPOINT RECONSTRUCTION",
+    "status": "BLOCKED",
+    "previous": "90effe9",
+    "hypothesis": "STROKE ENDPOINT RECONSTRUCTION under the preserved research gates",
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 23",
+    "dependencies": [
+      "Other endpoints lack new compatible and linked sources"
+    ],
+    "commands": [],
+    "changes": [],
+    "tests": [],
+    "observed": "No new eligible evaluation for this objective. Other endpoints lack new compatible and linked sources",
+    "statistics": null,
+    "evidence": [
+      "docs/V4_MODEL_CARDS.md"
+    ],
+    "limitations": [
+      "Other endpoints lack new compatible and linked sources"
+    ],
+    "commits": [
+      "00f2512"
+    ],
+    "engineering": "BLOCKED",
+    "research": "BLOCKED",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  },
+  {
+    "phase": 24,
+    "version": "35",
+    "objective": "SEPSIS LONGITUDINAL DATA PREPARATION",
+    "status": "BLOCKED",
+    "previous": "90effe9",
+    "hypothesis": "SEPSIS LONGITUDINAL DATA PREPARATION under the preserved research gates",
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 24",
+    "dependencies": [
+      "Other endpoints lack new compatible and linked sources"
+    ],
+    "commands": [],
+    "changes": [],
+    "tests": [],
+    "observed": "No new eligible evaluation for this objective. Other endpoints lack new compatible and linked sources",
+    "statistics": null,
+    "evidence": [
+      "docs/V4_MODEL_CARDS.md"
+    ],
+    "limitations": [
+      "Other endpoints lack new compatible and linked sources"
+    ],
+    "commits": [
+      "00f2512"
+    ],
+    "engineering": "BLOCKED",
+    "research": "BLOCKED",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  },
+  {
+    "phase": 25,
+    "version": "35",
+    "objective": "MEDICATION OUTCOME RECONSTRUCTION",
+    "status": "BLOCKED",
+    "previous": "90effe9",
+    "hypothesis": "MEDICATION OUTCOME RECONSTRUCTION under the preserved research gates",
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 25",
+    "dependencies": [
+      "Other endpoints lack new compatible and linked sources"
+    ],
+    "commands": [],
+    "changes": [],
+    "tests": [],
+    "observed": "No new eligible evaluation for this objective. Other endpoints lack new compatible and linked sources",
+    "statistics": null,
+    "evidence": [
+      "docs/V4_MODEL_CARDS.md"
+    ],
+    "limitations": [
+      "Other endpoints lack new compatible and linked sources"
+    ],
+    "commits": [
+      "00f2512"
+    ],
+    "engineering": "BLOCKED",
+    "research": "BLOCKED",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  },
+  {
+    "phase": 26,
+    "version": "35",
+    "objective": "ECG PROVENANCE RECOVERY",
+    "status": "BLOCKED",
+    "previous": "90effe9",
+    "hypothesis": "ECG PROVENANCE RECOVERY under the preserved research gates",
+    "criteria": "V4_MASTER_SPECIFICATION.md phase 26",
+    "dependencies": [
+      "Other endpoints lack new compatible and linked sources"
+    ],
+    "commands": [],
+    "changes": [],
+    "tests": [],
+    "observed": "No new eligible evaluation for this objective. Other endpoints lack new compatible and linked sources",
+    "statistics": null,
+    "evidence": [
+      "docs/V4_MODEL_CARDS.md"
+    ],
+    "limitations": [
+      "Other endpoints lack new compatible and linked sources"
+    ],
+    "commits": [
+      "00f2512"
+    ],
+    "engineering": "BLOCKED",
+    "research": "BLOCKED",
+    "independent": "BLOCKED",
+    "human": "BLOCKED"
+  }
+]

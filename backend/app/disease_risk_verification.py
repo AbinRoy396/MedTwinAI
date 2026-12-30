@@ -9,6 +9,7 @@ from pydantic import TypeAdapter, ValidationError
 
 from ai.diseases.feature_schemas import FEATURE_MODELS
 from ai.model_artifacts import ArtifactVerificationError
+from ai.served_contracts import FittedContractError
 
 from .disease_risk_readiness import artifact_integrity, model_contract
 
@@ -86,6 +87,8 @@ def verify_synthetic_inference(model_id: str, ordered_features: tuple[tuple[str,
         return result("incompatible_framework_version")
     except (ArtifactVerificationError, FileNotFoundError):
         return result("artifact_integrity_unavailable")
+    except FittedContractError as error:
+        return result(str(error))
     except Exception:
         return result("inference_failed")
     labels = ("Normal pattern", "Pneumonia pattern") if model_id == "pneumonia" else ("Low Risk", "High Risk")

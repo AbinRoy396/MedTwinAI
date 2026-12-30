@@ -141,5 +141,109 @@
       },
       "warning": "SYNTHETIC DEMO ONLY. Model trained on synthetic data (AUC=0.46, F1=0.00) - WORSE THAN RANDOM. DANGEROUS if used clinically. For UI/workflow demonstration only. Do not use for clinical decision making."
     }
+  },
+  "research_v15": {
+    "stroke": {
+      "dataset": "CDC NHANES 2015\u201316 \u00b7 internal holdout",
+      "target": "Survey-time classification of ever reporting stroke (MCQ160F). No future horizon.",
+      "limitations": "Only 46 test positives. Self-report, unweighted, no external validation. 407 false positives.",
+      "status": "research_evaluated",
+      "deployment": "assigned synthetic reviewers only",
+      "training_date": "2026-12-15",
+      "version": "stroke-1.5.0-lr1",
+      "threshold": 0.03,
+      "features": [
+        "age",
+        "survey_sex",
+        "bmi",
+        "hypertension"
+      ],
+      "config": "training medians, missing flags, scaling, L2 logistic regression C=0.1",
+      "unsupported": "real patient use, other units, future prognosis, clinical alarms",
+      "sha256": "4d3cefc823ac72f48c0d480cb8ee97ada5edcc58bfbd8995b530e2dba0e60c68",
+      "report_sha256": "4a7deaed2386acce60fa5585587a765f577759459d4fff8788aa4ff5ce650d29",
+      "test": {
+        "accuracy": 0.6239855725879171,
+        "alert_rate": 0.39945897204688907,
+        "average_precision": 0.09832801635056737,
+        "balanced_accuracy": 0.6998650251544031,
+        "brier": 0.03885962861240877,
+        "f1": 0.147239263803681,
+        "false_per_stay": 0.36699729486023447,
+        "fnr": 0.21739130434782608,
+        "fpr": 0.38287864534336785,
+        "matrix": [
+          [
+            656,
+            407
+          ],
+          [
+            10,
+            36
+          ]
+        ],
+        "n": 1109,
+        "negative": 1063,
+        "positive": 46,
+        "precision": 0.08126410835214447,
+        "roc_auc": 0.7513190723546976,
+        "sensitivity": 0.782608695652174,
+        "specificity": 0.6171213546566322,
+        "threshold": 0.03
+      },
+      "report": "docs/V15_STROKE_EVALUATION.md"
+    },
+    "sepsis": {
+      "dataset": "PhysioNet Challenge 2019 v1.0.0 \u00b7 hospital B",
+      "target": "First shifted challenge flag in the next 12 hours after six unflagged ICU hours.",
+      "limitations": "Only seven test events. Four missed, 237 false alerts. Requires retrospective follow-up. No bedside use.",
+      "status": "research_evaluated",
+      "deployment": "assigned synthetic reviewers only",
+      "training_date": "2026-12-15",
+      "version": "sepsis-1.5.0-lr1",
+      "threshold": 0.015,
+      "features": [
+        "age",
+        "HR",
+        "O2Sat",
+        "Temp",
+        "SBP",
+        "Resp"
+      ],
+      "config": "training medians, missing flags, scaling, L2 logistic regression C=1.0",
+      "unsupported": "real patient use, other units, future prognosis, clinical alarms",
+      "sha256": "269edbfdd5b34e9bcdd7ce8426192c8af31d3f5bf8eaec10f7b840b92604101d",
+      "report_sha256": "b2b2b566ad9ef001fd20f67c437801424676155b769bfb0e6f97e7281fc39456",
+      "test": {
+        "accuracy": 0.8164508758568164,
+        "alert_rate": 0.1827875095201828,
+        "average_precision": 0.014116952915385375,
+        "balanced_accuracy": 0.6235506453730038,
+        "brier": 0.00532420769210609,
+        "f1": 0.024291497975708502,
+        "false_per_stay": 0.1805026656511805,
+        "fnr": 0.5714285714285714,
+        "fpr": 0.18147013782542112,
+        "matrix": [
+          [
+            1069,
+            237
+          ],
+          [
+            4,
+            3
+          ]
+        ],
+        "n": 1313,
+        "negative": 1306,
+        "positive": 7,
+        "precision": 0.0125,
+        "roc_auc": 0.7193174360096259,
+        "sensitivity": 0.42857142857142855,
+        "specificity": 0.8185298621745789,
+        "threshold": 0.015
+      },
+      "report": "docs/V15_SEPSIS_EVALUATION.md"
+    }
   }
 }

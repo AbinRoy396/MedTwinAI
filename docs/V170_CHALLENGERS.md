@@ -1,0 +1,16 @@
+# Table B. Challengers evaluated this cycle
+Values show accuracy / sensitivity / specificity / AUROC / average precision. N counts observations. A question mark means subject count unknown. See [methods](V170_MASTER_PROGRESS.md) for uncertainty and limitations.
+
+Deltas are candidate minus original on identical rows. Within-source estimates cannot confer external acceptance. Intervals cover accuracy only here. Full results are in the aggregate JSON files.
+
+Parent | Method and development source | SHA-256 | Development | Comparison panel | Results | Accuracy 95% interval | Change in accuracy, FP, FN | Decision
+---|---|---|---|---|---|---|---|---
+1 | ckd hist source as A | 1d1518f8baf41f9643b62c28907293321f6748b9246568c64b9c807ecd1af822 | 0.965 / 1.000 / 0.905 / 1.000 / 1.000 (8 FP, 0 FN) | Nested OOF only | 0.965 / 1.000 / 0.905 / 1.000 / 1.000 (8 FP, 0 FN) | [0.9389, 0.9869] | unpaired | BLOCKED pending independent confirmation
+4 | diabetes trees source as A | da84d9371aa12ee38abd241285c6f1e3da55fc66b21809e04477f2b452ff09cc | 0.757 / 0.841 / 0.712 / 0.833 / 0.678 (108 FP, 32 FN) | Nested OOF only | 0.757 / 0.841 / 0.712 / 0.833 / 0.678 (108 FP, 32 FN) | [0.7222, 0.7917] | unpaired | BLOCKED pending independent confirmation
+10 | liver lr source as A | e346dd456c7030997a9c059848a24c0b51dc362ca0c03048bb2951fd8f4dd12d | 0.638 / 0.658 / 0.589 / 0.709 / 0.867 (39 FP, 78 FN) | Nested OOF only | 0.638 / 0.658 / 0.589 / 0.709 / 0.867 (39 FP, 78 FN) | [0.5882, 0.6904] | unpaired | FAIL sensitivity, specificity, auroc
+9 | heart trees Cleveland | 359faae10392309193abc5ca93c1a147bc2e8953d52aa8143e7bc0038a8df049 | 0.828 / 0.849 / 0.811 / 0.903 / 0.906 (31 FP, 21 FN) | Nested OOF only | 0.828 / 0.849 / 0.811 / 0.903 / 0.906 (31 FP, 21 FN) | [0.7887, 0.8681] | unpaired | BLOCKED pending independent confirmation
+25 | CNN PneumoniaMNIST | a83461217c2e3d9cdb659c957df16c8b8faba5d3c2186f98b7bf42eb7319bacf | 0.934 / 0.990 / 0.753 / 0.988 / 0.996 (23 FP, 3 FN) | Exposed test | 0.744 / 1.000 / 0.372 / 0.938 / 0.956 (115 FP, 0 FN) | [0.7038, 0.7862] | -0.0913, +50, -9 | FAIL specificity
+27 | GRU PhysioNet 2019 | 4ebb39caf86295ac4f7f3d95d1476ac0569b6d4d683a24330b3b751d6db432e3 | 0.657 / 0.514 / 0.659 / 0.630 / 0.015 (4305 FP, 67 FN) | Exposed test | 0.627 / 0.621 / 0.627 / 0.672 / 0.025 (4654 FP, 53 FN) | [0.5932, 0.6598] | -0.2214, +2829, -36 | FAIL sensitivity, specificity, auroc
+23 | UCI529 cutoff 0.216 | 53cf4f1582f9e21161267f0aa0d661d51bd324497af04135427f10939c26d87b | Frozen threshold only | Exposed test | 0.876 / 0.925 / 0.789 / 0.958 / 0.980 (8 FP, 5 FN) | [0.7368, 0.9725] | +0.0476, -7, +2 | BLOCKED pending independent confirmation
+26 | PTB-XL binary | d96dda77c27cde4e2aef0bee72a2a33bf224bd9d41276a803bb336f91361479f | 0.808 / 0.865 / 0.762 / 0.895 / 0.884 (190 FP, 88 FN) | 400 new subjects | 0.807 / 0.793 / 0.825 / 0.891 / 0.917 (32 FP, 45 FN) | [0.77, 0.8451] | +0.1050, +1, -43 | FAIL sensitivity
+21 | NHANES balanced | 2e1aa4ae38bac17bf70590f3b68026d09305649a55ee9f211e25f8c8d2f94c75 | 0.727 / 0.731 / 0.727 / 0.788 / 0.101 (863 FP, 32 FN) | 2003-04 | 0.755 / 0.692 / 0.758 / 0.808 / 0.136 (1020 FP, 45 FN) | [0.7422, 0.7677] | +0.0956, -436, +20 | FAIL sensitivity

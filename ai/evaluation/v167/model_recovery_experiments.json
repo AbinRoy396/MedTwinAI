@@ -1,0 +1,316 @@
+{
+  "ckd": {
+    "artifact": "v164_167_ckd.joblib",
+    "sha256": "e9287d8d514672c336441b5782ff97307a7efd8ea98cd8ab546a061ea1b50e52",
+    "repeat_binary_equal": true,
+    "folds": 5,
+    "group_overlap": 0,
+    "development": {
+      "accuracy": 0.9933333333333333,
+      "balanced_accuracy": 0.9910714285714286,
+      "sensitivity": 1.0,
+      "specificity": 0.9821428571428571,
+      "precision": 0.9894736842105263,
+      "f1": 0.9947089947089947,
+      "auroc": 0.9995725683890577,
+      "auprc": 0.9997454935275798,
+      "brier": 0.014675400587009767,
+      "ece_10_bins": 0.05977022007602004,
+      "threshold": 0.5,
+      "confusion_tn_fp_fn_tp": [
+        110,
+        2,
+        0,
+        188
+      ],
+      "sample_count": 300,
+      "positive_count": 188,
+      "negative_count": 112,
+      "fp": 2,
+      "fn": 0,
+      "prevalence": 0.6266666666666667,
+      "majority": 0.6266666666666667,
+      "mean_probability": 0.6158926417287226,
+      "negative_class": {
+        "recall": 0.9821428571428571,
+        "precision": 1.0,
+        "f1": 0.990990990990991
+      },
+      "score_range": [
+        0.002345824790117635,
+        1.0
+      ],
+      "accuracy_ci95": [
+        0.9833333333333333,
+        1.0
+      ],
+      "uncertainty_unit": "row",
+      "sensitivity_ci95": [
+        0.9799758673421861,
+        1
+      ],
+      "specificity_ci95": [
+        0.9372195125788387,
+        0.9950891884637512
+      ],
+      "score_sha256": "92ec4f93f4b8482faf72687e307f5707369dce6ee0c84056d548eca29308ed96",
+      "decision_sha256": "c724137c0443008463a08650efafb2f2de33cde1ce8b2f7ee0e8b1b97651218f"
+    },
+    "features": [
+      "age",
+      "bp",
+      "sg",
+      "al",
+      "su",
+      "rbc",
+      "pc",
+      "pcc",
+      "ba",
+      "bgr",
+      "bu",
+      "sc",
+      "sod",
+      "pot",
+      "hemo",
+      "pcv",
+      "wc",
+      "rc",
+      "htn",
+      "dm",
+      "cad",
+      "appet",
+      "pe",
+      "ane"
+    ],
+    "parent": 1,
+    "dataset": "0eeea8d17f5ad8792d854999d6ddf1602ec4e116616f6ccdfdaef0ba8109e694",
+    "external": "Unavailable. Previously exposed source."
+  },
+  "diabetes": {
+    "artifact": "v164_167_diabetes.joblib",
+    "sha256": "5b69e9109194dcedd9c4a571bafd7f37237b5179892d66ba1b264094d5cf6afc",
+    "repeat_binary_equal": true,
+    "folds": 5,
+    "group_overlap": 0,
+    "development": {
+      "accuracy": 0.7760416666666666,
+      "balanced_accuracy": 0.7587462686567163,
+      "sensitivity": 0.7014925373134329,
+      "specificity": 0.816,
+      "precision": 0.6714285714285714,
+      "f1": 0.6861313868613139,
+      "auroc": 0.8342819237147596,
+      "auprc": 0.7036476652032873,
+      "brier": 0.15794363871708972,
+      "ece_10_bins": 0.048670399927473774,
+      "threshold": 0.5,
+      "confusion_tn_fp_fn_tp": [
+        306,
+        69,
+        60,
+        141
+      ],
+      "sample_count": 576,
+      "positive_count": 201,
+      "negative_count": 375,
+      "fp": 69,
+      "fn": 60,
+      "prevalence": 0.3489583333333333,
+      "majority": 0.6510416666666667,
+      "mean_probability": 0.39129257575458265,
+      "negative_class": {
+        "recall": 0.816,
+        "precision": 0.8360655737704918,
+        "f1": 0.8259109311740891
+      },
+      "score_range": [
+        0.0068761720933678055,
+        0.9397288445508157
+      ],
+      "accuracy_ci95": [
+        0.7430555555555556,
+        0.8090277777777778
+      ],
+      "uncertainty_unit": "row",
+      "sensitivity_ci95": [
+        0.6349345933392234,
+        0.7604931704852009
+      ],
+      "specificity_ci95": [
+        0.7736456601808128,
+        0.8519458490952938
+      ],
+      "score_sha256": "04b664a9509837134e9f0abca3529e346eb0115c2cdf730b5ef347cda87fdc58",
+      "decision_sha256": "bd7cbc6db341d2fdc07e2df41ddb6db10ce93b3a4574c1ee931143648f727e65"
+    },
+    "features": [
+      "pregnancies",
+      "glucose",
+      "blood_pressure",
+      "skin_thickness",
+      "insulin",
+      "bmi",
+      "diabetes_pedigree",
+      "age"
+    ],
+    "parent": 4,
+    "dataset": "4eddd5b2b64679e8888348e306520a393d6a28e1ddc9643cfb76fc5d912d6d40",
+    "external": "Unavailable. Previously exposed source."
+  },
+  "liver": {
+    "artifact": "v164_167_liver.joblib",
+    "sha256": "3ff441790f8aff152d06f3b656c5628ab00927d2853f315ea8da677b52b43101",
+    "repeat_binary_equal": true,
+    "folds": 5,
+    "group_overlap": 0,
+    "development": {
+      "accuracy": 0.6749226006191951,
+      "balanced_accuracy": 0.6008771929824561,
+      "sensitivity": 0.7807017543859649,
+      "specificity": 0.42105263157894735,
+      "precision": 0.7639484978540773,
+      "f1": 0.7722342733188721,
+      "auroc": 0.6870267774699907,
+      "auprc": 0.845156495681755,
+      "brier": 0.19794330296839008,
+      "ece_10_bins": 0.0856203416746008,
+      "threshold": 0.5,
+      "confusion_tn_fp_fn_tp": [
+        40,
+        55,
+        50,
+        178
+      ],
+      "sample_count": 323,
+      "positive_count": 228,
+      "negative_count": 95,
+      "fp": 55,
+      "fn": 50,
+      "prevalence": 0.7058823529411765,
+      "majority": 0.7058823529411765,
+      "mean_probability": 0.64727898115266,
+      "negative_class": {
+        "recall": 0.42105263157894735,
+        "precision": 0.4444444444444444,
+        "f1": 0.43243243243243246
+      },
+      "score_range": [
+        0.20295227288339157,
+        0.9976438700772502
+      ],
+      "accuracy_ci95": [
+        0.6253869969040248,
+        0.7244582043343654
+      ],
+      "uncertainty_unit": "row",
+      "sensitivity_ci95": [
+        0.7225866084418875,
+        0.829514817468286
+      ],
+      "specificity_ci95": [
+        0.3267381838783353,
+        0.5215036351015815
+      ],
+      "score_sha256": "5dcfdf3fb80f7bd907a1737c76bf8c2d294b51dc5d5181efd35fa94ef93f270a",
+      "decision_sha256": "77a5e0ba2b65a770f7869ad30560b383364426e65564293ebd002c649fb2df7d"
+    },
+    "features": [
+      "age",
+      "gender",
+      "total_bilirubin",
+      "direct_bilirubin",
+      "alkaline_phosphotase",
+      "sgpt",
+      "sgot",
+      "total_proteins",
+      "albumin",
+      "ag_ratio"
+    ],
+    "parent": 10,
+    "dataset": "dbb065e6bf2b226b6d9c04f066ddc0b45173861dfb3a4df83f3710d3927ef5de",
+    "external": "Unavailable. Previously exposed source."
+  },
+  "cxr": {
+    "parent": 3,
+    "status": "No authorized training images. Validation images excluded."
+  },
+  "heart": {
+    "artifact": "v164_167_heart.joblib",
+    "sha256": "3a8d4ab4ed5c2eea76e7996a5a0e5769bd02cdec1ae71885ab712c779670163f",
+    "repeat_binary_equal": true,
+    "folds": 5,
+    "group_overlap": 0,
+    "development": {
+      "accuracy": 0.8316831683168316,
+      "balanced_accuracy": 0.8286102825057027,
+      "sensitivity": 0.7913669064748201,
+      "specificity": 0.8658536585365854,
+      "precision": 0.8333333333333334,
+      "f1": 0.8118081180811808,
+      "auroc": 0.9070012282856642,
+      "auprc": 0.8996774252780475,
+      "brier": 0.12593221013705092,
+      "ece_10_bins": 0.07568615099604596,
+      "threshold": 0.5,
+      "confusion_tn_fp_fn_tp": [
+        142,
+        22,
+        29,
+        110
+      ],
+      "sample_count": 303,
+      "positive_count": 139,
+      "negative_count": 164,
+      "fp": 22,
+      "fn": 29,
+      "prevalence": 0.45874587458745875,
+      "majority": 0.5412541254125413,
+      "mean_probability": 0.47166607589574655,
+      "negative_class": {
+        "recall": 0.8658536585365854,
+        "precision": 0.8304093567251462,
+        "f1": 0.8477611940298507
+      },
+      "score_range": [
+        0.012831840212790237,
+        0.9974795528433676
+      ],
+      "accuracy_ci95": [
+        0.7854785478547854,
+        0.8712871287128713
+      ],
+      "uncertainty_unit": "row",
+      "sensitivity_ci95": [
+        0.7164371340827176,
+        0.8506251226930102
+      ],
+      "specificity_ci95": [
+        0.8052450282028014,
+        0.9097153924415198
+      ],
+      "score_sha256": "4faed12b3594bb7bf1c2683c27d377432ae148a7238935f4faa148dcd0f4ebce",
+      "decision_sha256": "04990ad702c190231cfae172c0143808ab0fc1a7131a857a8fab2f400e36f10c"
+    },
+    "features": [
+      "age",
+      "sex",
+      "cp",
+      "trestbps",
+      "chol",
+      "fbs",
+      "restecg",
+      "thalach",
+      "exang",
+      "oldpeak",
+      "slope",
+      "ca",
+      "thal"
+    ],
+    "parents": [
+      9,
+      19
+    ],
+    "dataset": "e185aa7d493f97bcc19c257587aad16c7ad5226b5ec61facf75c7acfc9b33c92",
+    "scope": "Previously examined sites"
+  }
+}

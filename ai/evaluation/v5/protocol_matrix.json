@@ -1,0 +1,759 @@
+{
+  "originals_verified": 28,
+  "candidate_entries": 28,
+  "candidate_binaries_verified": 13,
+  "synthetic_contracts_replayed": 11,
+  "paired_development": {
+    "diabetes": {
+      "protocol": "v164:diabetes",
+      "frontier": [
+        "v164_diabetes.joblib",
+        "v164_diabetes_balanced.joblib"
+      ],
+      "decision": "no unique development winner; sensitivity and specificity trade off"
+    },
+    "liver": {
+      "protocol": "v164:liver",
+      "frontier": [
+        "v164_liver.joblib",
+        "v164_liver_balanced.joblib"
+      ],
+      "decision": "no unique development winner; sensitivity and specificity trade off"
+    }
+  },
+  "later_research_receipts": [
+    {
+      "path": "ai/evaluation/v32/ckd.json",
+      "indexed_replacement_artifact": false,
+      "scope": "research study; not a new candidate registry entry"
+    },
+    {
+      "path": "ai/evaluation/v32/diabetes.json",
+      "indexed_replacement_artifact": false,
+      "scope": "research study; not a new candidate registry entry"
+    },
+    {
+      "path": "ai/evaluation/v32/heart.json",
+      "indexed_replacement_artifact": false,
+      "scope": "research study; not a new candidate registry entry"
+    },
+    {
+      "path": "ai/evaluation/v32/liver.json",
+      "indexed_replacement_artifact": false,
+      "scope": "research study; not a new candidate registry entry"
+    },
+    {
+      "path": "ai/evaluation/v32/ecg.json",
+      "indexed_replacement_artifact": false,
+      "scope": "research study; not a new candidate registry entry"
+    },
+    {
+      "path": "ai/evaluation/v32/image.json",
+      "indexed_replacement_artifact": false,
+      "scope": "research study; not a new candidate registry entry"
+    },
+    {
+      "path": "ai/evaluation/v32/sepsis.json",
+      "indexed_replacement_artifact": false,
+      "scope": "research study; not a new candidate registry entry"
+    },
+    {
+      "path": "ai/evaluation/v32/stroke.json",
+      "indexed_replacement_artifact": false,
+      "scope": "research study; not a new candidate registry entry"
+    },
+    {
+      "path": "ai/evaluation/v33/ckd.json",
+      "indexed_replacement_artifact": false,
+      "scope": "research study; not a new candidate registry entry"
+    },
+    {
+      "path": "ai/evaluation/v33/diabetes.json",
+      "indexed_replacement_artifact": false,
+      "scope": "research study; not a new candidate registry entry"
+    },
+    {
+      "path": "ai/evaluation/v33/heart.json",
+      "indexed_replacement_artifact": false,
+      "scope": "research study; not a new candidate registry entry"
+    },
+    {
+      "path": "ai/evaluation/v33/liver.json",
+      "indexed_replacement_artifact": false,
+      "scope": "research study; not a new candidate registry entry"
+    },
+    {
+      "path": "ai/evaluation/v33/ecg.json",
+      "indexed_replacement_artifact": false,
+      "scope": "research study; not a new candidate registry entry"
+    },
+    {
+      "path": "ai/evaluation/v33/image.json",
+      "indexed_replacement_artifact": false,
+      "scope": "research study; not a new candidate registry entry"
+    },
+    {
+      "path": "ai/evaluation/v33/sepsis.json",
+      "indexed_replacement_artifact": false,
+      "scope": "research study; not a new candidate registry entry"
+    },
+    {
+      "path": "ai/evaluation/v33/stroke.json",
+      "indexed_replacement_artifact": false,
+      "scope": "research study; not a new candidate registry entry"
+    }
+  ],
+  "candidates": [
+    {
+      "name": "v164_ckd.joblib",
+      "parents": [
+        1
+      ],
+      "receipt": "ai/evaluation/v164/recovery.json",
+      "artifact_sha256": "98f874aaf075f765e7167ac5c7569c0b6216836fc5f839514ea15780f74c99bc",
+      "artifact_status": "verified",
+      "training_script": "scripts/v164.py",
+      "algorithm": "LogisticRegression(C=0.1)",
+      "dataset_sha256": "0eeea8d17f5ad8792d854999d6ddf1602ec4e116616f6ccdfdaef0ba8109e694",
+      "threshold": 0.5,
+      "decision": "hold",
+      "clinical": false,
+      "independent_validation": false,
+      "comparable_group": "v164:ckd",
+      "metric_basis": "same development cohort, stratified grouped five-fold seed 164",
+      "development": {
+        "sample_count": 300,
+        "positive_count": 188,
+        "sensitivity": 0.9946808510638298,
+        "specificity": 0.9821428571428571,
+        "auroc": 0.9999050151975684,
+        "brier": 0.010101839526664132,
+        "threshold": 0.5
+      },
+      "replay_verified": true
+    },
+    {
+      "name": "v164_diabetes.joblib",
+      "parents": [
+        4
+      ],
+      "receipt": "ai/evaluation/v164/recovery.json",
+      "artifact_sha256": "bd148f2905c9d3778ee042c13746508e54a14d7f2fbe7684b6e825664a819e66",
+      "artifact_status": "verified",
+      "training_script": "scripts/v164.py",
+      "algorithm": "LogisticRegression(C=0.1)",
+      "dataset_sha256": "4eddd5b2b64679e8888348e306520a393d6a28e1ddc9643cfb76fc5d912d6d40",
+      "threshold": 0.5,
+      "decision": "hold",
+      "clinical": false,
+      "independent_validation": false,
+      "comparable_group": "v164:diabetes",
+      "metric_basis": "same development cohort, stratified grouped five-fold seed 164",
+      "development": {
+        "sample_count": 576,
+        "positive_count": 201,
+        "sensitivity": 0.5870646766169154,
+        "specificity": 0.896,
+        "auroc": 0.831150912106136,
+        "brier": 0.1553973750147289,
+        "threshold": 0.5
+      },
+      "replay_verified": true
+    },
+    {
+      "name": "v164_diabetes_balanced.joblib",
+      "parents": [
+        4
+      ],
+      "receipt": "ai/evaluation/v164/recovery.json",
+      "artifact_sha256": "2dbb594a919b2a73e261fe25e6b9c7b00a60022dda44e8c582bcc01d184fe192",
+      "artifact_status": "verified",
+      "training_script": "scripts/v164.py",
+      "algorithm": "LogisticRegression(class_weight=balanced)",
+      "dataset_sha256": "4eddd5b2b64679e8888348e306520a393d6a28e1ddc9643cfb76fc5d912d6d40",
+      "threshold": 0.5,
+      "decision": "hold",
+      "clinical": false,
+      "independent_validation": false,
+      "comparable_group": "v164:diabetes",
+      "metric_basis": "same development cohort, stratified grouped five-fold seed 164",
+      "development": {
+        "sample_count": 576,
+        "positive_count": 201,
+        "sensitivity": 0.6965174129353234,
+        "specificity": 0.768,
+        "auroc": 0.8329286898839139,
+        "brier": 0.16427909608319258,
+        "threshold": 0.5
+      },
+      "replay_verified": true
+    },
+    {
+      "name": "v164_liver.joblib",
+      "parents": [
+        10
+      ],
+      "receipt": "ai/evaluation/v164/recovery.json",
+      "artifact_sha256": "dbe260331e9d9005d6f2e6532b48c62523770fd9c151c9bb15b432372fd59675",
+      "artifact_status": "verified",
+      "training_script": "scripts/v164.py",
+      "algorithm": "LogisticRegression(C=0.1)",
+      "dataset_sha256": "dbb065e6bf2b226b6d9c04f066ddc0b45173861dfb3a4df83f3710d3927ef5de",
+      "threshold": 0.5,
+      "decision": "hold",
+      "clinical": false,
+      "independent_validation": false,
+      "comparable_group": "v164:liver",
+      "metric_basis": "same development cohort, stratified grouped five-fold seed 164",
+      "development": {
+        "sample_count": 323,
+        "positive_count": 228,
+        "sensitivity": 0.9385964912280702,
+        "specificity": 0.10526315789473684,
+        "auroc": 0.730286241920591,
+        "brier": 0.18192281720422893,
+        "threshold": 0.5
+      },
+      "replay_verified": true
+    },
+    {
+      "name": "v164_liver_balanced.joblib",
+      "parents": [
+        10
+      ],
+      "receipt": "ai/evaluation/v164/recovery.json",
+      "artifact_sha256": "7143bcb7795dfa083688999f29c91ba727916337fe8fcb98658b5da08ba9134d",
+      "artifact_status": "verified",
+      "training_script": "scripts/v164.py",
+      "algorithm": "LogisticRegression(class_weight=balanced)",
+      "dataset_sha256": "dbb065e6bf2b226b6d9c04f066ddc0b45173861dfb3a4df83f3710d3927ef5de",
+      "threshold": 0.5,
+      "decision": "hold",
+      "clinical": false,
+      "independent_validation": false,
+      "comparable_group": "v164:liver",
+      "metric_basis": "same development cohort, stratified grouped five-fold seed 164",
+      "development": {
+        "sample_count": 323,
+        "positive_count": 228,
+        "sensitivity": 0.5789473684210527,
+        "specificity": 0.7684210526315789,
+        "auroc": 0.7289012003693444,
+        "brier": 0.21112827824624644,
+        "threshold": 0.5
+      },
+      "replay_verified": true
+    },
+    {
+      "name": "v164_heart.joblib",
+      "parents": [
+        9
+      ],
+      "receipt": "ai/evaluation/v164/recovery.json",
+      "artifact_sha256": "3da76e91e64bac83059253b93588c41afb3269ac633c1493c9ac3a085360a9ee",
+      "artifact_status": "verified",
+      "training_script": "scripts/v164.py",
+      "algorithm": "LogisticRegression(C=0.1)",
+      "dataset_sha256": "e185aa7d493f97bcc19c257587aad16c7ad5226b5ec61facf75c7acfc9b33c92",
+      "threshold": 0.5,
+      "decision": "hold",
+      "clinical": false,
+      "independent_validation": false,
+      "comparable_group": "v164:heart",
+      "metric_basis": "same development cohort, stratified grouped five-fold seed 164",
+      "development": {
+        "sample_count": 303,
+        "positive_count": 139,
+        "sensitivity": 0.7769784172661871,
+        "specificity": 0.8780487804878049,
+        "auroc": 0.8962098613791892,
+        "brier": 0.12603686571327768,
+        "threshold": 0.5
+      },
+      "replay_verified": true
+    },
+    {
+      "name": "v164_hgb.joblib",
+      "parents": [
+        19
+      ],
+      "receipt": "ai/evaluation/v164/recovery.json",
+      "artifact_sha256": "66f15fecd605f9f529cba64543f5f4547ededdf63da90c18d3161b82db8d6f22",
+      "artifact_status": "verified",
+      "training_script": "scripts/v164.py",
+      "algorithm": "HistGradientBoostingClassifier",
+      "dataset_sha256": "e185aa7d493f97bcc19c257587aad16c7ad5226b5ec61facf75c7acfc9b33c92",
+      "threshold": 0.5,
+      "decision": "hold",
+      "clinical": false,
+      "independent_validation": false,
+      "comparable_group": "v164:hgb",
+      "metric_basis": "same development cohort, stratified grouped five-fold seed 164",
+      "development": {
+        "sample_count": 303,
+        "positive_count": 139,
+        "sensitivity": 0.762589928057554,
+        "specificity": 0.8597560975609756,
+        "auroc": 0.8814265660642218,
+        "brier": 0.14202371965650257,
+        "threshold": 0.5
+      },
+      "replay_verified": true
+    },
+    {
+      "name": "v17_ckd.joblib",
+      "parents": [
+        1
+      ],
+      "receipt": "ai/evaluation/v17/experiments.json",
+      "artifact_sha256": "285265c00168e6d6d19498ced08195ab6f3160265ec0f910a1a524c8249aaf1b",
+      "artifact_status": "verified",
+      "training_script": "scripts/v17_recovery.py",
+      "algorithm": "LogisticRegression(max_iter=2000, random_state=170)",
+      "dataset_sha256": "0eeea8d17f5ad8792d854999d6ddf1602ec4e116616f6ccdfdaef0ba8109e694",
+      "threshold": 0.5,
+      "decision": "hold",
+      "clinical": false,
+      "independent_validation": false,
+      "comparable_group": "v17:v17_ckd.joblib",
+      "metric_basis": "nested stratified grouped four-fold seed 170; not paired with v164",
+      "development": {
+        "sample_count": 300,
+        "positive_count": 188,
+        "sensitivity": 0.9946808510638298,
+        "specificity": 1.0,
+        "auroc": 1.0,
+        "brier": 0.003516045785002495,
+        "threshold": 0.5
+      },
+      "replay_verified": true
+    },
+    {
+      "name": "v17_diabetes.joblib",
+      "parents": [
+        4
+      ],
+      "receipt": "ai/evaluation/v17/experiments.json",
+      "artifact_sha256": "faff403e105c81c438a9bdcaf66717af9ec108ba861b1e1732875e27ef675f00",
+      "artifact_status": "verified",
+      "training_script": "scripts/v17_recovery.py",
+      "algorithm": "LogisticRegression(C=0.3, max_iter=2000, random_state=170)",
+      "dataset_sha256": "4eddd5b2b64679e8888348e306520a393d6a28e1ddc9643cfb76fc5d912d6d40",
+      "threshold": 0.5,
+      "decision": "hold",
+      "clinical": false,
+      "independent_validation": false,
+      "comparable_group": "v17:v17_diabetes.joblib",
+      "metric_basis": "nested stratified grouped four-fold seed 170; not paired with v164",
+      "development": {
+        "sample_count": 576,
+        "positive_count": 201,
+        "sensitivity": 0.5572139303482587,
+        "specificity": 0.8853333333333333,
+        "auroc": 0.8220364842454395,
+        "brier": 0.15970677092099414,
+        "threshold": 0.5
+      },
+      "replay_verified": true
+    },
+    {
+      "name": "v17_liver.joblib",
+      "parents": [
+        10
+      ],
+      "receipt": "ai/evaluation/v17/experiments.json",
+      "artifact_sha256": "310e7ad014e0bf1cfd74337eed44a8c4908c7b11de61193b47770dddcf4a4716",
+      "artifact_status": "verified",
+      "training_script": "scripts/v17_recovery.py",
+      "algorithm": "ExtraTreesClassifier(min_samples_leaf=4, n_estimators=120, n_jobs=1,\n                     random_state=170)",
+      "dataset_sha256": "dbb065e6bf2b226b6d9c04f066ddc0b45173861dfb3a4df83f3710d3927ef5de",
+      "threshold": 0.5,
+      "decision": "hold",
+      "clinical": false,
+      "independent_validation": false,
+      "comparable_group": "v17:v17_liver.joblib",
+      "metric_basis": "nested stratified grouped four-fold seed 170; not paired with v164",
+      "development": {
+        "sample_count": 323,
+        "positive_count": 228,
+        "sensitivity": 0.9210526315789473,
+        "specificity": 0.1368421052631579,
+        "auroc": 0.7198522622345337,
+        "brier": 0.18485182450265733,
+        "threshold": 0.5
+      },
+      "replay_verified": true
+    },
+    {
+      "name": "v17_heart.joblib",
+      "parents": [
+        9,
+        19
+      ],
+      "receipt": "ai/evaluation/v17/experiments.json",
+      "artifact_sha256": "45959749fbf3a206e837b9c056a13d20b706bd1a561c5fc0043dc74fb51d653b",
+      "artifact_status": "verified",
+      "training_script": "scripts/v17_recovery.py",
+      "algorithm": "ExtraTreesClassifier(min_samples_leaf=4, n_estimators=120, n_jobs=1,\n                     random_state=170)",
+      "dataset_sha256": "e185aa7d493f97bcc19c257587aad16c7ad5226b5ec61facf75c7acfc9b33c92",
+      "threshold": 0.5,
+      "decision": "hold",
+      "clinical": false,
+      "independent_validation": false,
+      "comparable_group": "v17:v17_heart.joblib",
+      "metric_basis": "nested stratified grouped four-fold seed 170; not paired with v164",
+      "development": {
+        "sample_count": 303,
+        "positive_count": 139,
+        "sensitivity": 0.762589928057554,
+        "specificity": 0.8658536585365854,
+        "auroc": 0.8884892086330936,
+        "brier": 0.1324146989468642,
+        "threshold": 0.5
+      },
+      "replay_verified": true
+    },
+    {
+      "name": "v21:ckd",
+      "parents": [
+        1
+      ],
+      "receipt": "ai/evaluation/v21/candidates.json",
+      "artifact_sha256": "1d1518f8baf41f9643b62c28907293321f6748b9246568c64b9c807ecd1af822",
+      "artifact_status": "no binary locator recorded",
+      "training_script": "scripts/v170_nested.py",
+      "algorithm": "HistGradientBoostingClassifier",
+      "dataset_sha256": "0eeea8d17f5ad8792d854999d6ddf1602ec4e116616f6ccdfdaef0ba8109e694",
+      "threshold": 0.07,
+      "decision": "rejected",
+      "clinical": false,
+      "independent_validation": false,
+      "comparable_group": null,
+      "metric_basis": "compatibility index only; no binary locator or paired protocol",
+      "development": null,
+      "replay_verified": false
+    },
+    {
+      "name": "v21:diabetes",
+      "parents": [
+        4
+      ],
+      "receipt": "ai/evaluation/v21/candidates.json",
+      "artifact_sha256": "da84d9371aa12ee38abd241285c6f1e3da55fc66b21809e04477f2b452ff09cc",
+      "artifact_status": "no binary locator recorded",
+      "training_script": "scripts/v170_nested.py",
+      "algorithm": "ExtraTreesClassifier",
+      "dataset_sha256": "4eddd5b2b64679e8888348e306520a393d6a28e1ddc9643cfb76fc5d912d6d40",
+      "threshold": 0.46,
+      "decision": "rejected",
+      "clinical": false,
+      "independent_validation": false,
+      "comparable_group": null,
+      "metric_basis": "compatibility index only; no binary locator or paired protocol",
+      "development": null,
+      "replay_verified": false
+    },
+    {
+      "name": "v21:liver",
+      "parents": [
+        10
+      ],
+      "receipt": "ai/evaluation/v21/candidates.json",
+      "artifact_sha256": "e346dd456c7030997a9c059848a24c0b51dc362ca0c03048bb2951fd8f4dd12d",
+      "artifact_status": "no binary locator recorded",
+      "training_script": "scripts/v170_nested.py",
+      "algorithm": "LogisticRegression",
+      "dataset_sha256": "dbb065e6bf2b226b6d9c04f066ddc0b45173861dfb3a4df83f3710d3927ef5de",
+      "threshold": 0.44,
+      "decision": "rejected",
+      "clinical": false,
+      "independent_validation": false,
+      "comparable_group": null,
+      "metric_basis": "compatibility index only; no binary locator or paired protocol",
+      "development": null,
+      "replay_verified": false
+    },
+    {
+      "name": "v21:heart",
+      "parents": [
+        9
+      ],
+      "receipt": "ai/evaluation/v21/candidates.json",
+      "artifact_sha256": "359faae10392309193abc5ca93c1a147bc2e8953d52aa8143e7bc0038a8df049",
+      "artifact_status": "no binary locator recorded",
+      "training_script": "scripts/v170_nested.py",
+      "algorithm": "ExtraTreesClassifier",
+      "dataset_sha256": "e185aa7d493f97bcc19c257587aad16c7ad5226b5ec61facf75c7acfc9b33c92",
+      "threshold": 0.45,
+      "decision": "rejected",
+      "clinical": false,
+      "independent_validation": false,
+      "comparable_group": null,
+      "metric_basis": "compatibility index only; no binary locator or paired protocol",
+      "development": null,
+      "replay_verified": false
+    },
+    {
+      "name": "v21:binary_ecg",
+      "parents": [
+        26
+      ],
+      "receipt": "ai/evaluation/v21/candidates.json",
+      "artifact_sha256": "d96dda77c27cde4e2aef0bee72a2a33bf224bd9d41276a803bb336f91361479f",
+      "artifact_status": "no binary locator recorded",
+      "training_script": null,
+      "algorithm": "Pipeline",
+      "dataset_sha256": "563d109ee414205af812c2e4a68a32937500d207f4c7d23531c330d850377182",
+      "threshold": 0.34,
+      "decision": "rejected",
+      "clinical": false,
+      "independent_validation": false,
+      "comparable_group": null,
+      "metric_basis": "compatibility index only; no binary locator or paired protocol",
+      "development": null,
+      "replay_verified": false
+    },
+    {
+      "name": "v21:cutoff",
+      "parents": [
+        23
+      ],
+      "receipt": "ai/evaluation/v21/candidates.json",
+      "artifact_sha256": "53cf4f1582f9e21161267f0aa0d661d51bd324497af04135427f10939c26d87b",
+      "artifact_status": "no binary locator recorded",
+      "training_script": null,
+      "algorithm": "ExtraTrees",
+      "dataset_sha256": "f6bf14c5d2e939feccd78750da2542f131b78d80355ccf35f29554b1f03fcb97",
+      "threshold": 0.216,
+      "decision": "rejected",
+      "clinical": false,
+      "independent_validation": false,
+      "comparable_group": null,
+      "metric_basis": "compatibility index only; no binary locator or paired protocol",
+      "development": null,
+      "replay_verified": false
+    },
+    {
+      "name": "v168:binary abnormal vs NORM",
+      "parents": [
+        26
+      ],
+      "receipt": "ai/evaluation/v168/candidate_decision.json",
+      "artifact_sha256": null,
+      "artifact_status": "no binary locator recorded",
+      "training_script": null,
+      "algorithm": null,
+      "dataset_sha256": null,
+      "threshold": null,
+      "decision": "PASS",
+      "clinical": false,
+      "independent_validation": false,
+      "comparable_group": null,
+      "metric_basis": "study or separate development procedure; no paired candidate comparison",
+      "development": null,
+      "replay_verified": false
+    },
+    {
+      "name": "v31:ckd",
+      "parents": [
+        1
+      ],
+      "receipt": "ai/evaluation/v31/candidates/ckd.json",
+      "artifact_sha256": null,
+      "artifact_status": "no binary locator recorded",
+      "training_script": null,
+      "algorithm": null,
+      "dataset_sha256": null,
+      "threshold": null,
+      "decision": "development study only",
+      "clinical": false,
+      "independent_validation": false,
+      "comparable_group": null,
+      "metric_basis": "study or separate development procedure; no paired candidate comparison",
+      "development": null,
+      "replay_verified": false
+    },
+    {
+      "name": "v31:diabetes",
+      "parents": [
+        4
+      ],
+      "receipt": "ai/evaluation/v31/candidates/diabetes.json",
+      "artifact_sha256": null,
+      "artifact_status": "no binary locator recorded",
+      "training_script": null,
+      "algorithm": null,
+      "dataset_sha256": null,
+      "threshold": null,
+      "decision": "development study only",
+      "clinical": false,
+      "independent_validation": false,
+      "comparable_group": null,
+      "metric_basis": "study or separate development procedure; no paired candidate comparison",
+      "development": null,
+      "replay_verified": false
+    },
+    {
+      "name": "v31:heart",
+      "parents": [
+        9
+      ],
+      "receipt": "ai/evaluation/v31/candidates/heart.json",
+      "artifact_sha256": null,
+      "artifact_status": "no binary locator recorded",
+      "training_script": null,
+      "algorithm": null,
+      "dataset_sha256": null,
+      "threshold": null,
+      "decision": "development study only",
+      "clinical": false,
+      "independent_validation": false,
+      "comparable_group": null,
+      "metric_basis": "study or separate development procedure; no paired candidate comparison",
+      "development": null,
+      "replay_verified": false
+    },
+    {
+      "name": "v31:liver",
+      "parents": [
+        10
+      ],
+      "receipt": "ai/evaluation/v31/candidates/liver.json",
+      "artifact_sha256": null,
+      "artifact_status": "no binary locator recorded",
+      "training_script": null,
+      "algorithm": null,
+      "dataset_sha256": null,
+      "threshold": null,
+      "decision": "development study only",
+      "clinical": false,
+      "independent_validation": false,
+      "comparable_group": null,
+      "metric_basis": "study or separate development procedure; no paired candidate comparison",
+      "development": null,
+      "replay_verified": false
+    },
+    {
+      "name": "v31:ecg",
+      "parents": [
+        26
+      ],
+      "receipt": "ai/evaluation/v31/candidates/ecg.json",
+      "artifact_sha256": null,
+      "artifact_status": "no binary locator recorded",
+      "training_script": null,
+      "algorithm": null,
+      "dataset_sha256": null,
+      "threshold": null,
+      "decision": "development study only",
+      "clinical": false,
+      "independent_validation": false,
+      "comparable_group": null,
+      "metric_basis": "study or separate development procedure; no paired candidate comparison",
+      "development": null,
+      "replay_verified": false
+    },
+    {
+      "name": "v31:image",
+      "parents": [
+        25
+      ],
+      "receipt": "ai/evaluation/v31/candidates/image.json",
+      "artifact_sha256": null,
+      "artifact_status": "no binary locator recorded",
+      "training_script": null,
+      "algorithm": null,
+      "dataset_sha256": null,
+      "threshold": null,
+      "decision": "development study only",
+      "clinical": false,
+      "independent_validation": false,
+      "comparable_group": null,
+      "metric_basis": "study or separate development procedure; no paired candidate comparison",
+      "development": null,
+      "replay_verified": false
+    },
+    {
+      "name": "v31:sepsis",
+      "parents": [
+        27
+      ],
+      "receipt": "ai/evaluation/v31/candidates/sepsis.json",
+      "artifact_sha256": null,
+      "artifact_status": "no binary locator recorded",
+      "training_script": null,
+      "algorithm": null,
+      "dataset_sha256": null,
+      "threshold": null,
+      "decision": "development study only",
+      "clinical": false,
+      "independent_validation": false,
+      "comparable_group": null,
+      "metric_basis": "study or separate development procedure; no paired candidate comparison",
+      "development": null,
+      "replay_verified": false
+    },
+    {
+      "name": "v31:stroke",
+      "parents": [
+        28
+      ],
+      "receipt": "ai/evaluation/v31/candidates/stroke.json",
+      "artifact_sha256": null,
+      "artifact_status": "no binary locator recorded",
+      "training_script": null,
+      "algorithm": null,
+      "dataset_sha256": null,
+      "threshold": null,
+      "decision": "development study only",
+      "clinical": false,
+      "independent_validation": false,
+      "comparable_group": null,
+      "metric_basis": "study or separate development procedure; no paired candidate comparison",
+      "development": null,
+      "replay_verified": false
+    },
+    {
+      "name": "v5:diabetes-refit",
+      "parents": [
+        4
+      ],
+      "receipt": "ai/evaluation/v5/candidate.json",
+      "artifact_sha256": "bb3e894ae39b55fdbcb2d12887e8b433dabf499f7ec33db83c840acb689f5b85",
+      "artifact_status": "verified",
+      "training_script": "scripts/v5_candidate.py",
+      "algorithm": null,
+      "dataset_sha256": "4eddd5b2b64679e8888348e306520a393d6a28e1ddc9643cfb76fc5d912d6d40",
+      "threshold": 0.2829000178628916,
+      "decision": "hold",
+      "clinical": false,
+      "independent_validation": false,
+      "comparable_group": null,
+      "metric_basis": "study or separate development procedure; no paired candidate comparison",
+      "development": null,
+      "replay_verified": false
+    },
+    {
+      "name": "v5:cxr-spatial",
+      "parents": [
+        25
+      ],
+      "receipt": "ai/evaluation/v5/cxr_spatial_candidate.json",
+      "artifact_sha256": "155634bd48529a528a2f8e57a27464e05c34c3b12199ff7ee6d8e00c3f0d8e9b",
+      "artifact_status": "verified",
+      "training_script": "scripts/v5_cxr_spatial_candidate.py",
+      "algorithm": null,
+      "dataset_sha256": "e1792d3f03751cb101e99f19a63b3c1941436c988665f47853417b05be250cd8",
+      "threshold": 0.5,
+      "decision": "rejected",
+      "clinical": false,
+      "independent_validation": false,
+      "comparable_group": null,
+      "metric_basis": "study or separate development procedure; no paired candidate comparison",
+      "development": null,
+      "replay_verified": false
+    }
+  ],
+  "scope": "historical development protocol audit, not new independent evaluation",
+  "clinical_approval": false
+}

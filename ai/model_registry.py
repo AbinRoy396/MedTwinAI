@@ -64,6 +64,11 @@ def load_model_registry() -> dict[str, dict[str, Any]]:
 
 MODEL_REGISTRY = load_model_registry()
 
+# Separate from the historical demo loader. No joblib fallback or downloaded paths.
+RESEARCH_STATES = {"synthetic_demo", "candidate_unvalidated", "research_evaluated",
+                   "externally_validated_research"}
+RESEARCH_BENCHMARKS = json.loads(REGISTRY_PATH.read_text(encoding="utf8")).get("research_v15", {})
+
 
 def get_model_metadata(condition_id: str) -> dict[str, Any]:
     try:

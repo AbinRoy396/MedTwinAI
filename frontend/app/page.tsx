@@ -4,9 +4,11 @@ import { ChangeEvent, useCallback, useEffect, useMemo, useRef, useState } from "
 import PatientPredictionDemo from "./heart-risk-demo";
 import MedicationCheck from "./medication-check";
 import SafetyReport from "./safety-report";
+import ResearchEvidence from "./research-evidence";
 import TwinSimulator from "./twin-simulator";
 import EcgPanel from "./ecg-panel";
 import MedicationScreen from "./medication-screen";
+import ResearchBenchmarks from "./research-benchmarks";
 import PatientActivity from "./patient-activity";
 import MeasurementHistory, { type TwinMeasurement } from "./measurement-history";
 import WorkspaceSession, { apiFetch, apiUrl, WorkspaceUser } from "./workspace-session";
@@ -119,6 +121,22 @@ export default function Home() {
     : <Dashboard user={user} signOut={signOut} />}</WorkspaceSession>;
 }
 
+function ReviewNavigation() {
+  function jump(id:string) {
+    const panel=document.getElementById("review-"+id);
+    if(panel instanceof HTMLDetailsElement){
+      panel.open=true;
+      panel.querySelector("summary")?.focus();
+      panel.scrollIntoView({block:"start"});
+    }
+  }
+  return <nav aria-label="Patient research tools" className="flex flex-wrap gap-2 rounded-xl border border-slate-700 bg-slate-900 p-3 print:hidden">
+    {Object.entries({trends:"Review trends",waveform:"Inspect waveform",medicines:"Check medicines"}).map(([id,name])=>
+      <button key={id} aria-controls={"review-"+id} onClick={()=>jump(id)}
+        className="rounded-lg border border-teal-600 px-3 py-2 font-medium text-teal-100 hover:bg-teal-950">{name}</button>)}
+  </nav>;
+}
+
 function OwnedDashboard({doctor,signOut}:{doctor:boolean;signOut:()=>Promise<void>}) {
   const [patients,setPatients]=useState<{patient_id:string;patient_name:string}[]>([]);
   const [id,setId]=useState("");
@@ -135,9 +153,12 @@ function OwnedDashboard({doctor,signOut}:{doctor:boolean;signOut:()=>Promise<voi
     return ()=>controller.abort();
   },[doctor]);
   return <main className="min-h-screen bg-slate-950 p-4 text-white"><div className="mx-auto max-w-5xl space-y-4">
-    <header className="flex flex-wrap justify-between gap-2"><h1>MedTwinAI · {doctor?"Clinician":"Patient"}</h1>
+    <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-700 bg-slate-900 p-5"><h1 className="text-2xl font-semibold">MedTwinAI · {doctor?"Clinician":"Patient"}</h1>
       <button className="underline" onClick={signOut}>Sign out</button></header>
+    <p className="border-l-4 border-amber-300 pl-3 text-sm text-amber-100">Research workspace. Automated ECG diagnosis and combined medication predictions are withheld.</p>
+    {doctor && <ResearchEvidence/>}
     {patients.map(p=><button key={p.patient_id} className="mr-2 rounded-lg border border-cyan-600 p-2" onClick={()=>setId(p.patient_id)}>{p.patient_name}</button>)}
+    {id && doctor && <ReviewNavigation/>}
     {id && doctor && <TwinSimulator key={"sim-"+id} patientId={id} name={patients.find(p=>p.patient_id===id)?.patient_name}/>}
     {id && doctor && <EcgPanel key={"ecg-"+id} patientId={id} name={patients.find(p=>p.patient_id===id)?.patient_name}/>}
     {id && doctor && <MedicationScreen key={"med14-"+id} patientId={id} name={patients.find(p=>p.patient_id===id)?.patient_name}/>}
@@ -332,6 +353,7 @@ function Dashboard({ user, signOut }: { user: WorkspaceUser | null; signOut: () 
             </div>
           </div>
         </header>
+        <ResearchEvidence/>
 
         <section className="grid gap-6 xl:grid-cols-[320px_1fr]">
           <aside className="rounded-2xl border border-slate-700 bg-slate-900 p-5 print:hidden">
@@ -369,11 +391,14 @@ function Dashboard({ user, signOut }: { user: WorkspaceUser | null; signOut: () 
             </div>}
           </aside>
 
-          <section className="space-y-6">
+          <section className="min-w-0 space-y-6">
+            {user?.role==="clinician_reviewer" && selectedPatientId && <ReviewNavigation/>}
             {user?.role==="clinician_reviewer" && selectedPatientId &&
               <EcgPanel key={"ecg-"+selectedPatientId} patientId={selectedPatientId} name={patients.find(p=>p.patient_id===selectedPatientId)?.display_name}/>}
             {user?.role==="clinician_reviewer" && selectedPatientId &&
               <MedicationScreen key={"med14-"+selectedPatientId} patientId={selectedPatientId} name={patients.find(p=>p.patient_id===selectedPatientId)?.display_name}/>}
+            {user?.role==="clinician_reviewer" && selectedPatientId &&
+              <ResearchBenchmarks key={"research-"+selectedPatientId} patientId={selectedPatientId} name={patients.find(p=>p.patient_id===selectedPatientId)?.display_name}/>}
             {user?.role==="clinician_reviewer" && selectedPatientId &&
               <TwinSimulator key={"sim-"+selectedPatientId} patientId={selectedPatientId} name={patients.find(p=>p.patient_id===selectedPatientId)?.display_name}/>}
             {user?.role==="clinician_reviewer" && selectedPatientId?.startsWith("safety-") ? <>

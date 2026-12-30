@@ -1,0 +1,38 @@
+{
+  "combined": "withheld",
+  "clinical": false,
+  "checks": [
+    {
+      "id": 12,
+      "sha256": "c389a7418e6d87ebc9d100684db0471837c28db9eac9c88c05830fae44b00576",
+      "synthetic_rows": 3,
+      "missing": [],
+      "adapter": "mapped",
+      "features": 40,
+      "load_seconds": 0.12833859998499975,
+      "check_seconds": 0.06860590001451783
+    },
+    {
+      "id": 13,
+      "sha256": "ec2b685f4a1288cf24d1cf0b2f4478b5e7fde438c0f0e53b87c187df66806331",
+      "synthetic_rows": 3,
+      "missing": [
+        "minor"
+      ],
+      "adapter": "withheld",
+      "features": 17,
+      "load_seconds": 0.10783600001013838,
+      "check_seconds": 0.0030519999854732305
+    },
+    {
+      "id": 14,
+      "sha256": "c0d9123b63ec40a40535a546bdc0ae5a4f512e9d1b916ec40e1cac470f4eb615",
+      "synthetic_rows": 3,
+      "missing": [],
+      "adapter": "mapped",
+      "features": 40,
+      "load_seconds": 0.1747623000119347,
+      "check_seconds": 0.11155999999027699
+    }
+  ]
+}

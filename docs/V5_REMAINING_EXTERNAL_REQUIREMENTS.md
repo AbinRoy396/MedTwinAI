@@ -16,7 +16,6 @@ A and B can proceed internally. C needs the named environment. D requires author
 
 Task | Open phases | Class | Requirement and next action
 --- | --- | --- | ---
-inventory | 4.2 | A | Trace each binary to feature and class contracts
 capacity | 4.4, 4.6, 4.7, 4.10, 4.11, 5.17, 5.19 | D | Obtain custodian verification of patient exclusions and at least 139 compatible pneumonia positives before freeze
 radiographs | 4.5, 5.18 | D | Compare authorized CR and DX acquisitions against frozen quality rules
 candidates | 4.8 | A | Link every legacy candidate to its archived transform and threshold

@@ -99,6 +99,7 @@ FILES = {
 }
 
 RECOVERED = {
+    "4.2": "Reconciled 28 pinned originals, 28 indexed candidate entries, 13 prior verified candidate digests and 11 prior synthetic contract replays. Audited 16 V3.2/V3.3 research receipts and matched only two V1.6.4 development pairs for tradeoff comparison. Corrected V1.6.4 and V1.7 training provenance; did not rank incompatible studies or invent missing binaries.",
     "4.67": "The offline diabetes refit now writes an exclusive private experiment manifest with source and study digests, original and candidate hashes, exact source-code hashes, source commit, dependency and hardware versions, seeds, preprocessing, development metrics, duration and explicit withheld decisions. A synthetic refit and relocated replay passed; historical missing lineage was not fabricated.",
     "4.49": "Versioned scoped encoders cover structured tabular values, longitudinal eGFR observations, ECG, image, medication exposure and documented history with per-feature missingness, bounded optional quality, provenance and temporal validation. The authorized research-journal route derives only compatible lab/vital representations; other modalities remain masked. Synthetic and SQLite journal regression passed; no fusion or diagnosis activated.",
     "5.40": "Thirteen archived candidate digests and eleven fitted tabular contracts replayed identically from explicitly supplied relocated files.",
@@ -160,7 +161,7 @@ def build():
         tests = [test]
         followups = {
             "leakage": ("scripts/v5_partition_audit.py", "backend/tests/test_v5_partition_audit.py", "docs/V5_ACQUISITION_AUDIT.md", "f7a8d3f"),
-            "inventory": ("scripts/v5_evidence.py", "backend/tests/test_v5_release_contracts.py", "ai/evaluation/v5/model_registry.json", "d880820"),
+            "inventory": ("scripts/v5_protocol_audit.py", "backend/tests/test_v5_protocol_audit.py", "ai/evaluation/v5/protocol_matrix.json", "76c4f78"),
             "registry": ("ai/served_contracts.py", "backend/tests/test_v5_served_contracts.py", "ai/evaluation/v5/candidate_registry.json", "4221951"),
             "candidates": ("scripts/v5_candidate_registry.py", "backend/tests/test_v5_offline_paths.py", "ai/evaluation/v5/candidate_artifact_recheck.json", "4221951"),
             "linux": ("scripts/v5_wsl_checks.sh", "backend/tests/test_document_deployment.py", "docs/V5_TEST_RESULTS.md", "4221951"),

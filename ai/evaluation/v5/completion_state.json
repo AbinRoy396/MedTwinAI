@@ -6,15 +6,16 @@
     "BLOCKED": 19
   },
   "after": {
-    "ENGINEERING_COMPLETE": 38,
-    "PARTIAL": 18,
+    "ENGINEERING_COMPLETE": 39,
     "EXTERNAL_DATA_REQUIRED": 58,
+    "PARTIAL": 17,
     "EXPERIMENT_COMPLETE": 19,
     "HUMAN_REVIEW_REQUIRED": 6,
     "ENVIRONMENT_REQUIRED": 9,
     "OWNER_EXCLUDED": 2
   },
   "recovered": [
+    "4.2",
     "4.67",
     "4.49",
     "5.40",
@@ -51,13 +52,13 @@
   "scope_counts": {
     "all": {
       "total": 67,
-      "completed": 26,
-      "open": 41
+      "completed": 27,
+      "open": 40
     },
     "local_engineering": {
       "total": 23,
-      "completed": 15,
-      "open": 8
+      "completed": 16,
+      "open": 7
     },
     "development_research": {
       "total": 11,
@@ -151,29 +152,31 @@
       ],
       "priority": 1,
       "category": "A",
-      "status": "PARTIAL",
+      "status": "ENGINEERING_COMPLETE",
       "implementation": [
         "scripts/v5_evidence.py",
-        "scripts/v5_evidence.py"
+        "scripts/v5_protocol_audit.py"
       ],
       "tests": [
         "backend/tests/test_v4_research.py",
-        "backend/tests/test_v5_release_contracts.py"
+        "backend/tests/test_v5_protocol_audit.py"
       ],
-      "commit": "d880820",
+      "commit": "76c4f78",
       "records": [
         {
           "phase": "4.2",
           "objective": "HISTORICAL MODEL CONSOLIDATION",
           "previous": "PARTIAL",
-          "status": "PARTIAL",
+          "status": "ENGINEERING_COMPLETE",
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 2",
           "evidence": [
             "ai/evaluation/v33/decisions.json",
-            "ai/evaluation/v5/model_registry.json"
+            "ai/evaluation/v5/protocol_matrix.json",
+            "docs/V5_DEVELOPMENT_REPLAY.md",
+            "docs/V5_REMAINING_EXTERNAL_REQUIREMENTS.md"
           ],
-          "verified": "28 hashes match and previous aggregate checks passed",
-          "next_action": "Trace each binary to feature and class contracts"
+          "verified": "Reconciled 28 pinned originals, 28 indexed candidate entries, 13 prior verified candidate digests and 11 prior synthetic contract replays. Audited 16 V3.2/V3.3 research receipts and matched only two V1.6.4 development pairs for tradeoff comparison. Corrected V1.6.4 and V1.7 training provenance; did not rank incompatible studies or invent missing binaries.",
+          "next_action": null
         },
         {
           "phase": "4.78",
@@ -183,7 +186,7 @@
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 78",
           "evidence": [
             "docs/V4_MODEL_RESULTS.md",
-            "ai/evaluation/v5/model_registry.json"
+            "ai/evaluation/v5/protocol_matrix.json"
           ],
           "verified": "28 hashes, retained independent counts 0/14/14",
           "next_action": null
@@ -196,7 +199,7 @@
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 84",
           "evidence": [
             "docs/V4_MODEL_RESULTS.md",
-            "ai/evaluation/v5/model_registry.json"
+            "ai/evaluation/v5/protocol_matrix.json"
           ],
           "verified": "28 hashes, retained independent counts 0/14/14",
           "next_action": null
@@ -209,16 +212,16 @@
           "acceptance": "All original digests matched",
           "evidence": [
             "ai/evaluation/v5/model_registry.json",
-            "ai/evaluation/v5/model_registry.json"
+            "ai/evaluation/v5/protocol_matrix.json"
           ],
           "verified": "All original digests matched",
           "next_action": null
         }
       ],
-      "dependency": "Engineering verification",
-      "engineering_evidence": "ai/evaluation/v5/model_registry.json",
+      "dependency": null,
+      "engineering_evidence": "ai/evaluation/v5/protocol_matrix.json",
       "current_scope": "local engineering",
-      "next_action": "Trace each binary to feature and class contracts"
+      "next_action": null
     },
     {
       "id": "offline",

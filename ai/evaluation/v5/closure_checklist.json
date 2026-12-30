@@ -10,19 +10,19 @@
           "previous": "PARTIAL",
           "objective": "HISTORICAL MODEL CONSOLIDATION",
           "original_acceptance": "Review all original models and experimental candidates\nfrom V1.7 through V3.3.\n\nIdentify:\n\n- Reproducible candidates.\n- Missing candidate artifacts.\n- Invalid historical candidates.\n- Comparable experiments.\n- Incompatible evaluation protocols.\n- Strongest supported development configurations.\n\nDo not rank candidates using incomparable evaluation results.",
-          "current": "PARTIAL"
+          "current": "ENGINEERING_COMPLETE"
         }
       ],
       "existing_implementation": [
         "scripts/v5_evidence.py",
         "scripts/v5_evidence.py"
       ],
-      "missing_implementation": "Trace each binary to feature and class contracts",
+      "missing_implementation": "No further 4.2 inventory gap; recovery of missing candidate binaries remains 4.8.",
       "required_tests": [
         "backend/tests/test_v4_research.py",
         "backend/tests/test_v5_release_contracts.py"
       ],
-      "work_performed": "28/28 pin and byte verification, portable roots Separate index of 28 historical candidate evidence entries, none served. Two V5 binaries verified; 11 legacy binaries absent in supplied root and 15 records lack binary locators. Expanded digest verification to nine archived binaries and replayed all seven V1.6.4 estimator contracts in a compatible research environment. 13 archived candidate digests and 28 verified originals.",
+      "work_performed": "Reconciled 28 verified original pins, 28 indexed historical candidate entries, 13 previously verified candidate binary digests and 11 previously replayed synthetic contracts. Audited 16 V3.2/V3.3 research receipts without inventing new candidates. Corrected erroneous V1.6.4 training-script provenance and separated V1.7 estimator names from source scripts. Two matched V1.6.4 development pairs showed sensitivity/specificity tradeoffs and no unique winner. Incompatible development protocols remain unranked. The focused protocol and historical research suite passed 22 tests.",
       "evidence": [
         "ai/evaluation/v5/original_artifact_recheck.json",
         "scripts/v5_artifact_audit.py",
@@ -30,19 +30,23 @@
         "ai/evaluation/v5/candidate_artifact_recheck.json",
         "ai/evaluation/v5/candidate_artifact_recheck_extended.json",
         "ai/evaluation/v5/v164_candidate_contract_replay.json",
-        "ai/evaluation/v5/strict_candidate_digest_audit.json"
+        "ai/evaluation/v5/strict_candidate_digest_audit.json",
+        "ai/evaluation/v5/protocol_matrix.json",
+        "docs/V5_HISTORICAL_PROTOCOL_AUDIT.md"
       ],
       "current_source": [
         "scripts/v5_evidence.py",
-        "scripts/v5_evidence.py"
+        "scripts/v5_candidate_registry.py",
+        "scripts/v5_protocol_audit.py"
       ],
       "current_tests": [
         "backend/tests/test_v4_research.py",
-        "backend/tests/test_v5_release_contracts.py"
+        "backend/tests/test_v5_release_contracts.py",
+        "backend/tests/test_v5_protocol_audit.py"
       ],
-      "current_status": "PARTIAL",
-      "remaining_dependency": "Complete historical protocol comparability audit.",
-      "next_executable_action": "For 4.2, compare the remaining legacy development protocols using their source, split, endpoint and operating-point definitions. Keep incompatible studies unranked."
+      "current_status": "ENGINEERING_COMPLETE",
+      "remaining_dependency": null,
+      "next_executable_action": null
     },
     {
       "item": "candidates",

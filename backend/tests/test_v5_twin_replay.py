@@ -47,6 +47,7 @@ def test_all_mounted_patient_routes_require_a_session(monkeypatch):
     from app import workspace
 
     monkeypatch.setattr(workspace, "AUTH_ENABLED", True)
+    no_session = workspace.principal
     checked = set()
     for route in app.routes:
         if "{patient_id}" not in route.path:
@@ -62,6 +63,15 @@ def test_all_mounted_patient_routes_require_a_session(monkeypatch):
             with pytest.raises(HTTPException) as rejected:
                 asyncio.run(workspace.authorize(Request(scope)))
             assert rejected.value.status_code == 401, (method, route.path)
+            monkeypatch.setattr(workspace, "principal", lambda _: {
+                "username": "synthetic-researcher", "role": "researcher",
+            })
+            try:
+                with pytest.raises(HTTPException) as rejected:
+                    asyncio.run(workspace.authorize(Request(scope)))
+                assert rejected.value.status_code == 403, (method, route.path)
+            finally:
+                monkeypatch.setattr(workspace, "principal", no_session)
             checked.add((method, route.path))
     assert len(checked) >= 50  # A removed route family must trigger review.
 

@@ -14,6 +14,8 @@ $env:PYTHONPATH='.'
 
 To verify after moving the bundle, provide the new paths for all four roles. The verifier checks every byte digest, the recorded code bytes, environment, partition and acceptance restrictions, aggregate receipt and study agreement, then refits the selected development procedure and compares the deterministic synthetic probe probabilities and selection metrics. A changed code version, dependency environment, study, source, candidate, or receipt requires a new tracked run; the old receipt remains evidence of the old run. Only run replay on artifacts created by a trusted local process because joblib deserialization executes Python code.
 
+The container test image omits Git. Its workflow passes the checked-out `GITHUB_SHA` as `MEDTWIN_SOURCE_COMMIT` to the backend test process. That variable must contain exactly 40 lowercase hexadecimal characters. When present, verification requires the same injected commit and the same hashes for all tracked source files. Without the variable, local execution obtains and verifies the commit through Git. Missing commit identity fails closed.
+
 The synthetic regression covers a full refit, relocation, missing and corrupt artifacts, a rehashed incompatible configuration, incomplete metadata, private destination restrictions and exclusive write cleanup. It does not establish model accuracy on real patients.
 
 Verification command run on Windows:

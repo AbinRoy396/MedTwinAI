@@ -2,7 +2,9 @@
 
 from hashlib import sha256
 import json
+import os
 import platform
+import re
 import subprocess
 
 import joblib
@@ -30,6 +32,11 @@ def canonical(value):
 
 
 def git_revision(root):
+    injected = os.getenv("MEDTWIN_SOURCE_COMMIT")
+    if injected is not None:
+        if not re.fullmatch(r"[0-9a-f]{40}", injected):
+            raise ValueError("invalid source commit")
+        return injected
     return subprocess.check_output(
         ["git", "rev-parse", "HEAD"], cwd=root, text=True, stderr=subprocess.DEVNULL
     ).strip()
@@ -120,11 +127,15 @@ def verify(record_path, paths, root, *, replay=True):
     revision = record.get("source_commit")
     if not isinstance(revision, str) or len(revision) != 40:
         raise ValueError("source commit identity")
-    try:
-        subprocess.check_call(["git", "cat-file", "-e", f"{revision}^{{commit}}"],
-                              cwd=root, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    except (OSError, subprocess.CalledProcessError) as error:
-        raise ValueError("source commit missing") from error
+    if os.getenv("MEDTWIN_SOURCE_COMMIT") is not None:
+        if revision != git_revision(root):
+            raise ValueError("source commit mismatch")
+    else:
+        try:
+            subprocess.check_call(["git", "cat-file", "-e", f"{revision}^{{commit}}"],
+                                  cwd=root, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except (OSError, subprocess.CalledProcessError) as error:
+            raise ValueError("source commit missing") from error
     if record.get("code_sha256") != code_hashes(root):
         raise ValueError("source code mismatch")
     if record.get("environment") != environment():

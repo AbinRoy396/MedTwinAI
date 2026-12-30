@@ -100,3 +100,13 @@ def test_manifest_is_private_and_exclusive(tmp_path):
     with pytest.raises(FileExistsError):
         v5_candidate.write_candidate(artifact, receipt, b"bytes", "{}", manifest, "{}")
     assert not artifact.exists() and not receipt.exists() and manifest.read_text() == "preserve"
+
+
+def test_container_commit_identity_does_not_require_git(tmp_path, monkeypatch):
+    monkeypatch.setenv("MEDTWIN_SOURCE_COMMIT", "a" * 40)
+    monkeypatch.setattr(v5_experiment.subprocess, "check_output",
+                        lambda *_a, **_kw: pytest.fail("git unavailable in container"))
+    assert v5_experiment.git_revision(tmp_path) == "a" * 40
+    monkeypatch.setenv("MEDTWIN_SOURCE_COMMIT", "invalid")
+    with pytest.raises(ValueError, match="source commit"):
+        v5_experiment.git_revision(tmp_path)

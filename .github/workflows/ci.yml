@@ -85,7 +85,7 @@ jobs:
           MEDTWIN_CI_COVERAGE_DIR="$RUNNER_TEMP/medtwin-coverage" bash scripts/v3_postgres_ci.sh
       - name: Test backend and record statement coverage
         run: |
-          docker compose exec -T -e MEDTWIN_STORAGE=json -e MEDTWIN_STATE_FILE=/tmp/unit-demo.json -e COVERAGE_FILE=/tmp/.coverage-unit backend python -m coverage run --source=app -m pytest tests -q -p no:cacheprovider
+          docker compose exec -T -e MEDTWIN_SOURCE_COMMIT="$GITHUB_SHA" -e MEDTWIN_STORAGE=json -e MEDTWIN_STATE_FILE=/tmp/unit-demo.json -e COVERAGE_FILE=/tmp/.coverage-unit backend python -m coverage run --source=app -m pytest tests -q -p no:cacheprovider
           docker compose exec -T backend cat /tmp/.coverage-unit > "$RUNNER_TEMP/unit-coverage"
       - name: Verify v1.1 synthetic scenario expectations (not clinical validation)
         run: docker compose exec -T backend python -m scripts.evaluate_renal_review

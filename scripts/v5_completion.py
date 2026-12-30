@@ -159,7 +159,7 @@ def build():
         files = [implementation]
         tests = [test]
         followups = {
-            "leakage": ("scripts/v5_partition_audit.py", "backend/tests/test_v5_partition_audit.py", "docs/V5_TEST_RESULTS.md", "c5bc860"),
+            "leakage": ("scripts/v5_partition_audit.py", "backend/tests/test_v5_partition_audit.py", "docs/V5_ACQUISITION_AUDIT.md", "f7a8d3f"),
             "inventory": ("scripts/v5_evidence.py", "backend/tests/test_v5_release_contracts.py", "ai/evaluation/v5/model_registry.json", "d880820"),
             "registry": ("ai/served_contracts.py", "backend/tests/test_v5_served_contracts.py", "ai/evaluation/v5/candidate_registry.json", "4221951"),
             "candidates": ("scripts/v5_candidate_registry.py", "backend/tests/test_v5_offline_paths.py", "ai/evaluation/v5/candidate_artifact_recheck.json", "4221951"),

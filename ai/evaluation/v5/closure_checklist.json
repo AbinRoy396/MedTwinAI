@@ -217,11 +217,12 @@
       "required_tests": [
         "backend/tests/test_v170_dataset_exposure.py"
       ],
-      "work_performed": "Grouped development feature ablation uses existing disjoint split contract and full-profile grouping before reduction Partition audit now rejects supplied cross-partition subject, encounter, content and chronology overlap, unavailable inputs and invalid feature values.",
+      "work_performed": "Grouped development feature ablation uses existing disjoint split contract and full-profile grouping before reduction. Partition audit rejects supplied cross-partition subject, encounter, acquisition, content and chronology overlap, unavailable inputs and invalid feature values. Explicit subject, encounter and acquisition alias maps, conflicting encounter assignments and duplicate label checks now enforce fail-closed separation. Synthetic image and gain-scaled waveform sketches flag suspected near duplicates separately from confirmed identity matches; two focused tests passed. Missing historical identifiers and adapter-specific source evidence remain unresolved.",
       "evidence": [
         "scripts/v5_remaining_research.py",
         "ai/evaluation/v5/remaining_research.json",
-        "scripts/v5_partition_audit.py"
+        "scripts/v5_partition_audit.py",
+        "docs/V5_ACQUISITION_AUDIT.md"
       ],
       "current_source": [
         "scripts/v5_source.py",
@@ -232,8 +233,8 @@
         "backend/tests/test_v5_partition_audit.py"
       ],
       "current_status": "PARTIAL",
-      "remaining_dependency": "Generalize exposure audit across remaining adapters and missing historical identifiers",
-      "next_executable_action": "For 4.16 and 4.17, connect the partition audit to existing task-specific acquisition adapters. Verify authorized near-duplicates for image and ECG separately. The current receipt only verifies exact supplied identity and content."
+      "remaining_dependency": "Authorized adapter-specific patient, encounter and acquisition IDs; source images or waveforms; target-proxy definitions; and complete exclusion and transformation ledgers are not supplied uniformly across historical cohorts.",
+      "next_executable_action": "For 4.16 and 4.17, require each eligible acquisition adapter to supply verified aliases, raw-input signatures, task-specific leakage definitions and transformation ledgers before independent acceptance. Keep historical cohorts without these facts blocked."
     },
     {
       "item": "training",

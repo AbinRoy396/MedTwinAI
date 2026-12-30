@@ -18,6 +18,7 @@ from scripts.v167_policy import assess, LIMIT
 from scripts.v32_stats import report
 from scripts.v32_tabular import transform
 from scripts.v5_split_contract import grouped_folds
+from scripts.v5_experiment import configuration
 from ai.train_heart_benchmark import load_site, SITES, FEATURES, NUMERIC, CATEGORICAL
 
 OUT=Path("ai/evaluation/v5")
@@ -44,13 +45,18 @@ def select_cut(y,p,site,limits):
 
 
 def fit_selected(x,y,g,train,model_id,sites=None):
+    config=configuration()
     u=x.iloc[train]
     site=np.zeros(len(u)) if sites is None else sites[train]
-    cv=grouped_folds(y[train],g[train],4,501)
+    cv=grouped_folds(y[train],g[train],config["selection"]["folds"],
+                     config["selection"]["seed"])
     candidates=[]
-    for model in (LogisticRegression(C=.25,max_iter=1000),
-                  HistGradientBoostingClassifier(max_leaf_nodes=5,l2_regularization=5,
-                  max_iter=80,learning_rate=.05,early_stopping=False,random_state=502)):
+    linear, boosted=config["candidates"]
+    for model in (LogisticRegression(C=linear["C"],max_iter=linear["max_iter"]),
+                  HistGradientBoostingClassifier(max_leaf_nodes=boosted["max_leaf_nodes"],
+                  l2_regularization=boosted["l2_regularization"],
+                  max_iter=boosted["max_iter"],learning_rate=boosted["learning_rate"],
+                  early_stopping=boosted["early_stopping"],random_state=boosted["seed"])):
         prep=make_pipeline(SimpleImputer(strategy="median"),RobustScaler())
         if sites is not None:
             prep=ColumnTransformer([("measurements",prep,NUMERIC),

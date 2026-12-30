@@ -100,6 +100,7 @@ FILES = {
 
 RECOVERED = {
     "4.67": "The offline diabetes refit now writes an exclusive private experiment manifest with source and study digests, original and candidate hashes, exact source-code hashes, source commit, dependency and hardware versions, seeds, preprocessing, development metrics, duration and explicit withheld decisions. A synthetic refit and relocated replay passed; historical missing lineage was not fabricated.",
+    "4.49": "Versioned scoped encoders cover structured tabular values, longitudinal eGFR observations, ECG, image, medication exposure and documented history with per-feature missingness, bounded optional quality, provenance and temporal validation. The authorized research-journal route derives only compatible lab/vital representations; other modalities remain masked. Synthetic and SQLite journal regression passed; no fusion or diagnosis activated.",
     "5.40": "Thirteen archived candidate digests and eleven fitted tabular contracts replayed identically from explicitly supplied relocated files.",
     "5.59": "V5 research CLIs take explicit artifact locations; no drive-specific path remains in those modules. Verified portable candidate replay with temporary copies.",
     "4.9": "Original 28-row registry, fixed served contracts, versioned runtime governance metadata and 28-entry separate historical candidate registry now cross-reference provenance and evidence; missing legacy binary locators remain explicit.",
@@ -167,7 +168,7 @@ def build():
             "api": ("backend/app/twin_journal_api.py", "backend/tests/test_v5_twin_replay.py", "docs/V5_COMPLETION_LOG.md", "8371b48"),
             "updates": ("backend/app/twin_journal_api.py", "backend/tests/test_v5_twin_replay.py", "docs/V5_COMPLETION_LOG.md", "b6c675d"),
             "state": ("backend/app/twin_journal_api.py", "backend/tests/test_v5_twin_replay.py", "docs/V5_COMPLETION_LOG.md", "8371b48"),
-            "encoders": ("ai/digital_twin/encoders.py", "backend/tests/test_v5_encoders.py", "docs/V5_DIGITAL_TWIN.md", "ab71c85"),
+            "encoders": ("ai/digital_twin/encoders.py", "backend/tests/test_v5_encoders.py", "docs/V5_DIGITAL_TWIN.md", "2a0dc40"),
             "filter": ("scripts/v5_state_space.py", "backend/tests/test_v5_state_space.py", "ai/evaluation/v5/state_space.json", "b9eb431"),
             "cost": ("scripts/v5_prior_stroke_cost.py", "backend/tests/test_v5_local_research_methods.py", "ai/evaluation/v5/prior_stroke_cost.json", "c0f7860"),
             "features": ("scripts/v5_remaining_research.py", "backend/tests/test_v5_methods.py", "ai/evaluation/v5/feature_ablation_extension.json", "0d55f62"),

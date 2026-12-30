@@ -6,8 +6,8 @@
     "BLOCKED": 19
   },
   "after": {
-    "ENGINEERING_COMPLETE": 37,
-    "PARTIAL": 19,
+    "ENGINEERING_COMPLETE": 38,
+    "PARTIAL": 18,
     "EXTERNAL_DATA_REQUIRED": 58,
     "EXPERIMENT_COMPLETE": 19,
     "HUMAN_REVIEW_REQUIRED": 6,
@@ -16,6 +16,7 @@
   },
   "recovered": [
     "4.67",
+    "4.49",
     "5.40",
     "5.59",
     "4.9",
@@ -50,13 +51,13 @@
   "scope_counts": {
     "all": {
       "total": 67,
-      "completed": 25,
-      "open": 42
+      "completed": 26,
+      "open": 41
     },
     "local_engineering": {
       "total": 23,
-      "completed": 14,
-      "open": 9
+      "completed": 15,
+      "open": 8
     },
     "development_research": {
       "total": 11,
@@ -2113,7 +2114,7 @@
       ],
       "priority": 1,
       "category": "A",
-      "status": "PARTIAL",
+      "status": "ENGINEERING_COMPLETE",
       "implementation": [
         "backend/app/twin_simulation.py",
         "ai/digital_twin/encoders.py",
@@ -2126,26 +2127,28 @@
         "backend/tests/test_v5_encoders.py",
         "backend/tests/test_v5_twin_replay.py"
       ],
-      "commit": "ab71c85",
+      "commit": "2a0dc40",
       "records": [
         {
           "phase": "4.49",
           "objective": "MULTIMODAL FEATURE ENCODERS",
           "previous": "PARTIAL",
-          "status": "PARTIAL",
+          "status": "ENGINEERING_COMPLETE",
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 49",
           "evidence": [
             "ai/evaluation/v37/forecast.json",
-            "docs/V5_DIGITAL_TWIN.md"
+            "docs/V5_DIGITAL_TWIN.md",
+            "docs/V5_DEVELOPMENT_REPLAY.md",
+            "docs/V5_REMAINING_EXTERNAL_REQUIREMENTS.md"
           ],
-          "verified": "Median increment loses at all four horizons. State checks passed",
-          "next_action": "Verify timestamped modality encoders and missing masks"
+          "verified": "Versioned scoped encoders cover structured tabular values, longitudinal eGFR observations, ECG, image, medication exposure and documented history with per-feature missingness, bounded optional quality, provenance and temporal validation. The authorized research-journal route derives only compatible lab/vital representations; other modalities remain masked. Synthetic and SQLite journal regression passed; no fusion or diagnosis activated.",
+          "next_action": null
         }
       ],
-      "dependency": "Engineering verification",
+      "dependency": null,
       "engineering_evidence": "docs/V5_DIGITAL_TWIN.md",
       "current_scope": "local engineering",
-      "next_action": "Verify timestamped modality encoders and missing masks"
+      "next_action": null
     },
     {
       "id": "linkage",

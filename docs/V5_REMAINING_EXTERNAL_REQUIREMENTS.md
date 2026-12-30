@@ -42,7 +42,6 @@ state | 4.40, 5.23 | A | Verify identity and provenance propagation across all e
 forecast | 5.26 | H | Evaluate shift and uncertainty jointly before runtime promotion
 sequence | 4.47 | D | Obtain enough linked longitudinal histories for disjoint sequence learning
 simulation | 5.27 | D | Verify bounded comparisons on external longitudinal trajectories
-encoders | 4.49 | A | Verify timestamped modality encoders and missing masks
 linkage | 4.50, 4.51, 5.28 | D | Obtain consented patient and encounter linkage with aligned outcomes and modality timestamps
 attribution | 4.57, 5.22 | E | Obtain blinded expert localization review against reference annotations
 intervals | 5.29 | D | Measure empirical coverage on external linked histories

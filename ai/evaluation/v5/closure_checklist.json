@@ -428,7 +428,7 @@
           "previous": "PARTIAL",
           "objective": "MULTIMODAL FEATURE ENCODERS",
           "original_acceptance": "Implement modular representation for:\n\n- Structured clinical variables.\n- Laboratory measurements.\n- ECG signals.\n- Medical imaging.\n- Medication exposure.\n- Time-series observations.\n\nMaintain modality-specific quality scores and timestamps\nwhere justified.",
-          "current": "PARTIAL"
+          "current": "ENGINEERING_COMPLETE"
         }
       ],
       "existing_implementation": [
@@ -437,32 +437,36 @@
         "backend/app/twin_multidisease.py",
         "backend/app/research_longitudinal.py"
       ],
-      "missing_implementation": "Verify timestamped modality encoders and missing masks",
+      "missing_implementation": "No further 4.49 engineering gap; independent linked medication, ECG and image evidence remains a separate data dependency.",
       "required_tests": [
         "backend/tests/test_twin_simulation.py",
         "backend/tests/test_v41_engineering.py",
         "backend/tests/test_v5_twin_replay.py"
       ],
-      "work_performed": "Existing timestamped encounter evidence and historical selection improved Versioned offline aligned tabular/longitudinal/ECG/image representations and masks with synthetic tests.",
+      "work_performed": "Versioned offline scoped tabular, longitudinal, ECG and image encoders now include medication and history representations, per-feature missing masks, optional bounded technical quality and source/observation/availability provenance. The authorized research-journal representation endpoint derives only compatible lab/vital inputs and withholds unavailable modalities. Synthetic and SQLite journal regression passed 36 focused tests; the Windows backend suite passed 997 tests before the final same-day ambiguity assertion was added, which passed in the focused rerun. No fusion or diagnosis was activated.",
       "evidence": [
         "frontend/app/twin-simulator.tsx",
         "backend/app/twin_replay.py",
-        "ai/digital_twin/encoders.py"
+        "ai/digital_twin/encoders.py",
+        "docs/V5_DIGITAL_TWIN.md"
       ],
       "current_source": [
         "backend/app/twin_simulation.py",
         "backend/app/twin_replay.py",
         "backend/app/twin_multidisease.py",
-        "backend/app/research_longitudinal.py"
+        "backend/app/research_longitudinal.py",
+        "backend/app/twin_journal_api.py",
+        "ai/digital_twin/encoders.py"
       ],
       "current_tests": [
         "backend/tests/test_twin_simulation.py",
         "backend/tests/test_v41_engineering.py",
-        "backend/tests/test_v5_twin_replay.py"
+        "backend/tests/test_v5_twin_replay.py",
+        "backend/tests/test_v5_encoders.py"
       ],
-      "current_status": "PARTIAL",
-      "remaining_dependency": "Finish medication/history representation and supported acquisition integration.",
-      "next_executable_action": "For 4.49, implement medication and history representations and verify production acquisition contracts with synthetic records."
+      "current_status": "ENGINEERING_COMPLETE",
+      "remaining_dependency": null,
+      "next_executable_action": null
     },
     {
       "item": "safety",

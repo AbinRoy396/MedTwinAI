@@ -509,7 +509,7 @@
           "previous": "PARTIAL",
           "objective": "AUTOMATED EXPERIMENT TRACKING",
           "original_acceptance": "Implement or improve experiment tracking.\n\nConsider local MLflow or existing lightweight alternatives.\n\nRecord:\n\n- Parameters.\n- Performance.\n- Dataset versions.\n- Source commit.\n- Model hashes.\n- Training duration.\n- Hardware.\n- Acceptance decisions.\n\nPrevent logging of protected records.",
-          "current": "PARTIAL"
+          "current": "ENGINEERING_COMPLETE"
         },
         {
           "id": "5.40",
@@ -530,28 +530,31 @@
         "scripts/v5_evidence.py",
         "scripts/v5_candidate.py"
       ],
-      "missing_implementation": "Replace machine-specific private paths and verify relocatable replay",
+      "missing_implementation": "No further 4.67 engineering gap; older experiments with absent manifests retain unknown lineage.",
       "required_tests": [
         "backend/tests/test_v4_research.py",
         "backend/tests/test_v5_offline_paths.py"
       ],
-      "work_performed": "Portable original artifact audit (28/28); explicit private artifact/data locations for V5 candidate, source, image, ECG, temporal and stress CLI entry points. Relocated 13 archived candidates and repeated 11 fitted-contract checks; phases 5.40 and 5.59 complete.",
+      "work_performed": "Portable original artifact audit (28/28); explicit private artifact/data locations for V5 candidate, source, image, ECG, temporal and stress CLI entry points. Relocated 13 archived candidates and repeated 11 fitted-contract checks; phases 5.40 and 5.59 complete. The selected offline diabetes refit now records source and study digests, original and candidate lineage, code bytes and commit, development metrics, duration, versions, seeds, preprocessing and explicit withheld decisions in a private relocatable manifest. Synthetic relocation and invalid-input regression passed; 996 Windows backend tests passed.",
       "evidence": [
         "scripts/v5_artifact_audit.py",
         "ai/evaluation/v5/original_artifact_recheck.json",
-        "ai/evaluation/v5/strict_candidate_replay.json"
+        "ai/evaluation/v5/strict_candidate_replay.json",
+        "docs/V5_EXPERIMENT_TRACKING.md"
       ],
       "current_source": [
         "scripts/v5_evidence.py",
-        "scripts/v5_candidate.py"
+        "scripts/v5_candidate.py",
+        "scripts/v5_experiment.py"
       ],
       "current_tests": [
         "backend/tests/test_v4_research.py",
-        "backend/tests/test_v5_offline_paths.py"
+        "backend/tests/test_v5_offline_paths.py",
+        "backend/tests/test_v5_experiment.py"
       ],
-      "current_status": "PARTIAL",
-      "remaining_dependency": "Remaining historical experiment tracking at 4.67.",
-      "next_executable_action": "For 4.67, link historical training configurations and experiment receipts to exact source-code and dataset identifiers."
+      "current_status": "ENGINEERING_COMPLETE",
+      "remaining_dependency": null,
+      "next_executable_action": null
     },
     {
       "item": "linux",

@@ -99,6 +99,7 @@ FILES = {
 }
 
 RECOVERED = {
+    "4.67": "The offline diabetes refit now writes an exclusive private experiment manifest with source and study digests, original and candidate hashes, exact source-code hashes, source commit, dependency and hardware versions, seeds, preprocessing, development metrics, duration and explicit withheld decisions. A synthetic refit and relocated replay passed; historical missing lineage was not fabricated.",
     "5.40": "Thirteen archived candidate digests and eleven fitted tabular contracts replayed identically from explicitly supplied relocated files.",
     "5.59": "V5 research CLIs take explicit artifact locations; no drive-specific path remains in those modules. Verified portable candidate replay with temporary copies.",
     "4.9": "Original 28-row registry, fixed served contracts, versioned runtime governance metadata and 28-entry separate historical candidate registry now cross-reference provenance and evidence; missing legacy binary locators remain explicit.",
@@ -178,7 +179,7 @@ def build():
             "attribution": ("ai/diseases/models.py", "backend/tests/test_v5_complete_served_adapters.py", "ai/evaluation/v5/explanation_registry.json", "c871183"),
             "robustness": ("scripts/v5_ecg_gain.py", "backend/tests/test_v5_local_research_methods.py", "ai/evaluation/v5/ecg_gain.json", "d124331"),
             "training": ("scripts/v5_diabetes_missingness.py", "backend/tests/test_v5_local_research_methods.py", "ai/evaluation/v5/diabetes_missingness.json", "f54ae9a"),
-            "tracking": ("scripts/v5_candidate.py", "backend/tests/test_v5_offline_paths.py", "docs/V5_COMPLETION_LOG.md", "3d54da7"),
+            "tracking": ("scripts/v5_experiment.py", "backend/tests/test_v5_experiment.py", "docs/V5_EXPERIMENT_TRACKING.md", "229cc87"),
             "software": ("frontend/app/twin-simulator.tsx", "frontend/e2e/authenticated.spec.ts", "docs/V5_TEST_RESULTS.md", "21cfcb4"),
             "ui": ("frontend/app/heart-risk-demo.tsx", "frontend/e2e/demo.spec.ts", "docs/V5_TEST_RESULTS.md", "21cfcb4"),
         }

@@ -6,8 +6,8 @@
     "BLOCKED": 19
   },
   "after": {
-    "ENGINEERING_COMPLETE": 36,
-    "PARTIAL": 20,
+    "ENGINEERING_COMPLETE": 37,
+    "PARTIAL": 19,
     "EXTERNAL_DATA_REQUIRED": 58,
     "EXPERIMENT_COMPLETE": 19,
     "HUMAN_REVIEW_REQUIRED": 6,
@@ -15,6 +15,7 @@
     "OWNER_EXCLUDED": 2
   },
   "recovered": [
+    "4.67",
     "5.40",
     "5.59",
     "4.9",
@@ -49,13 +50,13 @@
   "scope_counts": {
     "all": {
       "total": 67,
-      "completed": 24,
-      "open": 43
+      "completed": 25,
+      "open": 42
     },
     "local_engineering": {
       "total": 23,
-      "completed": 13,
-      "open": 10
+      "completed": 14,
+      "open": 9
     },
     "development_research": {
       "total": 11,
@@ -2633,16 +2634,16 @@
       ],
       "priority": 1,
       "category": "A",
-      "status": "PARTIAL",
+      "status": "ENGINEERING_COMPLETE",
       "implementation": [
         "scripts/v5_evidence.py",
-        "scripts/v5_candidate.py"
+        "scripts/v5_experiment.py"
       ],
       "tests": [
         "backend/tests/test_v4_research.py",
-        "backend/tests/test_v5_offline_paths.py"
+        "backend/tests/test_v5_experiment.py"
       ],
-      "commit": "3d54da7",
+      "commit": "229cc87",
       "records": [
         {
           "phase": "4.66",
@@ -2652,7 +2653,7 @@
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 66",
           "evidence": [
             "ai/evaluation/v39/development.json",
-            "docs/V5_COMPLETION_LOG.md"
+            "docs/V5_EXPERIMENT_TRACKING.md"
           ],
           "verified": "Line-normalized evidence check and clean offline synthetic run passed",
           "next_action": null
@@ -2661,14 +2662,16 @@
           "phase": "4.67",
           "objective": "AUTOMATED EXPERIMENT TRACKING",
           "previous": "PARTIAL",
-          "status": "PARTIAL",
+          "status": "ENGINEERING_COMPLETE",
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 67",
           "evidence": [
             "ai/evaluation/v39/development.json",
-            "docs/V5_COMPLETION_LOG.md"
+            "docs/V5_EXPERIMENT_TRACKING.md",
+            "docs/V5_DEVELOPMENT_REPLAY.md",
+            "docs/V5_REMAINING_EXTERNAL_REQUIREMENTS.md"
           ],
-          "verified": "Line-normalized evidence check and clean offline synthetic run passed",
-          "next_action": "Replace machine-specific private paths and verify relocatable replay"
+          "verified": "The offline diabetes refit now writes an exclusive private experiment manifest with source and study digests, original and candidate hashes, exact source-code hashes, source commit, dependency and hardware versions, seeds, preprocessing, development metrics, duration and explicit withheld decisions. A synthetic refit and relocated replay passed; historical missing lineage was not fabricated.",
+          "next_action": null
         },
         {
           "phase": "5.40",
@@ -2678,7 +2681,7 @@
           "acceptance": "portable private replay paths",
           "evidence": [
             "ai/evaluation/v5/experiment_results.json",
-            "docs/V5_COMPLETION_LOG.md",
+            "docs/V5_EXPERIMENT_TRACKING.md",
             "docs/V5_DEVELOPMENT_REPLAY.md",
             "docs/V5_REMAINING_EXTERNAL_REQUIREMENTS.md"
           ],
@@ -2693,7 +2696,7 @@
           "acceptance": "remove machine-specific research paths",
           "evidence": [
             "ai/evaluation/v5/test_summary.json",
-            "docs/V5_COMPLETION_LOG.md",
+            "docs/V5_EXPERIMENT_TRACKING.md",
             "docs/V5_DEVELOPMENT_REPLAY.md",
             "docs/V5_REMAINING_EXTERNAL_REQUIREMENTS.md"
           ],
@@ -2701,10 +2704,10 @@
           "next_action": null
         }
       ],
-      "dependency": "Engineering verification",
-      "engineering_evidence": "docs/V5_COMPLETION_LOG.md",
+      "dependency": null,
+      "engineering_evidence": "docs/V5_EXPERIMENT_TRACKING.md",
       "current_scope": "local engineering",
-      "next_action": "Replace machine-specific private paths and verify relocatable replay"
+      "next_action": null
     },
     {
       "id": "linux",

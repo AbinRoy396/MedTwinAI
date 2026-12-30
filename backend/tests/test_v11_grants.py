@@ -30,7 +30,7 @@ def test_doctor_grants(monkeypatch):
             return name, client
 
         _, admin = account("administrator")
-        reviewer, _ = account("clinician_reviewer")
+        reviewer, reviewer_client = account("clinician_reviewer")
         owner, patient = account("patient")
         pid = seed(reviewer, owner)
         other = seed(reviewer, account("patient")[0])
@@ -61,6 +61,15 @@ def test_doctor_grants(monkeypatch):
         encounters = f"/digital-twin/{pid}/experimental-encounters"
         stream = {"request_id":"cd71e7ca-eb1f-43ae-a693-f66de7e44d11"}
         assert client.post(encounters, json=stream).status_code == 403
+        created = reviewer_client.post(encounters, json=stream)
+        assert created.status_code == 200, created.text
+        encounter = encounters + "/" + str(created.json()["encounter_id"])
+        historical_reads = [encounter + suffix for suffix in
+                            ("/revisions", "/evidence", "/representation")]
+        historical_reads.append(f"/digital-twin/{pid}/export")
+        for route in historical_reads:
+            assert client.get(route).status_code == 200, route
+            assert client.get(route.replace(f"/{pid}/", f"/{other}/")).status_code == 403
         saved = runs + "/" + client.post(runs, json={"indicator": "egfr"}).json()["simulation_id"]
         assert client.get(saved).status_code == 200
         assert client.get(path).status_code == 200
@@ -85,12 +94,16 @@ def test_doctor_grants(monkeypatch):
             finally:
                 resume.set()
             assert read.result().status_code == 403
+        for route in historical_reads:
+            assert client.get(route).status_code == 403, route
         assert client.get(saved).status_code == 403
         assert client.get(runs).status_code == 403
         assert client.get(ecg).status_code == 403
         assert client.get(path).status_code == 403
         grant = approve(["records:read", "clinical_records:amend", "medications:manage"])
         assert client.post(encounters, json=stream).status_code == 200
+        for route in historical_reads:
+            assert client.get(route).status_code == 200, route
         ecg_saved = ecg + "/" + client.post(ecg, json=demo).json()["analysis_id"]
         assert client.get(ecg_saved).status_code == 200
         assert client.get(screening).status_code == 200
@@ -102,6 +115,8 @@ def test_doctor_grants(monkeypatch):
             conn.execute(text("""UPDATE medtwin_access_grants SET granted_at=now()-interval '2 days',
                 expires_at=now()-interval '1 day' WHERE grant_id=:g"""), dict(g=grant))
         assert client.get(ecg_saved).status_code == 403
+        for route in historical_reads:
+            assert client.get(route).status_code == 403, route
         assert client.post(encounters, json=stream).status_code == 403
         assert client.get(screening).status_code == 403
         assert client.get(saved).status_code == 403

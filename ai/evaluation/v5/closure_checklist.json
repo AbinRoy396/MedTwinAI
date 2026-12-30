@@ -703,7 +703,7 @@
         "backend/tests/test_v5_service.py",
         "backend/tests/test_v5_twin_replay.py"
       ],
-      "work_performed": "Fixed cached model contract revalidation and historical evidence refresh, prior admission bounds retained. Added saved-prediction explanation with patient isolation, revocation and audit. The experimental journal representation GET is now explicitly permitted for assigned clinicians and read-scoped doctors. A mounted-route inventory checks every experimental route against the allowlist, and every mounted patient-scoped route rejects a missing session or synthetic researcher principal. Synthetic stalled-worker contention, timeout release and recovery passed. Full Windows synthetic backend: 1006 passed, 122 skipped. Hosted faab57d authenticated PostgreSQL replay passed 123 tests with three skips; backend passed 1009 with 120 skips, and both browser suites passed.",
+      "work_performed": "Fixed cached model contract revalidation and historical evidence refresh, prior admission bounds retained. Added saved-prediction explanation with patient isolation, revocation and audit. The experimental journal representation GET is explicitly permitted for assigned clinicians and read-scoped doctors. Mounted experimental routes have explicit permissions; patient routes reject missing sessions and researchers. Synthetic stalled-worker contention, timeout release and recovery passed. A seven-route synthetic matrix covers all five roles, assignment, grants and logout. Read-only digital-twin export was corrected from amendment to read scope. Disposable WSL PostgreSQL passed 49 authenticated tests after adding historical encounter, export, cross-patient, revocation and expiry checks. Earlier hosted faab57d passed 1009 backend, 123 authenticated and both browser suites.",
       "evidence": [
         "ai/lazy_disease.py",
         "frontend/app/twin-simulator.tsx",
@@ -721,7 +721,7 @@
         "backend/tests/test_v5_twin_replay.py"
       ],
       "current_status": "PARTIAL",
-      "remaining_dependency": "Mounted experimental allowlists, missing-session and researcher denial are checked for patient routes; clinician and doctor scope replay for all remaining route families and extended fault injection remain.",
+      "remaining_dependency": "Representative clinician/doctor scope and revocation checks now pass, but complete role-by-route coverage and extended controlled-failure checks across remaining API families are not yet demonstrated.",
       "next_executable_action": "For 4.74, 5.5 and 5.41, audit remaining workspace route families with controlled failure, revocation and redaction fixtures; review hosted PostgreSQL route replay."
     },
     {

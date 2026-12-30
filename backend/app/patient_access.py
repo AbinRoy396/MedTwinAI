@@ -199,6 +199,8 @@ def grant_scope_for_request(method: str, path: str) -> str | None:
         return "records:read"
     if method == "GET" and path in workspace.PATIENT_READS:
         return "records:read"
+    if (method, path) == ("GET", "/digital-twin/{patient_id}/export"):
+        return "records:read"
     if (method, path) in workspace.CLINICIAN_ROUTES:
         if path.endswith("/medical-history/entries") or path.endswith("/medical-history/consultations"):
             return "clinical_notes:write"

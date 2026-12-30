@@ -156,7 +156,7 @@
           "previous": "PARTIAL",
           "objective": "V3.4 SCIENTIFIC AUDIT",
           "original_acceptance": "Review all V3.4 outcomes.\n\nGenerate concise V3.4 evidence in:\n\ndocs/V34_FINAL_REPORT.md\ndocs/V34_VINDR_OFFLINE_GUIDE.md\nai/evaluation/v34/\n\nCommit verified improvements.\n\nContinue automatically to V3.5.",
-          "current": "PARTIAL"
+          "current": "ENGINEERING_COMPLETE"
         },
         {
           "id": "4.85",
@@ -176,11 +176,11 @@
       "existing_implementation": [
         "scripts/v5_evidence.py"
       ],
-      "missing_implementation": "Cross-check all historical decisions against source definitions and resolve differences",
+      "missing_implementation": "Unstructured historical prose, figures, manuscript and presentation numerical claims are not fully joined to machine-readable sources",
       "required_tests": [
         "backend/tests/test_v4_research.py"
       ],
-      "work_performed": "Cross-checked all 28 inventory pins against original expected hashes and existing evidence compilation Separate index of 28 historical candidate evidence entries, none served. Two V5 binaries verified; 11 legacy binaries absent in supplied root and 15 records lack binary locators. Expanded digest verification to nine archived binaries and replayed all seven V1.6.4 estimator contracts in a compatible research environment.",
+      "work_performed": "Verified the preserved V3.4 final report, offline guide and checkpoint without accessing VinDr data. The historical protocol matrix joins 28 originals, 28 candidate entries and matched development comparisons. A new read-only consistency gate cross-checks registry identities, historical digest receipts, experiment aggregates, candidate lineage and promotion restrictions, 67-group completion counts, the 18-item curated checklist and all seven served metadata contracts. Nine mutation tests passed. Earlier archived binary rechecks remain historical evidence, not a new physical audit.",
       "evidence": [
         "scripts/v5_evidence.py",
         "ai/evaluation/v5/original_artifact_recheck.json",
@@ -190,14 +190,16 @@
         "ai/evaluation/v5/v164_candidate_contract_replay.json"
       ],
       "current_source": [
-        "scripts/v5_evidence.py"
+        "scripts/v5_evidence.py",
+        "scripts/v5_consistency.py"
       ],
       "current_tests": [
-        "backend/tests/test_v4_research.py"
+        "backend/tests/test_v4_research.py",
+        "backend/tests/test_v5_consistency.py"
       ],
       "current_status": "PARTIAL",
-      "remaining_dependency": "Audit remaining historic candidate decisions against original protocols",
-      "next_executable_action": "For 4.13, 4.85 and 4.90, validate the remaining historic decision joins against the original protocols and document discrepancies."
+      "remaining_dependency": "Original 4.85 and 4.90 require exhaustive manual review of historical prose, figures, manuscript and presentation. The current owner instruction excludes academic work, so those parts cannot be marked complete here.",
+      "next_executable_action": "With owner-authorized academic scope, cross-check every remaining numerical statement and figure against source receipts and correct unsupported claims. Keep the current partial classification meanwhile."
     },
     {
       "item": "leakage",

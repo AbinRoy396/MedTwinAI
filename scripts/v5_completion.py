@@ -99,6 +99,7 @@ FILES = {
 }
 
 RECOVERED = {
+    "4.13": "Verified the V3.4 final report, offline custodian guide and machine-readable checkpoint remain present. Their external eligibility and reference blockers are unchanged; no VinDr files were accessed. The new cross-evidence gate rejects unsupported inventory, decision and completion drift.",
     "4.27": "Added a versioned generic binary tabular development contract beyond four endpoints. Supplied source and partition digests, identity aliases, grouped fold-local preprocessing, train-only algorithm selection, separate calibration threshold, frozen evaluation manifest, source commit, dependency versions, private candidate stage and descriptive comparisons passed synthetic checks. No independent or clinical result claimed.",
     "4.65": "The reusable Plan/Record pipeline validates original schema, class order, seeds, hyperparameters and overlap before fitting; self-produced serialization, hash-locked evaluation, private stage registration and relocated recovery passed. Missing or tampered partitions fail closed.",
     "5.9": "Synthetic compatible pipelines for original model IDs 19 and 28 executed beyond the earlier four endpoint studies. The interface accepts other registered binary tabular schemas only with explicit feature types, bounds and provenance; no real model retraining or promotion occurred.",
@@ -176,6 +177,7 @@ def build():
             "safety": ("ai/lazy_disease.py", "backend/tests/test_v5_served_contracts.py", "docs/V5_COMPLETION_LOG.md", "0d55f62"),
             "api": ("backend/app/patient_access.py", "backend/tests/test_v5_authorization_matrix.py", "docs/V5_API_AUTH_AUDIT.md", "b7d1a1b"),
             "training": ("scripts/v5_training_contract.py", "backend/tests/test_v5_training_contract.py", "docs/V5_TRAINING_CONTRACT.md", "7b3ef77"),
+            "consistency": ("scripts/v5_consistency.py", "backend/tests/test_v5_consistency.py", "docs/V5_EVIDENCE_CONSISTENCY.md", "133f4a5"),
             "updates": ("backend/app/twin_journal_api.py", "backend/tests/test_v5_twin_replay.py", "docs/V5_COMPLETION_LOG.md", "b6c675d"),
             "state": ("backend/app/twin_journal_api.py", "backend/tests/test_v5_twin_replay.py", "docs/V5_COMPLETION_LOG.md", "8371b48"),
             "encoders": ("ai/digital_twin/encoders.py", "backend/tests/test_v5_encoders.py", "docs/V5_DIGITAL_TWIN.md", "2a0dc40"),

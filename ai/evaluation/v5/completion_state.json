@@ -6,15 +6,16 @@
     "BLOCKED": 19
   },
   "after": {
-    "ENGINEERING_COMPLETE": 47,
+    "ENGINEERING_COMPLETE": 48,
     "EXTERNAL_DATA_REQUIRED": 58,
-    "PARTIAL": 9,
+    "PARTIAL": 8,
     "EXPERIMENT_COMPLETE": 19,
     "HUMAN_REVIEW_REQUIRED": 6,
     "ENVIRONMENT_REQUIRED": 9,
     "OWNER_EXCLUDED": 2
   },
   "recovered": [
+    "4.13",
     "4.27",
     "4.65",
     "5.9",
@@ -604,24 +605,29 @@
       "category": "A",
       "status": "PARTIAL",
       "implementation": [
-        "scripts/v5_evidence.py"
+        "scripts/v5_evidence.py",
+        "scripts/v5_consistency.py"
       ],
       "tests": [
-        "backend/tests/test_v4_research.py"
+        "backend/tests/test_v4_research.py",
+        "backend/tests/test_v5_consistency.py"
       ],
-      "commit": "7c2673d357f2d3d06453ab5f5bbd035facef6f6c",
+      "commit": "133f4a5",
       "records": [
         {
           "phase": "4.13",
           "objective": "V3.4 SCIENTIFIC AUDIT",
           "previous": "PARTIAL",
-          "status": "PARTIAL",
+          "status": "ENGINEERING_COMPLETE",
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 13",
           "evidence": [
-            "ai/evaluation/v33/decisions.json"
+            "ai/evaluation/v33/decisions.json",
+            "docs/V5_EVIDENCE_CONSISTENCY.md",
+            "docs/V5_DEVELOPMENT_REPLAY.md",
+            "docs/V5_REMAINING_EXTERNAL_REQUIREMENTS.md"
           ],
-          "verified": "28 hashes match and previous aggregate checks passed",
-          "next_action": "Cross-check all historical decisions against source definitions and resolve differences"
+          "verified": "Verified the V3.4 final report, offline custodian guide and machine-readable checkpoint remain present. Their external eligibility and reference blockers are unchanged; no VinDr files were accessed. The new cross-evidence gate rejects unsupported inventory, decision and completion drift.",
+          "next_action": null
         },
         {
           "phase": "4.85",
@@ -630,7 +636,8 @@
           "status": "PARTIAL",
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 85",
           "evidence": [
-            "docs/V4_MODEL_RESULTS.md"
+            "docs/V4_MODEL_RESULTS.md",
+            "docs/V5_EVIDENCE_CONSISTENCY.md"
           ],
           "verified": "28 hashes, retained independent counts 0/14/14",
           "next_action": "Cross-check all historical decisions against source definitions and resolve differences"
@@ -642,14 +649,15 @@
           "status": "PARTIAL",
           "acceptance": "V4_MASTER_SPECIFICATION.md phase 90",
           "evidence": [
-            "docs/V4_MODEL_RESULTS.md"
+            "docs/V4_MODEL_RESULTS.md",
+            "docs/V5_EVIDENCE_CONSISTENCY.md"
           ],
           "verified": "28 hashes, retained independent counts 0/14/14",
           "next_action": "Cross-check all historical decisions against source definitions and resolve differences"
         }
       ],
       "dependency": "Engineering verification",
-      "engineering_evidence": null,
+      "engineering_evidence": "docs/V5_EVIDENCE_CONSISTENCY.md",
       "current_scope": "local engineering",
       "next_action": "Cross-check all historical decisions against source definitions and resolve differences"
     },

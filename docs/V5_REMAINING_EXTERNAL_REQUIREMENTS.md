@@ -20,7 +20,7 @@ capacity | 4.4, 4.6, 4.7, 4.10, 4.11, 5.17, 5.19 | D | Obtain custodian verifica
 radiographs | 4.5, 5.18 | D | Compare authorized CR and DX acquisitions against frozen quality rules
 candidates | 4.8 | A | Link every legacy candidate to its archived transform and threshold
 contracts | 4.12, 5.4 | D | Recover authoritative missing preprocessing and label contracts from original trainers
-consistency | 4.13, 4.85, 4.90 | A | Cross-check all historical decisions against source definitions and resolve differences
+consistency | 4.85, 4.90 | A | Cross-check all historical decisions against source definitions and resolve differences
 sources | 4.14, 4.15, 4.18, 5.8, 5.53 | D | Register a permitted source with equivalent features, codes, units and subject exclusions
 leakage | 4.16, 4.17 | A | Extend identity and exposure validation to all acquisition adapters
 renal | 4.19, 5.10 | D | Acquire an external renal panel with verified reference outcomes and aligned assay units

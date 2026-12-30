@@ -25,6 +25,7 @@ jobs:
           python3 -m scripts.v5_explanation_registry
           python3 -m scripts.v5_candidate_registry
           python3 -m scripts.v5_protocol_audit
+          python3 -m scripts.v5_consistency
           python3 -m unittest scripts.test_v32_lock
       - run: npm audit --prefix frontend --audit-level=high
       - name: Audit direct demo dependencies
